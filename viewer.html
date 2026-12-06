@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Viewer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; max-width: 1200px; margin: 0 auto; }
+    header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+    input[type="text"] { flex: 1; min-width: 200px; padding: 0.5rem; font-size: 1rem; }
+    button { padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
+    .file-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+    .file-item { padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; background: #fafafa; }
+    .file-item:hover { background: #f0f0f0; }
+    .viewer { border: 1px solid #ccc; border-radius: 4px; min-height: 400px; background: white; }
+    iframe { width: 100%; height: 60vh; border: none; }
+    .error { color: #c00; padding: 1rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HTML Viewer</h1>
+    <input type="text" id="pathInput" placeholder="Enter path (e.g., test.html or /workspace/app/test.html)" />
+    <button id="loadBtn">Load</button>
+    <button id="listBtn">List Workspace Files</button>
+  </header>
+  <div class="file-list hidden" id="fileList"></div>
+  <div class="viewer" id="viewer">
+    <p style="padding: 1rem; color: #666;">Enter a path above or click "List Workspace Files" to browse.</p>
+  </div>
+
+  <script>
+    const input = document.getElementById('pathInput');
+    const loadBtn = document.getElementById('loadBtn');
+    const listBtn = document.getElementById('listBtn');
+    const fileList = document.getElementById('fileList');
+    const viewer = document.getElementById('viewer');
+
+    const WORKSPACE_ROOT = '/workspace/app';
+
+    function loadFile(path) {
+      // Normalize path
+      if (!path.startsWith('/')) {
+        path = WORKSPACE_ROOT + '/' + path;
+      }
+      
+      viewer.innerHTML = '<p style="padding: 1rem;">Loading...</p>';
+      
+      fetch(path)
+        .then(r => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+          return r.text();
+        })
+        .then(html => {
+          // Use srcdoc to render HTML directly
+          viewer.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups" srcdoc="${escapeHtml(html)}"></iframe>`;
+          input.value = path;
+        })
+        .catch(err => {
+          viewer.innerHTML = `<div class="error">Failed to load: ${err.message}</div>`;
+        });
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function listFiles() {
+      // Try to fetch directory listing via a simple API endpoint or fallback
+      fetch(WORKSPACE_ROOT + '/')
+        .then(r => r.text())
+        .then(html => {
+          // Parse directory listing if server provides one
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const links = doc.querySelectorAll('a[href$=".html"], a[href$=".htm"]');
+          
+          fileList.innerHTML = '';
+          links.forEach(a => {
+            const href = a.getAttribute('href');
+            if (href && !href.startsWith('..') && !href.startsWith('/')) {
+              const item = document.createElement('div');
+              item.className = 'file-item';
+              item.textContent = href;
+              item.onclick = () => loadFile(WORKSPACE_ROOT + '/' + href);
+              fileList.appendChild(item);
+            }
+          });
+          
+          if (fileList.children.length === 0) {
+            fileList.innerHTML = '<div class="file-item">No .html files found. Create some first.</div>';
+          }
+          fileList.classList.remove('hidden');
+        })
+        .catch(() => {
+          fileList.innerHTML = '<div class="file-item error">Cannot list files. Enter path manually.</div>';
+          fileList.classList.remove('hidden');
+        });
+    }
+
+    loadBtn.onclick = () => loadFile(input.value.trim());
+    listBtn.onclick = listFiles;
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') loadFile(input.value.trim()); });
+
+    // Load from URL hash on start
+    if (location.hash) {
+      input.value = location.hash.slice(1);
+      loadFile(input.value);
+    }
+  </script>
+</body>
+</html>
