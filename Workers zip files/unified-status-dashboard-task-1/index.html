@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pet Center Status | Service &amp; Application Status</title>
+<meta name="description" content="Check the status of your Pet Center adoption application, flexible payment plan, or Pet Center service uptime.">
+
+<!--
+  TASK-1 START (SECOND VERIFICATION ROUND)
+  status.petcenterco.com — Subdomain Shell (homepage)
+  ------------------------------------------------------------------
+  Redesigned per the CEO's reference image (a Stripe-style status
+  page) -- Design-fidelity lock (Rule 10a) treats that image as the
+  literal target, not inspiration. Layout/skin (dark theme, top
+  status card, System status list, Active incidents panel, a
+  "Subscribe to updates" dropdown in the header) mirrors the
+  reference. Colors are still Pet Center's own tokens (Navy/Gold,
+  Section 2), not Stripe's navy/green -- matching the reference's
+  STRUCTURE, not its brand.
+
+  Two deliberate departures from the reference, both to avoid
+  fabricating data that doesn't exist yet:
+  1. No 90-day day-by-day uptime bar. That visualization needs real
+     daily history, which is Task 8's job to start collecting --
+     faking 90 green bars today would misrepresent a service that
+     doesn't have monitoring wired up yet. A plain aggregate summary
+     line stands in for it until Task 8 ships.
+  2. No "Recently resolved" / maintenance example entries. There is
+     no incident log yet (also Task 8). "No active incidents" is
+     shown plainly instead of inventing sample incident history.
+
+  Still CDN-light per Task 1's own spec (see the font-stack comment
+  inside the <style> block) -- the visual redesign doesn't change
+  that requirement.
+-->
+<style>
+  /* ===== TASK-1: Design tokens, pulled from PETCENTER_DESIGN_SYSTEM_v1.0.md Section 2 ===== */
+  :root {
+    --navy: #10214b;
+    --navy-light: #1a2f5c;
+    --navy-card: #172c60;
+    --navy-card-border: rgba(255,255,255,0.08);
+    --gold: #d7bd88;
+    --gold-dark: #b89968;
+    --cream: #ebe7e1;
+
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --muted-fill: #7a6d5f;
+    --icon-on-fill: #0a1633;
+
+    --text-on-dark: #e7eaf3;
+    --text-on-dark-muted: #aab3cc;
+
+    --font-display: Georgia, 'Times New Roman', ui-serif, serif;
+    --font-body: -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--font-body); color: var(--text-on-dark); background: var(--navy); line-height: 1.6; }
+  a { color: var(--text-on-dark); text-decoration: none; }
+  a:hover { color: var(--gold); }
+  img { max-width: 100%; display: block; }
+
+  .status-header {
+    padding: 24px 32px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .status-header__brand {
+    display: flex; align-items: baseline; gap: 8px;
+    font-family: var(--font-display); font-weight: 700; font-size: 22px;
+  }
+  .status-header__brand .brand-accent {
+    color: var(--gold); font-family: var(--font-body); font-weight: 800;
+    letter-spacing: 0.06em; font-size: 15px; text-transform: uppercase;
+  }
+  .status-header__right { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; font-size: 14px; }
+  .status-header__right a { font-weight: 600; color: var(--text-on-dark-muted); }
+  .status-header__right a:hover { color: var(--gold); }
+
+  .subscribe-dropdown { position: relative; }
+  .subscribe-dropdown__toggle {
+    background: #fff; color: var(--navy); border: none; border-radius: 8px;
+    padding: 10px 16px; font-weight: 700; font-size: 14px; font-family: var(--font-body);
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
+  }
+  .subscribe-dropdown__toggle:hover { background: var(--cream); }
+  .subscribe-dropdown__panel {
+    display: none; position: absolute; right: 0; top: calc(100% + 8px);
+    background: var(--navy-card); border: 1px solid var(--navy-card-border);
+    border-radius: 10px; padding: 16px; width: 280px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.35); z-index: 10;
+  }
+  .subscribe-dropdown.open .subscribe-dropdown__panel { display: block; }
+  .subscribe-dropdown__panel p { margin: 0 0 10px; font-size: 13px; color: var(--text-on-dark-muted); }
+  .subscribe-form { display: flex; flex-direction: column; gap: 8px; }
+  .subscribe-form input[type="email"] {
+    padding: 10px 12px; border: 1px solid var(--navy-card-border); border-radius: 6px;
+    background: var(--navy); color: var(--text-on-dark); font-size: 14px; font-family: var(--font-body);
+  }
+  .subscribe-form input[type="email"]:focus {
+    outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(215,189,136,0.25);
+  }
+  .subscribe-form button {
+    background: var(--gold); color: var(--navy); border: none; border-radius: 6px;
+    padding: 10px 14px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: var(--font-body);
+  }
+  .subscribe-form button:hover { background: var(--gold-dark); }
+  .subscribe-feedback { font-size: 12px; min-height: 16px; }
+  .subscribe-feedback.success { color: #6ee7b7; }
+  .subscribe-feedback.error { color: #fca5a5; }
+
+  .status-tabs {
+    max-width: 1100px; margin: 28px auto 0; padding: 0 32px;
+    display: flex; gap: 28px; border-bottom: 1px solid var(--navy-card-border);
+    font-size: 15px; font-weight: 600;
+  }
+  .status-tabs button { background: none; border: none; color: var(--text-on-dark); padding: 0 0 12px; font: inherit; cursor: pointer; border-bottom: 2px solid var(--gold); }
+  .status-tabs .tab-disabled { color: var(--text-on-dark-muted); cursor: default; border-bottom: 2px solid transparent; }
+
+  .summary-card {
+    max-width: 1100px; margin: 24px auto 0; padding: 28px 32px;
+    background: var(--navy-card); border: 1px solid var(--navy-card-border); border-radius: 14px;
+  }
+  .summary-card__top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .summary-card__top h1 { font-family: var(--font-display); font-size: 22px; margin: 0; }
+  .summary-card__note { font-size: 14px; color: var(--text-on-dark-muted); }
+  .summary-banner { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 10px; background: rgba(255,255,255,0.04); font-size: 15px; font-weight: 600; }
+
+  .legend { max-width: 1100px; margin: 16px auto 0; padding: 0 32px; display: flex; gap: 22px; flex-wrap: wrap; font-size: 13px; color: var(--text-on-dark-muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .status-columns { max-width: 1100px; margin: 32px auto 60px; padding: 0 32px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; }
+  .status-columns h2 { font-family: var(--font-display); font-size: 19px; margin: 0 0 16px; }
+
+  .status-icon-circle { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .status-icon-circle svg { color: var(--icon-on-fill); }
+  .fill-operational { background: var(--success); }
+  .fill-degraded    { background: var(--warning); }
+  .fill-down        { background: var(--error); }
+  .fill-unavailable { background: var(--muted-fill); }
+
+  .category-card { display: flex; align-items: flex-start; gap: 14px; background: var(--navy-card); border: 1px solid var(--navy-card-border); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  .category-card__body { flex: 1; }
+  .category-card__title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+  .category-card__desc { font-size: 13.5px; color: var(--text-on-dark-muted); margin: 0 0 8px; }
+  .category-card__state { font-size: 13px; font-weight: 600; color: var(--text-on-dark-muted); }
+  .category-card__link { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--gold); }
+  .category-card__link[aria-disabled="true"] { color: var(--text-on-dark-muted); cursor: default; pointer-events: none; }
+
+  .incidents-panel { background: var(--navy-card); border: 1px solid var(--navy-card-border); border-radius: 12px; padding: 20px 22px; }
+  .incidents-panel p { font-size: 14px; color: var(--text-on-dark-muted); margin: 0 0 20px; }
+  .incidents-panel h3 { font-size: 14px; margin: 0 0 6px; }
+
+  .status-footer { border-top: 1px solid var(--navy-card-border); padding: 24px 32px; text-align: center; font-size: 13px; color: var(--text-on-dark-muted); }
+  .status-footer a { color: var(--text-on-dark-muted); font-weight: 600; }
+  .status-footer a:hover { color: var(--gold); }
+  .status-footer__links { display: flex; justify-content: center; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+
+  @media (max-width: 720px) { .status-columns { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ===== TASK-1: Header — copy this block verbatim into every future page on this subdomain
+     (Tasks 2, 7, 8 etc.), per the project's single-file-page convention. ===== -->
+<header class="status-header" id="statusHeader">
+  <a href="/" class="status-header__brand" aria-label="Pet Center Status home">
+    Pet Center <span class="brand-accent">Status</span>
+  </a>
+  <div class="status-header__right">
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact support</a>
+    <div class="subscribe-dropdown" id="subscribeDropdown">
+      <button class="subscribe-dropdown__toggle" id="subscribeToggle" aria-expanded="false" aria-controls="subscribePanel" type="button">
+        Subscribe to updates
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="subscribe-dropdown__panel" id="subscribePanel">
+        <p>Get notified by email if a Pet Center service status changes.</p>
+        <form class="subscribe-form" id="subscribeForm" novalidate>
+          <input type="email" id="subscribeEmail" name="email" placeholder="you@example.com" required aria-label="Email address">
+          <button type="submit">Subscribe</button>
+        </form>
+        <div class="subscribe-feedback" id="subscribeFeedback" role="status"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="status-tabs" aria-label="Status page sections">
+  <button type="button" aria-current="true">Live status</button>
+  <button type="button" class="tab-disabled" aria-disabled="true" title="Coming soon" disabled>History</button>
+</nav>
+
+<main>
+  <section class="summary-card">
+    <div class="summary-card__top">
+      <h1>Pet Center Services</h1>
+      <span class="summary-card__note" id="summaryNote">Loading status...</span>
+    </div>
+    <div class="summary-banner" id="summaryBanner">
+      <span class="status-icon-circle fill-unavailable">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span id="summaryBannerText">Checking service status...</span>
+    </div>
+  </section>
+
+  <div class="legend">
+    <span><span class="status-icon-circle fill-operational" style="width:16px;height:16px;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Operational</span>
+    <span><span class="status-icon-circle fill-degraded" style="width:16px;height:16px;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M12 3l10 18H2L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span> Degraded</span>
+    <span><span class="status-icon-circle fill-down" style="width:16px;height:16px;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span> Down</span>
+  </div>
+
+  <div class="status-columns">
+    <section>
+      <h2>System status</h2>
+      <div id="categoryList" aria-live="polite"></div>
+      <noscript>
+        <div class="category-card"><div class="category-card__body">
+          <h3 class="category-card__title">Adoption Application Status</h3>
+          <p class="category-card__desc">Check the status of a submitted pet adoption application.</p>
+        </div></div>
+        <div class="category-card"><div class="category-card__body">
+          <h3 class="category-card__title">Flexible Payment (BNPL) Status</h3>
+          <p class="category-card__desc">Check the status of a submitted installment plan application.</p>
+        </div></div>
+        <div class="category-card"><div class="category-card__body">
+          <h3 class="category-card__title">Site &amp; Service Uptime</h3>
+          <p class="category-card__desc">Live status of Pet Center's main site and connected services.</p>
+        </div></div>
+      </noscript>
+    </section>
+
+    <aside>
+      <h2>Active incidents</h2>
+      <div class="incidents-panel">
+        <p>No active incidents.</p>
+        <h3>Recently resolved</h3>
+        <p style="margin-bottom:0;">No recent incidents.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- ===== TASK-1: Footer — copy this block verbatim into every future page on this subdomain ===== -->
+<footer class="status-footer">
+  <p>&copy; 2026 Pet Center. Status &amp; service updates for petcenterco.com.</p>
+  <div class="status-footer__links">
+    <a href="https://adopt.petcenterco.com" target="_blank" rel="noopener">Main Site</a>
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
+    <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+  </div>
+</footer>
+
+<script>
+  // ===== TASK-1 START: subscribe dropdown open/close =====
+  (function () {
+    var dropdown = document.getElementById('subscribeDropdown');
+    var toggle = document.getElementById('subscribeToggle');
+    toggle.addEventListener('click', function () {
+      var isOpen = dropdown.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  })();
+  // ===== TASK-1 END =====
+
+  // ===== TASK-1 START: category list + summary banner rendering =====
+  (function () {
+    var STATE_META = {
+      operational: { label: 'Operational', fillClass: 'fill-operational', icon: iconCheck() },
+      degraded:    { label: 'Degraded',    fillClass: 'fill-degraded',    icon: iconWarning() },
+      down:        { label: 'Down',        fillClass: 'fill-down',        icon: iconCross() },
+      unavailable: { label: 'Coming soon', fillClass: 'fill-unavailable', icon: iconClock() }
+    };
+
+    function iconCheck() {
+      return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    function iconWarning() {
+      return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l10 18H2L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>';
+    }
+    function iconCross() {
+      return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+    }
+    function iconClock() {
+      return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+
+    function renderSummary(categories) {
+      var availableCount = categories.filter(function (c) { return c.available; }).length;
+      var note = document.getElementById('summaryNote');
+      var bannerText = document.getElementById('summaryBannerText');
+      var banner = document.getElementById('summaryBanner');
+      var iconWrap = banner.querySelector('.status-icon-circle');
+
+      note.textContent = availableCount + ' of ' + categories.length + ' checkers live';
+
+      if (availableCount === 0) {
+        bannerText.textContent = 'This status page is new -- checkers are coming online soon.';
+        iconWrap.className = 'status-icon-circle fill-unavailable';
+        iconWrap.innerHTML = STATE_META.unavailable.icon;
+      } else {
+        var anyDown = categories.some(function (c) { return c.available && c.state === 'down'; });
+        var anyDegraded = categories.some(function (c) { return c.available && c.state === 'degraded'; });
+        var state = anyDown ? 'down' : (anyDegraded ? 'degraded' : 'operational');
+        var meta = STATE_META[state];
+        bannerText.textContent = state === 'operational' ? 'All live checkers are operational.' : (meta.label + ' -- see System status below for details.');
+        iconWrap.className = 'status-icon-circle ' + meta.fillClass;
+        iconWrap.innerHTML = meta.icon;
+      }
+    }
+
+    function renderCategories(categories) {
+      var list = document.getElementById('categoryList');
+      list.innerHTML = '';
+      categories.forEach(function (cat) {
+        var state = cat.available ? cat.state : 'unavailable';
+        var meta = STATE_META[state] || STATE_META.unavailable;
+
+        var card = document.createElement('div');
+        card.className = 'category-card';
+
+        var iconWrap = document.createElement('span');
+        iconWrap.className = 'status-icon-circle ' + meta.fillClass;
+        iconWrap.innerHTML = meta.icon;
+
+        var body = document.createElement('div');
+        body.className = 'category-card__body';
+
+        var title = document.createElement('h3');
+        title.className = 'category-card__title';
+        title.textContent = cat.name;
+
+        var desc = document.createElement('p');
+        desc.className = 'category-card__desc';
+        desc.textContent = cat.description;
+
+        var stateLabel = document.createElement('span');
+        stateLabel.className = 'category-card__state';
+        stateLabel.textContent = meta.label;
+
+        var link = document.createElement('a');
+        link.className = 'category-card__link';
+        if (cat.available) {
+          link.href = cat.link;
+          link.textContent = 'Check status ->';
+        } else {
+          link.href = '#';
+          link.textContent = 'Checker coming soon';
+          link.setAttribute('aria-disabled', 'true');
+          link.addEventListener('click', function (e) { e.preventDefault(); });
+        }
+
+        body.appendChild(title);
+        body.appendChild(desc);
+        body.appendChild(stateLabel);
+        body.appendChild(document.createElement('br'));
+        body.appendChild(link);
+        card.appendChild(iconWrap);
+        card.appendChild(body);
+        list.appendChild(card);
+      });
+    }
+
+    fetch('/data/status-categories.json')
+      .then(function (res) {
+        if (!res.ok) throw new Error('status-categories.json request failed: ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var categories = data.categories || [];
+        renderSummary(categories);
+        renderCategories(categories);
+      })
+      .catch(function (err) {
+        console.error('Could not load category status data:', err);
+        document.getElementById('categoryList').innerHTML = '<p style="color:#aab3cc;">Category status is temporarily unavailable. Please refresh.</p>';
+        document.getElementById('summaryBannerText').textContent = 'Status data is temporarily unavailable.';
+      });
+  })();
+  // ===== TASK-1 END =====
+
+  // ===== TASK-1 START: subscribe form submission =====
+  (function () {
+    var form = document.getElementById('subscribeForm');
+    var feedback = document.getElementById('subscribeFeedback');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('subscribeEmail').value.trim();
+      feedback.textContent = '';
+      feedback.className = 'subscribe-feedback';
+
+      var simpleEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!simpleEmailPattern.test(email)) {
+        feedback.textContent = 'Please enter a valid email address.';
+        feedback.className = 'subscribe-feedback error';
+        return;
+      }
+
+      fetch('/subscribe.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email })
+      })
+        .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+        .then(function (result) {
+          if (result.ok && result.body.success) {
+            feedback.textContent = 'You\'re subscribed. Thank you.';
+            feedback.className = 'subscribe-feedback success';
+            form.reset();
+          } else {
+            feedback.textContent = result.body.message || 'Something went wrong. Please try again.';
+            feedback.className = 'subscribe-feedback error';
+          }
+        })
+        .catch(function () {
+          feedback.textContent = 'Could not reach the server. Please try again shortly.';
+          feedback.className = 'subscribe-feedback error';
+        });
+    });
+  })();
+  // ===== TASK-1 END =====
+</script>
+
+</body>
+</html>
+<!-- TASK-1 END -->

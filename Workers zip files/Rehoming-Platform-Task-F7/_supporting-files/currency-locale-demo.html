@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Task F7 — Currency &amp; Locale Routing — Demo/Test Harness</title>
+<!--
+  TASK-F7 START
+  This page is NOT a real rehoming-platform page — none existed at the
+  time this task was built (see Task-F7-Completion.md). It exists only
+  so the currency-locale.js component can be exercised end to end with a
+  real rendered page, per the "Testing tools — required, not optional"
+  section of Rehoming-Platform-Task-Assignments.md (Playwright-verifiable
+  output, boundary cases included), rather than reasoning about the JS in
+  the abstract. Once a real rehoming-platform page exists, that page
+  includes currency-locale.js directly and this file is no longer needed.
+-->
+<style>
+  /* Font stack + core palette copied from PETCENTER_DESIGN_SYSTEM_v1_0.md
+     Section 2 (Color Palette System) and Section 3 (Typography System) —
+     hex values and font roles verified against that written spec, not
+     eyeballed. */
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Bitter:wght@400;600;700&display=swap');
+
+  :root {
+    --navy: #10214b;
+    --gold: #d7bd88;
+    --warm-gray: #d0c3ba;
+    --chocolate: #3d2817;
+    --cream: #ebe7e1;
+    --muted-text: #7a6d5f;
+    --primary-text: #2c2416;
+    --background: #f9f7f4;
+    --surface: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 32px 16px;
+    background: var(--background);
+    color: var(--primary-text);
+    font-family: 'Sora', sans-serif;
+  }
+
+  h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0 0 4px;
+  }
+
+  p.sub {
+    color: var(--muted-text);
+    font-size: 14px;
+    margin: 0 0 28px;
+  }
+
+  section {
+    background: var(--surface);
+    border: 1px solid var(--warm-gray);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    max-width: 640px;
+  }
+
+  h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    margin: 0 0 14px;
+    letter-spacing: 0.02em;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 4px; font-size: 14px; border-bottom: 1px solid var(--cream); }
+  td.label { color: var(--muted-text); width: 55%; }
+  td.route-code { font-family: 'Bitter', serif; color: var(--chocolate); }
+
+  /* --------------------------------------------------------------
+     Currency chip — the component under test.
+     Bitter for the numeral (per Section 3: "All numerals/digits use
+     Bitter, never Cormorant Garamond"), Sora for surrounding UI chrome.
+     Navy-on-Cream neutral chip, deliberately distinct from the Section 18
+     status-badge color system since a price is not a lifecycle status.
+     -------------------------------------------------------------- */
+  .pc-currency-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--navy);
+  }
+  .pc-currency-chip--intl {
+    background: rgba(215, 189, 136, 0.18); /* gold tint — flags "not USD" without implying a status color */
+    color: var(--chocolate);
+  }
+  .pc-currency-chip__icon { flex-shrink: 0; }
+  .pc-currency-chip__amount {
+    font-family: 'Bitter', serif;
+    font-weight: 600;
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Task F7 — Currency &amp; Locale Routing</h1>
+  <p class="sub">Internal demo/test harness — verifies currency-locale.js renders and computes correctly. Not a deployed page.</p>
+
+  <section>
+    <h2>Currency display (A1 shared-contract stub: currency_code)</h2>
+    <table id="currencyTable"></table>
+  </section>
+
+  <section>
+    <h2>Locale URL routing</h2>
+    <table id="routeTable"></table>
+  </section>
+
+  <section>
+    <h2>Boundary cases</h2>
+    <table id="boundaryTable"></table>
+  </section>
+
+  <script src="currency-locale.js"></script>
+  <script>
+    /* TASK-F7 START — demo/test wiring, exercises the public PCLocale API
+       against a small set of stub listing objects matching A1's shared
+       currency_code contract. */
+
+    // Stub listings — same shape as a real A1 listing would eventually
+    // have (per SHARED CONTRACTS: only currency_code + an amount field
+    // are assumed here, nothing else about A1's real schema). "id" is
+    // just for this demo table, not part of the contract.
+    var stubListings = [
+      { id: 'BIRD-00032', adoption_fee: '650.99', currency_code: 'USD' },
+      { id: 'DOG-00104',  adoption_fee: '1234.5',  currency_code: 'CAD' },
+      { id: 'CAT-00071',  adoption_fee: '90',       currency_code: 'GBP' },
+      { id: 'DOG-00212',  adoption_fee: '2500',     currency_code: 'AUD' }
+    ];
+
+    var currencyRows = stubListings.map(function (listing) {
+      return '<tr>' +
+        '<td class="label">' + listing.id + ' (' + listing.currency_code + ')</td>' +
+        '<td data-testid="chip-' + listing.id + '">' + PCLocale.renderCurrencyChip(listing.adoption_fee, listing.currency_code) + '</td>' +
+        '</tr>';
+    }).join('');
+    document.getElementById('currencyTable').innerHTML = currencyRows;
+
+    // Locale routing table — build a localized path for each of the five
+    // finalized locales for a hypothetical future "browse listings" page.
+    var routeRows = PCLocale.SUPPORTED_LOCALES.map(function (loc) {
+      var built = PCLocale.localizePath(loc.code, '/listings/browse/');
+      return '<tr>' +
+        '<td class="label">' + loc.label + '</td>' +
+        '<td class="route-code" data-testid="route-' + loc.code + '">' + built + '</td>' +
+        '</tr>';
+    }).join('');
+    document.getElementById('routeTable').innerHTML = routeRows;
+
+    // Boundary cases — exercised explicitly so Playwright can assert on
+    // them directly (see Task-F7-Completion.md for the verification run).
+    var boundaryChecks = [
+      { label: 'Zero amount (USD)', value: PCLocale.formatCurrency(0, 'USD') },
+      { label: 'Very large amount (AUD)', value: PCLocale.formatCurrency(999999.99, 'AUD') },
+      { label: 'Missing/invalid amount (GBP)', value: PCLocale.formatCurrency(undefined, 'GBP') },
+      { label: 'Unsupported currency code (falls back to USD)', value: PCLocale.formatCurrency(42, 'JPY') },
+      { label: 'getLocaleFromPath("/en-gb/listings/browse/")', value: PCLocale.getLocaleFromPath('/en-gb/listings/browse/') },
+      { label: 'getLocaleFromPath("/pets/detail/") (no locale prefix — existing site page)', value: PCLocale.getLocaleFromPath('/pets/detail/') },
+      { label: 'localizePath("xx-zz", "/listings/") (unsupported code, falls back to default)', value: PCLocale.localizePath('xx-zz', '/listings/') }
+    ];
+    var boundaryRows = boundaryChecks.map(function (c, i) {
+      return '<tr><td class="label">' + c.label + '</td><td data-testid="boundary-' + i + '">' + c.value + '</td></tr>';
+    }).join('');
+    document.getElementById('boundaryTable').innerHTML = boundaryRows;
+    /* TASK-F7 END */
+  </script>
+</body>
+</html>
+<!-- TASK-F7 END -->

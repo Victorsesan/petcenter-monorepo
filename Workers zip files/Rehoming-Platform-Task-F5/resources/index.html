@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Free spay/neuter, pet transport, and crisis rehoming support resources for merchants and visitors on Pet Center's Rehoming Platform, organized by country.">
+  <title>Rehoming Resources & Support — Pet Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ════════════════════════════════════════════════════════════════════════════
+   PET CENTER — resources.html (Task F5: Free resource integrations)
+   Colors: Navy #10214b | Gold #d7bd88 | Orange #ED7624
+   Typography: Cormorant Garamond (headers) | Sora (body)
+   Header / hamburger / footer CSS below is copied VERBATIM from cats.html
+   (the canonical blueprint, per Warning & Instructions Rule 13) — do not
+   re-derive or vary it. Only the "TASK-F5" labelled blocks further down are
+   new to this page.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap');
+
+/* ─── CSS Variables (copied verbatim from cats.html) ────────────────────────── */
+:root {
+  --navy: #10214b;
+  --navy-light: #1a2f5c;
+  --gold: #d7bd88;
+  --gold-dark: #b89968;
+  --orange: #ED7624;
+  --orange-light: #fef0e6;
+  --warm-gray: #d0c3ba;
+  --chocolate: #3d2817;
+  --bg: #f9f7f4;
+  --surface: #ffffff;
+  --text: #2c2416;
+  --muted: #7a6d5f;
+  --success: #0d7c4a;
+  --success-bg: #e6f7ef;
+  --error: #c0392b;
+  --error-bg: #fdecea;
+  --shadow-sm: 0 2px 8px rgba(16,33,75,0.06);
+  --shadow-md: 0 4px 20px rgba(16,33,75,0.10);
+  --shadow-lg: 0 8px 40px rgba(16,33,75,0.14);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.25s ease;
+}
+
+/* ─── Reset & Base (copied verbatim from cats.html) ─────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; width: 100%; }
+body {
+  font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  padding-top: 68px;
+  overflow-x: hidden;
+  width: 100%;
+  position: relative;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--orange); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--navy); }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--navy);
+  line-height: 1.25;
+}
+h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 600; }
+h3 { font-size: clamp(1.2rem, 2.2vw, 1.8rem); font-weight: 600; }
+h4 { font-size: 1.2rem; font-weight: 600; }
+p { color: var(--muted); }
+
+.pc-container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.pc-section { padding: 72px 0; }
+@media (max-width: 640px) { .pc-section { padding: 48px 0; } }
+
+/* ─── Header (copied verbatim from cats.html, Section 2.6) ──────────────────── */
+.pc-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 0 24px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block;
+  padding: 8px 11px;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.9);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+.pc-header__nav .has-drop > ul {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: #10214b;
+  border-radius: 8px;
+  list-style: none;
+  min-width: 168px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+  padding: 6px 0;
+  z-index: 100;
+}
+.pc-header__nav .has-drop:hover > ul { display: block; }
+.pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+.pc-hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 8px;
+  background: none;
+  border: none;
+  width: 32px;
+  height: auto;
+  justify-content: center;
+}
+.pc-hamburger span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translate(8px, 8px);
+}
+.pc-hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+.pc-hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(7px, -7px);
+}
+.pc-mobile-menu {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgba(16,33,75,0.98);
+  z-index: 999;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px);
+  overflow-y: auto;
+  opacity: 1;
+  pointer-events: auto;
+  padding: 16px 0 calc(100vh - 68px - 56px);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.pc-mobile-menu a {
+  display: block;
+  padding: 12px 28px;
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.9);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover {
+  color: #d7bd88;
+  background: rgba(255,255,255,0.05);
+}
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0;
+  display: inline-block;
+  background: #ED7624;
+  color: #fff;
+  padding: 11px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+
+/* ─── Global Footer (copied verbatim from cats.html, Section 2.6/8) ─────────── */
+.pc-footer {
+  background: #0b1834;
+  padding: 60px 24px 28px;
+  color: rgba(255,255,255,0.65);
+  font-family: 'Sora', sans-serif;
+}
+.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+.pc-footer__top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  gap: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+.pc-footer__col h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: #d7bd88; margin-bottom: 16px; }
+.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.pc-footer__col ul a:hover { color: #d7bd88; }
+.pc-footer__bottom { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.pc-footer__copy { font-size: 12.5px; }
+.pc-footer__links { display: flex; gap: 20px; }
+.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+.pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+
+@media print {
+  .pc-header,
+  .pc-hamburger,
+  .pc-mobile-menu,
+  .pc-footer,
+  .no-print { display: none !important; }
+  body { padding-top: 0 !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   TASK-F5 START — new content unique to this page (resources.html).
+   Everything below this line is new for Task F5; nothing above it is.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Page banner — same structural pattern as the category pages' .pc-cat-banner
+   (Section 15) but without a per-category background photo, since this page
+   has no matching asset; free-choice area per Warning & Instructions rule 9
+   (only header/footer/hamburger/palette are locked, not banner treatment). */
+.pc-res-banner {
+  background: linear-gradient(120deg, #10214b 0%, #1a3070 60%, #2a4080 100%);
+  padding: 100px 0 56px;
+  text-align: center;
+}
+.pc-res-banner__eyebrow {
+  display: inline-block;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #d7bd88;
+  background: rgba(215,189,136,0.12);
+  border: 1px solid rgba(215,189,136,0.3);
+  padding: 5px 16px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+.pc-res-banner h1 { color: #fff; font-size: clamp(32px, 5vw, 54px); margin-bottom: 14px; }
+.pc-res-banner p { color: rgba(255,255,255,0.78); font-size: 16px; max-width: 620px; margin: 0 auto; }
+
+/* Country filter — plain segmented buttons, not a <select>/dropdown, so the
+   modern-dropdown-component requirement (Warning & Instructions rule 9a in
+   the revised task doc) does not apply to this control. Clicking a country
+   shows only that country's cards in every section below; "All Countries"
+   (the default) shows every card. This is the "routed by country" behavior
+   Task F5 calls for, without needing a full custom dropdown for a Low-
+   complexity task. */
+.pc-res-country-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 28px;
+}
+.pc-res-country-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1.5px solid rgba(215,189,136,0.4);
+  color: #fff;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.pc-res-country-btn:hover,
+.pc-res-country-btn:focus-visible { border-color: #d7bd88; }
+.pc-res-country-btn.active {
+  background: #d7bd88;
+  color: #10214b;
+  border-color: #d7bd88;
+}
+
+/* Resource category sections + cards */
+.pc-res-intro { max-width: 720px; margin: 0 auto 8px; text-align: center; }
+.pc-res-section-head { text-align: center; max-width: 680px; margin: 0 auto 36px; }
+.pc-res-section-head svg { color: var(--orange); margin-bottom: 10px; }
+.pc-res-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.pc-res-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 22px;
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.pc-res-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.pc-res-card__country {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Sora', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 10px;
+}
+.pc-res-card h4 { margin-bottom: 6px; }
+.pc-res-card p { font-size: 13.5px; margin-bottom: 14px; }
+.pc-res-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  border-bottom: 1.5px solid var(--gold);
+  padding-bottom: 2px;
+}
+.pc-res-card__link:hover { color: var(--orange); border-color: var(--orange); }
+.pc-res-card--note { font-size: 12px; color: var(--muted); margin-top: 10px; font-style: italic; }
+
+/* Crisis section gets a distinct, calmer visual treatment (warm gray band)
+   since it deals with sensitive situations (domestic violence, eviction,
+   deployment) — separating it visually from the more transactional
+   spay/neuter and transport sections above it. */
+.pc-res-section--crisis { background: var(--orange-light); }
+.pc-res-crisis-types { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.pc-res-crisis-type__label { font-size: 12px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .04em; }
+
+/* Verify-links disclosure banner */
+.pc-res-disclosure {
+  background: rgba(16,33,75,0.05);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+  max-width: 900px;
+  margin: 0 auto 40px;
+}
+
+@media (max-width: 480px) {
+  .pc-res-country-btn { flex: 1 1 auto; text-align: center; }
+}
+/* TASK-F5 END (styles) */
+
+  </style>
+</head>
+<body>
+
+<!-- TASK-F5 START — header copied verbatim from cats.html (Rule 13: cats.html
+     is the canonical blueprint for header/footer/hamburger on any pet-related
+     page). Not re-derived from prose; pulled straight from the real file. -->
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a href="/" class="pc-header__logo pc-header__logo--desktop">
+    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  </a>
+  <a href="/" class="pc-header__logo pc-header__logo--mobile">
+    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  </a>
+  <ul class="pc-header__nav">
+    <li><a href="/">Home</a></li>
+    <li class="has-drop"><a href="#">Our Pets</a>
+      <ul>
+        <li><a href="/pets/dogs/">Dogs</a></li>
+        <li><a href="/pets/cats/">Cats</a></li>
+        <li><a href="/pets/birds/">Birds</a></li>
+        <li><a href="/pets/reptiles/">Reptiles</a></li>
+        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a href="/pets/livestocks/">Livestocks</a></li>
+        <li><a href="/pets/aquariums/">Aquariums</a></li>
+      </ul>
+    </li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/testimonials/">Testimonials</a></li>
+    <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
+    <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
+    <a href="/signin/">Sign Up</a>
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+</header>
+<!-- TASK-F5 END (header) -->
+
+<!-- TASK-F5 START — page banner, new to this page -->
+<section class="pc-res-banner">
+  <div class="pc-container">
+    <div class="pc-res-banner__eyebrow">Free Support For Merchants & Visitors</div>
+    <h1>Rehoming Resources & Support</h1>
+    <p>Free spay/neuter assistance, pet transport networks, and crisis rehoming
+      support — organized by country, so you can find help fast.</p>
+
+    <!-- Country filter: clicking a button shows only that country's cards in
+         every section below (implemented in the script at the bottom of the
+         page — filterResourcesByCountry()). "all" is the default/active
+         state on page load, showing every country's cards. -->
+    <div class="pc-res-country-bar" id="pcResCountryBar" role="group" aria-label="Filter resources by country">
+      <button type="button" class="pc-res-country-btn active" data-country="all">All Countries</button>
+      <button type="button" class="pc-res-country-btn" data-country="us">United States</button>
+      <button type="button" class="pc-res-country-btn" data-country="ca">Canada</button>
+      <button type="button" class="pc-res-country-btn" data-country="uk">United Kingdom</button>
+      <button type="button" class="pc-res-country-btn" data-country="au">Australia</button>
+    </div>
+  </div>
+</section>
+<!-- TASK-F5 END (banner) -->
+
+<!-- TASK-F5 START — Section 1: Spay & Neuter Assistance -->
+<section class="pc-section" id="spay-neuter">
+  <div class="pc-container">
+    <div class="pc-res-section-head">
+      <!-- Verified Feather Icons "heart" path, matching the site's icons-only
+           rule (Warning & Instructions rule 2 — no emoji anywhere) -->
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+      <h2>Spay & Neuter Assistance</h2>
+      <p>Low-cost and free spay/neuter referral networks, so every pet — whether
+        already in a home or being rehomed — can be fixed affordably.</p>
+    </div>
+
+    <div class="pc-res-grid">
+      <div class="pc-res-card" data-country="us">
+        <div class="pc-res-card__country">United States</div>
+        <h4>SpayUSA</h4>
+        <p>A nationwide referral network connecting pet owners to over 1,900
+          participating low-cost spay/neuter clinics by ZIP code.</p>
+        <a class="pc-res-card__link" href="https://www.spayusa.org" target="_blank" rel="noopener">Find a clinic on SpayUSA →</a>
+      </div>
+
+      <div class="pc-res-card" data-country="ca">
+        <div class="pc-res-card__country">Canada</div>
+        <h4>Humane Canada — Spay/Neuter Guidance</h4>
+        <p>Humane Canada does not run clinics directly, but its network of
+          provincial SPCAs and Humane Societies operates low-cost spay/neuter
+          programs across the country — start here to find your region's
+          program.</p>
+        <a class="pc-res-card__link" href="https://humanecanada.ca/en/your-humane-canada/animal-welfare-faq" target="_blank" rel="noopener">Find a program via Humane Canada →</a>
+        <p class="pc-res-card--note">Deviation from the task brief, flagged: "Welfare for
+          Animals" (WFA) could not be confirmed as a live, currently-reachable
+          website at build time (per Directive 11's verify-live-links
+          requirement), so it was not linked here. Humane Canada's network is
+          the verified substitute — see this task's completion file.</p>
+      </div>
+
+      <div class="pc-res-card" data-country="uk">
+        <div class="pc-res-card__country">United Kingdom</div>
+        <h4>RSPCA — Neutering Support</h4>
+        <p>RSPCA branches across the UK offer means-tested, low-cost neutering
+          for cats and dogs — contact your local branch to check eligibility.</p>
+        <a class="pc-res-card__link" href="https://www.rspca.org.uk/whatwedo/neutering" target="_blank" rel="noopener">RSPCA neutering support →</a>
+      </div>
+      <div class="pc-res-card" data-country="uk">
+        <div class="pc-res-card__country">United Kingdom</div>
+        <h4>Dogs Trust — Subsidised Neutering</h4>
+        <p>Dogs Trust works with over 1,200 practices UK-wide to subsidise
+          neutering for owners on means-tested benefits, for as little as £50.</p>
+        <a class="pc-res-card__link" href="https://www.dogstrust.org.uk/help-advice/looking-after-your-dog/subsidised-neutering" target="_blank" rel="noopener">Dogs Trust subsidised neutering →</a>
+      </div>
+
+      <div class="pc-res-card" data-country="au">
+        <div class="pc-res-card__country">Australia</div>
+        <h4>National Desexing Network</h4>
+        <p>A nationwide referral system connecting pet owners in financial
+          need with over 160 participating vet clinics offering discounted
+          desexing.</p>
+        <a class="pc-res-card__link" href="https://ndn.org.au" target="_blank" rel="noopener">Find a clinic on NDN →</a>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- TASK-F5 END (spay/neuter section) -->
+
+<!-- TASK-F5 START — Section 2: Pet Transport Networks -->
+<section class="pc-section" id="transport" style="background:var(--surface);">
+  <div class="pc-container">
+    <div class="pc-res-section-head">
+      <!-- Verified Feather Icons "truck"-style route icon -->
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 17h13V7H3v10zm13-8h3l4 4v4h-7"/>
+        <circle cx="7.5" cy="17.5" r="1.8" fill="currentColor" stroke="none"/>
+        <circle cx="17.5" cy="17.5" r="1.8" fill="currentColor" stroke="none"/>
+      </svg>
+      <h2>Pet Transport Networks</h2>
+      <p>Volunteer-run networks that help move pets long distances to their
+        new homes — by air, road, or a relay of both.</p>
+    </div>
+
+    <div class="pc-res-grid">
+      <div class="pc-res-card" data-country="us">
+        <div class="pc-res-card__country">United States</div>
+        <h4>Pilots N Paws</h4>
+        <p>A volunteer general-aviation pilot network that relays rescue and
+          rehoming pets by air, leg by leg, across the country at no cost.</p>
+        <a class="pc-res-card__link" href="https://www.pilotsnpaws.org" target="_blank" rel="noopener">Pilots N Paws →</a>
+      </div>
+
+      <div class="pc-res-card" data-country="ca">
+        <div class="pc-res-card__country">Canada</div>
+        <h4>Furry Hobos 'N Hiway Heroes</h4>
+        <p>A volunteer network of long-haul truck drivers who transport dogs
+          and cats free of charge across Canada and cross-border into the US.</p>
+        <a class="pc-res-card__link" href="https://www.facebook.com/groups/FurryHobosNHiwayHeros" target="_blank" rel="noopener">Furry Hobos 'N Hiway Heroes (Facebook group) →</a>
+        <p class="pc-res-card--note">This group coordinates primarily through
+          Facebook rather than a standalone website — verified active as of
+          this task's build date.</p>
+      </div>
+
+      <div class="pc-res-card" data-country="uk">
+        <div class="pc-res-card__country">United Kingdom</div>
+        <h4>Nickoftime.org.uk-coordinated networks</h4>
+        <p>Volunteer driver networks that relay cats and dogs across the UK,
+          coordinated in the pattern established by Nickoftime.org.uk.</p>
+        <a class="pc-res-card__link" href="http://www.nickoftime.org.uk" target="_blank" rel="noopener">Nickoftime.org.uk →</a>
+        <p class="pc-res-card--note">Flagged, per Directive 11: this network's
+          current activity level could not be fully confirmed at build time
+          (available reporting on it is older). Confirm it is currently
+          active before relying on it, or use Dogs Trust/RSPCA branch
+          contacts above as a fallback route to a current local network.</p>
+      </div>
+
+      <div class="pc-res-card" data-country="au">
+        <div class="pc-res-card__country">Australia</div>
+        <h4>Fly4Paws</h4>
+        <p>A not-for-profit connecting volunteer pilots with rescue and
+          rehoming organisations to fly pets to almost any of Australia's
+          600+ airfields.</p>
+        <a class="pc-res-card__link" href="https://www.fly4paws.org" target="_blank" rel="noopener">Fly4Paws →</a>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- TASK-F5 END (transport section) -->
+
+<!-- TASK-F5 START — Section 3: Crisis Rehoming Support (gated conceptually
+     on A1's is_urgent flag — visitors reach this page/section from the
+     "Urgent rehoming? Get help" link added to each category listing page,
+     see Task-F5-Completion.md for the category-page side of this change) -->
+<section class="pc-section pc-res-section--crisis" id="crisis">
+  <div class="pc-container">
+    <div class="pc-res-section-head">
+      <!-- Verified Feather Icons "life-buoy" style icon -->
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
+        <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/>
+        <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/>
+      </svg>
+      <h2>Crisis Rehoming Support</h2>
+      <p>If you're rehoming because of domestic violence, an eviction or
+        housing crisis, or a military deployment, you're not alone — these
+        established organizations help keep people and pets safely together
+        while things get sorted out.</p>
+    </div>
+
+    <div class="pc-res-disclosure">
+      These links go to independent, established organizations — Pet Center
+      does not run or vet their day-to-day services. If you're in immediate
+      danger, contact local emergency services first.
+    </div>
+
+    <div class="pc-res-grid">
+      <div class="pc-res-card" data-country="us">
+        <div class="pc-res-card__country">United States</div>
+        <h4>United States</h4>
+        <div class="pc-res-crisis-types">
+          <div>
+            <div class="pc-res-crisis-type__label">Domestic violence</div>
+            <a class="pc-res-card__link" href="https://redrover.org/relief" target="_blank" rel="noopener">RedRover Relief →</a>
+          </div>
+          <div>
+            <div class="pc-res-crisis-type__label">Housing / eviction</div>
+            <a class="pc-res-card__link" href="https://alliephillips.com/saf-tprogram/" target="_blank" rel="noopener">Sheltering Animals & Families Together (SAF-T) →</a>
+          </div>
+          <div>
+            <div class="pc-res-crisis-type__label">Military deployment</div>
+            <a class="pc-res-card__link" href="https://www.dogsondeployment.org" target="_blank" rel="noopener">Dogs on Deployment →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pc-res-card" data-country="ca">
+        <div class="pc-res-card__country">Canada</div>
+        <h4>Canada</h4>
+        <div class="pc-res-crisis-types">
+          <div>
+            <div class="pc-res-crisis-type__label">Domestic violence</div>
+            <a class="pc-res-card__link" href="https://humanecanada.ca/en/your-humane-canada/animal-welfare-faq" target="_blank" rel="noopener">Humane Canada — find your regional SPCA pet-safekeeping program →</a>
+          </div>
+        </div>
+        <p class="pc-res-card--note">Housing/eviction and military-deployment
+          pet-care programs in Canada are run regionally (e.g. individual
+          SPCA/Humane Society branches) rather than by one national
+          organization — a single, reliably-current national link for those
+          two categories could not be confirmed at build time. Flagged for
+          the CEO rather than guessed at, per Directive 11.</p>
+      </div>
+
+      <div class="pc-res-card" data-country="uk">
+        <div class="pc-res-card__country">United Kingdom</div>
+        <h4>United Kingdom</h4>
+        <div class="pc-res-crisis-types">
+          <div>
+            <div class="pc-res-crisis-type__label">Domestic violence</div>
+            <a class="pc-res-card__link" href="https://www.dogstrust.org.uk/help-advice/looking-after-your-dog/freedom-project" target="_blank" rel="noopener">Dogs Trust — Freedom Project →</a>
+          </div>
+        </div>
+        <p class="pc-res-card--note">As with Canada, UK housing/eviction and
+          military-deployment pet-care support is generally arranged through
+          local council housing teams and service-specific welfare offices
+          rather than one national pet-specific charity — flagged rather than
+          guessed at.</p>
+      </div>
+
+      <div class="pc-res-card" data-country="au">
+        <div class="pc-res-card__country">Australia</div>
+        <h4>Australia</h4>
+        <div class="pc-res-crisis-types">
+          <div>
+            <div class="pc-res-crisis-type__label">Domestic violence</div>
+            <a class="pc-res-card__link" href="https://www.rspcansw.org.au" target="_blank" rel="noopener">RSPCA — Safe Beds for Pets (state RSPCA branches) →</a>
+          </div>
+        </div>
+        <p class="pc-res-card--note">Safe Beds for Pets is run per-state by each
+          RSPCA branch (NSW, QLD, TAS, etc.) — the NSW branch is linked as the
+          entry point; a visitor in another state should search "[their
+          state] RSPCA Safe Beds" or contact their state RSPCA directly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- TASK-F5 END (crisis section) -->
+
+<!-- TASK-F5 START — footer copied verbatim from cats.html -->
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+        <p>Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Our Pets</h5>
+        <ul>
+          <li><a href="/pets/dogs/">Dogs</a></li>
+          <li><a href="/pets/cats/">Cats</a></li>
+          <li><a href="/pets/birds/">Birds</a></li>
+          <li><a href="/pets/reptiles/">Reptiles</a></li>
+          <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a href="/pets/livestocks/">Livestocks</a></li>
+          <li><a href="/pets/aquariums/">Aquariums</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Information</h5>
+        <ul>
+          <li><a href="/">About Us</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+          <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
+          <li><a href="/signin/">Sign Up</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
+          <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA</p>
+        <p style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.6;margin-top:4px;">Golden Triangle Shopping Center, Section #257</p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon – Fri: 7am – 9pm<br>Sat – Sun: 10am – 6pm</p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- TASK-F5 END (footer) -->
+
+<script>
+'use strict';
+
+// TASK-F5 START — header scroll + hamburger open/close, copied verbatim
+// from cats.html (Section 2.4) per Rule 7 (never recreate a feature from
+// scratch). Unmodified from the canonical version.
+(function() {
+  var header = document.getElementById('pcHeader');
+  if (!header) return;
+
+  function updateHeaderOnScroll() {
+    if (window.scrollY > 0) {
+      header.classList.add('scrolled');
+    } else {
+      header.classList.remove('scrolled');
+    }
+  }
+
+  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+  updateHeaderOnScroll();
+})();
+
+(function () {
+  var hamburger = document.getElementById('pcHamburger');
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+// TASK-F5 END (header/hamburger JS)
+
+// TASK-F5 START — country filter, new to this page.
+// Clicking a country button in #pcResCountryBar shows only the resource
+// cards matching that country (data-country attribute) in every section
+// on the page; "all" shows every card. This is deliberately simple (a
+// button group + class toggle), not a full dropdown component, since this
+// isn't a <select>/dropdown menu and Task F5 is a Low-complexity task.
+(function () {
+  var bar = document.getElementById('pcResCountryBar');
+  if (!bar) return;
+  var buttons = bar.querySelectorAll('.pc-res-country-btn');
+  var cards = document.querySelectorAll('.pc-res-card');
+
+  function filterResourcesByCountry(country) {
+    cards.forEach(function (card) {
+      var matches = (country === 'all') || (card.getAttribute('data-country') === country);
+      card.style.display = matches ? '' : 'none';
+    });
+  }
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      buttons.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      filterResourcesByCountry(btn.getAttribute('data-country'));
+    });
+  });
+})();
+// TASK-F5 END (country filter JS)
+</script>
+
+</body>
+</html>

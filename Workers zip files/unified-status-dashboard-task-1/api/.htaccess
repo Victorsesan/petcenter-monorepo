@@ -1,0 +1,5 @@
+# TASK-1: rewrite the clean JSON URL /api/status.json to the real PHP file
+# that generates it, so the endpoint matches the exact URL shape the task
+# description gave as its example.
+RewriteEngine On
+RewriteRule ^status\.json$ status.php [L]

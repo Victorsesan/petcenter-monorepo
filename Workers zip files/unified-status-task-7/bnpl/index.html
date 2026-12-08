@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check Installment Plan Status | Pet Center Status</title>
+<meta name="description" content="Check the status of your Pet Center installment (BNPL) plan.">
+
+<!--
+  TASK-7 START
+  status.petcenterco.com — BNPL Public Status Checker
+  ------------------------------------------------------------------
+  Depends on Task 4. Header/footer/page-chrome CSS below is copied
+  VERBATIM from Task 1's index.html (same block Task 2's
+  adoption-status.html copied), per the project's single-file-page
+  convention — every new page on this subdomain copies this same
+  block rather than linking a shared stylesheet.
+
+  Content area is new: a single-field lookup (installment plan ID
+  only — no second identifier, since a BNPL submission_id is already
+  6 random bytes / effectively unguessable, per Task 7's spec) wired
+  to the SAME server-side proxy Task 2 built (/api/adoption-status.php,
+  extended in this task with a TASK-7 branch routed by the presence
+  of `submission_id` in the POST body) rather than a second proxy.
+
+  Status is shown with the same Status Timeline Stepper pattern as
+  Task 2 (Design System Section 16, Type 4), plus an audit-trail
+  history list below it — Task 7's spec explicitly calls for reading
+  off Task 4's `history[]` array, which the adoption checker has no
+  equivalent field for.
+-->
+<style>
+  /* ===== Design tokens — copied verbatim from Task 1's index.html ===== */
+  :root {
+    --navy: #10214b;
+    --navy-light: #1a2f5c;
+    --navy-card: #172c60;
+    --navy-card-border: rgba(255,255,255,0.08);
+    --gold: #d7bd88;
+    --gold-dark: #b89968;
+    --cream: #ebe7e1;
+
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --muted-fill: #7a6d5f;
+    --icon-on-fill: #0a1633;
+
+    --text-on-dark: #e7eaf3;
+    --text-on-dark-muted: #aab3cc;
+
+    --font-display: Georgia, 'Times New Roman', ui-serif, serif;
+    --font-body: -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--font-body); color: var(--text-on-dark); background: var(--navy); line-height: 1.6; }
+  a { color: var(--text-on-dark); text-decoration: none; }
+  a:hover { color: var(--gold); }
+  img { max-width: 100%; display: block; }
+
+  /* ===== Header — copied verbatim from Task 1's index.html ===== */
+  .status-header {
+    padding: 24px 32px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .status-header__brand {
+    display: flex; align-items: baseline; gap: 8px;
+    font-family: var(--font-display); font-weight: 700; font-size: 22px;
+  }
+  .status-header__brand .brand-accent {
+    color: var(--gold); font-family: var(--font-body); font-weight: 800;
+    letter-spacing: 0.06em; font-size: 15px; text-transform: uppercase;
+  }
+  .status-header__right { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; font-size: 14px; }
+  .status-header__right a { font-weight: 600; color: var(--text-on-dark-muted); }
+  .status-header__right a:hover { color: var(--gold); }
+
+  /* ===== Footer — copied verbatim from Task 1's index.html ===== */
+  .status-footer { border-top: 1px solid var(--navy-card-border); padding: 24px 32px; text-align: center; font-size: 13px; color: var(--text-on-dark-muted); margin-top: 60px; }
+  .status-footer a { color: var(--text-on-dark-muted); font-weight: 600; }
+  .status-footer a:hover { color: var(--gold); }
+  .status-footer__links { display: flex; justify-content: center; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+
+  /* ===== TASK-7: page content (new) ===== */
+  main { max-width: 640px; margin: 28px auto 60px; padding: 0 32px; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-on-dark-muted); margin-bottom: 18px; }
+  .back-link:hover { color: var(--gold); }
+
+  .lookup-card {
+    background: var(--navy-card); border: 1px solid var(--navy-card-border); border-radius: 14px;
+    padding: 28px 28px 24px;
+  }
+  .lookup-card h1 { font-family: var(--font-display); font-size: 22px; margin: 0 0 6px; color: var(--text-on-dark); }
+  .lookup-card__sub { font-size: 14px; color: var(--text-on-dark-muted); margin: 0 0 22px; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-on-dark); }
+  .field-group input {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--navy-card-border); border-radius: 8px;
+    background: var(--navy); color: var(--text-on-dark); font-size: 14px; font-family: var(--font-body);
+  }
+  .field-group input:focus {
+    outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(215,189,136,0.25);
+  }
+  .field-hint { font-size: 12px; color: var(--text-on-dark-muted); margin-top: 5px; }
+
+  .lookup-submit {
+    width: 100%; background: var(--gold); color: var(--navy); border: none; border-radius: 8px;
+    padding: 13px 16px; font-weight: 700; font-size: 14.5px; cursor: pointer; font-family: var(--font-body);
+    margin-top: 4px;
+  }
+  .lookup-submit:hover { background: var(--gold-dark); }
+  .lookup-submit:disabled { opacity: 0.6; cursor: default; }
+
+  .lookup-feedback { font-size: 13.5px; margin-top: 14px; padding: 12px 14px; border-radius: 8px; display: none; }
+  .lookup-feedback.show { display: block; }
+  .lookup-feedback.error { background: rgba(239,68,68,0.12); color: #fca5a5; }
+  .lookup-feedback.unavailable { background: rgba(245,158,11,0.12); color: #fcd34d; }
+  .lookup-feedback.loading { background: rgba(255,255,255,0.05); color: var(--text-on-dark-muted); }
+
+  /* ===== TASK-7: result card ===== */
+  .result-card {
+    background: var(--navy-card); border: 1px solid var(--navy-card-border); border-radius: 14px;
+    padding: 26px 28px; margin-top: 20px; display: none;
+  }
+  .result-card.show { display: block; }
+  .result-id { font-size: 13px; color: var(--text-on-dark-muted); margin: 0 0 22px; }
+  .result-id span { color: var(--text-on-dark); font-weight: 700; font-family: monospace; letter-spacing: 0.02em; }
+
+  /* ===== TASK-7: Status Timeline Stepper — Design System Section 16, Type 4 ===== */
+  /* Same pattern/markup as Task 2's adoption checker, written fresh here since
+     this is a new file (not a shared one), per the project's per-page CSS
+     convention rather than a linked shared stylesheet. */
+  .status-timeline { display: flex; margin: 0 0 26px; }
+  .timeline-stop { flex: 1; text-align: center; position: relative; }
+  .timeline-stop:not(:last-child)::after {
+    content: ''; position: absolute; top: 15px; left: 50%; width: 100%; height: 0;
+    border-top: 2px dotted var(--navy-card-border); z-index: 0;
+  }
+  .timeline-stop__circle {
+    width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 8px; position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center; background: var(--navy);
+    border: 2px solid var(--muted-fill);
+  }
+  .timeline-stop--done .timeline-stop__circle { background: var(--success); border-color: var(--success); }
+  .timeline-stop--current .timeline-stop__circle { border-color: var(--gold); border-width: 3px; }
+  .timeline-stop--rejected .timeline-stop__circle { background: var(--error); border-color: var(--error); }
+  .timeline-stop__name { font-size: 12.5px; font-weight: 600; color: var(--text-on-dark); }
+  .timeline-stop__state { font-size: 11px; margin-top: 2px; }
+  .timeline-stop--done .timeline-stop__state { color: var(--success); }
+  .timeline-stop--current .timeline-stop__state { color: var(--gold); }
+  .timeline-stop--pending .timeline-stop__state { color: var(--text-on-dark-muted); }
+  .timeline-stop--rejected .timeline-stop__state { color: var(--error); }
+
+  .approved-box, .rejected-box {
+    border-radius: 10px; padding: 16px 18px; font-size: 13.5px; margin-top: 6px;
+  }
+  .approved-box { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); }
+  .rejected-box { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); }
+  .approved-box h3, .rejected-box h3 { font-family: var(--font-display); font-size: 16px; margin: 0 0 8px; color: var(--text-on-dark); }
+
+  /* ===== TASK-7: audit-trail history list (no equivalent on the adoption checker) ===== */
+  .history-heading { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-on-dark-muted); margin: 22px 0 10px; }
+  .history-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--navy-card-border); }
+  .history-item { padding: 10px 0; border-bottom: 1px solid var(--navy-card-border); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .history-item__transition { color: var(--text-on-dark); font-weight: 600; }
+  .history-item__meta { color: var(--text-on-dark-muted); font-size: 12px; text-align: right; }
+
+  @media (max-width: 480px) { main { padding: 0 20px; } .lookup-card, .result-card { padding: 22px 18px; } .history-item { flex-direction: column; } .history-item__meta { text-align: left; } }
+</style>
+</head>
+<body>
+
+<!-- ===== Header — copied verbatim from Task 1's index.html ===== -->
+<header class="status-header" id="statusHeader">
+  <a href="/" class="status-header__brand" aria-label="Pet Center Status home">
+    Pet Center <span class="brand-accent">Status</span>
+  </a>
+  <div class="status-header__right">
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact support</a>
+  </div>
+</header>
+
+<main>
+  <a href="/" class="back-link">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to Status Overview
+  </a>
+
+  <section class="lookup-card">
+    <h1>Check Installment Plan Status</h1>
+    <p class="lookup-card__sub">Enter the installment plan ID from your submission confirmation.</p>
+
+    <form id="lookupForm" novalidate>
+      <div class="field-group">
+        <label for="submissionIdInput">Installment Plan ID</label>
+        <input type="text" id="submissionIdInput" name="submission_id" placeholder="IP-4F2A9C1E0B7D" autocomplete="off" required>
+        <div class="field-hint">The ID shown after you submitted your installment plan request, e.g. IP-4F2A9C1E0B7D.</div>
+      </div>
+      <button type="submit" class="lookup-submit" id="lookupSubmitBtn">Check Status</button>
+    </form>
+
+    <div class="lookup-feedback" id="lookupFeedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="result-card" id="resultCard" aria-live="polite"></section>
+</main>
+
+<!-- ===== Footer — copied verbatim from Task 1's index.html ===== -->
+<footer class="status-footer">
+  <p>&copy; 2026 Pet Center. Status &amp; service updates for petcenterco.com.</p>
+  <div class="status-footer__links">
+    <a href="https://adopt.petcenterco.com" target="_blank" rel="noopener">Main Site</a>
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
+    <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+  </div>
+</footer>
+
+<script>
+  // ===== TASK-7 START: escapeHtml — same helper convention as adoption-status.html =====
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  // ===== TASK-7 END =====
+
+  // ===== TASK-7 START: date formatting (matches adoption-status.html's fmtDate) =====
+  function fmtDate(s) {
+    if (!s) return '\u2014';
+    var d = new Date(String(s).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return s;
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) +
+      ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+  // ===== TASK-7 END =====
+
+  // ===== TASK-7 START: Status Timeline Stepper (Design System Section 16, Type 4) =====
+  // Same 3-stop pattern as Task 2's checker. BNPL's on-disk `status` field is
+  // lowercase (pending/approved/rejected, per the Shared Data Contracts
+  // section) so it's upper-cased first to match this function's branches.
+  function buildTimeline(status) {
+    var stops = [];
+    if (status === 'PENDING') {
+      stops = [
+        { name: 'Submitted', state: 'Completed', cls: 'done' },
+        { name: 'Under Review', state: 'In Progress', cls: 'current' },
+        { name: 'Decision', state: 'Pending', cls: 'pending' }
+      ];
+    } else if (status === 'APPROVED') {
+      stops = [
+        { name: 'Submitted', state: 'Completed', cls: 'done' },
+        { name: 'Under Review', state: 'Completed', cls: 'done' },
+        { name: 'Approved', state: 'Completed', cls: 'done' }
+      ];
+    } else { // REJECTED
+      stops = [
+        { name: 'Submitted', state: 'Completed', cls: 'done' },
+        { name: 'Under Review', state: 'Completed', cls: 'done' },
+        { name: 'Not Approved', state: 'Rejected', cls: 'rejected' }
+      ];
+    }
+
+    var html = '<div class="status-timeline">';
+    stops.forEach(function (stop) {
+      var icon = '';
+      if (stop.cls === 'done') {
+        icon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      } else if (stop.cls === 'rejected') {
+        icon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>';
+      } else if (stop.cls === 'current') {
+        icon = '<svg width="10" height="10" viewBox="0 0 24 24" fill="var(--gold)" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>';
+      }
+      html += '<div class="timeline-stop timeline-stop--' + stop.cls + '">' +
+        '<div class="timeline-stop__circle">' + icon + '</div>' +
+        '<div class="timeline-stop__name">' + escapeHtml(stop.name) + '</div>' +
+        '<div class="timeline-stop__state">' + escapeHtml(stop.state) + '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+    return html;
+  }
+  // ===== TASK-7 END =====
+
+  // ===== TASK-7 START: render the audit-trail history list from Task 4's history[] =====
+  // Task 7's spec explicitly calls for reading off Task 4's audit trail (not
+  // just the current status) — this has no equivalent on the adoption
+  // checker, which only ever shows the current state.
+  function renderHistory(history) {
+    if (!Array.isArray(history) || !history.length) return '';
+    // Newest transition first, so the most recent change is immediately visible.
+    var items = history.slice().reverse();
+    var html = '<div class="history-heading">Status History</div><ul class="history-list">';
+    items.forEach(function (entry) {
+      var from = entry.from ? escapeHtml(entry.from) : 'start';
+      var to = escapeHtml(entry.to || '\u2014');
+      var by = escapeHtml(entry.by || '\u2014');
+      html += '<li class="history-item">' +
+        '<span class="history-item__transition">' + from + ' \u2192 ' + to + '</span>' +
+        '<span class="history-item__meta">by ' + by + ' \u00b7 ' + fmtDate(entry.at) + '</span>' +
+      '</li>';
+    });
+    html += '</ul>';
+    return html;
+  }
+  // ===== TASK-7 END =====
+
+  // ===== TASK-7 START: render the result card from the proxy's response =====
+  function renderResult(d) {
+    var status = (d.status || 'pending').toUpperCase();
+    var card = document.getElementById('resultCard');
+
+    var html = '<p class="result-id">Installment Plan <span>' + escapeHtml(d.submission_id || '') + '</span></p>';
+    html += buildTimeline(status);
+
+    if (status === 'APPROVED') {
+      html += '<div class="approved-box">' +
+        '<h3>Your installment plan has been approved.</h3>' +
+        '<p>' +
+          'Approved by: ' + escapeHtml(d.approved_by || '\u2014') +
+          '<br>Approved on: ' + fmtDate(d.approved_at) +
+        '</p>' +
+      '</div>';
+    } else if (status === 'REJECTED') {
+      html += '<div class="rejected-box">' +
+        '<h3>Installment Plan Not Approved</h3>' +
+        '<p>' + (d.rejection_notes ? escapeHtml(d.rejection_notes) : 'No additional reason was provided.') + '</p>' +
+        '<p style="margin-top:8px;">Questions? Use the Contact support link above.</p>' +
+      '</div>';
+    } else {
+      html += '<div class="lookup-feedback loading show" style="margin-top:0;">Your installment plan is under review. Please check back in 1\u20132 hours.</div>';
+    }
+
+    html += renderHistory(d.history);
+
+    card.innerHTML = html;
+    card.classList.add('show');
+  }
+  // ===== TASK-7 END =====
+
+  // ===== TASK-7 START: form submit -> proxy fetch -> render (or distinct error states) =====
+  (function () {
+    var form = document.getElementById('lookupForm');
+    var feedback = document.getElementById('lookupFeedback');
+    var resultCard = document.getElementById('resultCard');
+    var submitBtn = document.getElementById('lookupSubmitBtn');
+
+    function setFeedback(message, cls) {
+      feedback.textContent = message;
+      feedback.className = 'lookup-feedback show' + (cls ? ' ' + cls : '');
+    }
+    function clearFeedback() {
+      feedback.textContent = '';
+      feedback.className = 'lookup-feedback';
+    }
+
+    function doLookup(submissionId) {
+      resultCard.classList.remove('show');
+      resultCard.innerHTML = '';
+      setFeedback('Checking status\u2026', 'loading');
+      submitBtn.disabled = true;
+
+      // Same proxy endpoint as adoption-status.html — routed to the TASK-7
+      // branch there purely because this body carries `submission_id`
+      // instead of `code`/`last_name`.
+      fetch('/api/adoption-status.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ submission_id: submissionId })
+      })
+        .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+        .then(function (result) {
+          submitBtn.disabled = false;
+          if (result.ok && result.body.success) {
+            clearFeedback();
+            renderResult(result.body.data);
+            return;
+          }
+          var errorType = result.body && result.body.error_type;
+          var message = (result.body && result.body.message) || 'Something went wrong. Please try again.';
+          if (errorType === 'unavailable') {
+            setFeedback(message, 'unavailable');
+          } else {
+            setFeedback(message, 'error');
+          }
+        })
+        .catch(function () {
+          submitBtn.disabled = false;
+          setFeedback('Could not reach the status server. Please check your connection and try again.', 'unavailable');
+        });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var submissionId = document.getElementById('submissionIdInput').value.trim().toUpperCase();
+
+      if (!submissionId.match(/^IP-[0-9A-F]{12}$/)) {
+        setFeedback('Please enter a valid installment plan ID (e.g. IP-4F2A9C1E0B7D).', 'error');
+        return;
+      }
+
+      // Reflect the ID in the URL, so the page is shareable/bookmarkable —
+      // matches adoption-status.html's convention. Unlike the adoption
+      // checker there is no second identifier to keep out of the URL here.
+      if (window.history && window.history.replaceState) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('id', submissionId);
+        window.history.replaceState({}, '', url);
+      }
+
+      doLookup(submissionId);
+    });
+
+    // Pre-fill the ID from ?id= on load, matching adoption-status.html's
+    // ?code= convention (only pre-fills, never auto-fires the lookup).
+    var params = new URLSearchParams(window.location.search);
+    var prefillId = params.get('id');
+    if (prefillId) {
+      document.getElementById('submissionIdInput').value = prefillId.trim().toUpperCase();
+    }
+  })();
+  // ===== TASK-7 END =====
+</script>
+
+</body>
+</html>
+<!-- TASK-7 END -->

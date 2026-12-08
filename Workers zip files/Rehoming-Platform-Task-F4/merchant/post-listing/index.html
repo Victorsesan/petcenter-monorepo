@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List a Pet for Rehoming — Pet Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=Bitter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ══════════════════════════════════════════════════════════════════════
+     DESIGN TOKENS — copied verbatim from PETCENTER_DESIGN_SYSTEM_v1.0.md
+     Section 2 (Color Palette System) and Section 3 (Typography System).
+     Do not hand-roll new colors here; pull from these variables only.
+     ══════════════════════════════════════════════════════════════════════ */
+  :root{
+    --navy:#10214b;
+    --navy-light:#1a2f5c;
+    --gold:#d7bd88;
+    --gold-dark:#b89968;
+    --warm-gray:#d0c3ba;
+    --chocolate:#3d2817;
+    --cream:#ebe7e1;
+    --orange:#ED7624;
+    --success:#10b981;
+    --success-dark:#0d7c4a;
+    --error:#ef4444;
+    --error-dark:#c0392b;
+    --warning:#f59e0b;
+    --info:#3b82f6;
+    --muted:#7a6d5f;
+    --text:#2c2416;
+    --bg:#f9f7f4;
+    --surface:#ffffff;
+    --border:rgba(16,33,75,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:'Sora',sans-serif;
+    color:var(--text);
+    line-height:1.6;
+  }
+
+  /* ──────────────────────────────────────────────────────────────────────
+     NOTE ON PAGE CHROME: per the Warning & Instructions "Mandatory — no
+     exceptions" rule, the site header/footer/hamburger menu must be one
+     exact implementation copied verbatim on every page — but that rule
+     (adoption-website-project-summary.md Section 2/2.6) governs the public
+     adoption site's pages. This form is a MERCHANT DASHBOARD panel, which
+     follows the admin-dashboard.html icon-rail/sidebar pattern instead
+     (BUILD APPROACH: "closely mirroring the existing super admin dashboard
+     pattern"), owned by Task E1 (merchant dashboard shell). This file is
+     built to be embedded as a panel inside that shell, not as a standalone
+     page — so it intentionally carries no header/footer/hamburger/sidebar
+     of its own. Flagging this explicitly rather than silently omitting it,
+     per "OPEN GAPS — flag to design, don't guess."
+     ────────────────────────────────────────────────────────────────────── */
+  .pc-page{
+    max-width:820px;
+    margin:0 auto;
+    padding:40px 20px 80px;
+  }
+  .pc-page h1{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:clamp(32px,5vw,44px);
+    color:var(--navy);
+    line-height:1.1;
+    margin:0 0 10px;
+  }
+  /* Mandatory brand-anchor rule (Section 1): "Orange must appear on every
+     page/surface, always." Used here as the understated accent rule under
+     the page title — minimal, not a dominant color, per Section 2's
+     guidance that Orange is reserved for brand-identity touches. */
+  .pc-page .pc-accent-rule{
+    width:56px;height:3px;background:var(--orange);border-radius:2px;margin-bottom:18px;
+  }
+  .pc-page p.pc-subhead{
+    color:var(--muted);
+    font-size:15px;
+    margin:0 0 32px;
+  }
+
+  /* Panel — cloned from admin-dashboard.html's #publishPanel / pet form
+     card treatment (cream card, gold left border) for merchant/admin
+     visual consistency, per BUILD APPROACH + Rule 7. */
+  .pc-panel{
+    background:var(--surface);
+    border-radius:14px;
+    box-shadow:0 1px 3px rgba(16,33,75,0.08);
+    padding:28px;
+    margin-bottom:24px;
+  }
+  .pc-pet-card{
+    background:#f9f7f2;
+    padding:22px;
+    border-radius:10px;
+    border-left:4px solid var(--gold);
+  }
+  .pc-pet-card h3{
+    margin:0 0 18px;
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:18px;
+    color:var(--navy);
+  }
+
+  /* Form field styling — copied verbatim from Section 6 (Form Styling &
+     Input Components) of the design system. */
+  .pc-form-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;}
+  .pc-form-group{flex:1;min-width:200px;display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+  .pc-form-row .pc-form-group{margin-bottom:0;}
+  .pc-form-label{
+    font-size:13px;font-weight:600;color:var(--text);
+    text-transform:uppercase;letter-spacing:0.04em;
+  }
+  .pc-form-label .opt{color:var(--muted);font-weight:400;font-size:12px;text-transform:none;letter-spacing:0;}
+  .pc-form-input{
+    background:#fff;border:1.5px solid var(--border);border-radius:9px;
+    padding:11px 14px;font-size:14px;color:var(--text);font-family:inherit;
+    outline:none;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);width:100%;
+  }
+  .pc-form-input:focus{
+    border-color:var(--gold);background:#fafaf8;
+    box-shadow:0 0 0 3px rgba(215,189,136,0.15);
+  }
+  textarea.pc-form-input{resize:vertical;min-height:78px;}
+
+  /* ══════════════════════════════════════════════════════════════════════
+     TASK-F4 START — "Why this matters" expandable hint component.
+     No equivalent reusable component existed anywhere in the codebase for
+     an inline expandable field hint (checked Section 5 Modal/Popup System,
+     Section 13 Mobile Menu, Section 16 Steppers, and both project summary
+     docs — none match), so this is a new small component built from
+     Section 6/8/9's base tokens (form spacing, transition timing, color
+     roles) rather than a clone of an existing pattern, per Rule 7 ("never
+     recreate a feature that already exists" — none did).
+     ══════════════════════════════════════════════════════════════════════ */
+  .pc-hint{
+    margin-top:4px;
+  }
+  .pc-hint__toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    background:none;
+    border:none;
+    padding:0;
+    font-family:'Sora',sans-serif;
+    font-size:12px;
+    font-weight:600;
+    color:var(--info);
+    cursor:pointer;
+  }
+  .pc-hint__toggle:hover{color:var(--navy);}
+  .pc-hint__toggle .pc-hint__icon{
+    width:14px;height:14px;flex-shrink:0;
+    transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .pc-hint__toggle[aria-expanded="true"] .pc-hint__chevron{
+    transform:rotate(180deg);
+  }
+  .pc-hint__body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .pc-hint__body.is-open{
+    max-height:120px; /* generous ceiling — hint copy is always short (1-2 lines) */
+  }
+  .pc-hint__body p{
+    margin:6px 0 2px;
+    font-size:12.5px;
+    color:var(--muted);
+    background:#f4f8ff;
+    border-left:3px solid var(--info);
+    border-radius:0 6px 6px 0;
+    padding:8px 12px;
+  }
+  /* TASK-F4 END */
+
+  /* ──────────────────────────────────────────────────────────────────────
+     File upload component — copied verbatim from
+     PETCENTER_DESIGN_SYSTEM_v1.0.md Section 7 ("the accurate, current,
+     mandatory base for any new file-upload field — not scoped to any one
+     form"), per Rule 7, rather than hand-rolling a simplified upload
+     control. Live reference: adoption-application.html's Government
+     ID / Proof of Address / Proof of Funding fields use this same CSS.
+     ────────────────────────────────────────────────────────────────────── */
+  .file-drop {
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px dashed #eee;
+    background: linear-gradient(180deg, #fff, #fffaf6);
+    cursor: pointer;
+    text-align: center;
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .file-drop.dragover {
+    border-color: var(--orange);
+    background: linear-gradient(180deg, #fff8f0, #fffefb);
+  }
+  .uploaded-list { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .uploaded-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    background: #fff;
+    border-radius: 6px;
+    border: 1px solid #f1f5f9;
+  }
+  .uploaded-item img {
+    width: 64px; height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+  }
+  .small-btn {
+    background: #f3f4f6;
+    border-radius: 6px;
+    padding: 6px 8px;
+    border: 1px solid #e5e7eb;
+    color: #111;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Sora', sans-serif;
+    transition: background 0.2s;
+  }
+  .small-btn:hover { background: #e5e7eb; }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     TASK-F4 START — minimum-photo requirement styling (count readout +
+     inline warning line). Warning-amber state uses a triangle-exclamation
+     icon, success state a checkmark — matching Section 18's Toast
+     Notification color/icon pairing (Warning Amber → triangle-exclamation,
+     never the info-circle glyph, which is reserved for Info Blue) and
+     Section 2's functional-color roles.
+     ══════════════════════════════════════════════════════════════════════ */
+  .pc-photo-count{
+    margin-top:8px;
+    font-size:12.5px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .pc-photo-count.is-short{color:var(--warning);}
+  .pc-photo-count.is-met{color:var(--success-dark);}
+  .pc-photo-count svg{width:14px;height:14px;flex-shrink:0;}
+  .pc-photo-hint{
+    margin-top:6px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  /* TASK-F4 END */
+
+  .pc-btn{
+    font-family:'Sora',sans-serif;font-weight:700;font-size:15px;
+    border-radius:9px;padding:12px 24px;cursor:pointer;border:none;
+    transition:all 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .pc-btn--primary{background:var(--navy);color:#fff;}
+  .pc-btn--primary:hover{background:var(--navy-light);}
+  .pc-btn--primary:disabled{opacity:0.5;cursor:not-allowed;}
+</style>
+</head>
+<body>
+
+<div class="pc-page">
+  <h1>List a Pet for Rehoming</h1>
+  <div class="pc-accent-rule"></div>
+  <p class="pc-subhead">Tell us about your pet — the more detail you share, the easier it is for the right adopter to find them.</p>
+
+  <div class="pc-panel">
+    <div class="pc-pet-card" id="pet_1">
+      <h3>Pet Details</h3>
+
+      <!-- ────────────────────────────────────────────────────────────────
+           Baseline fields — cloned from admin-dashboard.html's addPetForm()
+           publish-pet card markup (name/species/breed/age), per BUILD
+           APPROACH: "clone that exact panel's markup, CSS classes, and JS,
+           then modify labels/permissions/context." Included only as
+           context for F4's own fields below — full field set (size,
+           gender, compatibility, etc.) is Task A1's responsibility, not
+           reproduced here since it is outside this task's scope.
+           ──────────────────────────────────────────────────────────────── -->
+      <div class="pc-form-row">
+        <div class="pc-form-group">
+          <label class="pc-form-label">Name *</label>
+          <input type="text" class="pc-form-input" data-field="name" placeholder="e.g., Fluffy">
+        </div>
+        <div class="pc-form-group">
+          <label class="pc-form-label">Species</label>
+          <input type="text" class="pc-form-input" data-field="species" placeholder="e.g., Dog">
+        </div>
+      </div>
+      <div class="pc-form-row">
+        <div class="pc-form-group">
+          <label class="pc-form-label">Breed *</label>
+          <input type="text" class="pc-form-input" data-field="breed" placeholder="e.g., Golden Retriever">
+        </div>
+        <div class="pc-form-group">
+          <label class="pc-form-label">Age (years) *</label>
+          <input type="number" class="pc-form-input" data-field="age_years" placeholder="2" min="0" step="0.5">
+        </div>
+      </div>
+
+      <!-- ────────────────────────────────────────────────────────────────
+           STUB — Task A1's listing-schema contract, text-field members
+           only (health_status, temperament, reason_for_rehoming — per
+           SHARED CONTRACTS in Rehoming-Platform-Task-Assignments.md).
+           A1 owns building and wiring these fields for real; this is a
+           field-shape-matching stub built only so F4's guidance hints
+           below have something to attach to, per the SHARED CONTRACTS
+           "build against a local stub in parallel" mechanism. The
+           schema's enum members (spay_neuter_status, listing_type,
+           currency_code, is_urgent, foster_* fields) are deliberately
+           NOT stubbed here: they are not "required text fields" per F4's
+           exact scope, and Directive 9a requires any dropdown built in
+           this project to use the Section 24 custom dropdown shell rather
+           than a native <select> — building throwaway native selects just
+           for stub completeness isn't worth that compliance risk for
+           fields this task doesn't actually need. Reconcile this stub
+           into A1's real markup at the integration checkpoint once A1's
+           completion file exists — do not treat this stub markup as final.
+           ──────────────────────────────────────────────────────────────── -->
+      <div class="pc-form-group">
+        <label class="pc-form-label">Health Status *</label>
+        <textarea class="pc-form-input" data-field="health_status" placeholder="Vaccinations, medical history, any ongoing conditions..."></textarea>
+        <!-- TASK-F4 START — "Why this matters" hint for health_status -->
+        <div class="pc-hint">
+          <button type="button" class="pc-hint__toggle" aria-expanded="false" data-hint-toggle="hint_health_status" onclick="toggleHint(this)">
+            <svg class="pc-hint__icon pc-hint__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            Why this matters
+          </button>
+          <div class="pc-hint__body" id="hint_health_status">
+            <p>Clear, honest health details build trust with adopters and help the right person say yes with confidence.</p>
+          </div>
+        </div>
+        <!-- TASK-F4 END -->
+      </div>
+
+      <div class="pc-form-group">
+        <label class="pc-form-label">Temperament *</label>
+        <textarea class="pc-form-input" data-field="temperament" placeholder="Energy level, sociability, quirks..."></textarea>
+        <!-- TASK-F4 START — "Why this matters" hint for temperament -->
+        <div class="pc-hint">
+          <button type="button" class="pc-hint__toggle" aria-expanded="false" data-hint-toggle="hint_temperament" onclick="toggleHint(this)">
+            <svg class="pc-hint__icon pc-hint__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            Why this matters
+          </button>
+          <div class="pc-hint__body" id="hint_temperament">
+            <p>An accurate personality picture helps adopters know if this pet truly fits their home and lifestyle.</p>
+          </div>
+        </div>
+        <!-- TASK-F4 END -->
+      </div>
+
+      <div class="pc-form-group">
+        <label class="pc-form-label">Reason for Rehoming *</label>
+        <textarea class="pc-form-input" data-field="reason_for_rehoming" placeholder="Why are you rehoming this pet?"></textarea>
+        <!-- TASK-F4 START — "Why this matters" hint for reason_for_rehoming -->
+        <div class="pc-hint">
+          <button type="button" class="pc-hint__toggle" aria-expanded="false" data-hint-toggle="hint_reason" onclick="toggleHint(this)">
+            <svg class="pc-hint__icon pc-hint__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            Why this matters
+          </button>
+          <div class="pc-hint__body" id="hint_reason">
+            <p>Being upfront here builds trust with adopters and helps the right person find your pet.</p>
+          </div>
+        </div>
+        <!-- TASK-F4 END -->
+      </div>
+
+      <!-- ────────────────────────────────────────────────────────────────
+           TASK-F4 START — Photo upload: minimum 3 photos required to
+           publish (not just recommended), per Task F4's exact scope.
+           Drop-zone/list markup and JS reused verbatim from Section 7's
+           canonical File Upload Component (Rule 7) rather than a
+           simplified one-off control; the min-3 enforcement and hint copy
+           are this task's own contribution, layered on top of that
+           component's real file array instead of a separate counter.
+           ──────────────────────────────────────────────────────────────── -->
+      <div class="pc-form-group" style="margin-bottom:0;">
+        <label class="pc-form-label">Photos * <span class="opt">(minimum 3 required to publish)</span></label>
+        <div id="drop_photos" class="file-drop" tabindex="0">Click or drag photos here (max 10)</div>
+        <div id="list_photos" class="uploaded-list"></div>
+        <div class="pc-photo-count is-short" id="photoCount">
+          <svg id="photoCountIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <span id="photoCountText">0 of 3 minimum photos added</span>
+        </div>
+        <div class="pc-photo-hint">Natural light and eye-level shots get more interest than dark or blurry photos.</div>
+      </div>
+      <!-- TASK-F4 END -->
+
+    </div>
+  </div>
+
+  <button type="button" class="pc-btn pc-btn--primary" id="publishBtn" onclick="attemptPublish()" disabled>Publish Listing</button>
+</div>
+
+<script>
+/* ──────────────────────────────────────────────────────────────────────
+   File upload wiring — copied from Section 7 of the design system
+   (constants, handleFiles, preUploadFile, renderField), scoped to this
+   page's one "photos" field, per Rule 7. The temp-upload endpoint below
+   is a placeholder: the real merchant-side temp-upload endpoint is a
+   cross-task/backend dependency this task does not own (see Bugs Found
+   Outside Task Scope in the completion file) — confirm the real path
+   with whoever owns that endpoint at integration.
+   ────────────────────────────────────────────────────────────────────── */
+const PHOTO_UPLOAD_ENDPOINT = '/rehoming/photo-upload-temp.php'; // TODO (outside F4 scope): confirm real endpoint at integration
+
+// escapeHtml(): required before interpolating any server-sourced string
+// (e.g. it.uploadError) into innerHTML, per Section 7's explicit warning.
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// Field config for the one upload field this page has ("photos") —
+// maxBytes/allowedTypes set per this field's actual needs (images only,
+// 10MB cap, matching the size messaging already used on the admin
+// dashboard's own pet-photo fields).
+const maxFiles = 10;
+const maxBytes = 10 * 1024 * 1024; // 10MB per file
+const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+const MIN_PHOTOS = 3; // TASK-F4: hard minimum to publish, not just a recommendation
+
+const photosField = { arr: [], drop: document.getElementById('drop_photos'), list: document.getElementById('list_photos') };
+
+// Hidden native file input the drop zone delegates to on click/keyboard.
+const photoInput = document.createElement('input');
+photoInput.type = 'file';
+photoInput.accept = '.jpg,.jpeg,.png';
+photoInput.multiple = true;
+photoInput.style.display = 'none';
+document.body.appendChild(photoInput);
+
+// Click + keyboard (Enter/Space) support — the drop zone is a plain
+// <div>, not a native control, so this isn't automatic (Section 7).
+photosField.drop.addEventListener('click', () => photoInput.click());
+photosField.drop.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); photoInput.click(); }
+});
+['dragenter', 'dragover'].forEach(ev =>
+  photosField.drop.addEventListener(ev, e => { e.preventDefault(); photosField.drop.classList.add('dragover'); })
+);
+['dragleave', 'drop', 'dragend'].forEach(ev =>
+  photosField.drop.addEventListener(ev, e => { e.preventDefault(); photosField.drop.classList.remove('dragover'); })
+);
+photosField.drop.addEventListener('drop', e => {
+  const fl = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+  handleFiles(photosField, fl);
+});
+photoInput.addEventListener('change', e => {
+  const fl = e.target.files ? Array.from(e.target.files) : [];
+  handleFiles(photosField, fl);
+  photoInput.value = ''; // lets the same file be re-selected later (e.g. after Remove)
+});
+
+// handleFiles(): validates and queues a batch of selected/dropped files
+// against maxFiles/maxBytes/allowedTypes, then kicks off the (stubbed)
+// background upload for each — copied from Section 7.
+async function handleFiles(fld, fileList) {
+  for (const f of fileList) {
+    if (fld.arr.length >= maxFiles) { alert('Max ' + maxFiles + ' photos allowed.'); break; }
+    if (f.size > maxBytes) { alert('File "' + f.name + '" too large. Max 10MB.'); continue; }
+    if (!allowedTypes.includes(f.type)) { alert('File "' + f.name + '" type not allowed.'); continue; }
+    const url = URL.createObjectURL(f);
+    const item = { file: f, url, name: f.name, size: f.size, type: f.type, uploading: false, uploaded: false, uploadError: null, token: null };
+    fld.arr.push(item);
+    renderField(fld);
+    preUploadFile(fld, item); // fire-and-forget — form stays usable while this runs
+  }
+}
+
+// preUploadFile(): starts uploading one file the instant it's added,
+// independent of form submit — per Section 7's "token, not final file
+// record" pattern. Endpoint is a placeholder (see note above); network
+// failure is handled the same as a real deployment would (shown as
+// item.uploadError with a Retry button), not swallowed.
+async function preUploadFile(fld, item) {
+  item.uploading = true;
+  item.uploaded = false;
+  item.token = null;
+  renderField(fld);
+
+  try {
+    const fd = new FormData();
+    fd.append('file', item.file, item.name);
+    const res = await fetch(PHOTO_UPLOAD_ENDPOINT, { method: 'POST', body: fd });
+
+    if (!res.ok) {
+      item.uploadError = 'Server error (' + res.status + ')';
+      item.uploading = false;
+      renderField(fld);
+      return;
+    }
+    const json = await res.json().catch(() => null); // non-JSON response must not throw uncaught
+    if (json && json.token) {
+      item.token = json.token;
+      item.uploaded = true;
+    } else {
+      item.uploadError = (json && json.message) || 'Upload failed';
+    }
+  } catch (e) {
+    item.uploadError = 'Network error during upload';
+  }
+  item.uploading = false;
+  renderField(fld);
+}
+
+// statusHtmlFor(): per-file status line (uploaded / uploading / failed),
+// exact colors and icons copied from Section 7's documented state table.
+function statusHtmlFor(it) {
+  if (it.uploaded) {
+    return ' <span style="color:#0d7c4a;font-weight:600;display:inline-flex;align-items:center;gap:3px;">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" ' +
+      'stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Uploaded</span>';
+  } else if (it.uploading) {
+    return ' <span style="color:#ED7624;display:inline-flex;align-items:center;gap:3px;">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/>' +
+      '<polyline points="5 12 12 5 19 12"/></svg> Uploading…</span>';
+  } else if (it.uploadError) {
+    return ' <span style="color:#c0392b;display:inline-flex;align-items:center;gap:3px;">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3' +
+      'L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' +
+      '</svg> ' + escapeHtml(it.uploadError) + '</span>';
+  }
+  return '';
+}
+
+// renderField(): rebuilds the thumbnail list for one field (thumbnail,
+// name/size/status, Retry-when-failed, Remove) — copied from Section 7,
+// Preview button omitted (it wires into Section 5's modal system, which
+// is outside this task's scope — flagged in the completion file rather
+// than half-wired). Also drives TASK-F4's own min-3 gate on every
+// render, since the real photo count only ever changes here.
+function renderField(fld) {
+  fld.list.innerHTML = '';
+  fld.arr.forEach((it, idx) => {
+    const div = document.createElement('div');
+    div.className = 'uploaded-item';
+
+    const thumb = document.createElement('img');
+    thumb.src = it.url;
+    thumb.alt = it.name;
+
+    const meta = document.createElement('div');
+    meta.style.flex = '1';
+    meta.innerHTML = '<strong>' + escapeHtml(it.name) + '</strong>' +
+      '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + (it.size / 1024).toFixed(0) + ' KB' + statusHtmlFor(it) + '</div>';
+
+    const btns = document.createElement('div');
+    btns.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+
+    if (it.uploadError && !it.uploading) {
+      const retry = document.createElement('button');
+      retry.type = 'button'; retry.className = 'small-btn';
+      retry.style.cssText = 'background:#fff3cd;border-color:#f0c300;color:#5a4200;';
+      retry.textContent = 'Retry';
+      retry.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        it.uploadError = null;
+        preUploadFile(fld, it);
+      });
+      btns.appendChild(retry);
+    }
+
+    const rem = document.createElement('button');
+    rem.type = 'button'; rem.className = 'small-btn'; rem.textContent = 'Remove';
+    rem.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      URL.revokeObjectURL(it.url); // release the object URL — don't leak memory on removal
+      fld.arr.splice(idx, 1);
+      renderField(fld);
+    });
+    btns.appendChild(rem);
+
+    div.append(thumb, meta, btns);
+    fld.list.appendChild(div);
+  });
+
+  /* TASK-F4 START — minimum-photo gate, re-evaluated on every add/remove
+     (not a one-way counter) so removing a photo correctly re-locks
+     Publish if the count drops back below the minimum. */
+  updatePhotoCountDisplay(fld.arr.length);
+  /* TASK-F4 END */
+}
+
+/* TASK-F4 START — minimum-photo display + publish gate */
+// updatePhotoCountDisplay(): reflects the real photo count against
+// MIN_PHOTOS — amber + triangle-exclamation icon while short (matching
+// Section 18's Warning Amber icon pairing), green + checkmark once met
+// — and enables/disables Publish accordingly, since minimum-3 is a hard
+// requirement to publish here, not just a recommendation.
+function updatePhotoCountDisplay(count) {
+  const el = document.getElementById('photoCount');
+  const icon = document.getElementById('photoCountIcon');
+  const text = document.getElementById('photoCountText');
+  const publishBtn = document.getElementById('publishBtn');
+  if (count >= MIN_PHOTOS) {
+    el.classList.remove('is-short');
+    el.classList.add('is-met');
+    icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+    text.textContent = count + ' photo' + (count !== 1 ? 's' : '') + ' added';
+  } else {
+    el.classList.remove('is-met');
+    el.classList.add('is-short');
+    icon.innerHTML = '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>';
+    text.textContent = count + ' of ' + MIN_PHOTOS + ' minimum photos added';
+  }
+  publishBtn.disabled = count < MIN_PHOTOS;
+}
+
+// toggleHint(): expands/collapses one "Why this matters" hint body.
+// btn = the toggle button clicked; reads its data-hint-toggle to find the
+// matching hint body by id, flips the open state and the button's
+// aria-expanded attribute (chevron rotation is pure CSS off this attr).
+function toggleHint(btn) {
+  const bodyId = btn.getAttribute('data-hint-toggle');
+  const body = document.getElementById(bodyId);
+  const isOpen = body.classList.toggle('is-open');
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+// attemptPublish(): placeholder submit handler for this stub page — real
+// save/publish logic belongs to Task A1's real implementation. Left here
+// only so the minimum-photo gate is demonstrably enforced end to end.
+function attemptPublish() {
+  if (photosField.arr.length < MIN_PHOTOS) { return; }
+  alert('Stub only — real publish logic belongs to Task A1.');
+}
+/* TASK-F4 END */
+</script>
+
+</body>
+</html>

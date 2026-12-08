@@ -1,0 +1,27 @@
+# TASK-8: HTTP Basic Auth gate for the admin uptime control page and its
+# action.php endpoint. Apache scopes .htaccess to its own directory, so
+# this single file protects everything under uptime/admin/ -- both
+# index.html and action.php -- without either file needing its own
+# auth check. This is the "lightweight admin-side control" this task's
+# spec explicitly leaves as the worker's call; a protected page on
+# status.petcenterco.com itself, per the task's own suggestion, was
+# chosen over standing up a separate app for a single-purpose control
+# panel.
+#
+# Uploaded to the server as the real .htaccess file (renamed the same
+# way Task 1's htaccess.txt -> .htaccess was handled).
+#
+# AuthUserFile below is a best-practice DEFAULT, not a verified path --
+# built on the standard cPanel convention of subdomains living at
+# /home/<cpanel-user>/public_html/<subdomain>/ (assuming cPanel username
+# "petcenterco" to match the account's domain). This is a guess where
+# the standing no-placeholder rule can't fully apply: a secret can be
+# generated correctly without knowing the server, but an absolute
+# filesystem path genuinely can't be -- only the CEO's hosting panel
+# has the real value. If this path is wrong, Apache will fail closed
+# (500 error, not an open admin panel), so the failure mode is safe --
+# but it needs the CEO's real path before this works at all.
+AuthType Basic
+AuthName "Pet Center Uptime Admin"
+AuthUserFile /home/petcenterco/public_html/status/uptime/admin/.htpasswd
+Require valid-user

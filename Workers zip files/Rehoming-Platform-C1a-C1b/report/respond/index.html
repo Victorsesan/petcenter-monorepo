@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TASK-C1b — merchant-report-response-v1.html
+     NEW FILE. Deployed as a folder path per Rule 5: report/respond/index.html  ->  /report/respond/?token=...
+     Small standalone page the merchant reaches from the report notification email. It shows what the
+     report is about (target + category only — never who filed it, never the report text) and takes a
+     free-text response, which is saved to the Report record's `merchant_context`. -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- The token credential lives in this page's own URL query string (?token=...). no-referrer stops it
+     leaking via the Referer header to any third-party resource this page loads (fonts, etc.). -->
+<meta name="referrer" content="no-referrer">
+<title>Respond to a report - Pet Center</title>
+<style>
+  /* Navy / Gold / Orange palette (design system Section 15); Cormorant Garamond + Sora per Section 3. */
+  :root { --navy:#10214b; --gold:#d7bd88; --orange:#ED7624; --ink:#2c2416; --muted:#7a6d5f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f9f7f2; color:var(--ink); font-family:Sora,"DM Sans",system-ui,sans-serif; min-height:100vh; }
+  .bar { background:var(--navy); padding:16px 20px; }
+  .bar span { font-family:"Cormorant Garamond",Georgia,serif; color:var(--gold); font-size:22px; font-weight:700; letter-spacing:.02em; }
+  .wrap { max-width:560px; margin:32px auto; padding:0 16px; }
+  .card { background:#fff; border-radius:14px; box-shadow:0 8px 30px rgba(16,33,75,.10); padding:28px; }
+  h1 { font-family:"Cormorant Garamond",Georgia,serif; color:var(--navy); font-size:26px; margin:0 0 8px; line-height:1.2; }
+  p { line-height:1.55; font-size:14.5px; color:var(--muted); margin:0 0 16px; }
+  .facts { background:#f9f7f2; border:1.5px solid rgba(215,189,136,.55); border-radius:12px; padding:14px 16px; margin:0 0 18px; font-size:14px; color:var(--navy); }
+  .facts div + div { margin-top:6px; }
+  .facts b { font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:#8b7d6b; display:block; }
+  label { display:block; font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--navy); margin:0 0 6px; }
+  textarea { width:100%; min-height:150px; resize:vertical; padding:11px 14px; border:1.5px solid rgba(16,33,75,.12); border-radius:9px; font:inherit; font-size:14px; color:var(--ink); }
+  textarea:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(215,189,136,.15); }
+  .count { font-size:12px; color:#8b7d6b; margin:4px 0 16px; }
+  button { min-height:44px; width:100%; padding:10px 22px; border:none; border-radius:10px; background:var(--navy); color:#fff; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  button:hover { background:#1a3070; }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  .err { color:#c0392b; font-size:13px; margin:0 0 12px; }
+  .ok { display:flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:50%; background:#e6f7ef; color:#0d7c4a; margin:0 auto 14px; }
+  .center { text-align:center; }
+  .note { font-size:12.5px; color:#8b7d6b; margin-top:14px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="bar"><span>Pet Center</span></div>
+<div class="wrap"><div class="card">
+
+  <!-- State: loading -->
+  <div id="stLoading"><p>Loading...</p></div>
+
+  <!-- State: form -->
+  <div id="stForm" hidden>
+    <h1>A report has been filed</h1>
+    <p>Our team reviews every report. Add any context you think our reviewers should see. They will read it alongside the report before any action is taken.</p>
+    <div class="facts">
+      <div><b>Regarding</b><span id="fWhat"></span></div>
+      <div><b>Report type</b><span id="fCat"></span></div>
+      <div><b>Filed on</b><span id="fDate"></span></div>
+    </div>
+    <label for="resp">Your response</label>
+    <textarea id="resp" maxlength="2000" placeholder="Explain what happened from your side."></textarea>
+    <div class="count" id="cnt">0 / 2000</div>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button type="button" id="send">Send response</button>
+    <p class="note">Sending a response does not pause or delay our review. We never share who filed a report.</p>
+  </div>
+
+  <!-- State: thanks -->
+  <div id="stDone" class="center" hidden>
+    <div class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <h1>Response received</h1>
+    <p>Thank you. Our reviewers will see your response with the report.</p>
+  </div>
+
+  <!-- State: problem (invalid / expired / already responded) -->
+  <div id="stProblem" class="center" hidden>
+    <h1 id="pTitle"></h1>
+    <p id="pMsg"></p>
+  </div>
+
+</div></div>
+
+<script>
+/* TASK-C1b — page logic. Talks only to /admin/report-respond.php using the emailed token. */
+(function () {
+  'use strict';
+  var API = '/admin/report-respond.php';
+  var token = new URLSearchParams(location.search).get('token') || '';
+
+  function $(id) { return document.getElementById(id); }
+  /* Show exactly one of the four page states. */
+  function show(which) { ['stLoading', 'stForm', 'stDone', 'stProblem'].forEach(function (s) { $(s).hidden = (s !== which); }); }
+  function problem(title, msg) { $('pTitle').textContent = title; $('pMsg').textContent = msg; show('stProblem'); }
+
+  if (!token) { problem('Link not valid', 'This response link is missing its code. Please use the link from your email.'); return; }
+
+  /* Load the (safe) summary for this token. */
+  fetch(API + '?token=' + encodeURIComponent(token), { headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+    .then(function (res) {
+      if (res.status === 410) return problem('This link has expired', 'Response links stay active for a limited time. If you still need to add context, please contact support.');
+      if (res.status !== 200 || !res.j.success) return problem('Link not valid', 'We could not find a report for this link.');
+      if (res.j.already_responded) return problem('Response already received', 'You have already sent a response for this report. Our reviewers can see it.');
+      $('fWhat').textContent = (res.j.target_type === 'listing' ? 'Your listing: ' : 'Your account: ') + res.j.target_label;
+      $('fCat').textContent = res.j.category_label;
+      $('fDate').textContent = new Date(res.j.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      show('stForm');
+    })
+    .catch(function () { problem('Something went wrong', 'Please try again in a moment.'); });
+
+  /* Live character counter. */
+  $('resp').addEventListener('input', function () { $('cnt').textContent = this.value.length + ' / 2000'; });
+
+  /* Submit the response. */
+  $('send').addEventListener('click', function () {
+    var text = $('resp').value.trim(), err = $('err');
+    err.hidden = true;
+    if (!text) { err.textContent = 'Please write a response before sending.'; err.hidden = false; return; }
+    var btn = this; btn.disabled = true; btn.textContent = 'Sending...';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token, text: text }) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (res) {
+        if (res.status === 200 && res.j.success) return show('stDone');
+        if (res.status === 409) return problem('Response already received', 'You have already sent a response for this report.');
+        if (res.status === 410) return problem('This link has expired', 'Response links stay active for a limited time.');
+        btn.disabled = false; btn.textContent = 'Send response';
+        err.textContent = 'We could not send your response. Please try again.'; err.hidden = false;
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Send response'; err.textContent = 'Network problem. Please try again.'; err.hidden = false; });
+  });
+})();
+</script>
+</body>
+</html>

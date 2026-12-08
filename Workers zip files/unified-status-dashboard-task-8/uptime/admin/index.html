@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Uptime Admin | Pet Center Status</title>
+
+<!--
+  TASK-8 START
+  uptime/admin/ (source file: uptime-admin.html) — protected admin
+  control page for the uptime status dashboard.
+  ------------------------------------------------------------------
+  Header/footer/design-token block below is copied VERBATIM from
+  Task 1's index.html per Rule 7 (never recreate a shared feature) and
+  the header comment in that file explicitly inviting future pages on
+  this subdomain to copy it. Only page-specific content in <main> and
+  the styles/script for that content are new to this task.
+
+  Protection: this page lives in uptime/admin/, gated by this folder's
+  own .htaccess (HTTP Basic Auth) -- see that file's comment for a
+  flagged limitation on the shipped credential.
+
+  Per the CEO's explicit instruction, the domain list is NOT
+  hardcoded anywhere in this page -- it's entirely data-driven from
+  data/uptime-status.json via the admin action endpoint, added/removed
+  here by the CEO himself, including petcenterco.com's own main-domain
+  entry.
+-->
+<style>
+  /* ===== TASK-1: Design tokens, copied verbatim from index.html ===== */
+  :root {
+    --navy: #10214b;
+    --navy-light: #1a2f5c;
+    --navy-card: #172c60;
+    --navy-card-border: rgba(255,255,255,0.08);
+    --gold: #d7bd88;
+    --gold-dark: #b89968;
+    --cream: #ebe7e1;
+
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --muted-fill: #7a6d5f;
+    --icon-on-fill: #0a1633;
+
+    --text-on-dark: #e7eaf3;
+    --text-on-dark-muted: #aab3cc;
+
+    --font-display: Georgia, 'Times New Roman', ui-serif, serif;
+    --font-body: -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--font-body); color: var(--text-on-dark); background: var(--navy); line-height: 1.6; }
+  a { color: var(--text-on-dark); text-decoration: none; }
+  a:hover { color: var(--gold); }
+
+  .status-header {
+    padding: 24px 32px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .status-header__brand {
+    display: flex; align-items: baseline; gap: 8px;
+    font-family: var(--font-display); font-weight: 700; font-size: 22px;
+  }
+  .status-header__brand .brand-accent {
+    color: var(--gold); font-family: var(--font-body); font-weight: 800;
+    letter-spacing: 0.06em; font-size: 15px; text-transform: uppercase;
+  }
+  .status-footer { border-top: 1px solid var(--navy-card-border); padding: 24px 32px; text-align: center; font-size: 13px; color: var(--text-on-dark-muted); margin-top: 48px; }
+
+  /* ===== TASK-1: header-right / subscribe-dropdown styles, copied
+     verbatim (SECOND VERIFICATION ROUND fix -- see Task-8-Completion.md) ===== */
+  .status-header__right { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; font-size: 14px; }
+  .status-header__right a { font-weight: 600; color: var(--text-on-dark-muted); }
+  .status-header__right a:hover { color: var(--gold); }
+
+  .subscribe-dropdown { position: relative; }
+  .subscribe-dropdown__toggle {
+    background: #fff; color: var(--navy); border: none; border-radius: 8px;
+    padding: 10px 16px; font-weight: 700; font-size: 14px; font-family: var(--font-body);
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
+  }
+  .subscribe-dropdown__toggle:hover { background: var(--cream); }
+  .subscribe-dropdown__panel {
+    display: none; position: absolute; right: 0; top: calc(100% + 8px);
+    background: var(--navy-card); border: 1px solid var(--navy-card-border);
+    border-radius: 10px; padding: 16px; width: 280px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.35); z-index: 10;
+  }
+  .subscribe-dropdown.open .subscribe-dropdown__panel { display: block; }
+  .subscribe-dropdown__panel p { margin: 0 0 10px; font-size: 13px; color: var(--text-on-dark-muted); }
+  .subscribe-form { display: flex; flex-direction: column; gap: 8px; }
+  .subscribe-form input[type="email"] {
+    padding: 10px 12px; border: 1px solid var(--navy-card-border); border-radius: 6px;
+    background: var(--navy); color: var(--text-on-dark); font-size: 14px; font-family: var(--font-body);
+  }
+  .subscribe-form input[type="email"]:focus {
+    outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(215,189,136,0.25);
+  }
+  .subscribe-form button {
+    background: var(--gold); color: var(--navy); border: none; border-radius: 6px;
+    padding: 10px 14px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: var(--font-body);
+  }
+  .subscribe-form button:hover { background: var(--gold-dark); }
+  .subscribe-feedback { font-size: 12px; min-height: 16px; }
+  .subscribe-feedback.success { color: #6ee7b7; }
+  .subscribe-feedback.error { color: #fca5a5; }
+  /* ===== END copied Task-1 tokens/header/footer/subscribe styles ===== */
+
+  /* ===== TASK-8: admin page-specific styles ===== */
+  main { max-width: 900px; margin: 0 auto; padding: 24px 32px 60px; }
+  main h1 { font-family: var(--font-display); font-size: 24px; margin: 0 0 6px; }
+  main > p.subtitle { color: var(--text-on-dark-muted); font-size: 14px; margin: 0 0 28px; }
+
+  .panel { background: var(--navy-card); border: 1px solid var(--navy-card-border); border-radius: 12px; padding: 22px 24px; margin-bottom: 24px; }
+  .panel h2 { font-size: 16px; margin: 0 0 14px; font-family: var(--font-display); }
+
+  .add-form { display: flex; gap: 10px; flex-wrap: wrap; }
+  .add-form input {
+    flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid var(--navy-card-border);
+    border-radius: 6px; background: var(--navy); color: var(--text-on-dark); font-size: 14px; font-family: var(--font-body);
+  }
+  .add-form input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(215,189,136,0.25); }
+  .add-form button, .btn {
+    background: var(--gold); color: var(--navy); border: none; border-radius: 6px;
+    padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: var(--font-body);
+  }
+  .add-form button:hover, .btn:hover { background: var(--gold-dark); }
+  .btn-danger { background: transparent; color: var(--error); border: 1px solid var(--error); }
+  .btn-danger:hover { background: rgba(239,68,68,0.12); }
+
+  .domain-row { border-top: 1px solid var(--navy-card-border); padding: 16px 0; }
+  .domain-row:first-child { border-top: none; padding-top: 0; }
+  .domain-row__top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .domain-row__name { font-weight: 700; font-size: 15px; }
+  .domain-row__url { color: var(--text-on-dark-muted); font-size: 13px; }
+  .domain-row__controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .domain-row__controls select {
+    padding: 8px 10px; border-radius: 6px; border: 1px solid var(--navy-card-border);
+    background: var(--navy); color: var(--text-on-dark); font-family: var(--font-body); font-size: 13px;
+  }
+  .domain-row__controls input[type="text"] {
+    padding: 8px 10px; border-radius: 6px; border: 1px solid var(--navy-card-border);
+    background: var(--navy); color: var(--text-on-dark); font-family: var(--font-body); font-size: 13px;
+    flex: 1; min-width: 160px;
+  }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .badge-up { background: rgba(16,185,129,0.16); color: #6ee7b7; }
+  .badge-degraded { background: rgba(245,158,11,0.16); color: #fcd34d; }
+  .badge-down { background: rgba(239,68,68,0.16); color: #fca5a5; }
+
+  .history-toggle { font-size: 12px; color: var(--text-on-dark-muted); font-weight: 600; cursor: pointer; margin-top: 8px; display: inline-block; }
+  .history-toggle:hover { color: var(--gold); }
+  .history-list { display: none; margin-top: 10px; font-size: 12.5px; color: var(--text-on-dark-muted); border-left: 2px solid var(--navy-card-border); padding-left: 12px; }
+  .history-list.open { display: block; }
+  .history-list div { margin-bottom: 6px; }
+
+  .feedback { font-size: 13px; margin-top: 10px; min-height: 16px; }
+  .feedback.success { color: #6ee7b7; }
+  .feedback.error { color: #fca5a5; }
+  .empty-state { color: var(--text-on-dark-muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ===== TASK-1: Header — copied verbatim, full block, per its own
+     instruction to future pages. SECOND VERIFICATION ROUND fix: the
+     first delivery only copied the brand portion -- see
+     Task-8-Completion.md. ===== -->
+<header class="status-header" id="statusHeader">
+  <a href="/" class="status-header__brand" aria-label="Pet Center Status home">
+    Pet Center <span class="brand-accent">Status</span>
+  </a>
+  <div class="status-header__right">
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact support</a>
+    <div class="subscribe-dropdown" id="subscribeDropdown">
+      <button class="subscribe-dropdown__toggle" id="subscribeToggle" aria-expanded="false" aria-controls="subscribePanel" type="button">
+        Subscribe to updates
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="subscribe-dropdown__panel" id="subscribePanel">
+        <p>Get notified by email if a Pet Center service status changes.</p>
+        <form class="subscribe-form" id="subscribeForm" novalidate>
+          <input type="email" id="subscribeEmail" name="email" placeholder="you@example.com" required aria-label="Email address">
+          <button type="submit">Subscribe</button>
+        </form>
+        <div class="subscribe-feedback" id="subscribeFeedback" role="status"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1>Uptime Admin</h1>
+  <p class="subtitle">Add or remove domains and set their status manually. Every status change is logged automatically.</p>
+
+  <!-- ===== TASK-8: Add-domain panel ===== -->
+  <section class="panel">
+    <h2>Add a domain</h2>
+    <form class="add-form" id="addDomainForm">
+      <input type="text" id="newDomainName" placeholder="Name (e.g. Main Site)" required>
+      <input type="text" id="newDomainUrl" placeholder="URL (optional, e.g. https://petcenterco.com)">
+      <button type="submit">Add domain</button>
+    </form>
+    <div class="feedback" id="addFeedback" role="status"></div>
+  </section>
+
+  <!-- ===== TASK-8: Domain list + per-domain status control ===== -->
+  <section class="panel">
+    <h2>Domains</h2>
+    <div id="domainList"><p class="empty-state">Loading...</p></div>
+  </section>
+
+  <!-- TASK-8: noscript fallback, same precedent Task 1 set on index.html.
+       This page is inherently JS-driven (admin actions are all fetch()
+       calls) -- a plain notice is the honest equivalent here too. -->
+  <noscript>
+    <p class="empty-state">JavaScript is required to use the uptime admin panel.</p>
+  </noscript>
+</main>
+
+<!-- ===== TASK-1: Footer — copied verbatim ===== -->
+<footer class="status-footer">
+  <p>&copy; 2026 Pet Center. Uptime admin — status.petcenterco.com.</p>
+</footer>
+
+<script>
+  // ===== TASK-1 START: subscribe dropdown open/close — copied verbatim
+  // (SECOND VERIFICATION ROUND fix, see Task-8-Completion.md) =====
+  (function () {
+    var dropdown = document.getElementById('subscribeDropdown');
+    var toggle = document.getElementById('subscribeToggle');
+    toggle.addEventListener('click', function () {
+      var isOpen = dropdown.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  })();
+  // ===== TASK-1 END =====
+
+  // ===== TASK-1 START: subscribe form submission — copied verbatim =====
+  (function () {
+    var form = document.getElementById('subscribeForm');
+    var feedback = document.getElementById('subscribeFeedback');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('subscribeEmail').value.trim();
+      feedback.textContent = '';
+      feedback.className = 'subscribe-feedback';
+
+      var simpleEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!simpleEmailPattern.test(email)) {
+        feedback.textContent = 'Please enter a valid email address.';
+        feedback.className = 'subscribe-feedback error';
+        return;
+      }
+
+      fetch('/subscribe.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email })
+      })
+        .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+        .then(function (result) {
+          if (result.ok && result.body.success) {
+            feedback.textContent = 'You\'re subscribed. Thank you.';
+            feedback.className = 'subscribe-feedback success';
+            form.reset();
+          } else {
+            feedback.textContent = result.body.message || 'Something went wrong. Please try again.';
+            feedback.className = 'subscribe-feedback error';
+          }
+        })
+        .catch(function () {
+          feedback.textContent = 'Could not reach the server. Please try again shortly.';
+          feedback.className = 'subscribe-feedback error';
+        });
+    });
+  })();
+  // ===== TASK-1 END =====
+
+  // ===== TASK-8 START: admin page logic =====
+  (function () {
+    var STATUS_LABEL = { up: 'Up', degraded: 'Degraded', down: 'Down' };
+
+    // Icons reused from Task 1's icon style (same inline-SVG approach, Rule 2/7).
+    function historyRow(entry) {
+      var row = document.createElement('div');
+      var when = entry.at ? new Date(entry.at).toLocaleString() : 'unknown time';
+      var noteText = entry.note ? ' -- ' + entry.note : '';
+      row.textContent = when + ': ' + entry.from + ' -> ' + entry.to + noteText;
+      return row;
+    }
+
+    function renderDomain(d) {
+      var row = document.createElement('div');
+      row.className = 'domain-row';
+
+      var top = document.createElement('div');
+      top.className = 'domain-row__top';
+
+      var left = document.createElement('div');
+      var nameEl = document.createElement('div');
+      nameEl.className = 'domain-row__name';
+      nameEl.textContent = d.name;
+      left.appendChild(nameEl);
+      if (d.url) {
+        var urlEl = document.createElement('div');
+        urlEl.className = 'domain-row__url';
+        urlEl.textContent = d.url;
+        left.appendChild(urlEl);
+      }
+
+      var badge = document.createElement('span');
+      badge.className = 'badge badge-' + d.status;
+      badge.textContent = STATUS_LABEL[d.status] || d.status;
+
+      top.appendChild(left);
+      top.appendChild(badge);
+      row.appendChild(top);
+
+      var controls = document.createElement('div');
+      controls.className = 'domain-row__controls';
+
+      var select = document.createElement('select');
+      ['up', 'degraded', 'down'].forEach(function (s) {
+        var opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = STATUS_LABEL[s];
+        if (s === d.status) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      var noteInput = document.createElement('input');
+      noteInput.type = 'text';
+      noteInput.placeholder = 'Optional note';
+
+      var updateBtn = document.createElement('button');
+      updateBtn.type = 'button';
+      updateBtn.className = 'btn';
+      updateBtn.textContent = 'Update status';
+      updateBtn.addEventListener('click', function () {
+        setStatus(d.id, select.value, noteInput.value.trim(), row);
+      });
+
+      var removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn btn-danger';
+      removeBtn.textContent = 'Remove domain';
+      removeBtn.addEventListener('click', function () {
+        if (window.confirm('Remove ' + d.name + ' from the dashboard? This cannot be undone.')) {
+          removeDomain(d.id);
+        }
+      });
+
+      controls.appendChild(select);
+      controls.appendChild(noteInput);
+      controls.appendChild(updateBtn);
+      controls.appendChild(removeBtn);
+      row.appendChild(controls);
+
+      var rowFeedback = document.createElement('div');
+      rowFeedback.className = 'feedback';
+      row.appendChild(rowFeedback);
+      row._feedbackEl = rowFeedback;
+
+      if (d.history && d.history.length) {
+        var toggle = document.createElement('span');
+        toggle.className = 'history-toggle';
+        toggle.textContent = 'Show history (' + d.history.length + ')';
+        var list = document.createElement('div');
+        list.className = 'history-list';
+        d.history.slice().reverse().forEach(function (entry) {
+          list.appendChild(historyRow(entry));
+        });
+        toggle.addEventListener('click', function () {
+          var isOpen = list.classList.toggle('open');
+          toggle.textContent = (isOpen ? 'Hide history (' : 'Show history (') + d.history.length + ')';
+        });
+        row.appendChild(toggle);
+        row.appendChild(list);
+      }
+
+      return row;
+    }
+
+    function loadDomains() {
+      fetch('/api/uptime-status.php')
+        .then(function (res) { return res.json(); })
+        .then(function (result) {
+          var list = document.getElementById('domainList');
+          list.innerHTML = '';
+          if (!result.success) {
+            list.innerHTML = '<p class="empty-state">Could not load domains.</p>';
+            return;
+          }
+          if (!result.domains.length) {
+            list.innerHTML = '<p class="empty-state">No domains yet -- add one above.</p>';
+            return;
+          }
+          result.domains.forEach(function (d) {
+            list.appendChild(renderDomain(d));
+          });
+        })
+        .catch(function () {
+          document.getElementById('domainList').innerHTML = '<p class="empty-state">Could not reach the server.</p>';
+        });
+    }
+
+    function setStatus(id, status, note, rowEl) {
+      fetch('action.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set_status', id: id, status: status, note: note })
+      })
+        .then(function (res) { return res.json().then(function (b) { return { ok: res.ok, body: b }; }); })
+        .then(function (result) {
+          if (result.ok && result.body.success) {
+            loadDomains();
+          } else if (rowEl) {
+            rowEl._feedbackEl.textContent = (result.body && result.body.message) || 'Could not update status.';
+            rowEl._feedbackEl.className = 'feedback error';
+          }
+        })
+        .catch(function () {
+          if (rowEl) {
+            rowEl._feedbackEl.textContent = 'Could not reach the server.';
+            rowEl._feedbackEl.className = 'feedback error';
+          }
+        });
+    }
+
+    function removeDomain(id) {
+      fetch('action.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'remove_domain', id: id })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function () { loadDomains(); })
+        .catch(function () { /* loadDomains() on next interaction will surface the real state */ });
+    }
+
+    var addForm = document.getElementById('addDomainForm');
+    addForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = document.getElementById('newDomainName').value.trim();
+      var url = document.getElementById('newDomainUrl').value.trim();
+      var feedback = document.getElementById('addFeedback');
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+
+      if (!name) {
+        feedback.textContent = 'Name is required.';
+        feedback.className = 'feedback error';
+        return;
+      }
+
+      fetch('action.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add_domain', name: name, url: url })
+      })
+        .then(function (res) { return res.json().then(function (b) { return { ok: res.ok, body: b }; }); })
+        .then(function (result) {
+          if (result.ok && result.body.success) {
+            addForm.reset();
+            feedback.textContent = 'Domain added.';
+            feedback.className = 'feedback success';
+            loadDomains();
+          } else {
+            feedback.textContent = (result.body && result.body.message) || 'Could not add domain.';
+            feedback.className = 'feedback error';
+          }
+        })
+        .catch(function () {
+          feedback.textContent = 'Could not reach the server.';
+          feedback.className = 'feedback error';
+        });
+    });
+
+    loadDomains();
+  })();
+  // ===== TASK-8 END =====
+</script>
+
+</body>
+</html>
+<!-- TASK-8 END -->

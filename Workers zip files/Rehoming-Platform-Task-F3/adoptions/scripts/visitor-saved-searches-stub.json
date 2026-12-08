@@ -1,0 +1,20 @@
+[
+  {
+    "email": "adopter.a@example.com",
+    "saved_search": { "species": "dog", "size": "medium" },
+    "digest_opt_out": false,
+    "unsubscribe_token": "computed-at-send-time"
+  },
+  {
+    "email": "adopter.b@example.com",
+    "saved_search": { "species": "cat", "urgent_only": true },
+    "digest_opt_out": false,
+    "unsubscribe_token": "computed-at-send-time"
+  },
+  {
+    "email": "adopter.c@example.com",
+    "saved_search": { "species": "dog", "min_age": 1, "max_age": 3 },
+    "digest_opt_out": true,
+    "unsubscribe_token": "computed-at-send-time"
+  }
+]
