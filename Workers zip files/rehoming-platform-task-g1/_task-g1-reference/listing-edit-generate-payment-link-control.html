@@ -1,0 +1,157 @@
+<!--
+  TASK-G1 — "Generate Payment Link" control stub
+
+  GAP THIS FILE FIXES: the first delivery of this task built
+  create-fee-checkout-link.php (the backend that creates the Stripe
+  Payment Link) but never built anything that calls it — there was no
+  button anywhere a merchant could actually press. Found on a full
+  re-read/self-audit pass, not part of the original delivery.
+
+  Where this belongs: near the adoption-fee field on the merchant's
+  listing edit screen. That screen is Task A1's contract ("Merchant
+  pet-posting panel: clone from admin-dashboard.html + add new fields"),
+  and A1 hasn't published a completion file yet — so, same pattern as
+  the merchant-profile-donation-links-section.html stub built for B6,
+  this is a standalone, previewable fragment to paste into A1's panel at
+  integration, right after/below wherever A1 renders the adoption_fee
+  input. Unlike B6, A1 hasn't published a named HTML-comment anchor to
+  target the way B6 published its MERCHANT-PROFILE donation-links
+  marker — flagged in this task's completion file for A1 to add one at
+  reconciliation so this can be dropped in without guessing at placement.
+
+  Deliberately reads the adoption fee it shows from the page's own
+  existing fee input value (petId/category/fee read off the DOM) rather
+  than asking the merchant to type the amount a second time here — see
+  create-fee-checkout-link.php's header for why a second fee-entry path
+  would be a bug, not just redundant.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TASK-G1 preview — Generate Payment Link control</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #10214b;
+    --orange: #ED7624;
+    --bg: #f9f7f4;
+    --surface: #ffffff;
+    --text: #2c2416;
+    --muted: #7a6d5f;
+    --ok: #0d7c4a;
+    --err: #c0392b;
+  }
+  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); margin:0; padding:24px; }
+  .g1-fee-demo { max-width: 420px; margin: 0 0 16px; }
+  .g1-fee-demo label { display:block; font-size: 13px; font-weight:600; color: var(--navy); margin-bottom:6px; }
+  .g1-fee-demo input { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:8px; border:1.5px solid rgba(16,33,75,0.15); font-family:'Sora',sans-serif; font-size:14px; }
+  .g1-paylink-panel { max-width: 420px; background: var(--surface); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(16,33,75,0.06); }
+  .g1-paylink-panel h3 { font-size: 14px; color: var(--navy); margin: 0 0 4px; }
+  .g1-paylink-panel p.g1-hint { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+  .g1-paylink-btn {
+    display: inline-flex; align-items:center; gap:8px; padding: 10px 20px; border-radius: 8px;
+    font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; border: none;
+    background: var(--orange); color: #fff;
+  }
+  .g1-paylink-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .g1-paylink-current { margin-top: 12px; font-size: 12px; word-break: break-all; }
+  .g1-paylink-current a { color: var(--navy); }
+  .g1-paylink-status { font-size: 12px; margin-top: 10px; display:none; }
+  .g1-paylink-status--ok { color: var(--ok); }
+  .g1-paylink-status--err { color: var(--err); }
+</style>
+</head>
+<body>
+
+<!-- Demo-only: stands in for A1's real adoption-fee field so this fragment
+     is previewable in isolation. Delete this block when pasting into
+     A1's real panel — use A1's actual fee input instead. -->
+<div class="g1-fee-demo">
+  <label for="demoAdoptionFee">Adoption fee (A1's existing field — demo only)</label>
+  <input type="number" id="demoAdoptionFee" value="250" step="0.01" min="0">
+</div>
+
+<!-- TASK-G1 START -->
+<div class="g1-paylink-panel">
+  <h3>Adoption Fee Payment Link</h3>
+  <p class="g1-hint">Generates a secure Stripe link adopters can use to pay this listing's adoption fee. Set the fee above first — regenerate here any time it changes.</p>
+  <button type="button" class="g1-paylink-btn" id="g1GenerateLinkBtn">Generate Payment Link</button>
+  <div class="g1-paylink-current" id="g1PaylinkCurrent" style="display:none;"></div>
+  <div class="g1-paylink-status" id="g1PaylinkStatus"></div>
+</div>
+<!-- TASK-G1 END -->
+
+<script>
+// TASK-G1 START
+// TODO(reconcile with A1): petId/category/currencyCode below should come
+// from A1's real panel state once it exists (the same values that panel
+// already has on hand to submit to update-pet.php), not these demo
+// placeholders. TODO(reconcile with B1): MERCHANT_TOKEN has the same
+// no-session-system-yet caveat as the other two TASK-G1 files.
+(function () {
+  var MERCHANT_TOKEN = window.currentMerchantToken || null;
+  // Demo placeholders — replace with A1's real values at integration.
+  var DEMO_PET_ID = 'DOG-00001';
+  var DEMO_CATEGORY = 'dogs';
+
+  function showStatus(message, ok) {
+    var el = document.getElementById('g1PaylinkStatus');
+    el.textContent = message;
+    el.className = 'g1-paylink-status ' + (ok ? 'g1-paylink-status--ok' : 'g1-paylink-status--err');
+    el.style.display = 'block';
+  }
+
+  document.getElementById('g1GenerateLinkBtn').addEventListener('click', function () {
+    var btn = this;
+    var feeInput = document.getElementById('demoAdoptionFee');
+    var feeValue = parseFloat(feeInput.value);
+
+    if (!MERCHANT_TOKEN) {
+      showStatus('Not signed in — this will work once account sign-in is wired up.', false);
+      return;
+    }
+    if (isNaN(feeValue) || feeValue <= 0) {
+      showStatus('Set an adoption fee above before generating a payment link.', false);
+      return;
+    }
+
+    // Disabled while in flight so a double-click/double-tap can't fire
+    // two separate Stripe Payment Link creations for the same listing.
+    btn.disabled = true;
+    btn.textContent = 'Generating…';
+
+    fetch('/merchant/create-fee-checkout-link.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        merchant_token: MERCHANT_TOKEN,
+        pet_id: DEMO_PET_ID,
+        category: DEMO_CATEGORY
+      })
+    })
+      .then(function (r) { return r.json().then(function (body) { return { ok: r.ok, body: body }; }); })
+      .then(function (res) {
+        if (res.ok && res.body.success) {
+          showStatus('Payment link generated.', true);
+          var currentEl = document.getElementById('g1PaylinkCurrent');
+          currentEl.innerHTML = 'Current link: <a href="' + res.body.fee_checkout_url + '" target="_blank" rel="noopener noreferrer">' + res.body.fee_checkout_url + '</a>';
+          currentEl.style.display = 'block';
+        } else {
+          showStatus((res.body && res.body.error) || 'Could not generate a payment link — please try again.', false);
+        }
+      })
+      .catch(function () {
+        showStatus('Could not reach the server — please try again.', false);
+      })
+      .finally(function () {
+        btn.disabled = false;
+        btn.textContent = 'Generate Payment Link';
+      });
+  });
+})();
+// TASK-G1 END
+</script>
+
+</body>
+</html>

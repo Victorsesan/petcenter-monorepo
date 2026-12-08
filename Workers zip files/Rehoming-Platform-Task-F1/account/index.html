@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — Favorites &amp; Pet Alerts | Pet Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=Bitter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     TASK-F1 START — Visitor Account Area (fresh build)
+     ------------------------------------------------------------
+     This file did not exist prior to Task F1. Built fresh per
+     CEO instruction after confirming no visitor account area
+     file was available to request.
+
+     RECONCILIATION FLAG (read this before editing further):
+     This is the *first* visitor-facing "account area" file built
+     in this project. Task B5 (Visitor-side trust signal + Adopter
+     Profile) also targets "the visitor account area" as its file
+     zone and was assigned after this task. Whoever builds B5
+     should treat THIS file as the real account-area shell and add
+     a new tab/section here (matching the tab pattern below) rather
+     than building a second, separate account-area file. If B5 is
+     built before this reconciliation happens, the two files need
+     a short merge pass at integration — flagged explicitly per the
+     SHARED CONTRACTS mechanism, not a silent assumption either way.
+     Long-term ownership of this shell (navigation, tab framework,
+     auth-state handling) should be confirmed with the CEO once more
+     than one task is writing into it.
+     ============================================================ */
+
+  :root {
+    /* Core PetCenter palette — per PETCENTER_DESIGN_SYSTEM_v1_0.md Section 2 */
+    --navy: #10214b;
+    --navy-light: #1a2f5c;
+    --gold: #d7bd88;
+    --gold-dark: #b89968;
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --muted-text: #7a6d5f;
+    --primary-text: #2c2416;
+    --bg: #f9f7f4;
+    --surface: #ffffff;
+    --border: rgba(16,33,75,0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--primary-text);
+    font-family: 'Sora', sans-serif;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 { font-family: 'Cormorant Garamond', serif; color: var(--navy); margin: 0; }
+  h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; }
+  h2 { font-size: 20px; font-weight: 700; }
+
+  /* ── Global Header, Hamburger & Footer (pc-header / pc-footer) ──────────
+     Cloned verbatim from cats.html per Rule 13 ("cats.html is confirmed
+     current and correct — copy from it directly rather than guessing").
+     Previously this file shipped a placeholder header pending cats.html;
+     that placeholder is fully replaced below, not merged with it. */
+  .pc-header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 0 24px; height: 68px; display: flex; align-items: center;
+    justify-content: space-between; background: transparent;
+    transition: background 0.35s ease, box-shadow 0.35s ease; overflow: visible;
+  }
+  .pc-header.scrolled, .pc-header--solid { background: rgba(16,33,75,0.97); box-shadow: 0 2px 20px rgba(0,0,0,0.18); }
+  .pc-header__logo img { height: 44px; width: auto; display: block; }
+  .pc-header__logo--desktop { display: block; }
+  .pc-header__logo--mobile { display: none; }
+  @media (max-width: 900px) {
+    .pc-header__logo--desktop { display: none; }
+    .pc-header__logo--mobile { display: block; }
+  }
+  .pc-header__nav { display: flex; align-items: center; gap: 4px; list-style: none; }
+  .pc-header__nav li { position: relative; }
+  .pc-header__nav a {
+    display: block; padding: 8px 11px; font-family: 'Sora', sans-serif;
+    font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9);
+    text-decoration: none; border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+  }
+  .pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+  .pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+  .pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+  .pc-header__nav .nav-signup a, .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+  .pc-header__nav .nav-signup a:hover, .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+  .pc-header__nav .has-drop > ul {
+    display: none; position: absolute; top: calc(100% + 4px); left: 0;
+    background: #10214b; border-radius: 8px; list-style: none; min-width: 168px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.22); padding: 6px 0; z-index: 100;
+  }
+  .pc-header__nav .has-drop:hover > ul { display: block; }
+  .pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+  .pc-hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px;
+    background: none; border: none; width: 32px; height: auto; justify-content: center;
+  }
+  .pc-hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s ease; }
+  .pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+  .pc-hamburger.active span:nth-child(2) { opacity: 0; }
+  .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+  .pc-mobile-menu {
+    display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0;
+    background: rgba(16,33,75,0.98); z-index: 999; max-height: 0; overflow: hidden;
+    opacity: 0; pointer-events: none; transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .pc-mobile-menu.open {
+    max-height: calc(100vh - 68px); overflow-y: auto; opacity: 1; pointer-events: auto;
+    padding: 16px 0 calc(100vh - 68px - 56px); overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  }
+  .pc-mobile-menu a {
+    display: block; padding: 12px 28px; font-family: 'Sora', sans-serif; font-size: 15px;
+    font-weight: 500; color: rgba(255,255,255,0.9); text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+  }
+  .pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+  .pc-mobile-menu .mobile-donate {
+    margin: 12px 28px 0; display: inline-block; background: #ED7624; color: #fff;
+    padding: 11px 24px; border-radius: 8px; font-weight: 600; border-bottom: none;
+  }
+  @media (max-width: 900px) { .pc-header__nav { display: none; } .pc-hamburger { display: flex; } }
+
+  .pc-footer { background: #0b1834; padding: 60px 24px 28px; color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif; }
+  .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+  .pc-footer__top { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+  .pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+  .pc-footer__col h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: #d7bd88; margin-bottom: 16px; }
+  .pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+  .pc-footer__col ul a:hover { color: #d7bd88; }
+  .pc-footer__bottom { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .pc-footer__copy { font-size: 12.5px; }
+  .pc-footer__links { display: flex; gap: 20px; }
+  .pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+  .pc-footer__links a:hover { color: #d7bd88; }
+  @media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+  @media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+  @media (max-width: 480px) { .pc-footer__bottom { flex-direction: column; text-align: center; } .pc-footer__links { justify-content: center; } }
+  @media print { .pc-header, .pc-hamburger, .pc-mobile-menu, .pc-footer { display: none; } }
+
+  /* Page body sits below the fixed header's 68px height */
+  main { max-width: 920px; margin: 0 auto; padding: 108px 24px 80px; }
+
+  .page-title { margin-bottom: 6px; }
+  .page-sub { color: var(--muted-text); font-size: 15px; margin: 0 0 32px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--border); margin-bottom: 28px; }
+  .tab-btn {
+    font-family: 'Sora', sans-serif; font-weight: 600; font-size: 15px;
+    background: none; border: none; padding: 12px 18px; cursor: pointer;
+    color: var(--muted-text); border-bottom: 3px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .tab-btn.active { color: var(--navy); border-bottom-color: var(--gold); }
+  .tab-btn:hover { color: var(--navy); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Logged-out banner (shown above gated tabs when not signed in) */
+  .logged-out-banner {
+    background: rgba(215,189,136,0.12);
+    border: 1px solid var(--gold);
+    border-radius: 9px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: var(--primary-text);
+    margin-bottom: 20px;
+    display: none; /* toggled on via JS once login state is checked */
+  }
+  .logged-out-banner.show { display: block; }
+
+  /* Section header row */
+  .section-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+
+  /* Buttons — per Section 17 CTA discipline: one primary action per view */
+  .btn {
+    font-family: 'Sora', sans-serif; font-weight: 700; font-size: 14px;
+    border-radius: 9px; padding: 10px 18px; cursor: pointer;
+    border: 1.5px solid transparent; transition: all 0.2s cubic-bezier(.4,0,.2,1);
+  }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-ghost { background: transparent; color: var(--navy); border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--gold); }
+  .btn-danger-text { background: none; border: none; color: var(--error); font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px 8px; }
+
+  /* Favorites grid */
+  .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+  .fav-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; transition: box-shadow 0.2s ease;
+  }
+  .fav-card:hover { box-shadow: 0 8px 24px rgba(16,33,75,0.10); }
+  .fav-card img { width: 100%; height: 150px; object-fit: cover; display: block; background: var(--bg); }
+  .fav-card-body { padding: 12px 14px 14px; }
+  .fav-card-name { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 15px; margin: 0 0 6px; }
+
+  /* Status badge — values/labels must match D1's canonical `status` enum exactly.
+     See STATUS_ENUM constant in the script below for the single source of truth. */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .fav-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted-text); }
+  .empty-state svg { margin-bottom: 12px; opacity: 0.5; }
+
+  /* Pet Alerts list */
+  .alert-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 18px; margin-bottom: 12px;
+  }
+  .alert-name { font-weight: 700; font-size: 15px; margin: 0 0 3px; }
+  .alert-filters { font-size: 13px; color: var(--muted-text); }
+  .alert-actions { display: flex; align-items: center; gap: 10px; }
+
+  /* Bookmark icon button — same visual treatment as favorites-widget.js's
+     exported component, reproduced here for icons rendered within this
+     page's own favorites cards (remove-from-favorites control). */
+  .bookmark-btn {
+    background: none; border: none; cursor: pointer; padding: 6px;
+    color: var(--navy); display: inline-flex; align-items: center;
+  }
+  .bookmark-btn svg { width: 20px; height: 20px; }
+
+  /* NOTE: this file no longer builds its own modal/filter-field CSS — the
+     "Save this search" flow (pet-alerts-widget.js) builds its own minimal,
+     inline-styled confirmation prompt at call time, since it must work
+     standalone wherever it's inserted on A3's page, independent of this
+     file's stylesheet. See that file's header comment. */
+</style>
+</head>
+<body>
+
+<!-- Global header — cloned verbatim from cats.html per Rule 13, not reconstructed -->
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a href="/" class="pc-header__logo pc-header__logo--desktop">
+    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  </a>
+  <a href="/" class="pc-header__logo pc-header__logo--mobile">
+    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  </a>
+  <ul class="pc-header__nav">
+    <li><a href="/">Home</a></li>
+    <li class="has-drop"><a href="#">Our Pets</a>
+      <ul>
+        <li><a href="/pets/dogs/">Dogs</a></li>
+        <li><a href="/pets/cats/">Cats</a></li>
+        <li><a href="/pets/birds/">Birds</a></li>
+        <li><a href="/pets/reptiles/">Reptiles</a></li>
+        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a href="/pets/livestocks/">Livestocks</a></li>
+        <li><a href="/pets/aquariums/">Aquariums</a></li>
+      </ul>
+    </li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/testimonials/">Testimonials</a></li>
+    <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
+    <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
+    <a href="/signin/">Sign Up</a>
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+</header>
+
+<main>
+  <h1 class="page-title">My Account</h1>
+  <p class="page-sub">Your saved favorites and pet alerts live here.</p>
+
+  <!-- Logged-out banner: shown instead of blocking the whole page, per the
+       VISIBILITY & ACCESS MODEL — logged-out visitors can still see what these
+       controls do, they just can't use them without signing up. -->
+  <div class="logged-out-banner" id="loggedOutBanner">
+    You're browsing as a guest. Sign up to actually save favorites and set up Pet Alerts —
+    <button class="btn-ghost btn" style="padding:4px 10px; font-size:12px; margin-left:6px;" onclick="showAuthPrompt('Sign up to save your favorites and Pet Alerts')">Sign up / Log in</button>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="favorites" role="tab">Favorites</button>
+    <button class="tab-btn" data-tab="alerts" role="tab">Pet Alerts</button>
+  </nav>
+
+  <!-- ===================== FAVORITES TAB ===================== -->
+  <section class="tab-panel active" id="tab-favorites">
+    <div id="favEmptyState" class="empty-state" style="display:none;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+      <p>No favorites yet. Tap the bookmark icon on any listing to save it here.</p>
+    </div>
+    <div class="fav-grid" id="favGrid"></div>
+  </section>
+
+  <!-- ===================== PET ALERTS TAB ===================== -->
+  <!-- SECOND VERIFICATION ROUND FIX: this tab previously opened a modal that
+       rebuilt a partial copy of A3's filter set (species/size/urgent/verified
+       only — missing age range, distance, good-with-kids/pets, listing type)
+       using plain checkboxes. That duplicated an existing feature with an
+       incomplete, non-conforming copy — a Rule 7 violation (never recreate a
+       feature from scratch) and a Section 24 violation (any filter/sort UI
+       must use Section 30's Bottom Sheet, never a plain checkbox form this
+       task invents). Filter *selection* now happens where it already lives —
+       A3's real Bottom Sheet on the browse/search page, outside this task's
+       file zone. This tab's job (per the File zone note: "visitor account
+       area") is narrowed to its correct scope: list, view, and delete saved
+       searches. Creating one is done via the insertable "Save this search"
+       trigger in pet-alerts-widget.js, documented for insertion into A3's
+       Bottom Sheet at integration — see that file's header comment. -->
+  <section class="tab-panel" id="tab-alerts">
+    <div class="section-row">
+      <h2>Saved searches</h2>
+      <a class="btn btn-primary" id="goToBrowseBtn" href="#" style="text-decoration:none; display:inline-block;">Go to browse page to save a search</a>
+    </div>
+    <p class="page-sub" style="margin-bottom:18px;">We check once a day and send you one email if a saved search has new matches — never a message per listing.</p>
+    <div id="alertsEmptyState" class="empty-state" style="display:none;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <p>No Pet Alerts yet. Apply filters on the browse page, then use "Save this search" to get notified of new matches.</p>
+    </div>
+    <div id="alertsList"></div>
+  </section>
+</main>
+
+<!-- Global footer — cloned verbatim from cats.html per Rule 13, not reconstructed -->
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+        <p>Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Our Pets</h5>
+        <ul>
+          <li><a href="/pets/dogs/">Dogs</a></li>
+          <li><a href="/pets/cats/">Cats</a></li>
+          <li><a href="/pets/birds/">Birds</a></li>
+          <li><a href="/pets/reptiles/">Reptiles</a></li>
+          <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a href="/pets/livestocks/">Livestocks</a></li>
+          <li><a href="/pets/aquariums/">Aquariums</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Information</h5>
+        <ul>
+          <li><a href="/">About Us</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+          <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
+          <li><a href="/signin/">Sign Up</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
+          <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA</p>
+        <p style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.6;margin-top:4px;">Golden Triangle Shopping Center, Section #257</p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon – Fri: 7am – 9pm<br>Sat – Sun: 10am – 6pm</p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* Header scroll effect + Mobile Menu Toggle — cloned verbatim from cats.html
+   per Rule 13 ("canonical implementation (Section 2.4)"), not reconstructed. */
+(function() {
+  var header = document.getElementById('pcHeader');
+  if (!header) return;
+  function updateHeaderOnScroll() {
+    if (window.scrollY > 0) { header.classList.add('scrolled'); }
+    else { header.classList.remove('scrolled'); }
+  }
+  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+  updateHeaderOnScroll();
+})();
+
+(function () {
+  var hamburger = document.getElementById('pcHamburger');
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+
+/* ============================================================
+   TASK-F1 START — Visitor Account Area logic
+   ============================================================ */
+
+/* --------------------------------------------------------------
+   CONTRACT STUB — showAuthPrompt (owned by Task A4)
+   --------------------------------------------------------------
+   Locked signature per SHARED CONTRACTS / Task A4: showAuthPrompt(contextMessage).
+   This is a STUB, not the real implementation. Task A4 owns the actual modal
+   and outbound Sign Up / Log In links. Replace this function body with a call
+   into A4's real component once A4's completion file exists — do not build a
+   second real auth modal here (per the VDM's explicit note on this task).
+*/
+function showAuthPrompt(contextMessage) {
+  // TODO (integration): delete this stub body once Task A4's real
+  // showAuthPrompt() is available on the page and call that instead.
+  console.warn('[TASK-F1 STUB] showAuthPrompt() called — A4 has not been reconciled in yet.', contextMessage);
+  alert(contextMessage + '\n\n(Sign up / Log in — placeholder until Task A4\'s real component is wired in.)');
+}
+
+/* --------------------------------------------------------------
+   CONTRACT STUB — canonical listing `status` enum (owned by Task D1,
+   with `no_longer_available` added by Task E2). Single source of
+   truth for labels/colors used across this file. Never paraphrase
+   these values elsewhere in this file.
+-------------------------------------------------------------- */
+const STATUS_ENUM = {
+  active:               { label: 'Available',          color: 'var(--success)' },
+  pending_placement:    { label: 'Pending Placement',   color: 'var(--warning)' },
+  placement_complete:   { label: 'Placement Complete',  color: 'var(--info)' },
+  placement_fell_through:{ label: 'Back on the Market', color: 'var(--warning)' },
+  no_longer_available:  { label: 'No Longer Available', color: 'var(--muted-text)' }
+};
+
+/* --------------------------------------------------------------
+   Login-state check.
+   NOTE: this project's account/session mechanism itself is out of
+   this task's scope (owned elsewhere, per BUILD APPROACH's standing
+   rule on registration/login). This function is a thin placeholder
+   reading a session flag that the real auth system is expected to
+   set — swap the implementation, not the call sites, once that
+   mechanism is confirmed.
+-------------------------------------------------------------- */
+function isLoggedIn() {
+  return localStorage.getItem('pc_visitor_logged_in') === 'true';
+}
+
+/* --------------------------------------------------------------
+   LISTING DATA (read-only per this task's file zone).
+   In production this reads the real listing data file (owned by
+   Task A1/A2) to resolve each favorited listing's current `status`.
+   Stubbed here with a small in-memory sample matching that shape.
+
+   ID FIELD CONFIRMED (per the Shared Contracts note that this is a
+   read of existing platform state, not a new contract to negotiate):
+   the existing per-pet record uses `pet_id` (format `SPECIES-NNNNN`,
+   e.g. "BIRD-00032"), confirmed against the sample listing file —
+   used as the key below instead of an invented ID format.
+   NOTE: that sample file's `status` field uses the EXISTING adoption
+   site's legacy values ("Available"/"Adopted"), not this project's
+   new lowercase canonical enum below — this stub uses the NEW
+   Rehoming Platform values (STATUS_ENUM) since that's the contract
+   this task is actually gated on (owned by D1/E2), not the legacy
+   site's field. Flagged so this distinction isn't lost at reconciliation.
+-------------------------------------------------------------- */
+const LISTINGS_STUB = {
+  'DOG-00001':  { name: 'Bramble', photo: '', status: 'active' },
+  'CAT-00014':  { name: 'Olive',   photo: '', status: 'pending_placement' },
+  'RABBIT-00007': { name: 'Finn',  photo: '', status: 'placement_complete' }
+};
+
+/* --------------------------------------------------------------
+   Local data layer (favorites + saved searches).
+   Backed by localStorage as a stand-in for the real visitor-account
+   backend — swap storage calls for real API calls once that
+   endpoint exists; the surrounding render logic does not change.
+-------------------------------------------------------------- */
+const Store = {
+  getFavorites() {
+    return JSON.parse(localStorage.getItem('pc_favorites') || '[]');
+  },
+  toggleFavorite(listingId) {
+    if (!isLoggedIn()) { showAuthPrompt('Sign up to save your favorites'); return; }
+    let favs = Store.getFavorites();
+    favs = favs.includes(listingId) ? favs.filter(id => id !== listingId) : [...favs, listingId];
+    localStorage.setItem('pc_favorites', JSON.stringify(favs));
+    renderFavorites();
+  },
+  getAlerts() {
+    return JSON.parse(localStorage.getItem('pc_alerts') || '[]');
+  },
+  saveAlert(alert) {
+    const alerts = Store.getAlerts();
+    alerts.push(alert);
+    localStorage.setItem('pc_alerts', JSON.stringify(alerts));
+  },
+  deleteAlert(index) {
+    const alerts = Store.getAlerts();
+    alerts.splice(index, 1);
+    localStorage.setItem('pc_alerts', JSON.stringify(alerts));
+    renderAlerts();
+  }
+};
+
+/* Renders the bookmark/status icon SVG for a given favorite state. */
+function bookmarkIconSvg() {
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>';
+}
+
+function renderFavorites() {
+  const favs = Store.getFavorites();
+  const grid = document.getElementById('favGrid');
+  const empty = document.getElementById('favEmptyState');
+  grid.innerHTML = '';
+  if (!isLoggedIn() || favs.length === 0) {
+    empty.style.display = 'block';
+    empty.querySelector('p').textContent = isLoggedIn()
+      ? 'No favorites yet. Tap the bookmark icon on any listing to save it here.'
+      : 'Sign up to start saving favorites.';
+    return;
+  }
+  empty.style.display = 'none';
+  favs.forEach(function (listingId) {
+    const listing = LISTINGS_STUB[listingId];
+    if (!listing) return; // listing no longer resolvable — skip rather than render broken data
+    const statusInfo = STATUS_ENUM[listing.status] || { label: listing.status, color: 'var(--muted-text)' };
+    const card = document.createElement('div');
+    card.className = 'fav-card';
+    card.innerHTML =
+      '<img src="' + (listing.photo || '') + '" alt="' + listing.name + '" onerror="this.style.background=\'var(--bg)\'">' +
+      '<div class="fav-card-body">' +
+        '<p class="fav-card-name">' + listing.name + '</p>' +
+        '<span class="status-badge" style="background:color-mix(in srgb, ' + statusInfo.color + ' 15%, white); color:' + statusInfo.color + ';">' +
+          '<span class="status-dot" style="background:' + statusInfo.color + ';"></span>' + statusInfo.label +
+        '</span>' +
+        '<div class="fav-card-footer">' +
+          '<button class="bookmark-btn" title="Remove from favorites" onclick="Store.toggleFavorite(\'' + listingId + '\')">' + bookmarkIconSvg() + '</button>' +
+        '</div>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+}
+
+function renderAlerts() {
+  const alerts = Store.getAlerts();
+  const list = document.getElementById('alertsList');
+  const empty = document.getElementById('alertsEmptyState');
+  list.innerHTML = '';
+  if (!isLoggedIn() || alerts.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  alerts.forEach(function (alert, index) {
+    const row = document.createElement('div');
+    row.className = 'alert-row';
+    const summaryParts = [];
+    // Summary covers A3's full filter set (species, age range, size, distance,
+    // good-with-kids/other-pets, urgent-only, verified-only, listing type) —
+    // each part only shown if that filter was actually set on the saved search.
+    if (alert.species && alert.species.length) summaryParts.push(alert.species.join(', '));
+    if (alert.ageMin != null || alert.ageMax != null) summaryParts.push('Age ' + (alert.ageMin ?? '0') + '-' + (alert.ageMax ?? '+'));
+    if (alert.size && alert.size.length) summaryParts.push(alert.size.join('/'));
+    if (alert.distanceRadius) summaryParts.push('Within ' + alert.distanceRadius + (alert.distanceUnit || 'mi'));
+    if (alert.goodWithKids) summaryParts.push('Good with kids');
+    if (alert.goodWithOtherPets) summaryParts.push('Good with other pets');
+    if (alert.urgentOnly) summaryParts.push('Urgent only');
+    if (alert.verifiedOnly) summaryParts.push('Verified only');
+    if (alert.listingType) summaryParts.push(alert.listingType);
+    row.innerHTML =
+      '<div>' +
+        '<p class="alert-name">' + alert.name + '</p>' +
+        '<p class="alert-filters">' + (summaryParts.join(' · ') || 'All listings') + '</p>' +
+      '</div>' +
+      '<div class="alert-actions">' +
+        '<button class="btn-danger-text" onclick="Store.deleteAlert(' + index + ')">Delete</button>' +
+      '</div>';
+    list.appendChild(row);
+  });
+}
+
+/* Tab switching */
+document.querySelectorAll('.tab-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* "Go to browse page to save a search" — placeholder destination.
+   SCOPE NOTE: this task's Files to Request didn't include the browse/search
+   page's real URL, and per Rule 5 any internal link must use the deployed
+   clean folder path, never a guessed .html filename. Left as a flagged
+   placeholder (#) rather than a guessed URL — set this once the real path
+   is confirmed (see Bugs Found Outside Task Scope in the completion file). */
+document.getElementById('goToBrowseBtn').addEventListener('click', function (e) {
+  if (this.getAttribute('href') === '#') {
+    e.preventDefault();
+    console.warn('[TASK-F1 FLAG] Browse page URL not yet confirmed — see completion file.');
+  }
+});
+
+/* Initial render + logged-out banner */
+document.getElementById('loggedOutBanner').classList.toggle('show', !isLoggedIn());
+renderFavorites();
+renderAlerts();
+
+/* TASK-F1 END */
+</script>
+</body>
+</html>

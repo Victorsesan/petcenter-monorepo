@@ -1,0 +1,199 @@
+<!--
+  TASK-G1 — Merchant Profile "Donation Links" section stub
+
+  This file is NOT a real page. B6 hasn't published its completion file
+  yet, so the real merchant profile page doesn't exist in this codebase.
+  Per the SHARED CONTRACTS mechanism (Rehoming-Platform-Task-Assignments.md),
+  this is the exact block to paste into B6's page at the named section
+  marked MERCHANT-PROFILE: donation-links, replacing its placeholder
+  content there, at the integration checkpoint once B6's completion file
+  exists. Until then, this file is a standalone, openable preview of that
+  one section so
+  the layout/behavior can be reviewed and tested in isolation.
+
+  Design-system note: this is a profile *settings* surface, not a donation
+  appeal page, so it stays on the core Navy/Gold/Orange palette per
+  Directive 9 — the "Romantic Blend" donation-page palette (Design System
+  §20) does not apply here; that palette is for the actual donation/appeal
+  destination the merchant's own link points to, not for PetCenter's UI
+  around it.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TASK-G1 preview — MERCHANT-PROFILE: donation-links</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #10214b;
+    --gold: #d7bd88;
+    --gold-dark: #b89968;
+    --orange: #ED7624;
+    --bg: #f9f7f4;
+    --surface: #ffffff;
+    --text: #2c2416;
+    --muted: #7a6d5f;
+  }
+  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); margin:0; padding:24px; }
+  .g1-panel { max-width: 480px; margin: 0 auto; background: var(--surface); border-radius: 14px; padding: 24px; box-shadow: 0 2px 8px rgba(16,33,75,0.06); }
+  .g1-panel h2 { font-family: 'Cormorant Garamond', serif; color: var(--navy); font-size: 1.4rem; margin: 0 0 4px; }
+  .g1-panel > p.g1-sub { font-size: 13px; color: var(--muted); margin: 0 0 20px; }
+  .g1-field { margin-bottom: 18px; }
+  .g1-field label { display:block; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .g1-field input[type="url"] {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px;
+    border: 1.5px solid rgba(16,33,75,0.15); font-family: 'Sora', sans-serif; font-size: 14px; color: var(--text);
+  }
+  .g1-field input[type="url"]:focus { outline: none; border-color: var(--gold-dark); }
+  .g1-field .g1-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  /* Toggle switch — no existing component to clone (Design System §19 notes
+     the Settings Widget toggle pattern isn't built yet), so this follows
+     that section's spec directly: Navy fill = ON, muted gray = OFF. */
+  .g1-toggle-row { display:flex; align-items:flex-start; gap:12px; margin-bottom: 18px; }
+  .g1-toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; margin-top: 2px; }
+  .g1-toggle input { opacity: 0; width: 0; height: 0; }
+  .g1-toggle .g1-track {
+    position: absolute; inset: 0; background: var(--muted); border-radius: 999px; cursor: pointer; transition: background .2s ease;
+  }
+  .g1-toggle .g1-track::before {
+    content: ""; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: transform .2s ease;
+  }
+  .g1-toggle input:checked + .g1-track { background: var(--navy); }
+  .g1-toggle input:checked + .g1-track::before { transform: translateX(18px); }
+  .g1-toggle-text strong { display:block; font-size: 14px; color: var(--navy); }
+  .g1-toggle-text span { display:block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .g1-save-btn {
+    display: inline-flex; align-items:center; gap:8px; padding: 12px 28px; border-radius: 8px;
+    font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
+    cursor: pointer; border: none; background: linear-gradient(135deg, var(--navy), #1a2f5c); color: #fff;
+  }
+  .g1-status { font-size: 13px; margin-top: 10px; display:none; }
+  .g1-status.g1-status--ok { color: #0d7c4a; }
+  .g1-status.g1-status--err { color: #c0392b; }
+</style>
+</head>
+<body>
+
+<!-- TASK-G1 START -->
+<!-- MERCHANT-PROFILE: donation-links -->
+<div class="g1-panel">
+  <h2>Donation &amp; Wishlist Links</h2>
+  <p class="g1-sub">Optional — shown on your public profile, and on individual listings if you opt in below.</p>
+
+  <div class="g1-field">
+    <label for="g1DonationLink">Donation link</label>
+    <input type="url" id="g1DonationLink" name="donation_link" placeholder="https://example.org/donate" autocomplete="off">
+    <div class="g1-hint">A link to your own donation page (e.g. your organization's site, GoFundMe, PayPal.me).</div>
+  </div>
+
+  <div class="g1-field">
+    <label for="g1WishlistLink">Amazon wishlist link</label>
+    <input type="url" id="g1WishlistLink" name="wishlist_link" placeholder="https://www.amazon.com/hz/wishlist/ls/..." autocomplete="off">
+    <div class="g1-hint">A link to a public Amazon wishlist for supply donations.</div>
+  </div>
+
+  <div class="g1-toggle-row">
+    <label class="g1-toggle">
+      <input type="checkbox" id="g1ShowDonationOnListing">
+      <span class="g1-track"></span>
+    </label>
+    <div class="g1-toggle-text">
+      <strong>Show donation link on my listings</strong>
+      <span>When on, the donation button above also appears on every active listing you post, not just your profile.</span>
+    </div>
+  </div>
+
+  <div class="g1-toggle-row">
+    <label class="g1-toggle">
+      <input type="checkbox" id="g1ShowWishlistOnListing">
+      <span class="g1-track"></span>
+    </label>
+    <div class="g1-toggle-text">
+      <strong>Show wishlist link on my listings</strong>
+      <span>When on, the wishlist button above also appears on every active listing you post, not just your profile.</span>
+    </div>
+  </div>
+
+  <button type="button" class="g1-save-btn" id="g1SaveBtn">Save</button>
+  <div class="g1-status" id="g1Status"></div>
+</div>
+<!-- TASK-G1 END -->
+
+<script>
+// TASK-G1 START
+// Loads the merchant's current donation/wishlist settings on open, and
+// saves them via update-merchant-donation-links.php on Save. Field IDs
+// are namespaced with a g1 prefix specifically because this fragment will
+// be pasted into B6's larger page, which may have its own unrelated IDs —
+// prevents collisions at integration time.
+//
+// TODO(reconcile with B1/merchant session system): MERCHANT_TOKEN has no
+// real source yet — no merchant login/session system exists in this
+// codebase (that's Task B1's contract). window.currentMerchantToken is a
+// placeholder global B1's real session code is expected to set; until
+// then this fragment can't actually load or save anything for a real
+// merchant. Wire this to the real session value once B1 exists — both
+// update-merchant-donation-links.php and create-fee-checkout-link.php
+// (this task's other endpoint) have the matching server-side TODO.
+(function () {
+  var MERCHANT_TOKEN = window.currentMerchantToken || null;
+
+  function loadCurrentSettings() {
+    if (!MERCHANT_TOKEN) return; // no session system yet — see TODO above
+    fetch('/merchant/update-merchant-donation-links.php?merchant_token=' + encodeURIComponent(MERCHANT_TOKEN))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.success) return;
+        document.getElementById('g1DonationLink').value = data.donation_link || '';
+        document.getElementById('g1WishlistLink').value = data.wishlist_link || '';
+        document.getElementById('g1ShowDonationOnListing').checked = !!data.show_donation_link;
+        document.getElementById('g1ShowWishlistOnListing').checked = !!data.show_wishlist_link;
+      })
+      .catch(function () { /* no saved settings yet — leave fields blank */ });
+  }
+
+  function showStatus(message, ok) {
+    var el = document.getElementById('g1Status');
+    el.textContent = message;
+    el.className = 'g1-status ' + (ok ? 'g1-status--ok' : 'g1-status--err');
+    el.style.display = 'block';
+  }
+
+  document.getElementById('g1SaveBtn').addEventListener('click', function () {
+    if (!MERCHANT_TOKEN) {
+      showStatus('Not signed in — this will work once account sign-in is wired up.', false);
+      return;
+    }
+    var payload = {
+      merchant_token: MERCHANT_TOKEN,
+      donation_link: document.getElementById('g1DonationLink').value.trim(),
+      wishlist_link: document.getElementById('g1WishlistLink').value.trim(),
+      show_donation_link: document.getElementById('g1ShowDonationOnListing').checked,
+      show_wishlist_link: document.getElementById('g1ShowWishlistOnListing').checked
+    };
+    fetch('/merchant/update-merchant-donation-links.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (body) { return { ok: r.ok, body: body }; }); })
+      .then(function (res) {
+        if (res.ok && res.body.success) {
+          showStatus('Saved.', true);
+        } else {
+          showStatus(res.body.error || 'Could not save — please try again.', false);
+        }
+      })
+      .catch(function () {
+        showStatus('Could not reach the server — please try again.', false);
+      });
+  });
+
+  loadCurrentSettings();
+})();
+// TASK-G1 END
+</script>
+
+</body>
+</html>

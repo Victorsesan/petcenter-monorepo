@@ -1,0 +1,30 @@
+{
+  "_comment": "TASK-1: Placeholder category list for the status.petcenterco.com homepage shell. This is intentionally NOT the uptime status record schema — that schema is defined by Task 8 (Uptime Status Dashboard Core) per the tracker's Shared Data Contracts section. This file only feeds the category tiles built in Task 1. When Task 8 ships, its own status record should become the source of truth for the Uptime tile's badge, and this file's 'state' field for that one category can be retired.",
+  "last_generated": "2026-09-11T00:00:00+00:00",
+  "categories": [
+    {
+      "id": "adoption",
+      "name": "Adoption Application Status",
+      "description": "Check the status of a submitted pet adoption application.",
+      "state": "operational",
+      "link": "/adoption/",
+      "available": false
+    },
+    {
+      "id": "bnpl",
+      "name": "Flexible Payment (BNPL) Status",
+      "description": "Check the status of a submitted installment plan application.",
+      "state": "operational",
+      "link": "/bnpl/",
+      "available": false
+    },
+    {
+      "id": "uptime",
+      "name": "Site & Service Uptime",
+      "description": "Live status of Pet Center's main site and connected services.",
+      "state": "operational",
+      "link": "/uptime/",
+      "available": false
+    }
+  ]
+}

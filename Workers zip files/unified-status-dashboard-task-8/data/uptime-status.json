@@ -1,0 +1,4 @@
+{
+  "_comment": "TASK-8: Uptime status record. This is the schema the tracker's Shared Data Contracts section describes -- Tasks 9 and 10 must read/write this exact shape. 'status' on each domain is always exactly 'up', 'down', or 'degraded' (lowercase) -- never 'operational'/'outage'/etc, even though the public page can LABEL those states however it wants. 'history' is an append-only array of { from, to, note, at } objects, one entry per status change, written by the same admin action that changes 'status' -- never edited or reordered after the fact. The domain list itself is intentionally NOT hardcoded anywhere in the admin/public code -- it lives here as data, added/removed by the CEO through the admin page, per his explicit instruction that he manages the domain list (including petcenterco.com's own main-domain status) himself rather than the code owning a fixed list.",
+  "domains": []
+}

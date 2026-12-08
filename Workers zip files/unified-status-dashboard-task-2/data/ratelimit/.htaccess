@@ -1,0 +1,19 @@
+# TASK-2 FIX (second verification round)
+# api/adoption-status.php writes its per-IP rate-limit files into
+# ../data/ratelimit/ (sibling to data/status-categories.json, which DOES
+# need to stay web-readable for Task 1's homepage fetch — this .htaccess
+# lives one level deeper, inside ratelimit/ only, so that sibling file is
+# unaffected). Without this, the hashed-IP timestamp files here would be
+# directly fetchable/listable over the web. Deny-all mirrors Task 1's
+# established api/.htaccess precedent for this exact kind of folder.
+
+# Apache 2.4+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+# Apache 2.2 fallback
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

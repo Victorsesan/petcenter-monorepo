@@ -1,0 +1,26 @@
+The report you saw are the reports from other workers and its a very big files, so before doing anything read this. 
+
+⛔First before anything,  find your own report inside and verify if it has been modified, find out why and remember you're free to edit, add or remove within your own scope, but only if you've analyzed everything and founded a need to, because this document is getting bigger in size i don't want my instructions of not removing things to be taken too serious making it be that a worker will see an issue in its scope and go about writing a report thereby increasing the file content and size instead of fixing it!.
+
+Next, immediately move on and review all other workers’ reports before finalizing any work. Focus only on overlapping or conflicting tasks and files within your own scope. Identify duplicate fixes, contradictory code, incorrect assumptions, and separate partial reports that belong to the same feature.
+For every overlap, compare the workers’ implementations carefully. Use web research where needed to determine which solution is more robust, secure, efficient, complete, and compatible with the surrounding code. Keep the strongest version rather than combining conflicting code blindly.
+If two reports solve the same issue, do not reproduce both fixes. Select the better implementation and explain why it should be retained. If one implementation contains useful changes missing from the other, merge only those compatible improvements.
+If separate workers produced partial reports for the same feature, combine them into one coherent final report and reconcile their file changes. Do not overwrite a stronger implementation with an older or weaker one.
+Check for dependency order before recommending changes. A fix must not be applied if its required functions, database tables, endpoints, or frontend contracts have not been established first.
+The final result must identify:
+1. Duplicate submissions.
+2. Conflicting modifications to the same files.
+3. Which implementation should be kept.
+4. Which compatible changes should be merged.
+5. Which changes should be rejected.
+6. The dependency-safe order for applying the accepted changes.
+7. Any unresolved product, security, deployment, or legal decisions.
+Do not blindly apply every worker’s report. Treat the reports as evidence, compare them against the actual files and authoritative project documentation, and make one final technically justified decision for each conflict.
+
+⛔⚠️Strict Warnings Section⚠️⛔
+- This is a very big file you're to use a searching method only; search the files you've worked on which other workers have also touched to get a headstart of where to reconcile, however not every worker who touched thesame file as yours did thesame or similar changes in the file which is within your scope, so it's not only searching which workers have thesame file you have worked on but also this particular section in their reports which is **Which project(s) the task completion doc(s) belonged to**, and also the most important if their work has already been universally accepted so you dont go about weighing which is better. So again there are THREE CORE sections you must search together first before you even dare start reading a workers full report i.e First read at the very top ##UNIVERSALLY ACCEPTED — SOURCE OF TRUTH##, next  ##Files modified (list all)## and ##Which project(s) the task completion doc(s) belonged to##.
+The files section must match your full files you've touched too in your project and the which project the task completion belongs to must mention something which is within your scope before you dare start reading the entire report and both of these MUST BE TRUE before you start reading a report to reconcile with and only reconcile with what which have not been listed in the Universally accepted section!!.
+
+- Every findings you find which needs to be reconciled, you take big action in your own report and for the other reports which you're reconciling with, just find the specific spot you both have a conflict on in their report and just put a short comment and your project name and where they should read the full report which will be in your report section e.g "I'm Worker x , there is an issue/conflict/reconciliation here -> >code < please read full report in my section x" , just something like that,  thats a sample I'm not saying it should be exactly thesame but just for you to get the point,  so no matter what both the integrator and worker will reconcile and make the needed changes in their own report. 
+- YOU MUST EDIT AND MODIFY ONLY INSIDE THE ATTACHED main-report.md file i have attached and you must upload after completion. 
+- Again as a strict reminder you must do everything within your scope ONLY!!.
