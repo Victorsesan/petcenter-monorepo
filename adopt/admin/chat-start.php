@@ -80,6 +80,16 @@ $petContext = $input['petContext'] ?? null; // { name, petId, thumbUrl, pageUrl 
    entirely on every path. */
 $pin = trim($input['pin'] ?? '');
 /* TASK-3 END */
+/* TASK-admin234-3 START — preferred chat language input
+   ISO 639-1 code (with zh-Hans exception per Shared Data Contract).
+   Saved on new thread creation (Path 3) and can be updated on resume paths. */
+$preferredLanguage = trim($input['preferredLanguage'] ?? '');
+// Validate against supported languages
+$validLanguages = ['en', 'es', 'fr', 'de', 'zh-Hans', 'pt', 'it', 'ru', 'ja', 'ko', 'ar', 'hi', 'nl', 'pl', 'tr', 'vi', 'th'];
+if ($preferredLanguage !== '' && !in_array($preferredLanguage, $validLanguages, true)) {
+    $preferredLanguage = 'en'; // fallback to default
+}
+/* TASK-admin234-3 END */
 /* TASK-3 START — PIN format validation (only when one was actually submitted)
    6-digit numeric, fixed length — see "Enhancement Decisions" below for why
    6 over 4 (more guess-resistant given the throttle below has a finite
@@ -211,6 +221,14 @@ if ($chatId !== '') {
         $sessionToken = $gate['token'];
         /* TASK-3 END */
 
+        /* TASK-admin234-3 START — update preferred_chat_language on resume if provided */
+        if ($preferredLanguage !== '' && $preferredLanguage !== ($thread['preferred_chat_language'] ?? 'en')) {
+            $db->prepare("UPDATE chat_threads SET preferred_chat_language = ? WHERE chat_id = ?")
+               ->execute([$preferredLanguage, $thread['chat_id']]);
+            $thread['preferred_chat_language'] = $preferredLanguage;
+        }
+        /* TASK-admin234-3 END */
+
         chatRespond([
             'success'      => true,
             'resumed'      => true,
@@ -269,6 +287,14 @@ if ($existing) {
     $sessionToken = $gate['token'];
     /* TASK-3 END */
 
+    /* TASK-admin234-3 START — update preferred_chat_language on resume if provided */
+    if ($preferredLanguage !== '' && $preferredLanguage !== ($existing['preferred_chat_language'] ?? 'en')) {
+        $db->prepare("UPDATE chat_threads SET preferred_chat_language = ? WHERE chat_id = ?")
+           ->execute([$preferredLanguage, $existing['chat_id']]);
+        $existing['preferred_chat_language'] = $preferredLanguage;
+    }
+    /* TASK-admin234-3 END */
+
     chatRespond([
         'success'      => true,
         'resumed'      => true,
@@ -285,9 +311,10 @@ if ($existing) {
 // ── Path 3: genuinely new email — create a new thread ───────────────────
 $newChatId = chatGenerateChatId();
 
+/* TASK-admin234-3 START — include preferred_chat_language in new thread */
 $stmt = $db->prepare(
-    "INSERT INTO chat_threads (chat_id, email, full_name, reason, pet_context, status, unread_for_admin)
-     VALUES (?, ?, ?, ?, ?, 'waiting', 0)"
+    "INSERT INTO chat_threads (chat_id, email, full_name, reason, pet_context, status, unread_for_admin, preferred_chat_language)
+     VALUES (?, ?, ?, ?, ?, 'waiting', 0, ?)"
 );
 $stmt->execute([
     $newChatId,
@@ -295,7 +322,9 @@ $stmt->execute([
     $fullName,
     $reason,
     $petContext ? json_encode($petContext) : null,
+    $preferredLanguage !== '' ? $preferredLanguage : 'en',
 ]);
+/* TASK-admin234-3 END */
 
 $threadId = $db->lastInsertId();
 

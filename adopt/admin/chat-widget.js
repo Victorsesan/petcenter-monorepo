@@ -932,6 +932,21 @@
   }
   .pcw-locked-overlay .pcw-unlock-err { font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: #ef4444; }
   /* TASK-4 END — Lock Toggle CSS */
+  /* TASK (Widget Positioning) START: position-sync with the settings
+     widget only — reads data-pcw-vzone/data-pcw-hside from <body> set by
+     accessibility-widget.js via pc_widget_positions localStorage key. */
+  body[data-pcw-vzone="top"] .pcw-launcher-btn { top: 20px; bottom: auto; }
+  body[data-pcw-vzone="middle"] .pcw-launcher-btn { top: 50%; bottom: auto; margin-top: -30px; }
+  body[data-pcw-hside="left"] .pcw-launcher-btn { left: 20px; right: auto; }
+  @media (min-width: 481px) {
+    body[data-pcw-vzone="top"] .pcw-panel { top: 92px; bottom: auto; }
+    body[data-pcw-vzone="middle"] .pcw-panel { top: 50%; bottom: auto; transform: translateY(-50%); }
+    body[data-pcw-hside="left"] .pcw-panel { left: 20px; right: auto; }
+  }
+  @media (max-width: 480px) {
+    body[data-pcw-hside="left"] .pcw-launcher-btn { left: 16px; right: auto; }
+  }
+  /* TASK (Widget Positioning) END */
   `;
 
   function injectStyle() {
@@ -1617,10 +1632,178 @@
     });
     // TASK-5A END (Password System Core)
 
+    /* TASK-admin234-3 START — Language Preference section (AP4-TASK-3)
+       Self-contained block appended after Lock Toggle, before Password.
+       DOM namespace: ap4- prefix for all IDs/classes.
+       Persists to chat_threads.preferred_chat_language via chat-language-pref.php. */
+    const ap4LanguageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-globe' })),
+      el('div', { class: 'pcw-option-label' }, 'Chat Language'),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+    ]);
+    const ap4LanguagePanel = el('div', { class: 'pcw-pin-panel' }); // reuse panel styling
+
+    // Language options (same as pre-chat gate)
+    const AP4_LANGUAGES = [
+      { code: 'en', native: 'English' },
+      { code: 'es', native: 'Español' },
+      { code: 'fr', native: 'Français' },
+      { code: 'de', native: 'Deutsch' },
+      { code: 'zh-Hans', native: '简体中文' },
+      { code: 'pt', native: 'Português' },
+      { code: 'it', native: 'Italiano' },
+      { code: 'ru', native: 'Русский' },
+      { code: 'ja', native: '日本語' },
+      { code: 'ko', native: '한국어' },
+      { code: 'ar', native: 'العربية' },
+      { code: 'hi', native: 'हिन्दी' },
+      { code: 'nl', native: 'Nederlands' },
+      { code: 'pl', native: 'Polski' },
+      { code: 'tr', native: 'Türkçe' },
+      { code: 'vi', native: 'Tiếng Việt' },
+      { code: 'th', native: 'ไทย' },
+    ];
+
+    let ap4CurrentLanguage = 'en';
+
+    async function ap4LoadLanguage() {
+      if (!state.chatId) return;
+      try {
+        const json = await apiGet('chat-language-pref.php', { chatId: state.chatId });
+        if (json.success) {
+          ap4CurrentLanguage = json.preferred_chat_language || 'en';
+          ap4RenderLanguagePanel();
+        }
+      } catch (err) {
+        dlog('ap4: load language failed: ' + err.message, 'error');
+      }
+    }
+
+    function ap4RenderLanguagePanel() {
+      ap4LanguagePanel.innerHTML = '';
+
+      const currentLang = AP4_LANGUAGES.find(l => l.code === ap4CurrentLanguage) || AP4_LANGUAGES[0];
+
+      // Current language display
+      const currentDisplay = el('div', { class: 'pcw-pin-msg', style: 'margin-bottom: 8px; font-size: 12px; color: #d7bd88;' }, [
+        el('strong', {}, 'Current: '),
+        currentLang.native,
+      ]);
+
+      // Dropdown for language selection (reuse custom dropdown pattern)
+      const langInput = el('input', { type: 'hidden', id: 'ap4-language-input' });
+      langInput.value = ap4CurrentLanguage;
+
+      const dropdownWrap = el('div', { class: 'pcw-dropdown', style: 'margin-bottom: 8px;' });
+      const dropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger', id: 'ap4-language-trigger' }, [
+        el('span', { class: 'pcw-dropdown-label' }, currentLang.native),
+        el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+      ]);
+      const dropdownList = el('div', { class: 'pcw-dropdown-list' });
+
+      AP4_LANGUAGES.forEach(l => {
+        const item = el('div', { class: 'pcw-dropdown-item', 'data-value': l.code }, [
+          el('span', { class: 'pcw-dropdown-item-label' }, l.native),
+          el('span', { class: 'pcw-dropdown-item-radio' }),
+        ]);
+        item.addEventListener('click', () => {
+          ap4CurrentLanguage = l.code;
+          langInput.value = l.code;
+          dropdownTrigger.querySelector('.pcw-dropdown-label').textContent = l.native;
+          dropdownTrigger.classList.add('has-value');
+          dropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+            i.classList.toggle('selected', i.dataset.value === l.code);
+          });
+          ap4CloseDropdown();
+        });
+        dropdownList.appendChild(item);
+      });
+
+      let dropdownOpen = false;
+      function ap4OpenDropdown() {
+        dropdownOpen = true;
+        dropdownList.classList.add('open');
+        dropdownTrigger.classList.add('open');
+      }
+      function ap4CloseDropdown() {
+        dropdownOpen = false;
+        dropdownList.classList.remove('open');
+        dropdownTrigger.classList.remove('open');
+      }
+      dropdownTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdownOpen ? ap4CloseDropdown() : ap4OpenDropdown();
+      });
+      // Close on outside click
+      document.addEventListener('click', ap4CloseDropdown);
+
+      dropdownWrap.appendChild(langInput);
+      dropdownWrap.appendChild(dropdownTrigger);
+      dropdownWrap.appendChild(dropdownList);
+
+      // Save button
+      const saveBtn = el('button', { type: 'button', class: 'pcw-pin-save' }, 'Save Language');
+      const msgEl = el('div', { class: 'pcw-pin-msg', id: 'ap4-language-msg' });
+
+      saveBtn.addEventListener('click', async () => {
+        if (!state.chatId) {
+          msgEl.textContent = 'No active chat.';
+          msgEl.className = 'pcw-pin-msg error';
+          return;
+        }
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+        try {
+          const token = getSessionToken();
+          const json = await apiPost('chat-language-pref.php', {
+            chatId: state.chatId,
+            preferredLanguage: ap4CurrentLanguage,
+            sessionToken: token,
+          });
+          if (json.success) {
+            msgEl.textContent = 'Language saved.';
+            msgEl.className = 'pcw-pin-msg success';
+            // Update localStorage preferences.lang for future pre-chat gates
+            try {
+              var prefs = JSON.parse(localStorage.getItem('preferences') || '{}');
+              prefs.lang = ap4CurrentLanguage;
+              localStorage.setItem('preferences', JSON.stringify(prefs));
+            } catch (e) {}
+          } else {
+            msgEl.textContent = json.error || 'Failed to save language.';
+            msgEl.className = 'pcw-pin-msg error';
+          }
+        } catch (err) {
+          msgEl.textContent = 'Network error.';
+          msgEl.className = 'pcw-pin-msg error';
+        }
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Language';
+      });
+
+      // Notice message (verbatim from task spec)
+      const noticeEl = el('div', { class: 'pcw-pin-msg', style: 'margin-top: 10px; font-size: 11px; line-height: 1.5; color: #a89c8a;' }, [
+        'You can change this later from this panel. Any change here also updates what the admin sees.',
+        el('br'),
+        el('br'),
+        '"We always try our absolute best to provide ease of communications to our user\'s of all nationality, however on some occasions during peak hours we might have mostly English speaking customer care on standby whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally."'
+      ]);
+
+      ap4LanguagePanel.append(currentDisplay, dropdownWrap, saveBtn, msgEl, noticeEl);
+    }
+
+    ap4LanguageRow.addEventListener('click', () => {
+      const isOpen = ap4LanguagePanel.classList.toggle('open');
+      ap4LanguageRow.classList.toggle('open', isOpen);
+      if (isOpen) ap4LoadLanguage();
+    });
+    /* TASK-admin234-3 END */
+
     const body = el('div', { class: 'pcw-sheet-body' }, [
       soundRow, transcriptRow, accessibilityRow, accessibilityPanel,
       pinRow, pinPanel, // TASK-3 — PIN Protection section
       lockRow, lockDelayPanel, // TASK-4 — Lock Toggle section
+      ap4LanguageRow, ap4LanguagePanel, // AP4-TASK-3 — Language Preference section
       passwordRow, passwordPanel, // TASK-5A — Password Protection section
       endSessionRow,
     ]);
@@ -2297,6 +2480,133 @@
       el('div', { class: 'pcw-field-hint' }, "Leave blank if you're not sure — we'll also check by your email."),
     ]);
 
+    /* TASK-admin234-3 START — Language preference selector in pre-chat gate
+       Pre-select priority: preferences.lang (localStorage) > browser language > default (en).
+       Uses native language names. Persisted to thread via chat-start.php. */
+    const LANGUAGES = [
+      { code: 'en', native: 'English' },
+      { code: 'es', native: 'Español' },
+      { code: 'fr', native: 'Français' },
+      { code: 'de', native: 'Deutsch' },
+      { code: 'zh-Hans', native: '简体中文' },
+      { code: 'pt', native: 'Português' },
+      { code: 'it', native: 'Italiano' },
+      { code: 'ru', native: 'Русский' },
+      { code: 'ja', native: '日本語' },
+      { code: 'ko', native: '한국어' },
+      { code: 'ar', native: 'العربية' },
+      { code: 'hi', native: 'हिन्दी' },
+      { code: 'nl', native: 'Nederlands' },
+      { code: 'pl', native: 'Polski' },
+      { code: 'tr', native: 'Türkçe' },
+      { code: 'vi', native: 'Tiếng Việt' },
+      { code: 'th', native: 'ไทย' },
+    ];
+
+    function getInitialLanguage() {
+      // 1. Check localStorage preferences.lang (set by previous visits or options panel)
+      try {
+        var prefs = JSON.parse(localStorage.getItem('preferences') || '{}');
+        if (prefs.lang && LANGUAGES.some(l => l.code === prefs.lang)) {
+          return { code: prefs.lang, source: 'stored' };
+        }
+      } catch (e) {}
+
+      // 2. Browser language detection
+      var browserLang = (navigator.languages && navigator.languages[0]) || navigator.language || navigator.userLanguage || 'en';
+      browserLang = browserLang.toLowerCase();
+
+      // Map browser language to supported codes
+      var langMap = {
+        'en': 'en', 'en-us': 'en', 'en-gb': 'en',
+        'es': 'es', 'es-es': 'es', 'es-mx': 'es', 'es-419': 'es',
+        'fr': 'fr', 'fr-fr': 'fr', 'fr-ca': 'fr',
+        'de': 'de', 'de-de': 'de',
+        'zh': 'zh-Hans', 'zh-hans': 'zh-Hans', 'zh-cn': 'zh-Hans', 'zh-sg': 'zh-Hans',
+        'zh-hant': 'zh-Hans', 'zh-tw': 'zh-Hans', 'zh-hk': 'zh-Hans', // default zh-Hant to zh-Hans per contract
+        'pt': 'pt', 'pt-br': 'pt', 'pt-pt': 'pt',
+        'it': 'it', 'it-it': 'it',
+        'ru': 'ru', 'ru-ru': 'ru',
+        'ja': 'ja', 'ja-jp': 'ja',
+        'ko': 'ko', 'ko-kr': 'ko',
+        'ar': 'ar', 'ar-sa': 'ar',
+        'hi': 'hi', 'hi-in': 'hi',
+        'nl': 'nl', 'nl-nl': 'nl',
+        'pl': 'pl', 'pl-pl': 'pl',
+        'tr': 'tr', 'tr-tr': 'tr',
+        'vi': 'vi', 'vi-vn': 'vi',
+        'th': 'th', 'th-th': 'th',
+      };
+
+      var matched = langMap[browserLang];
+      if (matched && LANGUAGES.some(l => l.code === matched)) {
+        return { code: matched, source: 'detected' };
+      }
+
+      // 3. Default to English
+      return { code: 'en', source: 'default' };
+    }
+
+    var initialLang = getInitialLanguage();
+    var selectedLanguageCode = initialLang.code;
+
+    // Custom dropdown for language (same pattern as reason dropdown)
+    const langInput = el('input', { type: 'hidden', name: 'preferredLanguage' });
+    langInput.value = selectedLanguageCode;
+
+    const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
+    const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger' }, [
+      el('span', { class: 'pcw-dropdown-label' }, LANGUAGES.find(l => l.code === selectedLanguageCode)?.native || 'English'),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+    ]);
+    const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
+
+    LANGUAGES.forEach(l => {
+      const item = el('div', { class: 'pcw-dropdown-item', 'data-value': l.code }, [
+        el('span', { class: 'pcw-dropdown-item-label' }, l.native + (initialLang.source === 'detected' && l.code === initialLang.code ? ' <span class="pcw-detected-badge">(detected)</span>' : '')),
+        el('span', { class: 'pcw-dropdown-item-radio' }),
+      ]);
+      item.addEventListener('click', () => {
+        selectedLanguageCode = l.code;
+        langInput.value = l.code;
+        langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = l.native;
+        langDropdownTrigger.classList.add('has-value');
+        langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+          i.classList.toggle('selected', i.dataset.value === l.code);
+        });
+        closeDropdown();
+      });
+      langDropdownList.appendChild(item);
+    });
+
+    let langDropdownOpen = false;
+    function openLangDropdown() {
+      langDropdownOpen = true;
+      langDropdownList.classList.add('open');
+      langDropdownTrigger.classList.add('open');
+    }
+    function closeLangDropdown() {
+      langDropdownOpen = false;
+      langDropdownList.classList.remove('open');
+      langDropdownTrigger.classList.remove('open');
+    }
+    langDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      langDropdownOpen ? closeLangDropdown() : openLangDropdown();
+    });
+    // Close on outside click
+    document.addEventListener('click', closeLangDropdown);
+
+    langDropdownWrap.appendChild(langInput);
+    langDropdownWrap.appendChild(langDropdownTrigger);
+    langDropdownWrap.appendChild(langDropdownList);
+
+    const langField = el('div', { class: 'pcw-field' }, [
+      el('label', {}, 'Preferred language'),
+      langDropdownWrap,
+    ]);
+    /* TASK-admin234-3 END */
+
     // TASK-3 START — pre-chat PIN section (own field, collapsed by default so
     // the already-packed form isn't overwhelmed; expands to set/confirm a new
     // PIN, or to re-enter an existing one on resume).
@@ -2356,6 +2666,9 @@
     // TASK-9 END
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
+    /* TASK-admin234-3 START — language field in pre-chat form */
+    form.appendChild(langField);
+    /* TASK-admin234-3 END */
     // TASK-3 START — pinField appended to form after chatIdField, before errorMsg
     form.appendChild(pinField);
     // TASK-3 END
@@ -2409,6 +2722,9 @@
         /* TASK-9 END */
         reason: selectedReason,  // use the tracked value directly, not fd.get (more reliable)
         chatId: fd.get('chatId').trim(),
+        /* TASK-admin234-3 START — preferred language for chat */
+        preferredLanguage: selectedLanguageCode,
+        /* TASK-admin234-3 END */
         /* TASK-3 START */
         pin: pinVal,
         /* TASK-3 END */
@@ -2601,6 +2917,42 @@
       el('div', { class: 'pcw-field-hint' }, "Leave blank if you're not sure — we'll also check by your email."),
     ]);
 
+    /* TASK-admin234-3 START — language field in pre-chat form (error retry) */
+    const preferredLang = payload.preferredLanguage || 'en';
+    const langInput2 = el('input', { type: 'hidden', name: 'preferredLanguage', value: preferredLang });
+    const langDropdownWrap2 = el('div', { class: 'pcw-dropdown' });
+    const langDropdownTrigger2 = el('button', { type: 'button', class: 'pcw-dropdown-trigger' }, [
+      el('span', { class: 'pcw-dropdown-label' }, LANGUAGES.find(l => l.code === preferredLang)?.native || 'English'),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+    ]);
+    const langDropdownList2 = el('div', { class: 'pcw-dropdown-list' });
+    LANGUAGES.forEach(l => {
+      const item = el('div', { class: 'pcw-dropdown-item', 'data-value': l.code }, [
+        el('span', { class: 'pcw-dropdown-item-label' }, l.native),
+        el('span', { class: 'pcw-dropdown-item-radio' }),
+      ]);
+      item.addEventListener('click', () => {
+        langInput2.value = l.code;
+        langDropdownTrigger2.querySelector('.pcw-dropdown-label').textContent = l.native;
+        langDropdownTrigger2.classList.add('has-value');
+        langDropdownList2.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+          i.classList.toggle('selected', i.dataset.value === l.code);
+        });
+        closeLangDropdown2();
+      });
+      langDropdownList2.appendChild(item);
+    });
+    let langDropdownOpen2 = false;
+    function openLangDropdown2() { langDropdownOpen2 = true; langDropdownList2.classList.add('open'); langDropdownTrigger2.classList.add('open'); }
+    function closeLangDropdown2() { langDropdownOpen2 = false; langDropdownList2.classList.remove('open'); langDropdownTrigger2.classList.remove('open'); }
+    langDropdownTrigger2.addEventListener('click', (e) => { e.stopPropagation(); langDropdownOpen2 ? closeLangDropdown2() : openLangDropdown2(); });
+    document.addEventListener('click', closeLangDropdown2);
+    langDropdownWrap2.appendChild(langInput2);
+    langDropdownWrap2.appendChild(langDropdownTrigger2);
+    langDropdownWrap2.appendChild(langDropdownList2);
+    const langField2 = el('div', { class: 'pcw-field' }, [el('label', {}, 'Preferred language'), langDropdownWrap2]);
+    /* TASK-admin234-3 END */
+
     // Pre-fill PIN fields if they were entered
     const pinVal = payload.pin || '';
     const pinToggle = el('div', { class: 'pcw-prechat-pin-toggle' + (pinVal ? ' open' : '') }, [
@@ -2643,6 +2995,9 @@
     form.appendChild(phoneField);
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
+    /* TASK-admin234-3 START — language field in pre-chat form (error retry) */
+    form.appendChild(langField2);
+    /* TASK-admin234-3 END */
     form.appendChild(pinField);
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
@@ -2674,6 +3029,9 @@
         phone: fd.get('phone').trim(),
         reason: selectedReason,
         chatId: fd.get('chatId').trim(),
+        /* TASK-admin234-3 START — preferred language for chat */
+        preferredLanguage: fd.get('preferredLanguage') || 'en',
+        /* TASK-admin234-3 END */
         pin: pinVal2,
       };
       document.removeEventListener('click', closeDropdown);
@@ -3270,21 +3628,24 @@
       const audioBlob = await audioResponse.blob();
       const audioArrayBuffer = await audioBlob.arrayBuffer();
 
-      // Create Whisper pipeline (English model)
+      /* TASK-admin234-1b START — Multi-language Whisper model for customer→admin direction */
+      // Create Whisper pipeline (multi-language model — customers may speak any language)
       btn.innerHTML = '<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Loading Whisper model...</span>';
-      const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
+      const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
         progress_callback: (progress) => {
           if (progress.status === 'downloading') {
             btn.innerHTML = `<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Downloading model: ${Math.round(progress.progress * 100)}%</span>`;
           }
         }
       });
+      /* TASK-admin234-1b END */
 
       btn.innerHTML = '<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Transcribing...</span>';
+      /* TASK-admin234-1b START — Auto-detect language (no hardcoded 'english') */
       const result = await transcriber(audioArrayBuffer, {
-        language: 'english',
         task: 'transcribe'
       });
+      /* TASK-admin234-1b END */
 
       const transcript = result.text?.trim() || '';
 
@@ -3340,6 +3701,11 @@
         <button type="button" class="pcw-transcript-panel__btn" data-action="copy">
           <i class="fas fa-copy"></i> Copy
         </button>
+        /* TASK-admin234-1b START — Read-aloud via SpeechSynthesis */
+        <button type="button" class="pcw-transcript-panel__btn" data-action="speak">
+          <i class="fas fa-volume-up"></i> Read Aloud
+        </button>
+        /* TASK-admin234-1b END */
         <button type="button" class="pcw-transcript-panel__btn secondary" data-action="close">
           <i class="fas fa-times"></i> Close
         </button>
@@ -3359,7 +3725,45 @@
         }, 1500);
       });
     });
+    /* TASK-admin234-1b START — SpeechSynthesis read-aloud */
+    let speechUtterance = null;
+    panel.querySelector('[data-action="speak"]').addEventListener('click', (e) => {
+      const speakBtn = e.currentTarget;
+      if (speechUtterance && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        speakBtn.innerHTML = '<i class="fas fa-volume-up"></i> Read Aloud';
+        speakBtn.disabled = false;
+        return;
+      }
+      /* TASK-admin234-1b NOTE: Customer side transcript may be in any language.
+         SpeechSynthesis will attempt to read with the detected language.
+         For best results, the transcript should include language detection metadata. */
+      speechUtterance = new SpeechSynthesisUtterance(transcript);
+      // Try to use the preferred chat language if available
+      if (preferredLanguage && preferredLanguage !== 'en') {
+        // Map ISO 639-1 to BCP 47 for SpeechSynthesis
+        const langMap = { 'es': 'es-ES', 'fr': 'fr-FR', 'de': 'de-DE', 'zh-Hans': 'zh-CN', 'pt': 'pt-BR', 'it': 'it-IT', 'ru': 'ru-RU', 'ja': 'ja-JP', 'ko': 'ko-KR' };
+        speechUtterance.lang = langMap[preferredLanguage] || preferredLanguage;
+      } else {
+        speechUtterance.lang = 'en-US';
+      }
+      speechUtterance.rate = 1.0;
+      speechUtterance.onstart = () => {
+        speakBtn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+      };
+      speechUtterance.onend = () => {
+        speakBtn.innerHTML = '<i class="fas fa-volume-up"></i> Read Aloud';
+      };
+      speechUtterance.onerror = () => {
+        speakBtn.innerHTML = '<i class="fas fa-volume-up"></i> Read Aloud';
+      };
+      window.speechSynthesis.speak(speechUtterance);
+    });
+    /* TASK-admin234-1b END */
     panel.querySelector('[data-action="close"]').addEventListener('click', () => {
+      if (speechUtterance && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
       panel.remove();
     });
 
@@ -4475,12 +4879,35 @@
   });
 
   // ============================================
+  // POSITION SYNC WITH SETTINGS WIDGET
+  // ============================================
+  const WIDGET_POS_KEY = 'pc_widget_positions';
+  function readChatPosition() {
+    try {
+      const raw = localStorage.getItem(WIDGET_POS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed.chat || 'bottom-right';
+    } catch (e) { return 'bottom-right'; }
+  }
+  function applyChatPosition() {
+    const parts = readChatPosition().split('-');
+    document.body.setAttribute('data-pcw-vzone', parts[0]);
+    document.body.setAttribute('data-pcw-hside', parts[1]);
+  }
+  function wireChatPositionSync() {
+    applyChatPosition();
+    window.addEventListener('storage', (e) => { if (e.key === WIDGET_POS_KEY) applyChatPosition(); });
+    window.addEventListener('pc:widget-positions-change', applyChatPosition);
+  }
+
+  // ============================================
   // INIT
   // ============================================
   function init() {
     injectStyle();
     buildScaffold();
     updateLauncherButtonState();
+    wireChatPositionSync();
     dlog('widget initialized');
   }
 
