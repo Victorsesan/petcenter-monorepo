@@ -167,12 +167,13 @@
   const STYLE = `
   .pcw-launcher-btn {
     position: fixed; bottom: 20px; right: 20px; z-index: 9998;
-    width: 60px; height: 60px; border-radius: 50%;
+    width: 56px; height: 56px; border-radius: 50%;
     background: linear-gradient(135deg, #10214b, #1a2f5c);
-    border: 2px solid #d7bd88; color: #fff; cursor: pointer;
+    border: 3px solid #d7bd88; color: #fff; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     font-size: 24px; box-shadow: 0 6px 20px rgba(16,33,75,0.35);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    touch-action: none;
   }
   .pcw-launcher-btn:hover { transform: scale(1.06); box-shadow: 0 8px 26px rgba(16,33,75,0.45); }
   .pcw-launcher-btn .pcw-badge {
@@ -187,6 +188,9 @@
     border-radius: 50%; background: #10b981; border: 2px solid #fff; display: none;
   }
   .pcw-launcher-btn .pcw-active-dot.show { display: block; }
+  .pcw-launcher-btn .pcw-chat-icon {
+    display: block; width: 24px; height: 24px; stroke: currentColor;
+  }
 
   .pcw-backdrop {
     position: fixed; inset: 0; background: rgba(16,33,75,0.35);
@@ -935,11 +939,11 @@
   /* TASK (Widget Positioning) START: position-sync with the settings
      widget only — reads data-pcw-vzone/data-pcw-hside from <body> set by
      accessibility-widget.js via pc_widget_positions localStorage key. */
-  body[data-pcw-vzone="top"] .pcw-launcher-btn { top: 20px; bottom: auto; }
-  body[data-pcw-vzone="middle"] .pcw-launcher-btn { top: 50%; bottom: auto; margin-top: -30px; }
+  body[data-pcw-vzone="top"] .pcw-launcher-btn { top: 84px; bottom: auto; }
+  body[data-pcw-vzone="middle"] .pcw-launcher-btn { top: 50%; bottom: auto; margin-top: -28px; }
   body[data-pcw-hside="left"] .pcw-launcher-btn { left: 20px; right: auto; }
   @media (min-width: 481px) {
-    body[data-pcw-vzone="top"] .pcw-panel { top: 92px; bottom: auto; }
+    body[data-pcw-vzone="top"] .pcw-panel { top: 156px; bottom: auto; }
     body[data-pcw-vzone="middle"] .pcw-panel { top: 50%; bottom: auto; transform: translateY(-50%); }
     body[data-pcw-hside="left"] .pcw-panel { left: 20px; right: auto; }
   }
@@ -977,7 +981,11 @@
 
   function buildScaffold() {
     launcherBtn = el('button', { class: 'pcw-launcher-btn', type: 'button', title: 'Chat with us' }, [
-      el('i', { class: 'fas fa-comment-dots' }),
+      // Inline SVG chat icon (24px) — replaces Font Awesome dependency
+      el('svg', { class: 'pcw-chat-icon', width: '24', height: '24', viewBox: '0 0 24 24', fill: 'none', xmlns: 'http://www.w3.org/2000/svg' }, [
+        el('path', { d: 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+        el('path', { d: 'M12 19h.01', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+      ]),
       (badgeEl = el('span', { class: 'pcw-badge' })),
       (activeDotEl = el('span', { class: 'pcw-active-dot' })),
     ]);
