@@ -2464,6 +2464,49 @@ p { color: var(--muted); }
 }
 .cad-voice-preview.active { display: flex; }
 
+/* TASK-admin234-1a START — Voice message transcription UI */
+.cad-transcript-btn {
+  border: none; background: none; cursor: pointer; font-size: 10px; color: #10214b;
+  text-decoration: underline; text-underline-offset: 2px; padding: 0;
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+}
+.cad-transcript-btn:hover { color: #ED7624; }
+.cad-transcript-btn.transcribed { color: #1d9bf0; }
+
+.cad-transcript-panel {
+  background: #f8f6f2; border: 1px solid #e8e0d4; border-radius: 8px;
+  padding: 10px 12px; margin-top: 6px; font-size: 12px; line-height: 1.5;
+  color: #2c2416; position: relative;
+}
+.cad-transcript-panel__header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px; font-size: 10px; color: #a89c8a;
+}
+.cad-transcript-panel__lang { font-weight: 600; color: #10214b; }
+.cad-transcript-panel__text {
+  white-space: pre-wrap; word-break: break-word;
+  background: #fff; border: 1px solid #e8e0d4; border-radius: 6px;
+  padding: 8px 10px; min-height: 40px;
+}
+.cad-transcript-panel__actions { display: flex; gap: 6px; margin-top: 6px; }
+.cad-transcript-panel__btn {
+  border: none; background: #10214b; color: #fff; font-size: 10px;
+  border-radius: 4px; padding: 4px 8px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.cad-transcript-panel__btn:hover { background: #ED7624; }
+.cad-transcript-panel__btn.secondary { background: #a89c8a; }
+.cad-transcript-panel__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cad-transcript-loading {
+  display: inline-flex; align-items: center; gap: 6px; color: #a89c8a; font-size: 11px;
+}
+.cad-transcript-loading__spinner {
+  width: 14px; height: 14px; border: 2px solid #e8e0d4; border-top-color: #ED7624;
+  border-radius: 50%; animation: cadSpin 0.8s linear infinite;
+}
+@keyframes cadSpin { to { transform: rotate(360deg); } }
+/* TASK-admin234-1a END */
+
 .cad-msg-bubble-failed { background: #fef2f2; border: 1px solid rgba(239,68,68,0.3); }
 .cad-msg-fail-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #ef4444; }
 .cad-retry-btn {
@@ -5191,6 +5234,17 @@ function renderThreadList() {
       updateBulkActionBar();
     });
 
+    // <!-- TASK-7 START -->
+    // Auth-state badge pill for this thread's protection state — only
+    // rendered when the field is present, so a response without it (e.g.
+    // before this field existed) degrades gracefully instead of showing a
+    // wrong default.
+    const authCfg = t.auth_badge ? chatAuthBadgeConfig(t.auth_badge) : null;
+    const authBadgeHtml = authCfg
+      ? `<span title="${escapeHtml(authCfg.label)}" style="margin-left:6px;background:${authCfg.color};color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;"><i class="fas ${authCfg.icon}"></i> ${escapeHtml(authCfg.label)}</span>`
+      : '';
+    // <!-- TASK-7 END -->
+
     const body = document.createElement('div');
     body.innerHTML = `
       <div class="chat-thread-name">${escapeHtml(t.full_name)}</div>
@@ -5199,6 +5253,7 @@ function renderThreadList() {
         <span>${escapeHtml(t.chat_id)}</span>
         ${t.is_stale ? '<span style="color:#ED7624;font-weight:700;">· Stale</span>' : ''}
         ${t.unread_for_admin && t.status !== 'done' ? '<span style="color:#ED7624;">· New</span>' : ''}
+        ${authBadgeHtml}
       </div>`;
     body.style.paddingLeft = '26px';
     checkbox.style.cssText = 'position:absolute;top:12px;left:10px;width:16px;height:16px;cursor:pointer;';
@@ -5271,6 +5326,26 @@ function chatMsgPreviewIcon(type) {
   return '';
 }
 
+// <!-- TASK-7 START -->
+// Task 7 — Admin Auth-State Badge (frontend half). chat-admin-list.php now
+// returns an `auth_badge` field on every thread (list results and lookup
+// results alike) — one of: none, pin_set, password_set, locked,
+// verified_session. This maps that state to a label/color/icon for the
+// small pill rendered at both render sites (renderThreadList() and
+// buildAdminBanner()), centralized here so they stay visually consistent
+// and only need one place to update if the palette ever changes.
+function chatAuthBadgeConfig(state) {
+  const configs = {
+    none:             { label: 'No Protection', color: '#a89c8a', icon: 'fa-lock-open' },
+    pin_set:          { label: 'PIN Set',        color: '#d7bd88', icon: 'fa-key' },
+    password_set:     { label: 'Password Set',   color: '#2f6fed', icon: 'fa-key' },
+    locked:           { label: 'Locked',         color: '#c0392b', icon: 'fa-lock' },
+    verified_session: { label: 'Verified',       color: '#10b981', icon: 'fa-check' },
+  };
+  return configs[state] || configs.none;
+}
+// <!-- TASK-7 END -->
+
 function escapeHtml(str) {
   const d = document.createElement('div');
   d.textContent = str == null ? '' : String(str);
@@ -5330,12 +5405,24 @@ function buildAdminBanner(chatId, thread) {
      needed to change after all. Inline cssText below is untouched. */
   header.style.cssText = 'background:#f4f1ea;padding:12px 16px;border-bottom:1px solid rgba(16,33,75,0.08);flex-shrink:0;';
   const statusBadge = { waiting: '#d7bd88', active: '#10b981', done: '#a89c8a' }[thread.status] || '#a89c8a';
+  // <!-- TASK-7 START -->
+  // Auth-state badge for the thread detail header. Not present on the
+  // fakeBanner's placeholder thread object used before real data has
+  // loaded (see renderAdminPollResult()), so this only appears once
+  // loadThreadMeta() replaces the banner with the real thread — same
+  // graceful-degradation approach as the list card badge above.
+  const authCfg = thread.auth_badge ? chatAuthBadgeConfig(thread.auth_badge) : null;
+  const authBadgeHtml = authCfg
+    ? `<span style="margin-left:6px;background:${authCfg.color};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;"><i class="fas ${authCfg.icon}"></i> ${escapeHtml(authCfg.label)}</span>`
+    : '';
+  // <!-- TASK-7 END -->
   header.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
       <div>
         <strong style="color:#10214b;font-size:14px;">${escapeHtml(thread.full_name)}</strong>
         <span style="font-size:11px;color:#7a6d5f;margin-left:8px;">${escapeHtml(thread.email)}</span>
         <span style="margin-left:8px;background:${statusBadge};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;">${thread.status}</span>
+        ${authBadgeHtml}
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         ${thread.pet_context ? `<span title="Asking about: ${escapeHtml(thread.pet_context?.name || '')}" style="font-size:11px;color:#7a6d5f;"><i class="fas fa-paw"></i> ${escapeHtml(thread.pet_context?.name || '')}</span>` : ''}
@@ -5413,6 +5500,15 @@ function renderAdminPollResult(json, chatId, fresh) {
     });
   }
   /* BUGFIX-2 END */
+
+  /* TASK-admin234-1a START — Attach preferred_chat_language to each message for transcript display */
+  const preferredLang = json.preferred_chat_language || 'en';
+  if (json.messages) {
+    json.messages.forEach(m => {
+      m.preferred_chat_language = preferredLang;
+    });
+  }
+  /* TASK-admin234-1a END */
 
   // Merge events and messages into one true chronological sequence by
   // created_at — same fix as the customer widget. Previously all events
@@ -5595,6 +5691,23 @@ function renderAdminMessage(msg) {
       const aud = document.createElement('audio');
       aud.src = p; aud.controls = true; aud.style.cssText = 'max-width:220px;height:36px;';
       bubble.appendChild(aud);
+
+      /* TASK-admin234-1a START — Transcript button for voice messages */
+      const transcriptBtn = document.createElement('button');
+      transcriptBtn.type = 'button';
+      transcriptBtn.className = 'cad-transcript-btn';
+      transcriptBtn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+      transcriptBtn.dataset.messageId = msg.id;
+      transcriptBtn.dataset.mediaPath = p;
+      transcriptBtn.dataset.hasTranscript = msg.transcript ? '1' : '0';
+      if (msg.transcript) transcriptBtn.classList.add('transcribed');
+      transcriptBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleTranscriptClick(transcriptBtn, msg, chatAdmin.activeThreadId, chatAdmin.adminId);
+      });
+      bubble.appendChild(document.createElement('br'));
+      bubble.appendChild(transcriptBtn);
+      /* TASK-admin234-1a END */
     }
 
     // Admin-only: delete button under their own sent media
@@ -5692,6 +5805,199 @@ function renderAdminMessage(msg) {
   row.appendChild(col);
   return row;
 }
+
+/* TASK-admin234-1a START — Voice message transcription handler */
+async function handleTranscriptClick(btn, msg, chatId, adminId) {
+  const messageId = msg.id;
+  const mediaPath = btn.dataset.mediaPath;
+  const hasTranscript = btn.dataset.hasTranscript === '1';
+
+  // If we already have a transcript, show it
+  if (hasTranscript && msg.transcript) {
+    showTranscriptPanel(btn, msg.transcript, msg.preferred_chat_language || 'en');
+    return;
+  }
+
+  // Otherwise, fetch from server (might have been generated by other side)
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+
+  try {
+    const token = getAdminToken();
+    const r = await fetch(`chat-transcript.php?messageId=${messageId}&chatId=${chatId}`, {
+      headers: { 'X-Admin-Token': token }
+    });
+    const json = await r.json();
+    if (json.success && json.transcript) {
+      // Update message object and button state
+      msg.transcript = json.transcript;
+      btn.dataset.hasTranscript = '1';
+      btn.classList.add('transcribed');
+      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+      btn.disabled = false;
+      showTranscriptPanel(btn, json.transcript, json.preferred_chat_language || 'en');
+    } else if (json.success && !json.transcript) {
+      // No transcript yet - generate it client-side using Transformers.js
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transcribing...';
+      await generateTranscriptClientSide(btn, msg, mediaPath, chatId, adminId);
+    } else {
+      throw new Error(json.error || 'Failed to load transcript');
+    }
+  } catch (e) {
+    window.dlog('Transcript load failed: ' + e.message, 'error');
+    btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+    btn.disabled = false;
+    alert('Could not load transcript: ' + e.message);
+  }
+}
+
+async function generateTranscriptClientSide(btn, msg, mediaPath, chatId, adminId) {
+  // Load Transformers.js dynamically
+  if (!window.TransformersLoaded) {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading AI model...';
+    try {
+      // Load Transformers.js from CDN - exposes global pipeline()
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+      script.onload = () => { window.TransformersLoaded = true; };
+      script.onerror = () => { throw new Error('Failed to load Transformers.js'); };
+      document.head.appendChild(script);
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = reject;
+      });
+    } catch (e) {
+      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+      btn.disabled = false;
+      alert('Failed to load transcription engine. Please try again.');
+      return;
+    }
+  }
+
+  // Use global pipeline function exposed by Transformers.js CDN script
+  const pipeline = window.pipeline;
+  if (!pipeline) {
+    btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+    btn.disabled = false;
+    alert('Transcription engine not available.');
+    return;
+  }
+
+  btn.innerHTML = '<span class="cad-transcript-loading"><span class="cad-transcript-loading__spinner"></span> Transcribing audio...</span>';
+
+  try {
+    // Fetch audio file
+    const audioResponse = await fetch(mediaPath);
+    const audioBlob = await audioResponse.blob();
+    const audioArrayBuffer = await audioBlob.arrayBuffer();
+
+    // Create Whisper pipeline (English model)
+    btn.innerHTML = '<span class="cad-transcript-loading"><span class="cad-transcript-loading__spinner"></span> Loading Whisper model...</span>';
+    const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
+      progress_callback: (progress) => {
+        if (progress.status === 'downloading') {
+          btn.innerHTML = `<span class="cad-transcript-loading"><span class="cad-transcript-loading__spinner"></span> Downloading model: ${Math.round(progress.progress * 100)}%</span>`;
+        }
+      }
+    });
+
+    btn.innerHTML = '<span class="cad-transcript-loading"><span class="cad-transcript-loading__spinner"></span> Transcribing...</span>';
+    const result = await transcriber(audioArrayBuffer, {
+      language: 'english',
+      task: 'transcribe'
+    });
+
+    const transcript = result.text?.trim() || '';
+
+    if (!transcript) {
+      throw new Error('No speech detected in audio');
+    }
+
+    // Save transcript to server
+    const token = getAdminToken();
+    const saveResponse = await fetch('chat-transcript.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Token': token
+      },
+      body: JSON.stringify({
+        messageId: msg.id,
+        chatId: chatId,
+        transcript: transcript,
+        adminId: adminId
+      })
+    });
+    const saveJson = await saveResponse.json();
+
+    if (!saveJson.success) {
+      throw new Error(saveJson.error || 'Failed to save transcript');
+    }
+
+    // Update message and button
+    msg.transcript = transcript;
+    btn.dataset.hasTranscript = '1';
+    btn.classList.add('transcribed');
+    btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+    btn.disabled = false;
+
+    // Show transcript panel
+    showTranscriptPanel(btn, transcript, 'en');
+
+  } catch (e) {
+    window.dlog('Transcription failed: ' + e.message, 'error');
+    btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+    btn.disabled = false;
+    alert('Transcription failed: ' + e.message);
+  }
+}
+
+function showTranscriptPanel(btn, transcript, preferredLanguage) {
+  // Remove any existing transcript panel
+  const existingPanel = btn.parentNode.querySelector('.cad-transcript-panel');
+  if (existingPanel) existingPanel.remove();
+
+  // Create transcript panel
+  const panel = document.createElement('div');
+  panel.className = 'cad-transcript-panel';
+  panel.innerHTML = `
+    <div class="cad-transcript-panel__header">
+      <span>Transcript</span>
+      <span class="cad-transcript-panel__lang">Language: ${preferredLanguage.toUpperCase()}</span>
+    </div>
+    <div class="cad-transcript-panel__text">${escapeHtml(transcript)}</div>
+    <div class="cad-transcript-panel__actions">
+      <button type="button" class="cad-transcript-panel__btn" data-action="copy">
+        <i class="fas fa-copy"></i> Copy
+      </button>
+      <button type="button" class="cad-transcript-panel__btn secondary" data-action="close">
+        <i class="fas fa-times"></i> Close
+      </button>
+    </div>
+  `;
+
+  // Add click handlers
+  panel.querySelector('[data-action="copy"]').addEventListener('click', () => {
+    navigator.clipboard.writeText(transcript).then(() => {
+      const copyBtn = panel.querySelector('[data-action="copy"]');
+      const originalText = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+      copyBtn.disabled = true;
+      setTimeout(() => {
+        copyBtn.innerHTML = originalText;
+        copyBtn.disabled = false;
+      }, 1500);
+    });
+  });
+  panel.querySelector('[data-action="close"]').addEventListener('click', () => {
+    panel.remove();
+  });
+
+  // Insert after the button
+  btn.parentNode.insertBefore(panel, btn.nextSibling);
+}
+
+/* TASK-admin234-1a END */
 
 async function startAdminInlineEdit(msg, bubble, bodyTextEl, metaRow, editedBtn) {
   const textarea = document.createElement('textarea');
