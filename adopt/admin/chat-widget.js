@@ -167,12 +167,13 @@
   const STYLE = `
   .pcw-launcher-btn {
     position: fixed; bottom: 20px; right: 20px; z-index: 9998;
-    width: 60px; height: 60px; border-radius: 50%;
+    width: 56px; height: 56px; border-radius: 50%;
     background: linear-gradient(135deg, #10214b, #1a2f5c);
-    border: 2px solid #d7bd88; color: #fff; cursor: pointer;
+    border: 3px solid #d7bd88; color: #fff; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    font-size: 24px; box-shadow: 0 6px 20px rgba(16,33,75,0.35);
+    box-shadow: 0 6px 20px rgba(16,33,75,0.35);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    touch-action: none;
   }
   .pcw-launcher-btn:hover { transform: scale(1.06); box-shadow: 0 8px 26px rgba(16,33,75,0.45); }
   .pcw-launcher-btn .pcw-badge {
@@ -187,6 +188,18 @@
     border-radius: 50%; background: #10b981; border: 2px solid #fff; display: none;
   }
   .pcw-launcher-btn .pcw-active-dot.show { display: block; }
+
+  /* TASK (Widget Positioning) START: position-sync with the settings
+     widget only ... */
+  body[data-pcw-vzone="top"] .pcw-launcher-btn { top: 84px; bottom: auto; }
+  body[data-pcw-vzone="middle"] .pcw-launcher-btn { top: 50%; bottom: auto; margin-top: -28px; }
+  body[data-pcw-hside="left"] .pcw-launcher-btn { left: 20px; right: auto; }
+  @media (min-width: 481px) {
+    body[data-pcw-vzone="top"] .pcw-panel { top: 92px; bottom: auto; }
+    body[data-pcw-vzone="middle"] .pcw-panel { top: 50%; bottom: auto; transform: translateY(-50%); }
+    body[data-pcw-hside="left"] .pcw-panel { left: 20px; right: auto; }
+  }
+  /* TASK (Widget Positioning) END */
 
   .pcw-backdrop {
     position: fixed; inset: 0; background: rgba(16,33,75,0.35);
@@ -873,6 +886,7 @@
       border-radius: 16px;
     }
     .pcw-launcher-btn { bottom: 16px; right: 16px; }
+    body[data-pcw-hside="left"] .pcw-launcher-btn { left: 16px; right: auto; }
   }
 
   /* TASK-4 START — Lock Toggle: only genuinely new rules live here.
@@ -962,7 +976,9 @@
 
   function buildScaffold() {
     launcherBtn = el('button', { class: 'pcw-launcher-btn', type: 'button', title: 'Chat with us' }, [
-      el('i', { class: 'fas fa-comment-dots' }),
+      el('svg', { viewBox: '0 0 24 24', width: '24', height: '24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [
+        el('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' })
+      ]),
       (badgeEl = el('span', { class: 'pcw-badge' })),
       (activeDotEl = el('span', { class: 'pcw-active-dot' })),
     ]);
@@ -4475,12 +4491,35 @@
   });
 
   // ============================================
+  // WIDGET POSITION SYNC (with accessibility widget)
+  // ============================================
+  const WIDGET_POS_KEY = 'pc_widget_positions';
+  function readChatPosition() {
+    try {
+      const raw = localStorage.getItem(WIDGET_POS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed.chat || 'bottom-right';
+    } catch (e) { return 'bottom-right'; }
+  }
+  function applyChatPosition() {
+    const parts = readChatPosition().split('-');
+    document.body.setAttribute('data-pcw-vzone', parts[0]);
+    document.body.setAttribute('data-pcw-hside', parts[1]);
+  }
+  function wireChatPositionSync() {
+    applyChatPosition();
+    window.addEventListener('storage', (e) => { if (e.key === WIDGET_POS_KEY) applyChatPosition(); });
+    window.addEventListener('pc:widget-positions-change', applyChatPosition);
+  }
+
+  // ============================================
   // INIT
   // ============================================
   function init() {
     injectStyle();
     buildScaffold();
     updateLauncherButtonState();
+    wireChatPositionSync();
     dlog('widget initialized');
   }
 
