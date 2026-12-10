@@ -1665,16 +1665,13 @@ body { padding-bottom: 84px; }
   font-weight: 600;
 }
 
-/* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
+
+
+/* ─── Global Header (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 1000;
-  padding: 0 24px;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
   background: transparent;
   transition: background 0.35s ease, box-shadow 0.35s ease;
   overflow: visible;
@@ -1692,23 +1689,14 @@ body { padding-bottom: 84px; }
   .pc-header__logo--mobile  { display: block; }
 }
 .pc-header__nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  list-style: none;
+  display: flex; align-items: center; gap: 4px; list-style: none;
 }
 .pc-header__nav li { position: relative; }
 .pc-header__nav a {
-  display: block;
-  padding: 8px 11px;
-  font-family: 'Sora', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.9);
-  text-decoration: none;
-  border-radius: 6px;
-  transition: color 0.2s, background 0.2s;
-  white-space: nowrap;
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
 }
 .pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
 .pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
@@ -1718,204 +1706,109 @@ body { padding-bottom: 84px; }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
 .pc-header__nav .has-drop > ul {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  background: #10214b;
-  border-radius: 8px;
-  list-style: none;
-  min-width: 168px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
-  padding: 6px 0;
-  z-index: 100;
+  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  background: #10214b; border-radius: 8px; list-style: none;
+  min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+  padding: 6px 0; z-index: 100;
 }
 .pc-header__nav .has-drop:hover > ul { display: block; }
 .pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+
+/* Worker 22 Fix: Dropdown text visibility - scope row selector under parent for specificity */
+.pc-header__nav .pc-nav-dropdown__row { 
+  display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; 
+  border-bottom: 1px solid rgba(16,33,75,0.06); 
+  font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); 
+  text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; 
+}
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
+/* Worker 22 Fix: Nav overflow safety net for 900-1240px */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+
 .pc-hamburger {
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  cursor: pointer;
-  padding: 8px;
-  background: none;
-  border: none;
-  width: 32px;
-  height: auto;
-  justify-content: center;
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
 }
-.pc-hamburger span { 
-  display: block; 
-  width: 24px; 
-  height: 2px; 
-  background: #fff; 
-  border-radius: 2px; 
-  transition: all 0.3s ease;
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
 }
-.pc-hamburger.active span:nth-child(1) { 
-  transform: rotate(45deg) translate(8px, 8px); 
-}
-.pc-hamburger.active span:nth-child(2) { 
-  opacity: 0; 
-}
-.pc-hamburger.active span:nth-child(3) { 
-  transform: rotate(-45deg) translate(7px, -7px); 
-}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
-  display: flex;
-  flex-direction: column;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: rgba(16,33,75,0.98);
-  z-index: 999;
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
 }
-.pc-mobile-menu.open { 
-  max-height: calc(100vh - 68px);
-  overflow-y: auto;
-  opacity: 1;
-  pointer-events: auto;
-  padding: 16px 0 calc(100vh - 68px - 56px);
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 24px;
 }
 .pc-mobile-menu a {
-  display: block;
-  padding: 12px 28px;
-  font-family: 'Sora', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.9);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  transition: all 0.2s ease;
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
 }
-.pc-mobile-menu a:hover { 
-  color: #d7bd88; 
-  background: rgba(255,255,255,0.05); 
-}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
 .pc-mobile-menu .mobile-donate {
-  margin: 12px 28px 0;
-  display: inline-block;
-  background: #ED7624;
-  color: #fff;
-  padding: 11px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  border-bottom: none;
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
 }
 @media (max-width: 900px) {
   .pc-header__nav { display: none; }
   .pc-hamburger { display: flex; }
 }
 
-/* ─── Category Page Banner ──────────────────────────────────────────────────── */
-.pc-cat-banner {
-  background: #10214b url('/assets/images/pet-detail.png') center/cover no-repeat;
-  padding: 140px 0 90px;
-  position: relative;
-  overflow: hidden;
-}
-.pc-cat-banner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(16,33,75,0.62);
-  z-index: 0;
-}
-.pc-cat-banner__inner { 
-  position: relative; 
-  z-index: 1; 
-  text-align: center;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-.pc-cat-banner__eyebrow {
-  display: inline-block;
-  font-family: 'Sora', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: #d7bd88;
-  background: rgba(215,189,136,0.12);
-  border: 1px solid rgba(215,189,136,0.3);
-  padding: 5px 16px;
-  border-radius: 20px;
-  margin-bottom: 20px;
-}
-.pc-cat-banner h1 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(36px, 5vw, 60px);
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 16px;
-  line-height: 1.1;
-}
-.pc-cat-banner p {
-  color: rgba(255,255,255,0.85);
-  font-family: 'Sora', sans-serif;
-  font-size: 16px;
-  max-width: 520px;
-  margin: 0 auto;
-}
-.pc-cat-banner__crumb { 
-  font-family: 'Sora', sans-serif; 
-  font-size: 12px; 
-  color: rgba(255,255,255,0.6); 
-  margin-bottom: 14px; 
-  letter-spacing: 0.06em; 
-  text-transform: uppercase; 
-}
-.pc-cat-banner__crumb a { 
-  color: rgba(255,255,255,0.6); 
-  text-decoration: none; 
-}
-.pc-cat-banner__crumb a:hover { 
-  color: #d7bd88; 
-}
-.pc-cat-banner__crumb span { 
-  color: rgba(255,255,255,0.35); 
-  margin: 0 8px; 
-}
-
-/* ─── Global Footer ─────────────────────────────────────────────────────────── */
+/* ─── Global Footer (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
 .pc-footer {
-  background: #0b1834;
-  padding: 60px 24px 28px;
-  color: rgba(255,255,255,0.65);
-  font-family: 'Sora', sans-serif;
+  background: #0b1834; padding: 60px 24px 28px;
+  color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
 }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.5fr;
-  gap: 40px;
-  padding-bottom: 40px;
+  /* Worker 22 Fix: 5 columns for 5 column groups */
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  gap: 40px; padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
 }
 .pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
 .pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
-.pc-footer__col h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: #d7bd88; margin-bottom: 16px; }
+.pc-footer__col h5 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+  font-weight: 700; color: #d7bd88; margin-bottom: 16px;
+}
 .pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
 .pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
 .pc-footer__col ul a:hover { color: #d7bd88; }
-.pc-footer__bottom { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.pc-footer__bottom {
+  padding-top: 24px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
 .pc-footer__copy { font-size: 12.5px; }
 .pc-footer__links { display: flex; gap: 20px; }
 .pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
 .pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 1024px) { .pc-footer__top { grid-template-columns: 1fr 1fr 1fr; } }
 @media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
 @media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
-
+@media (max-width: 480px) {
+  .pc-footer__bottom { flex-direction: column; text-align: center; }
+  .pc-footer__links { justify-content: center; }
+}
 /* ════════════════════════════════════════════════════════════════
    Pet Center — responsive.css
    Site-wide responsive / mobile-first breakpoints
@@ -2458,53 +2351,125 @@ body { padding-bottom: 84px; }
 </script>
 
 <header class="pc-header pc-header--solid" id="pcHeader">
-  <a href="/" class="pc-header__logo pc-header__logo--desktop">
-    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
   </a>
-  <a href="/" class="pc-header__logo pc-header__logo--mobile">
-    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
   </a>
   <ul class="pc-header__nav">
-    <li><a href="/">Home</a></li>
-    <li class="has-drop"><a href="#">Our Pets</a>
+    <li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
       <ul>
-        <li><a href="/pets/dogs/">Dogs</a></li>
-        <li><a href="/pets/cats/">Cats</a></li>
-        <li><a href="/pets/birds/">Birds</a></li>
-        <li><a href="/pets/reptiles/">Reptiles</a></li>
-        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-        <!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
-        <li><a href="/pets/livestocks/">Livestocks</a></li>
-        <li><a href="/pets/aquariums/">Aquariums</a></li>
-        <!-- TASK-2 END -->
+        <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+        <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+        <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+        <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+        <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+        <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+        <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
       </ul>
     </li>
-    <li><a href="/blog/">Blog</a></li>
-    <li><a href="/testimonials/">Testimonials</a></li>
-    <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
-    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
-    <li class="nav-signup"><a href="/rehome/">Sign Up</a></li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.11" href="#">About</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.12" href="/about.html">About Us</a></li>
+        <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+        <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        <li><a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.16" href="#">Get Involved</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+        <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+        <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+        <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+        <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.24" href="#">Community</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+        <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+        <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+      </ul>
+    </li>
+    <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping</a></li>
+    <li class="nav-donate"><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+    <li><a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a></li>
+    <li class="nav-signup"><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
   </ul>
-  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+  <button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
     <span></span><span></span><span></span>
   </button>
-  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
-    <a href="/">Home</a>
-    <a href="/pets/dogs/">Dogs</a>
-    <a href="/pets/cats/">Cats</a>
-    <a href="/pets/birds/">Birds</a>
-    <a href="/pets/reptiles/">Reptiles</a>
-    <a href="/pets/small-mammals/">Small Mammals</a>
-    <!-- TASK-2 START — Livestocks & Aquariums added to mobile menu -->
-    <a href="/pets/livestocks/">Livestocks</a>
-    <a href="/pets/aquariums/">Aquariums</a>
-    <!-- TASK-2 END -->
-    <a href="/blog/">Blog</a>
-    <a href="/testimonials/">Testimonials</a>
-    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
-    <a href="/rehome/">Sign Up</a>
-    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  <nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
+    <a data-i18n="common.pcHeader.1" href="/">Home</a>
+    <a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+    <a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+    <a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+    <a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+    <a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+    <a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+    <a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+    <a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a>
+    <a data-i18n="common.pcHeader.12" href="/about.html">About Us</a>
+    <a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a>
+    <a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a>
+    <a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a>
+    <a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a>
+    <a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a>
+    <a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a>
+    <a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a>
+    <a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a>
+    <a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a>
+    <a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a>
+    <a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a>
+    <a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a>
+    <a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a>
+    <a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a>
+    <a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a>
+
+    <!-- TASK-7a START -- mobile-menu equivalent of the desktop notification
+         icon stub above. FIX (self-audit pass): the original delivery only
+         added the stub to the desktop pc-header__nav list, never to this
+         separate #pcMobileMenu list the canonical pattern (Section 2.1 of
+         adoption-website-project-summary.md) requires to stay in sync -- a
+         visitor on mobile with a saved stub email previously had no way to
+         see the notification icon at all. This button is styled like the
+         existing mobile-menu rows (not the desktop popover button, which
+         wouldn't fit this list's plain-row pattern) and opens the exact
+         same #pcNotifyStubPanel the desktop button does, via the shared
+         script below -- one panel, two possible triggers, so the content
+         never has to be duplicated or kept in sync separately. Hidden by
+         default, same as the desktop li; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a class="mobile-donate" data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
   </nav>
+  <!-- TASK-7a START -- notification stub panel, re-homed here (FIX,
+       self-audit pass). Previously lived inside the desktop-only
+       #pcNotifyStubLi, a descendant of .pc-header__nav -- which this page
+       sets to display:none at <=900px, collapsing the panel to a 0x0 box
+       that stayed functionally invisible no matter which trigger opened
+       it (confirmed via Playwright: classList showed .open, computed
+       style showed display:block/visibility:visible, but getBoundingClientRect
+       was 0x0 -- a real, rendered bug, not a hypothetical one). This
+       location is a direct child of <header>, which is never display:none
+       at any width, so the panel now works from both the desktop button
+       and the mobile-menu row above, positioned via its own CSS below
+       (fixed on mobile, absolute-to-header on desktop) rather than
+       inheriting position from whichever trigger happens to be visible. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
 </header>
 
 <!-- Sticky Mini Action Bar (v2 experiment) — appears once the pet's name
@@ -2986,87 +2951,99 @@ body { padding-bottom: 84px; }
   <div class="pc-footer__inner">
     <div class="pc-footer__top">
       <div class="pc-footer__brand">
-        <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
-        <p>Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+        <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+        <p data-i18n="common.p.1">Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
       </div>
       <div class="pc-footer__col">
-        <h5>Our Pets</h5>
+        <h5 data-i18n="common.pcHeader.2">Our Pets</h5>
         <ul>
-          <li><a href="/pets/dogs/">Dogs</a></li>
-          <li><a href="/pets/cats/">Cats</a></li>
-          <li><a href="/pets/birds/">Birds</a></li>
-          <li><a href="/pets/reptiles/">Reptiles</a></li>
-          <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-          <!-- TASK-2 START — Livestocks & Aquariums added to footer Our Pets column -->
-          <li><a href="/pets/livestocks/">Livestocks</a></li>
-          <li><a href="/pets/aquariums/">Aquariums</a></li>
-          <!-- TASK-2 END -->
+          <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+          <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+          <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+          <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+          <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+          <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+          <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+          <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
-        <h5>Information</h5>
+        <h5 data-i18n="common.h5.2">Information</h5>
         <ul>
-          <li><a href="/">About Us</a></li>
-          <li><a href="/blog/">Blog</a></li>
-          <li><a href="/testimonials/">Testimonials</a></li>
-          <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
-          <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
-          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
-          <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
-          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
+          <li><a data-i18n="common.a.8" href="/about.html">About Us</a></li>
+          <li><a data-i18n="common.pcHeader.15" href="/partners.html">Partners</a></li>
+          <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+          <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+          <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+          <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+          <li><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+          <li><a data-i18n="common.a.12" href="https://docs.petcenterco.com/health-guarantee/" rel="noopener" target="_blank">Health Guarantee</a></li>
+          <li><a data-i18n="common.a.13" href="https://docs.petcenterco.com/shipping-cancellation/" rel="noopener" target="_blank">Shipping &amp; Cancellation</a></li>
+          <li><a data-i18n="common.a.14" href="https://docs.petcenterco.com/shipping-insurance-claims/" rel="noopener" target="_blank">Shipping Insurance</a></li>
+          <li><a data-i18n="common.a.15" href="https://docs.petcenterco.com/data-retention-security/" rel="noopener" target="_blank">Data &amp; Security</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
-        <h5>Support</h5>
+        <h5 data-i18n="common.h5.3">Support</h5>
         <ul>
-          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
-          <li><a href="/rehome/">Sign Up</a></li>
-          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
-          <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
+          <li><a data-i18n="common.a.16" href="/contact-us.html">Contact Us</a></li>
+          <li><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+          <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping Calculator</a></li>
+          <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+          <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+          <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+          <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+          <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+          <li><a data-i18n="common.a.18" href="https://docs.petcenterco.com/returns-refunds/" rel="noopener" target="_blank">Returns &amp; Refunds</a></li>
+          <li><a data-i18n="common.a.19" href="https://docs.petcenterco.com/faq/" rel="noopener" target="_blank">FAQ</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
-        <h5>Visit Us</h5>
-        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA</p>
-        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon – Fri: 7am – 9pm<br>Sat – Sun: 10am – 6pm</p>
+        <h5 data-i18n="common.h5.4">Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;"><span data-i18n="common.p.2">235-269 N Beverly Dr</span><br/><span data-i18n="common.p.3">Beverly Hills, CA</span><br/><span data-i18n="common.span.1" style="font-size:12px;opacity:.7;">Golden Triangle Shopping Center, Section #257</span></p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong data-i18n="common.strong.1" style="color:#d7bd88;">Hours:</strong><br/><span data-i18n="common.p.4">Mon – Fri: 7am – 9pm</span><br/><span data-i18n="common.p.5">Sat – Sun: 10am – 6pm</span></p>
       </div>
     </div>
     <div class="pc-footer__bottom">
-      <span class="pc-footer__copy">&copy; 2026 Pet Center. All rights reserved.</span>
+      <span class="pc-footer__copy" data-i18n="common.span.2">&copy; 2026 Pet Center. All rights reserved.</span>
       <div class="pc-footer__links">
-        <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
-        <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+        <a data-i18n="common.a.20" href="https://docs.petcenterco.com/privacy-policy/" rel="noopener" target="_blank">Privacy Policy</a>
+        <a data-i18n="common.a.21" href="https://docs.petcenterco.com/terms-of-service/" rel="noopener" target="_blank">Terms of Service</a>
       </div>
     </div>
   </div>
 </footer>
 
-
 <script>
 'use strict';
 
-// Header scroll effect
-(function() {
-  var header = document.getElementById('pcHeader');
-  if (!header) return;
-  
-  function updateHeaderOnScroll() {
-    if (window.scrollY > 0) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
-  }
-  
-  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
-  updateHeaderOnScroll();
+// ─── pcFreshNode helper (Worker 22 Canonical) ──────────────────────────────────────────────────────
+// Clone-and-replace utility applied to hamburger, every dropdown trigger, and notify-stub buttons
+// before binding listeners. Prevents duplicate listeners from silently canceling toggles.
+function pcFreshNode(node) {
+  if (!node) return null;
+  var fresh = node.cloneNode(true);
+  node.parentNode.replaceChild(fresh, node);
+  return fresh;
+}
+
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 })();
 
-// Mobile Menu Toggle with correct IDs
-(function() {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  
+// ─── Mobile hamburger menu (Worker 22 Canonical) ─────────────────────────────────────────────────
+// Includes pcFreshNode rebinding and guarded outside-click handler that only acts when menu is open
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = pcFreshNode(document.getElementById('pcMobileMenu'));
   if (!hamburger || !mobileMenu) return;
 
   function openMenu() {
@@ -3082,1146 +3059,63 @@ body { padding-bottom: 84px; }
     document.body.style.overflow = '';
   }
 
-  hamburger.addEventListener('click', function(e) {
+  hamburger.addEventListener('click', function (e) {
     e.stopPropagation();
     mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
   });
-  
+
   var links = mobileMenu.querySelectorAll('a');
-  links.forEach(function(link) {
+  links.forEach(function (link) {
     link.addEventListener('click', closeMenu);
   });
-  
-  document.addEventListener('click', function(e) {
-    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+
+  // Worker 22 Fix: Guarded outside-click handler - only acts if menu is actually open
+  // Prevents unconditionally resetting body.style.overflow which fights with accessibility widget
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
       closeMenu();
     }
   });
 })();
 
-// Load Pet Details
-(function() {
-  var urlParams = new URLSearchParams(window.location.search);
-  var petId = urlParams.get('pet_id');
-  var category = urlParams.get('category');
-  
-  var currentImageIndex = 0;
-  var allImages = [];
-  
-  if(!petId || !category) {
-    showError('Pet not found');
-    return;
-  }
-  
-  fetch('/adoptions/pets/' + category + '/' + petId + '/pet.json')
-    .then(function(r) {
-      if (!r.ok) throw new Error('Pet not found');
-      return r.json();
-    })
-    .then(function(pet) {
-      // Update page title
-      document.title = (pet.name || 'Pet') + ' - Pet Center';
-      
-      // Banner title and description
-      var bannerTitle = document.getElementById('bannerTitle');
-      if (bannerTitle) bannerTitle.textContent = pet.name || 'Pet';
-      
-      var bannerDesc = document.getElementById('bannerDescription');
-      if (bannerDesc) bannerDesc.textContent = 'Meet ' + (pet.name || 'this pet') + ' and learn more about their adoption.';
-      
-      // Build images — single image first, then probe bulk images that actually exist
-      allImages = [];
-      if (pet.single_image_url) allImages.push(pet.single_image_url);
-      
-      // Store video URL if available
-      var petVideoUrl = pet.video_url || null;
-      
-      function renderPet() {
-        // Show content, hide skeleton loader
-        var loading = document.getElementById('petDetailLoading');
-        var content = document.getElementById('petDetailContent');
-        if (loading) loading.style.display = 'none';
-        if (content) content.style.display = 'block';
-        
-        // Show video section if available
-        var videoSection = document.getElementById('petVideoSection');
-        if (videoSection) {
-          if (petVideoUrl) {
-            videoSection.style.display = 'block';
-            var videoEl = document.getElementById('petVideoPlayer');
-            var videoFrame = document.getElementById('petVideoFrame');
-            if (videoEl) {
-              videoEl.src = petVideoUrl;
-
-              // Detect portrait (Reel) vs landscape (Post) from the real
-              // video dimensions once metadata loads, and size the frame
-              // to match — this is what fixes portrait videos being
-              // squeezed into a landscape box with black bars either side.
-              videoEl.addEventListener('loadedmetadata', function() {
-                applyVideoOrientation(videoEl, videoFrame);
-              });
-
-              if (window.Plyr) {
-                var inlinePlyr = new Plyr(videoEl, {
-                  controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
-                  clickToPlay: true
-                });
-              }
-
-              // Fullscreen modal still opens on click, but not when the
-              // click landed on Plyr's own controls (progress bar, buttons).
-              videoFrame.addEventListener('click', function(e) {
-                if (e.target.closest('.plyr__controls') || e.target.closest('.plyr__control')) return;
-                openVideoPlayer(petVideoUrl);
-              });
-            }
-          } else {
-            videoSection.style.display = 'none';
-          }
-        }
-        
-        // Update main gallery image
-        var mainImage = document.getElementById('galleryMain');
-        if (mainImage && allImages.length > 0) {
-          mainImage.src = allImages[0];
-          mainImage.alt = pet.name || 'Pet';
-          mainImage.addEventListener('click', function() { openLightbox(0); });
-        }
-        
-        // Build thumbnail gallery
-        buildThumbnailGallery(allImages);
-        
-        // Populate all pet info fields
-        populatePetInfo(pet, category);
-        
-        // Setup adoption actions
-        setupAdoptionActions(pet, category, petId);
-        
-        // Handle adopted status
-        if (pet.status === 'Adopted') showAdoptedStatus(category);
-      }
-      
-      // Probe bulk images with HEAD requests — only add ones that actually return 200
-      if (pet.bulk_images_url) {
-        var probes = [];
-        for (var i = 1; i <= 10; i++) {
-          (function(idx) {
-            var url = pet.bulk_images_url + 'image' + idx + '.jpg';
-            probes.push(
-              fetch(url, { method: 'HEAD' })
-                .then(function(r) { return r.ok ? url : null; })
-                .catch(function() { return null; })
-            );
-          })(i);
-        }
-        Promise.all(probes).then(function(results) {
-          results.forEach(function(url) {
-            if (url && url !== pet.single_image_url) allImages.push(url);
-          });
-          if (allImages.length === 0) allImages.push('/assets/images/pet-placeholder.jpg');
-          renderPet();
-        });
-      } else {
-        if (allImages.length === 0) allImages.push('/assets/images/pet-placeholder.jpg');
-        renderPet();
-      }
-    })
-    .catch(function(err) {
-      showError('Error loading pet details: ' + err.message);
-    });
-  
-  // TASK-2 START — shared date formatter for Posted-on display
-  function formatPostedDate(dateStr) {
-    if (!dateStr) return null;
-    var d = new Date(String(dateStr).replace(' ', 'T'));
-    if (isNaN(d.getTime())) return null;
-    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-  }
-  // TASK-2 END
-
-  function ynIcon(val) {
-    if (val === 'yes') {
-      return '<span class="pc-yn pc-yn--yes"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0d7c4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>';
-    } else if (val === 'no') {
-      return '<span class="pc-yn pc-yn--no"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>';
-    } else {
-      return '<span class="pc-yn pc-yn--unk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7a6d5f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>';
-    }
-  }
-
-  function setYN(id, val) {
-    var el = document.getElementById(id);
-    if (el) el.innerHTML = ynIcon(val);
-  }
-
-  // Personality Vibe Badge (v2 experiment) — turns the pet's own listed
-  // personality traits into a fun one-line "archetype", purely for delight.
-  // Each archetype is scored by how many of its keywords appear in the
-  // pet's traits; highest score wins. No new data — just a playful lens
-  // on what's already there. Icons are real Feather-style outline SVGs
-  // (matching every other icon on the page) — no emoji, per house rule.
-  var VIBE_ICON_SVGS = {
-    heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
-    compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
-    award: '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
-    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-    sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
-    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
-    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
-    smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
-    eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
-    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
-  };
-
-  function vibeIconSvg(key) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + VIBE_ICON_SVGS[key] + '</svg>';
-  }
-
-  var VIBE_ARCHETYPES = [
-    { keywords: ['social', 'friendly', 'affectionate', 'loving', 'people-oriented'], title: 'The Life of the Party', icon: 'heart' },
-    { keywords: ['playful', 'energetic', 'active', 'athletic', 'high-energy'], title: 'The Adventure Buddy', icon: 'compass' },
-    { keywords: ['intelligent', 'smart', 'clever', 'quick learner', 'trainable'], title: 'The Little Genius', icon: 'award' },
-    { keywords: ['loyal', 'devoted', 'protective', 'bonded'], title: 'Your Ride-or-Die', icon: 'shield' },
-    { keywords: ['independent', 'confident', 'self-assured'], title: 'The Free Spirit', icon: 'sun' },
-    { keywords: ['gentle', 'calm', 'quiet', 'shy', 'timid', 'reserved'], title: 'The Gentle Soul', icon: 'moon' },
-    { keywords: ['curious', 'inquisitive', 'explorer'], title: 'The Little Detective', icon: 'search' },
-    { keywords: ['cuddly', 'lap', 'snuggly', 'affectionate'], title: 'The Professional Snuggler', icon: 'smile' },
-    { keywords: ['smart', 'independent', 'aloof'], title: 'The Mysterious One', icon: 'eyeOff' }
-  ];
-
-  function applyVibeBadge(personalityList) {
-    var badge = document.getElementById('petVibeBadge');
-    var titleEl = document.getElementById('petVibeTitle');
-    var iconEl = document.getElementById('petVibeIcon');
-    if (!badge || !titleEl || !iconEl) return;
-
-    if (!personalityList || !personalityList.length) {
-      badge.style.display = 'none';
-      return;
-    }
-
-    var traitsLower = personalityList.map(function(t) { return t.toLowerCase(); });
-    var best = null;
-    var bestScore = 0;
-    VIBE_ARCHETYPES.forEach(function(archetype) {
-      var score = archetype.keywords.filter(function(kw) {
-        return traitsLower.some(function(trait) { return trait.indexOf(kw) !== -1 || kw.indexOf(trait) !== -1; });
-      }).length;
-      if (score > bestScore) {
-        bestScore = score;
-        best = archetype;
-      }
-    });
-
-    if (!best) {
-      // No keyword match — still show something warm rather than nothing.
-      best = { title: 'One of a Kind', icon: 'star' };
-    }
-
-    titleEl.textContent = best.title;
-    iconEl.innerHTML = vibeIconSvg(best.icon);
-    badge.style.display = 'flex';
-  }
-
-  // Compatibility Score Ring (v2 experiment) — same 4 Yes/No/Unknown fields
-  // as the checklist below it, shown as a quick "how many boxes checked"
-  // ring so the info registers at a glance before reading each line.
-  // Every possible score (0-4) gets its own distinct color along a
-  // red-to-green scale, anchored by the site's --error and --success
-  // tokens at the two ends.
-  var MATCH_RING_CIRCUMFERENCE = 238.76;
-  var MATCH_RING_COLORS = [
-    '#c0392b', // 0/4 — red    (var(--error))
-    '#e0622f', // 1/4 — red-orange
-    '#ED7624', // 2/4 — orange (var(--orange))
-    '#c9a227', // 3/4 — amber-green
-    '#0d7c4a'  // 4/4 — green  (var(--success))
-  ];
-
-  function applyMatchRing(values, petName) {
-    var ring = document.getElementById('petMatchRing');
-    var arc = document.getElementById('petMatchRingArc');
-    var countEl = document.getElementById('petMatchCount');
-    var captionEl = document.getElementById('petMatchCaption');
-    if (!ring || !arc || !countEl || !captionEl) return;
-
-    var known = values.filter(function(v) { return v === 'yes' || v === 'no'; });
-    if (!known.length) {
-      // Nothing confirmed either way — the ring would just be misleading.
-      ring.style.display = 'none';
-      return;
-    }
-
-    var yesCount = values.filter(function(v) { return v === 'yes'; }).length;
-    var total = values.length;
-    var name = petName || 'This pet';
-
-    countEl.textContent = yesCount;
-    var offset = MATCH_RING_CIRCUMFERENCE - (yesCount / total) * MATCH_RING_CIRCUMFERENCE;
-    var color = MATCH_RING_COLORS[yesCount] || MATCH_RING_COLORS[MATCH_RING_COLORS.length - 1];
-    // rAF so the transition actually animates from the initial dashoffset
-    // instead of snapping straight to the final value.
-    requestAnimationFrame(function() {
-      arc.style.strokeDashoffset = offset;
-      arc.style.stroke = color;
-    });
-    countEl.style.color = color;
-
-    if (yesCount === total) {
-      captionEl.textContent = name + ' gets along with everyone!';
-    } else if (yesCount === 0) {
-      captionEl.textContent = name + ' does best as the only pet.';
-    } else {
-      captionEl.textContent = name + ' is a confirmed match for ' + yesCount + ' of ' + total + ' categories below.';
-    }
-
-    ring.style.display = 'flex';
-  }
-
-  function populatePetInfo(pet, category) {
-    // Category badge
-    var catEl = document.getElementById('petCategory');
-    if (catEl) catEl.textContent = category.charAt(0).toUpperCase() + category.slice(1);
-
-    // Name + fee
-    var nameEl = document.getElementById('petName');
-    if (nameEl) nameEl.textContent = pet.name || 'Unknown';
-    var feeEl = document.getElementById('petFee');
-    var feeNum = parseFloat(pet.adoption_fee);
-    if (feeEl) feeEl.textContent = !isNaN(feeNum) ? '$' + feeNum.toLocaleString('en-US') : (pet.adoption_fee || '[user-to-fill]');
-
-    // Breed
-    var breedEl = document.getElementById('petBreed');
-    if (breedEl) breedEl.textContent = pet.breed || '—';
-
-    // Physical traits
-    var ageEl = document.getElementById('petAge');
-    if (ageEl) ageEl.textContent = pet.age_years ? pet.age_years + (pet.age_years === 1 ? ' year' : ' years') : '—';
-    var sizeEl = document.getElementById('petSize');
-    if (sizeEl) sizeEl.textContent = pet.size || '—';
-    var genderEl = document.getElementById('petGender');
-    if (genderEl) genderEl.textContent = pet.gender || '—';
-
-    // Behavior
-    var personalityEl = document.getElementById('petPersonality');
-    var personalityList = Array.isArray(pet.personality) ? pet.personality : (pet.personality ? pet.personality.split(',').map(function(s) { return s.trim(); }) : []);
-    if (personalityEl) personalityEl.textContent = personalityList.length ? personalityList.join(', ') : '—';
-    setYN('petHouseTrained', pet.house_trained || 'unknown');
-    applyVibeBadge(personalityList);
-
-    // Health
-    setYN('petSpayedNeutered', pet.spayed_neutered || 'unknown');
-    setYN('petVaccinated', pet.vaccinated || 'unknown');
-
-    // Compatibility — heading uses pet name
-    var compatTitle = document.getElementById('compatTitle');
-    if (compatTitle) {
-      compatTitle.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> ' + (pet.name || 'Pet') + '\'s Compatibility';
-    }
-    setYN('petCompatKids',  pet.compatible_kids        || 'unknown');
-    setYN('petCompatDogs',  pet.compatible_dogs        || 'unknown');
-    setYN('petCompatCats',  pet.compatible_cats        || 'unknown');
-    setYN('petCompatOther', pet.compatible_other_pets  || 'unknown');
-    applyMatchRing([pet.compatible_kids, pet.compatible_dogs, pet.compatible_cats, pet.compatible_other_pets], pet.name);
-
-    // ── Actions section ──────────────────────────────────────────────────────
-    var locEl = document.getElementById('petLocation');
-    if (locEl) locEl.textContent = pet.location || '—';
-
-    // TASK-2 START — Posted-on date
-    var postedOnEl = document.getElementById('petPostedOn');
-    if (postedOnEl) postedOnEl.textContent = formatPostedDate(pet.published_date) || '—';
-    // TASK-2 END
-
-    var postedEl = document.getElementById('petPostedBy');
-    if (postedEl) postedEl.textContent = pet.posted_by || '—';
-
-    var kitEl = document.getElementById('petIncludesKit');
-    if (kitEl) kitEl.textContent = pet.includes_starter_kits || '—';
-
-    var kitSpecEl = document.getElementById('petKitSpecify');
-    var kitSpecRow = document.getElementById('petKitSpecifyRow');
-    if (kitSpecEl) kitSpecEl.textContent = pet.starter_kits_detail || '—';
-    // Hide specify row if empty or None
-    if (kitSpecRow) {
-      var specVal = (pet.starter_kits_detail || '').toLowerCase().trim();
-      kitSpecRow.style.display = (!specVal || specVal === 'none' || specVal === '') ? 'none' : 'flex';
-    }
-
-    var shipEl = document.getElementById('petCanShip');
-    if (shipEl) shipEl.textContent = pet.can_ship || '—';
-
-    var insEl = document.getElementById('petHealthInsurance');
-    if (insEl) insEl.textContent = pet.health_insurance_30_days || '—';
-
-    var bnplEl = document.getElementById('petBNPL');
-    if (bnplEl) bnplEl.textContent = pet.accepts_bnpl_pay_on_delivery || '—';
-
-    // ── Multiple adoptable options notice ────────────────────────────────────
-    var notice = document.getElementById('multiOptionsNotice');
-    if (notice && (pet.multiple_adoptable_options || '').toLowerCase().trim() === 'yes') {
-      notice.classList.add('show');
-    }
-
-    // Full description
-    var fullDescSection = document.getElementById('fullDescSection');
-    var fullDescription = document.getElementById('fullDescription');
-    if (fullDescSection && fullDescription && pet.description_full) {
-      fullDescription.textContent = pet.description_full;
-      var nameSpan = document.getElementById('fullDescName');
-      if (nameSpan) nameSpan.textContent = pet.name || 'Pet';
-      fullDescSection.style.display = 'block';
-    }
-
-    // Pet ID
-    var petIdEl = document.getElementById('petId');
-    if (petIdEl) petIdEl.textContent = petId;
-
-    // Load recommended
-    loadRecommended(category, petId, pet);
-  }
-  
-  function updateInfoItem(elementId, value) {
-    var el = document.getElementById(elementId);
-    if (el) el.textContent = value;
-  }
-
-  // Apply Button Paw Burst (v2 experiment) — reuses the exact paw shape
-  // from the page's own loading animation so the celebration feels native
-  // to this site rather than a generic confetti plugin.
-  var PAW_SVG_PATH = 'M 63.291 86.184 c -4.532 0 -8.79 -1.868 -11.99 -5.258 c -1.686 -1.788 -3.923 -2.772 -6.3 -2.772 h 0 c -2.377 0 -4.614 0.985 -6.301 2.772 c -3.199 3.39 -7.457 5.258 -11.989 5.258 c -4.533 0 -8.791 -1.868 -11.991 -5.258 c -6.567 -6.961 -6.567 -18.287 0 -25.247 l 9.444 -10.704 c 5.45 -6.176 12.85 -9.578 20.837 -9.578 c 0 0 0 0 0 0 c 7.988 0 15.387 3.402 20.836 9.578 l 9.455 10.717 c 6.554 6.962 6.55 18.278 -0.012 25.234 C 72.081 84.316 67.823 86.184 63.291 86.184 z M 32.017 29.027 c -5.059 0 -8.939 -3.475 -10.197 -9.392 c -1.576 -7.413 1.775 -14.428 7.47 -15.638 c 5.696 -1.215 11.609 3.836 13.184 11.248 c 1.461 6.871 -1.649 12.172 -7.922 13.506 C 33.68 28.936 32.833 29.027 32.017 29.027 z M 57.984 29.027 c -0.817 0 -1.663 -0.091 -2.535 -0.276 c -6.273 -1.334 -9.383 -6.635 -7.923 -13.506 c 1.576 -7.413 7.491 -12.461 13.185 -11.248 c 5.694 1.21 9.045 8.226 7.47 15.638 C 66.922 25.551 63.042 29.027 57.984 29.027 z M 78.62 45.514 c -1.555 0 -3.154 -0.363 -4.698 -1.083 c -2.678 -1.249 -4.642 -3.317 -5.529 -5.824 c -0.961 -2.716 -0.667 -5.87 0.848 -9.118 c 3.203 -6.868 10.1 -10.454 15.377 -7.994 c 5.276 2.46 6.963 10.05 3.76 16.918 v 0 c -1.515 3.249 -3.742 5.5 -6.44 6.51 C 80.883 45.318 79.763 45.514 78.62 45.514 z M 11.38 45.514 c -1.143 0 -2.262 -0.196 -3.318 -0.591 c -2.698 -1.01 -4.925 -3.261 -6.44 -6.51 c -3.202 -6.868 -1.516 -14.457 3.76 -16.918 c 5.277 -2.458 12.175 1.126 15.377 7.995 c 1.515 3.249 1.808 6.401 0.847 9.118 c -0.887 2.507 -2.85 4.575 -5.529 5.824 C 14.534 45.151 12.935 45.514 11.38 45.514 z';
-
-  function firePawBurst(originEl) {
-    var rect = originEl.getBoundingClientRect();
-    var originX = rect.left + rect.width / 2;
-    var originY = rect.top + rect.height / 2;
-    var count = 7;
-
-    for (var i = 0; i < count; i++) {
-      (function(i) {
-        var paw = document.createElement('div');
-        paw.className = 'pc-paw-burst';
-        paw.innerHTML = '<svg viewBox="0 0 90 90"><path d="' + PAW_SVG_PATH + '"/></svg>';
-        paw.style.left = originX + 'px';
-        paw.style.top = originY + 'px';
-
-        // Spread the paws in a fan upward from the button, with a little
-        // randomness so it doesn't look mechanically uniform.
-        var angle = (Math.PI / count) * i - Math.PI * 0.75 - (Math.random() * 0.2);
-        var distance = 70 + Math.random() * 40;
-        var x = Math.cos(angle) * distance;
-        var y = Math.sin(angle) * distance;
-        var rot = (Math.random() * 60) - 30;
-
-        paw.style.setProperty('--paw-x', x + 'px');
-        paw.style.setProperty('--paw-y', y + 'px');
-        paw.style.setProperty('--paw-rot', rot + 'deg');
-
-        document.body.appendChild(paw);
-        requestAnimationFrame(function() {
-          paw.classList.add('is-animating');
-        });
-        setTimeout(function() { paw.remove(); }, 900);
-      })(i);
-    }
-  }
-
-  function setupAdoptionActions(pet, category, petId) {
-    var applyBtn = document.getElementById('applyBtn');
-    var applyUrl = '/apply/?pet_id=' + encodeURIComponent(petId) + '&category=' + encodeURIComponent(category);
-    if (applyBtn) {
-      applyBtn.href = applyUrl;
-      applyBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        firePawBurst(applyBtn);
-        setTimeout(function() { window.location.href = applyUrl; }, 550);
-      });
-    }
-    var shareBtn = document.getElementById('shareBtn');
-    if (shareBtn) shareBtn.addEventListener('click', sharePet);
-
-    setupStickyMiniBar(pet, applyUrl);
-  }
-
-  // Sticky Mini Action Bar (v2 experiment) — populates from the same pet
-  // data as the rest of the page, then shows/hides based on scroll position
-  // relative to the main pet name, so Apply stays reachable while browsing
-  // further down the page.
-  function setupStickyMiniBar(pet, applyUrl) {
-    var bar = document.getElementById('pcStickyMini');
-    var nameEl = document.getElementById('petName');
-    if (!bar || !nameEl) return;
-
-    var miniName = document.getElementById('stickyMiniName');
-    var miniFee = document.getElementById('stickyMiniFee');
-    var miniPhoto = document.getElementById('stickyMiniPhoto');
-    var miniBtn = document.getElementById('stickyMiniApplyBtn');
-
-    if (miniName) miniName.textContent = pet.name || 'This pet';
-    if (miniFee) {
-      var miniFeeNum = parseFloat(pet.adoption_fee);
-      miniFee.textContent = !isNaN(miniFeeNum) ? '$' + miniFeeNum.toLocaleString('en-US') : '';
-    }
-    var photoSrc = pet.single_image_url || (Array.isArray(pet.bulk_images_url) ? pet.bulk_images_url[0] : null);
-    if (miniPhoto && photoSrc) miniPhoto.style.backgroundImage = 'url(' + photoSrc + ')';
-    if (miniBtn) {
-      miniBtn.href = applyUrl;
-      miniBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        firePawBurst(miniBtn);
-        setTimeout(function() { window.location.href = applyUrl; }, 550);
-      });
-    }
-
-    var visible = false;
-    function updateVisibility() {
-      var nameRect = nameEl.getBoundingClientRect();
-      var shouldShow = nameRect.bottom < 68; // below the fixed header's height
-      if (shouldShow !== visible) {
-        visible = shouldShow;
-        bar.classList.toggle('is-visible', visible);
-      }
-    }
-
-    window.addEventListener('scroll', updateVisibility, { passive: true });
-    updateVisibility();
-  }
-
-  function showAdoptedStatus(category) {
-    var infoPanel = document.querySelector('.pc-pet-info-panel');
-    if (infoPanel) infoPanel.classList.add('adopted');
-    // Hide adopt button in bottom bar
-    var bottomAdopt = document.querySelector('.pc-bottom-bar__adopt');
-    if (bottomAdopt) bottomAdopt.style.display = 'none';
-    // Show adopted message in card
-    var adoptedMsg = document.getElementById('adoptedMsg');
-    if (adoptedMsg) adoptedMsg.style.display = 'block';
-    // Show hero image badge (TASK-5) — same navy flag-strip visual
-    // language as the card badge used sitewide, sized for the hero image.
-    var heroBadge = document.getElementById('heroAdoptedBadge');
-    if (heroBadge) heroBadge.style.display = 'block';
-    // Set browse link
-    var morePetsLink = document.getElementById('morePetsLink');
-    if (morePetsLink && category) morePetsLink.href = '/pets/' + category + '/';
-  }
-
-  // "You Might Also Like" similarity scoring — modeled on how e-commerce
-  // sites surface "similar products": rank every other pet in the same
-  // category by how much they have in common with the one being viewed,
-  // not just "next 4 in the list". Falls back to any pet sharing at least
-  // one field if nothing scores well, and to genuinely random pets only if
-  // truly nothing has anything in common (should be rare).
-  function ageBracket(years) {
-    var n = parseFloat(years);
-    if (isNaN(n)) return null;
-    if (n < 1) return 'baby';
-    if (n < 3) return 'young';
-    if (n < 8) return 'adult';
-    return 'senior';
-  }
-
-  function toTraitList(personality) {
-    if (Array.isArray(personality)) return personality.map(function(s) { return s.toLowerCase().trim(); });
-    if (typeof personality === 'string') return personality.split(',').map(function(s) { return s.toLowerCase().trim(); }).filter(Boolean);
-    return [];
-  }
-
-  function similarityScore(current, candidate) {
-    var score = 0;
-    var matched = false;
-
-    if (current.breed && candidate.breed && current.breed.toLowerCase() === candidate.breed.toLowerCase()) {
-      score += 5;
-      matched = true;
-    }
-    if (current.size && candidate.size && current.size.toLowerCase() === candidate.size.toLowerCase()) {
-      score += 3;
-      matched = true;
-    }
-    var curBracket = ageBracket(current.age_years);
-    var candBracket = ageBracket(candidate.age_years);
-    if (curBracket && curBracket === candBracket) {
-      score += 2;
-      matched = true;
-    }
-    if (current.gender && candidate.gender && current.gender.toLowerCase() === candidate.gender.toLowerCase()) {
-      score += 1;
-      matched = true;
-    }
-
-    var curTraits = toTraitList(current.personality);
-    var candTraits = toTraitList(candidate.personality);
-    var sharedTraits = curTraits.filter(function(t) { return candTraits.indexOf(t) !== -1; }).length;
-    if (sharedTraits > 0) matched = true;
-    score += sharedTraits * 2;
-
-    ['compatible_kids', 'compatible_dogs', 'compatible_cats', 'compatible_other_pets'].forEach(function(field) {
-      if (current[field] && candidate[field] && current[field] === candidate[field]) {
-        score += 1;
-        matched = true;
-      }
-    });
-
-    return { score: score, matched: matched };
-  }
-
-  function shuffle(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-    }
-    return a;
-  }
-
-  function loadRecommended(category, currentPetId, currentPet) {
-    fetch('/adoptions/pets/' + category + '/index.json')
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(data) {
-        if (!data || !data.pets || !Array.isArray(data.pets)) return;
-        var otherIds = data.pets.filter(function(id) { return id !== currentPetId; });
-        if (!otherIds.length) return;
-        var petPromises = otherIds.map(function(petId) {
-          return fetch('/adoptions/pets/' + category + '/' + petId + '/pet.json')
-            .then(function(r) { return r.ok ? r.json() : null; });
-        });
-        Promise.all(petPromises).then(function(allPets) {
-          allPets = allPets.filter(function(p) { return p !== null; });
-          if (!allPets.length) return;
-
-          var pets;
-          if (currentPet) {
-            var scored = allPets.map(function(p) {
-              var result = similarityScore(currentPet, p);
-              return { pet: p, score: result.score, matched: result.matched };
-            });
-            var withMatches = scored.filter(function(s) { return s.matched; });
-            if (withMatches.length) {
-              // Highest similarity first; take the top 4.
-              withMatches.sort(function(a, b) { return b.score - a.score; });
-              pets = withMatches.slice(0, 4).map(function(s) { return s.pet; });
-            } else {
-              // Nothing shares even one field with the current pet —
-              // genuinely rare, fall back to random.
-              pets = shuffle(allPets).slice(0, 4);
-            }
-          } else {
-            // No current-pet data available to compare against; random.
-            pets = shuffle(allPets).slice(0, 4);
-          }
-
-          var section = document.getElementById('recommendedSection');
-          var grid    = document.getElementById('recommendedGrid');
-          var sub     = document.getElementById('recommendedSub');
-          if (!section || !grid) return;
-          var catLabel = category.charAt(0).toUpperCase() + category.slice(1).replace('-',' ');
-          if (sub) sub.textContent = 'More ' + catLabel + ' available for adoption';
-          var iBreed = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
-          var iAge   = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
-          var iSize  = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
-          var iFee   = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
-          // TASK-2 START — Posted-on date icon for recommended cards
-          var iPosted = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-          // TASK-2 END
-          grid.innerHTML = pets.map(function(p) {
-            if (!p) return '';
-            var url   = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id) + '&category=' + encodeURIComponent(category);
-            var img   = p.single_image_url || '/assets/images/pet-placeholder.jpg';
-            var name  = p.name || 'Unknown';
-            var fee   = (p.adoption_fee || 0).toLocaleString('en-US');
-            var age   = p.age_years ? p.age_years + (p.age_years === 1 ? ' yr' : ' yrs') : '—';
-            var badge = p.status === 'Adopted' ? '<div class="pc-rec-card__adopted-badge">ADOPTED</div>' : '';
-            // TASK-2 START — Posted-on date, rendered only when the pet record has one
-            var postedText = formatPostedDate(p.published_date);
-            var postedRow = postedText ? '<div class="pc-rec-card__row">' + iPosted + 'Posted ' + postedText + '</div>' : '';
-            // TASK-2 END
-            return '<a href="' + url + '" class="pc-rec-card"><div class="pc-rec-card__img-wrap"><img src="' + img + '" alt="' + name + '" class="pc-rec-card__img" loading="lazy">' + badge + '</div><div class="pc-rec-card__body"><div class="pc-rec-card__name">' + name + '</div><div class="pc-rec-card__details"><div class="pc-rec-card__row">' + iBreed + (p.breed || '—') + '</div><div class="pc-rec-card__row">' + iAge   + age + '</div><div class="pc-rec-card__row">' + iSize  + (p.size || '—') + '</div>' + postedRow + '</div><div class="pc-rec-card__fee-row">' + iFee + '<span class="pc-rec-card__fee">' + fee + '</span></div><span class="pc-rec-card__diary">Read ' + name + '\'s diary!</span></div></a>';
-          }).join('');
-          section.style.display = 'block';
-        });
-      });
-  }
-
-  function setActiveThumb(index) {
-    var thumbs = document.querySelectorAll('.pc-gallery-thumb');
-    thumbs.forEach(function(t, i) {
-      if (i === index) {
-        t.classList.add('active');
-      } else {
-        t.classList.remove('active');
-      }
-    });
-  }
-  
-  function updateMainImage(index) {
-    if (index < 0 || index >= allImages.length) return;
-    
-    var mainImg = document.getElementById('galleryMain');
-    if (mainImg) {
-      mainImg.src = allImages[index];
-    }
-    
-    currentImageIndex = index;
-    setActiveThumb(index);
-  }
-  
-  function openLightbox(startIndex) {
-    currentImageIndex = startIndex || 0;
-    var overlay = document.getElementById('lightboxOverlay');
-    var mainImg = document.getElementById('lightboxImage');
-    
-    if (!overlay || !mainImg) return;
-    
-    // Update main image
-    mainImg.src = allImages[currentImageIndex];
-    
-    // Build lightbox thumbnails
-    buildLightboxThumbs();
-    
-    // Show overlay
-    overlay.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  }
-  
-  function closeLightbox() {
-    var overlay = document.getElementById('lightboxOverlay');
-    if (overlay) {
-      overlay.classList.remove('active');
-      document.body.style.overflow = 'auto';
-    }
-  }
-  
-  function buildLightboxThumbs() {
-    var thumbsContainer = document.getElementById('lightboxThumbs');
-    if (!thumbsContainer) return;
-    
-    thumbsContainer.innerHTML = '';
-    
-    allImages.forEach(function(img, index) {
-      var thumb = document.createElement('div');
-      thumb.className = 'pc-lightbox-thumb' + (index === currentImageIndex ? ' active' : '');
-      thumb.innerHTML = '<img src="' + img + '" alt="Pet photo">';
-      thumb.addEventListener('click', function() {
-        goToImage(index);
-      });
-      thumbsContainer.appendChild(thumb);
-    });
-  }
-  
-  function goToImage(index) {
-    if (index < 0 || index >= allImages.length) return;
-    
-    currentImageIndex = index;
-    var mainImg = document.getElementById('lightboxImage');
-    if (mainImg) {
-      mainImg.src = allImages[currentImageIndex];
-    }
-    
-    // Update active thumb
-    var thumbs = document.querySelectorAll('.pc-lightbox-thumb');
-    thumbs.forEach(function(t, i) {
-      if (i === currentImageIndex) {
-        t.classList.add('active');
-      } else {
-        t.classList.remove('active');
-      }
-    });
-  }
-  
-  function buildThumbnailGallery(images) {
-    var thumbsContainer = document.getElementById('galleryThumbs');
-    if (!thumbsContainer) return;
-    thumbsContainer.innerHTML = '';
-    images.forEach(function(img, index) {
-      var thumb = document.createElement('div');
-      thumb.className = 'pc-gallery-thumb' + (index === 0 ? ' active' : '');
-      thumb.innerHTML = '<img src="' + img + '" alt="Pet photo" loading="lazy">';
-      thumb.addEventListener('click', function() {
-        setActiveThumb(index);
-        updateMainImage(index);
-        currentImageIndex = index;
-      });
-      thumbsContainer.appendChild(thumb);
-    });
-  }
-
-  // Reads real video dimensions and sizes the container to match:
-  // portrait (height > width, e.g. Instagram Reels at 9:16) gets a tall
-  // narrow "reel" frame; landscape or square gets the wide frame. Works
-  // on any container that has .pc-video-frame-style toggling via class,
-  // or (for the modal) inline style since it has no fixed stylesheet rule.
-  function applyVideoOrientation(videoEl, frameEl, opts) {
-    opts = opts || {};
-    var w = videoEl.videoWidth;
-    var h = videoEl.videoHeight;
-    if (!w || !h) return;
-    var isPortrait = h > w;
-    if (opts.mode === 'modal') {
-      // Modal has no CSS class hook by default — set inline styles directly.
-      if (isPortrait) {
-        frameEl.style.maxWidth = '420px';
-        frameEl.style.aspectRatio = '9/16';
-      } else {
-        frameEl.style.maxWidth = '900px';
-        frameEl.style.aspectRatio = w + '/' + h;
-      }
-      frameEl.style.width = '100%';
-      frameEl.style.margin = '0 auto';
-    } else {
-      frameEl.classList.toggle('is-portrait', isPortrait);
-      frameEl.classList.toggle('is-landscape', !isPortrait);
-    }
-  }
-
-  function openVideoPlayer(videoUrl) {
-    var modal = document.createElement('div');
-    modal.id = 'videoPlayerModal';
-    modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;';
-
-    var container = document.createElement('div');
-    container.style.cssText = 'position:relative;width:100%;max-width:900px;max-height:90vh;overflow:hidden;border-radius:8px;';
-
-    var video = document.createElement('video');
-    video.id = 'modalVideoPlayer';
-    video.src = videoUrl;
-    video.playsInline = true;
-    video.controls = true;
-    video.autoplay = true;
-    video.style.cssText = 'width:100%;height:100%;display:block;';
-
-    video.addEventListener('loadedmetadata', function() {
-      applyVideoOrientation(video, container, { mode: 'modal' });
-    });
-
-    var closeBtn = document.createElement('button');
-    closeBtn.innerHTML = '×';
-    closeBtn.style.cssText = 'position:absolute;top:-40px;right:0;background:none;border:none;color:#fff;font-size:40px;cursor:pointer;padding:0;width:40px;height:40px;line-height:1;z-index:1;';
-    closeBtn.onclick = function() { modal.remove(); };
-
-    container.appendChild(video);
-    modal.appendChild(container);
-    modal.appendChild(closeBtn);
-    modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
-    document.body.appendChild(modal);
-
-    if (window.Plyr) {
-      new Plyr(video, {
-        controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
-        clickToPlay: true
-      });
-    }
-  }
-
-  function showError(message) {
-    var loading = document.getElementById('petDetailLoading');
-    var content = document.getElementById('petDetailContent');
-    var errorSection = document.getElementById('petDetailError');
-    if (loading) loading.style.display = 'none';
-    if (content) content.style.display = 'none';
-    if (errorSection) errorSection.style.display = 'block';
-  }
-
-  // Lightbox event listeners
-  document.getElementById('lightboxClose')?.addEventListener('click', closeLightbox);
-  document.getElementById('lightboxPrev')?.addEventListener('click', function() {
-    goToImage(currentImageIndex - 1);
+// ─── Dropdown triggers rebinding (Worker 22 Canonical) ───────────────────────────────────────────
+// Apply pcFreshNode to all dropdown triggers to prevent duplicate listeners
+(function () {
+  var triggers = document.querySelectorAll('.pc-header__nav .has-drop > a');
+  triggers.forEach(function(trigger) {
+    pcFreshNode(trigger);
   });
-  document.getElementById('lightboxNext')?.addEventListener('click', function() {
-    goToImage(currentImageIndex + 1);
-  });
-  document.getElementById('lightboxOverlay')?.addEventListener('click', function(e) {
-    if (e.target === this) closeLightbox();
-  });
-  
-  // Keyboard navigation for lightbox
-  document.addEventListener('keydown', function(e) {
-    if (document.getElementById('lightboxOverlay')?.classList.contains('active')) {
-      if (e.key === 'ArrowLeft') goToImage(currentImageIndex - 1);
-      if (e.key === 'ArrowRight') goToImage(currentImageIndex + 1);
-      if (e.key === 'Escape') closeLightbox();
-    }
-  });
-  
-  // Make functions globally accessible
-  window.openLightbox = openLightbox;
-  window.closeLightbox = closeLightbox;
-  window.goToImage = goToImage;
 })();
 
-// Share Button - Web Share API
-function sharePet() {
-  var petName = document.getElementById('petName')?.textContent || 'Pet';
-  var shareData = {
-    title: petName + ' - Pet Center',
-    text: 'Check out this adorable pet available for adoption at Pet Center!',
-    url: window.location.href
-  };
-  
-  if (navigator.share) {
-    navigator.share(shareData).catch(function(err) {
-      console.log('Share cancelled:', err);
-    });
-  } else {
-    // Fallback: Copy to clipboard
-    navigator.clipboard.writeText(window.location.href).then(function() {
-      showShareToast('Link copied to clipboard!');
-    }).catch(function() {
-      alert('Could not copy link. Please try again.');
-    });
-  }
-}
-
-function showShareToast(message) {
-  var toast = document.getElementById('shareToast');
-  if (toast) {
-    toast.textContent = message;
-    toast.style.display = 'block';
-    setTimeout(function() {
-      toast.style.display = 'none';
-    }, 3000);
-  }
-}
-/* ─── Fading Tips Banner ──────────────────────────────────────────────────── *
- * Handles five things together, since they all touch the same timer state:
- *   1. Reading-time-based auto-advance (unchanged from before)
- *   2. Auto-scroll for tips whose text is taller than the box, timed to
- *      finish right as the reading-time estimate runs out
- *   3. Manual prev/next buttons and touch swipe (left/right)
- *   4. Manual vertical scroll/drag within a long tip
- *   5. Pause everything on hover/touch-hold, resume on release — manual
- *      scrolling in particular should never fight an in-progress auto-scroll
- */
+// ─── TASK-7a Notification stub rebinding (Worker 22 Canonical) ───────────────────────────────────
+// If notification stub buttons exist, rebind them too
 (function () {
-  var tips = document.querySelectorAll('.pc-tip-item');
-  if (!tips || tips.length === 0) return;
-  var banner = document.getElementById('galleryTipsBanner');
-  var textWrap = document.getElementById('tipTextWrap');
-  var current = 0;
-  var FADE_MS = 700;
-  var paused = false;
-  var advanceTimer = null;
-  var scrollRAF = null;
-
-  // Reading-time estimate: 238 WPM is the current research-backed average
-  // for adult silent reading of non-fiction (Brysbaert et al. 2019,
-  // meta-analysis of 190 studies / ~18,000 participants) — used instead
-  // of the older, commonly-cited but inflated 300 WPM figure. This is a
-  // glanced-at banner next to photos rather than focused reading, so a
-  // floor and a small fixed buffer are added on top of the raw estimate:
-  // short tips still get a moment to register before swapping, and every
-  // tip gets a bit of margin rather than cutting off right as reading
-  // finishes.
-  var WORDS_PER_MINUTE = 238;
-  var MIN_DURATION_MS = 3500;
-  var READING_BUFFER_MS = 900;
-
-  function estimateReadTime(text) {
-    var wordCount = text.trim().split(/\s+/).filter(Boolean).length;
-    var readMs = (wordCount / WORDS_PER_MINUTE) * 60000;
-    return Math.max(MIN_DURATION_MS, readMs + READING_BUFFER_MS);
-  }
-
-  var durations = Array.prototype.map.call(tips, function (t) {
-    return estimateReadTime(t.textContent);
-  });
-
-  // Build progress dots dynamically — one per tip, so adding or removing
-  // tips later doesn't require touching this markup by hand.
-  var dotsContainer = document.getElementById('tipDots');
-  var dots = [];
-  if (dotsContainer) {
-    tips.forEach(function (_, i) {
-      var dot = document.createElement('span');
-      dot.className = 'pc-tips-banner__dot' + (i === 0 ? ' is-active' : '');
-      dot.addEventListener('click', function () { goToTip(i); });
-      dot.style.cursor = 'pointer';
-      dotsContainer.appendChild(dot);
-      dots.push(dot);
+  var notifyBtn = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var notifyMobile = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  if (notifyBtn && panel) {
+    notifyBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var isOpen = panel.classList.toggle('open');
+      notifyBtn.setAttribute('aria-expanded', isOpen);
     });
   }
-
-  var counterEl = document.getElementById('tipCounter');
-  var prevBtn = document.getElementById('tipPrevBtn');
-  var nextBtn = document.getElementById('tipNextBtn');
-
-  function showTip(index) {
-    tips.forEach(function (t, i) {
-      if (i === index) {
-        t.classList.add('tip-active');
-        t.scrollTop = 0;
-      } else {
-        t.classList.remove('tip-active');
+  if (notifyMobile && panel) {
+    notifyMobile.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (typeof window.pcCloseMobileMenu === 'function') window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      notifyBtn?.setAttribute('aria-expanded', 'true');
+    });
+  }
+  if (panel) {
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.pc-header__notify-stub__panel') && !e.target.closest('#pcNotifyStub') && !e.target.closest('#pcNotifyStubMobile')) {
+        panel.classList.remove('open');
+        notifyBtn?.setAttribute('aria-expanded', 'false');
       }
     });
-    dots.forEach(function (d, i) {
-      d.classList.toggle('is-active', i === index);
-    });
-    if (counterEl) counterEl.textContent = (index + 1) + ' / ' + tips.length;
-
-    var activeTip = tips[index];
-    var isScrollable = activeTip.scrollHeight > activeTip.clientHeight + 2;
-    activeTip.classList.toggle('is-scrollable', isScrollable);
-
-    if (scrollRAF) cancelAnimationFrame(scrollRAF);
-    if (isScrollable) {
-      autoScrollTip(activeTip, durations[index]);
-    }
   }
-
-  // Slowly scrolls a long tip's content from top to bottom over the
-  // course of its own reading-time estimate, so by the time the estimated
-  // reading time elapses the user has seen the whole tip — not just
-  // whatever fit in the box on the first frame.
-  function autoScrollTip(tipEl, duration) {
-    var startTime = null;
-    var pausedAt = null;
-    var maxScroll = tipEl.scrollHeight - tipEl.clientHeight;
-    // Give a moment at the top before scrolling starts, and don't scroll
-    // during the final buffer either, so the first and last lines both
-    // get a beat of stillness instead of motion right up to the swap.
-    var scrollStart = 400;
-    var scrollDuration = Math.max(500, duration - scrollStart - READING_BUFFER_MS);
-
-    function step(ts) {
-      if (paused) {
-        if (pausedAt === null) pausedAt = ts;
-        scrollRAF = requestAnimationFrame(step);
-        return;
-      }
-      if (startTime === null) startTime = ts;
-      if (pausedAt !== null) {
-        // Shift the clock forward by exactly how long we were paused, so
-        // elapsed time excludes the pause instead of counting it as
-        // progress — this is what stops the scroll position from
-        // jumping ahead the moment the user releases/moves away.
-        startTime += (ts - pausedAt);
-        pausedAt = null;
-      }
-      var elapsed = ts - startTime;
-      if (elapsed < scrollStart) {
-        scrollRAF = requestAnimationFrame(step);
-        return;
-      }
-      var scrollElapsed = elapsed - scrollStart;
-      var progress = Math.min(1, scrollElapsed / scrollDuration);
-      lastAutoScrollWrite = Date.now();
-      tipEl.scrollTop = progress * maxScroll;
-      if (progress < 1) {
-        scrollRAF = requestAnimationFrame(step);
-      }
-    }
-    scrollRAF = requestAnimationFrame(step);
-  }
-
-  function clearAdvanceTimer() {
-    if (advanceTimer) {
-      clearTimeout(advanceTimer);
-      advanceTimer = null;
-    }
-  }
-
-  function scheduleNext() {
-    clearAdvanceTimer();
-    if (paused) return;
-    advanceTimer = setTimeout(function () {
-      current = (current + 1) % tips.length;
-      showTip(current);
-      scheduleNext();
-    }, durations[current] + FADE_MS);
-  }
-
-  function goToTip(index) {
-    current = ((index % tips.length) + tips.length) % tips.length;
-    showTip(current);
-    scheduleNext();
-  }
-
-  function nextTip() { goToTip(current + 1); }
-  function prevTip() { goToTip(current - 1); }
-
-  if (nextBtn) nextBtn.addEventListener('click', function (e) { e.stopPropagation(); nextTip(); });
-  if (prevBtn) prevBtn.addEventListener('click', function (e) { e.stopPropagation(); prevTip(); });
-
-  // Pause on hover (desktop) and on touch-hold (mobile) — resumes on
-  // mouse leave / touch end. Manual vertical scrolling inside a tip is
-  // exactly the "slow reader taking their time" case the user asked for,
-  // so it should never be fighting the auto-scroll or auto-advance timer.
-  function pause() {
-    if (paused) return;
-    paused = true;
-    clearAdvanceTimer();
-  }
-  function resume() {
-    if (!paused) return;
-    paused = false;
-    scheduleNext();
-  }
-
-  if (banner) {
-    banner.addEventListener('mouseenter', pause);
-    banner.addEventListener('mouseleave', resume);
-    banner.addEventListener('touchstart', pause, { passive: true });
-    banner.addEventListener('touchend', resume, { passive: true });
-    banner.addEventListener('touchcancel', resume, { passive: true });
-  }
-
-  // Safety net: touch scroll momentum can continue after touchend already
-  // fired, which would otherwise let the auto-scroll rAF loop fight a
-  // manual scroll still in motion. Pausing directly on the scroll event
-  // (guarded so it doesn't re-trigger from the auto-scroll's own writes)
-  // catches that gap.
-  var lastAutoScrollWrite = 0;
-  tips.forEach(function (t) {
-    t.addEventListener('scroll', function () {
-      if (Date.now() - lastAutoScrollWrite < 50) return; // our own write, ignore
-      pause();
-    }, { passive: true });
-  });
-
-  // Manual horizontal swipe on the text area to go prev/next, without
-  // hijacking vertical scrolling used for reading long tips.
-  var touchStartX = null;
-  var touchStartY = null;
-  if (textWrap) {
-    textWrap.addEventListener('touchstart', function (e) {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-    textWrap.addEventListener('touchend', function (e) {
-      if (touchStartX === null) return;
-      var dx = e.changedTouches[0].clientX - touchStartX;
-      var dy = e.changedTouches[0].clientY - touchStartY;
-      // Only treat it as a swipe if the motion was clearly more
-      // horizontal than vertical — otherwise it was a vertical scroll
-      // through a long tip's text, which should do nothing here.
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        if (dx < 0) nextTip(); else prevTip();
-      }
-      touchStartX = null;
-      touchStartY = null;
-    }, { passive: true });
-  }
-
-  // This script runs on initial page parse, but #petDetailContent starts
-  // as display:none and only becomes visible once the real pet data has
-  // loaded (elsewhere, asynchronously). Measuring scrollHeight/clientHeight
-  // before that happens always reads 0 regardless of actual content, which
-  // silently broke long-tip scroll detection. Wait for the container to
-  // actually be visible before the first real showTip call.
-  var contentEl = document.getElementById('petDetailContent');
-  function isContentVisible() {
-    return contentEl && contentEl.offsetParent !== null && getComputedStyle(contentEl).display !== 'none';
-  }
-  function waitForVisibleThenStart() {
-    if (isContentVisible()) {
-      showTip(0);
-      scheduleNext();
-    } else {
-      requestAnimationFrame(waitForVisibleThenStart);
-    }
-  }
-  waitForVisibleThenStart();
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plyr/3.8.4/plyr.polyfilled.min.js"></script>

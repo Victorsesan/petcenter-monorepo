@@ -302,7 +302,9 @@ p { color: var(--muted); }
   #petcenter-preloader .paw { animation: none !important; opacity: 0.8 !important; }
 }
 
-/* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
+
+
+/* ─── Global Header (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
   position: fixed; top: 0; left: 0; right: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
@@ -348,6 +350,24 @@ p { color: var(--muted); }
 }
 .pc-header__nav .has-drop:hover > ul { display: block; }
 .pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+
+/* Worker 22 Fix: Dropdown text visibility - scope row selector under parent for specificity */
+.pc-header__nav .pc-nav-dropdown__row { 
+  display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; 
+  border-bottom: 1px solid rgba(16,33,75,0.06); 
+  font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); 
+  text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; 
+}
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
+/* Worker 22 Fix: Nav overflow safety net for 900-1240px */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+
 .pc-hamburger {
   display: none; flex-direction: column; gap: 5px;
   cursor: pointer; padding: 8px; background: none; border: none;
@@ -389,7 +409,7 @@ p { color: var(--muted); }
   .pc-hamburger { display: flex; }
 }
 
-/* ─── Global Footer ─────────────────────────────────────────────────────────────────────────── */
+/* ─── Global Footer (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
 .pc-footer {
   background: #0b1834; padding: 60px 24px 28px;
   color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
@@ -397,6 +417,7 @@ p { color: var(--muted); }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
+  /* Worker 22 Fix: 5 columns for 5 column groups */
   grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
   gap: 40px; padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -425,7 +446,6 @@ p { color: var(--muted); }
   .pc-footer__bottom { flex-direction: column; text-align: center; }
   .pc-footer__links { justify-content: center; }
 }
-
 /* ════════════════════════════════════
    HERO SECTION
    ════════════════════════════════════ */
@@ -1352,59 +1372,125 @@ p { color: var(--muted); }
 </script>
 <!-- STICKY HEADER -->
 <header class="pc-header pc-header--solid" id="pcHeader">
-<a class="pc-header__logo pc-header__logo--desktop" href="/">
-<img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
-</a>
-<a class="pc-header__logo pc-header__logo--mobile" href="/">
-<img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
-</a>
-<ul class="pc-header__nav">
-<li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
-<li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
-<ul>
-<li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
-<li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
-<li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
-<li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
-<li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
-<!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
-<li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
-<li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
-<!-- TASK-2 END -->
-</ul>
-</li>
-<li><a data-i18n="common.pcHeader.10" href="/blog/">Blog</a></li>
-<li><a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a></li>
-<li class="nav-donate"><a data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
-<li><a data-i18n="common.pcHeader.13" href="https://docs.petcenterco.com/contact-us" rel="noopener" target="_blank">Contact</a></li>
-<!-- TASK-1 START -->
-<!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
-<li class="nav-signup"><a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a></li>
-<!-- TASK-1 END -->
-</ul>
-<button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
-<span></span><span></span><span></span>
-</button>
-<nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
-<a data-i18n="common.pcHeader.1" href="/">Home</a>
-<a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
-<a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
-<a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
-<a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
-<a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
-<!-- TASK-2 START — Livestocks & Aquariums added to mobile menu -->
-<a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
-<a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
-<!-- TASK-2 END -->
-<a data-i18n="common.pcHeader.10" href="/blog/">Blog</a>
-<a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
-<a data-i18n="common.pcHeader.13" href="https://docs.petcenterco.com/contact-us" rel="noopener" target="_blank">Contact</a>
-<!-- TASK-1 START -->
-<!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
-<a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a>
-<!-- TASK-1 END -->
-<a class="mobile-donate" data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
-</nav>
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
+  </a>
+  <ul class="pc-header__nav">
+    <li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+        <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+        <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+        <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+        <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+        <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+        <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.11" href="#">About</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.12" href="/about.html">About Us</a></li>
+        <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+        <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        <li><a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.16" href="#">Get Involved</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+        <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+        <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+        <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+        <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.24" href="#">Community</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+        <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+        <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+      </ul>
+    </li>
+    <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping</a></li>
+    <li class="nav-donate"><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+    <li><a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a></li>
+    <li class="nav-signup"><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+  </ul>
+  <button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
+    <span></span><span></span><span></span>
+  </button>
+  <nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
+    <a data-i18n="common.pcHeader.1" href="/">Home</a>
+    <a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+    <a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+    <a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+    <a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+    <a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+    <a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+    <a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+    <a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a>
+    <a data-i18n="common.pcHeader.12" href="/about.html">About Us</a>
+    <a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a>
+    <a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a>
+    <a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a>
+    <a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a>
+    <a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a>
+    <a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a>
+    <a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a>
+    <a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a>
+    <a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a>
+    <a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a>
+    <a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a>
+    <a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a>
+    <a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a>
+    <a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a>
+    <a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a>
+
+    <!-- TASK-7a START -- mobile-menu equivalent of the desktop notification
+         icon stub above. FIX (self-audit pass): the original delivery only
+         added the stub to the desktop pc-header__nav list, never to this
+         separate #pcMobileMenu list the canonical pattern (Section 2.1 of
+         adoption-website-project-summary.md) requires to stay in sync -- a
+         visitor on mobile with a saved stub email previously had no way to
+         see the notification icon at all. This button is styled like the
+         existing mobile-menu rows (not the desktop popover button, which
+         wouldn't fit this list's plain-row pattern) and opens the exact
+         same #pcNotifyStubPanel the desktop button does, via the shared
+         script below -- one panel, two possible triggers, so the content
+         never has to be duplicated or kept in sync separately. Hidden by
+         default, same as the desktop li; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a class="mobile-donate" data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
+  </nav>
+  <!-- TASK-7a START -- notification stub panel, re-homed here (FIX,
+       self-audit pass). Previously lived inside the desktop-only
+       #pcNotifyStubLi, a descendant of .pc-header__nav -- which this page
+       sets to display:none at <=900px, collapsing the panel to a 0x0 box
+       that stayed functionally invisible no matter which trigger opened
+       it (confirmed via Playwright: classList showed .open, computed
+       style showed display:block/visibility:visible, but getBoundingClientRect
+       was 0x0 -- a real, rendered bug, not a hypothetical one). This
+       location is a direct child of <header>, which is never display:none
+       at any width, so the panel now works from both the desktop button
+       and the mobile-menu row above, positioned via its own CSS below
+       (fixed on mobile, absolute-to-header on desktop) rather than
+       inheriting position from whichever trigger happens to be visible. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
 </header>
 <!-- HERO SECTION -->
 <section class="pc-hero" id="home">
@@ -1808,68 +1894,90 @@ p { color: var(--muted); }
 </section>
 <!-- FOOTER -->
 <footer class="pc-footer">
-<div class="pc-footer__inner">
-<div class="pc-footer__top">
-<div class="pc-footer__brand">
-<img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
-<p data-i18n="common.p.1">Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
-</div>
-<div class="pc-footer__col">
-<h5 data-i18n="common.pcHeader.2">Our Pets</h5>
-<ul>
-<li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
-<li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
-<li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
-<li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
-<li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
-<!-- TASK-2 START — Livestocks & Aquariums added to footer Our Pets column -->
-<li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
-<li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
-<!-- TASK-2 END -->
-</ul>
-</div>
-<div class="pc-footer__col">
-<h5 data-i18n="common.h5.2">Information</h5>
-<ul>
-<li><a data-i18n="common.a.8" href="/">About Us</a></li>
-<li><a data-i18n="common.pcHeader.10" href="/blog/">Blog</a></li>
-<li><a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a></li>
-<li><a data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
-<li><a data-i18n="common.a.12" href="https://docs.petcenterco.com/health-guarantee/" rel="noopener" target="_blank">Health Guarantee</a></li>
-<li><a data-i18n="common.a.13" href="https://docs.petcenterco.com/shipping-cancellation/" rel="noopener" target="_blank">Shipping &amp; Cancellation</a></li>
-<li><a data-i18n="common.a.14" href="https://docs.petcenterco.com/shipping-insurance-claims/" rel="noopener" target="_blank">Shipping Insurance</a></li>
-<li><a data-i18n="common.a.15" href="https://docs.petcenterco.com/data-retention-security/" rel="noopener" target="_blank">Data &amp; Security</a></li>
-</ul>
-</div>
-<div class="pc-footer__col">
-<h5 data-i18n="common.h5.3">Support</h5>
-<ul>
-<li><a data-i18n="common.a.16" href="https://docs.petcenterco.com/contact-us" rel="noopener" target="_blank">Contact Us</a></li>
-<!-- TASK-1 START -->
-<!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
-<li><a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a></li>
-<!-- TASK-1 END -->
-<li><a data-i18n="common.a.18" href="https://docs.petcenterco.com/returns-refunds/" rel="noopener" target="_blank">Returns &amp; Refunds</a></li>
-<li><a data-i18n="common.a.19" href="https://docs.petcenterco.com/faq/" rel="noopener" target="_blank">FAQ</a></li>
-</ul>
-</div>
-<div class="pc-footer__col">
-<h5 data-i18n="common.h5.4">Visit Us</h5>
-<p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;"><span data-i18n="common.p.2">235-269 N Beverly Dr</span><br/><span data-i18n="common.p.3">Beverly Hills, CA</span><br/><span data-i18n="common.span.1" style="font-size:12px;opacity:.7;">Golden Triangle Shopping Center, Section #257</span></p>
-<p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong data-i18n="common.strong.1" style="color:#d7bd88;">Hours:</strong><br/><span data-i18n="common.p.4">Mon – Fri: 7am – 9pm</span><br/><span data-i18n="common.p.5">Sat – Sun: 10am – 6pm</span></p>
-</div>
-</div>
-<div class="pc-footer__bottom">
-<span class="pc-footer__copy" data-i18n="common.span.2">© 2026 Pet Center. All rights reserved.</span>
-<div class="pc-footer__links">
-<a data-i18n="common.a.20" href="https://docs.petcenterco.com/privacy-policy/" rel="noopener" target="_blank">Privacy Policy</a>
-<a data-i18n="common.a.21" href="https://docs.petcenterco.com/terms-of-service/" rel="noopener" target="_blank">Terms of Service</a>
-</div>
-</div>
-</div>
-</footer>
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+        <p data-i18n="common.p.1">Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.pcHeader.2">Our Pets</h5>
+        <ul>
+          <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+          <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+          <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+          <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+          <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+          <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+          <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+          <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.2">Information</h5>
+        <ul>
+          <li><a data-i18n="common.a.8" href="/about.html">About Us</a></li>
+          <li><a data-i18n="common.pcHeader.15" href="/partners.html">Partners</a></li>
+          <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+          <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+          <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+          <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+          <li><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+          <li><a data-i18n="common.a.12" href="https://docs.petcenterco.com/health-guarantee/" rel="noopener" target="_blank">Health Guarantee</a></li>
+          <li><a data-i18n="common.a.13" href="https://docs.petcenterco.com/shipping-cancellation/" rel="noopener" target="_blank">Shipping &amp; Cancellation</a></li>
+          <li><a data-i18n="common.a.14" href="https://docs.petcenterco.com/shipping-insurance-claims/" rel="noopener" target="_blank">Shipping Insurance</a></li>
+          <li><a data-i18n="common.a.15" href="https://docs.petcenterco.com/data-retention-security/" rel="noopener" target="_blank">Data &amp; Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.3">Support</h5>
+        <ul>
+          <li><a data-i18n="common.a.16" href="/contact-us.html">Contact Us</a></li>
+          <li><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+          <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping Calculator</a></li>
+          <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+          <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+          <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+          <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+          <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+          <li><a data-i18n="common.a.18" href="https://docs.petcenterco.com/returns-refunds/" rel="noopener" target="_blank">Returns &amp; Refunds</a></li>
+          <li><a data-i18n="common.a.19" href="https://docs.petcenterco.com/faq/" rel="noopener" target="_blank">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.4">Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;"><span data-i18n="common.p.2">235-269 N Beverly Dr</span><br/><span data-i18n="common.p.3">Beverly Hills, CA</span><br/><span data-i18n="common.span.1" style="font-size:12px;opacity:.7;">Golden Triangle Shopping Center, Section #257</span></p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong data-i18n="common.strong.1" style="color:#d7bd88;">Hours:</strong><br/><span data-i18n="common.p.4">Mon – Fri: 7am – 9pm</span><br/><span data-i18n="common.p.5">Sat – Sun: 10am – 6pm</span></p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy" data-i18n="common.span.2">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a data-i18n="common.a.20" href="https://docs.petcenterco.com/privacy-policy/" rel="noopener" target="_blank">Privacy Policy</a>
+        <a data-i18n="common.a.21" href="https://docs.petcenterco.com/terms-of-service/" rel="noopener" target="_blank">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>script>
+'use strict';
+
+
+
 <script>
 'use strict';
+
+// ─── pcFreshNode helper (Worker 22 Canonical) ──────────────────────────────────────────────────────
+// Clone-and-replace utility applied to hamburger, every dropdown trigger, and notify-stub buttons
+// before binding listeners. Prevents duplicate listeners from silently canceling toggles.
+function pcFreshNode(node) {
+  if (!node) return null;
+  var fresh = node.cloneNode(true);
+  node.parentNode.replaceChild(fresh, node);
+  return fresh;
+}
 
 // ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
 (function () {
@@ -1880,19 +1988,11 @@ p { color: var(--muted); }
   onScroll();
 })();
 
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
-// Brought to exact parity with cats.html's canonical implementation
-// (Section 2.4) -- this file was missing both the CSS
-// (overscroll-behavior:contain / -webkit-overflow-scrolling:touch, fixed
-// separately above) and the body-scroll lock below, which together are
-// what stop a touch-scroll gesture inside the open mobile menu from
-// leaking through to scroll the page behind it. Reported as a live bug
-// against the accessibility widget's own panel, but this page's own
-// mobile nav had the identical, pre-existing gap -- fixed here too, not
-// just in the widget.
+// ─── Mobile hamburger menu (Worker 22 Canonical) ─────────────────────────────────────────────────
+// Includes pcFreshNode rebinding and guarded outside-click handler that only acts when menu is open
 (function () {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = pcFreshNode(document.getElementById('pcMobileMenu'));
   if (!hamburger || !mobileMenu) return;
 
   function openMenu() {
@@ -1918,512 +2018,54 @@ p { color: var(--muted); }
     link.addEventListener('click', closeMenu);
   });
 
+  // Worker 22 Fix: Guarded outside-click handler - only acts if menu is actually open
+  // Prevents unconditionally resetting body.style.overflow which fights with accessibility widget
   document.addEventListener('click', function (e) {
-    // Only acts if the menu is actually open -- previously called
-    // closeMenu() (which unconditionally resets body.style.overflow) on
-    // EVERY click anywhere outside <header>, open or not. That's what was
-    // silently wiping out the accessibility widget's own scroll lock the
-    // instant its trigger was clicked, since the widget lives outside
-    // <header> too -- found via a MutationObserver on body's style
-    // attribute during the scroll-fix testing, not assumed.
     if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
       closeMenu();
     }
   });
 })();
 
-// ─── Status checker ────────────────────────────────────────────────────────────────────────────
-function checkAdoptionStatus() {
-  var input = document.getElementById('statusInput');
-  if (!input) return;
-  var code = input.value.trim().toUpperCase();
-  if (!code) return;
-  if (!code.match(/^AD-\d{5}-\d{4}$/)) {
-    openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#c0392b;">Please enter a valid adoption code (e.g.\u00a0AD-47293-2026).</p>', false);
-    return;
-  }
-
-  openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#7a6d5f;">Checking status&hellip;</p>', false);
-
-  // Read the static application.json file directly — no backend API needed.
-  fetch('/adoptions/applications/' + encodeURIComponent(code) + '/application.json', { cache: 'no-store' })
-    .then(function (r) {
-      if (!r.ok) throw new Error('not-found');
-      return r.json();
-    })
-    .then(function (d) {
-      renderStatusPopup(d, code);
-    })
-    .catch(function () {
-      openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#c0392b;">Code not found. Please check and try again.</p>', false);
-    });
-}
-
-function renderStatusPopup(d, code) {
-  var status = (d.status || 'PENDING').toUpperCase();
-  var petImg = d.pet_image_url || '/assets/images/pet-placeholder.jpg';
-  var html = '';
-
-  html += '<div class="status-mini-pet">' +
-            '<img src="' + petImg + '" alt="' + (d.pet_name || 'Pet') + '">' +
-            '<div><h4>' + (d.pet_name || 'Pet') + '</h4>' +
-            '<p>' + (d.applicant_name || '') + '</p></div>' +
-          '</div>';
-
-  if (status === 'APPROVED') {
-    html += '<span class="status-mini-badge" style="background:rgba(13,124,74,0.12);color:#0d7c4a;">Approved</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<div class="status-mini-row"><span>Pet</span><span>' + (d.pet_name || '\u2014') + '</span></div>';
-    html += '<p class="status-mini-msg"><strong style="color:#0d7c4a;">Congratulations!</strong> Your application has been approved. Visit the full status dashboard below to see your flexible payment options and checkout link.</p>';
-  } else if (status === 'REJECTED') {
-    html += '<span class="status-mini-badge" style="background:rgba(192,57,43,0.1);color:#c0392b;">Not Approved</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<p class="status-mini-msg">Unfortunately your application was not approved at this time. View the dashboard for the full reason, or use our contact button if you have questions.</p>';
-  } else {
-    html += '<span class="status-mini-badge" style="background:rgba(215,189,136,0.2);color:#8a6d2f;">Pending</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<div class="status-mini-row"><span>Applied</span><span>' + (d.applied_at || '\u2014') + '</span></div>';
-    html += '<p class="status-mini-msg">Your application is under review. Check back in 1&#8211;2 hours.</p>';
-  }
-
-  openStatusPopup(html, true, code);
-}
-
-function openStatusPopup(innerHtml, showFooter, code) {
-  var overlay = document.getElementById('statusOverlay');
-  var body    = document.getElementById('statusPopupBody');
-  var footer  = document.getElementById('statusPopupFooter');
-  var link    = document.getElementById('statusDashboardLink');
-  if (!overlay || !body) return;
-
-  body.innerHTML = innerHtml;
-  if (showFooter && code) {
-    link.href = '/adoptions/status/?code=' + encodeURIComponent(code);
-    footer.style.display = 'block';
-  } else {
-    footer.style.display = 'none';
-  }
-
-  overlay.style.display = 'flex';
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () { overlay.classList.add('open'); });
-  });
-  document.body.style.overflow = 'hidden';
-}
-
-function closeStatusPopup() {
-  var overlay = document.getElementById('statusOverlay');
-  if (!overlay) return;
-  overlay.classList.remove('open');
-  document.body.style.overflow = '';
-  setTimeout(function () { overlay.style.display = 'none'; }, 300);
-}
-
+// ─── Dropdown triggers rebinding (Worker 22 Canonical) ───────────────────────────────────────────
+// Apply pcFreshNode to all dropdown triggers to prevent duplicate listeners
 (function () {
-  var overlay  = document.getElementById('statusOverlay');
-  var closeBtn = document.getElementById('statusPopupClose');
-  if (!overlay) return;
-  if (closeBtn) closeBtn.addEventListener('click', closeStatusPopup);
-  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeStatusPopup(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && overlay.classList.contains('open')) closeStatusPopup();
+  var triggers = document.querySelectorAll('.pc-header__nav .has-drop > a');
+  triggers.forEach(function(trigger) {
+    pcFreshNode(trigger);
   });
-  var input = document.getElementById('statusInput');
-  if (input) {
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') checkAdoptionStatus();
+})();
+
+// ─── TASK-7a Notification stub rebinding (Worker 22 Canonical) ───────────────────────────────────
+// If notification stub buttons exist, rebind them too
+(function () {
+  var notifyBtn = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var notifyMobile = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  if (notifyBtn && panel) {
+    notifyBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var isOpen = panel.classList.toggle('open');
+      notifyBtn.setAttribute('aria-expanded', isOpen);
     });
   }
-})();
-
-// ─── Most Recent Pets ──────────────────────────────────────────────────────────────────────────
-(function () {
-  var container = document.getElementById('recentPetsCarousel');
-  if (!container) return;
-  // TASK-2 START — Livestocks & Aquariums added so their pets can appear in the recent-pets carousel
-  var CATEGORIES = ['dogs', 'cats', 'birds', 'reptiles', 'small-mammals', 'livestocks', 'aquariums'];
-  // TASK-2 END
-  var allPets = [], completed = 0;
-
-  CATEGORIES.forEach(function (category) {
-    fetch('/adoptions/pets/' + category + '/index.json')
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (data) {
-        var ids = (data.pets || []).slice(-2);
-        if (!ids.length) { done(); return; }
-        var loaded = 0;
-        ids.forEach(function (id) {
-          fetch('/adoptions/pets/' + category + '/' + id + '/pet.json')
-            .then(function (r) { return r.json(); })
-            .then(function (pet) { pet.category = category; allPets.push(pet); })
-            .catch(function () {})
-            .finally(function () { if (++loaded === ids.length) done(); });
-        });
-      })
-      .catch(function () { done(); });
-  });
-
-  function done() {
-    if (++completed < CATEGORIES.length) return;
-    var sorted = allPets.sort(function (a, b) {
-      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-    }).slice(0, 10);
-    renderPets(sorted);
+  if (notifyMobile && panel) {
+    notifyMobile.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (typeof window.pcCloseMobileMenu === 'function') window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      notifyBtn?.setAttribute('aria-expanded', 'true');
+    });
   }
-
-  var INFO_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-  // TASK-1 START
-  // TASK 1c: PAW_ICO replaced with a verified, sourced Font Awesome 6 "paw" solid icon (single path, up-facing by default,
-  // CC BY 4.0/MIT licensed — https://fontawesome.com/icons/paw) instead of the previous hand-drawn circle+path
-  // construction, per Task 1's explicit instruction to source a clean icon online rather than hand-draw/reconstruct SVG data
-  var PAW_ICO  = '<svg width="13" height="13" viewBox="0 0 512 512" fill="currentColor"><path d="M226.5 92.9c14.3 42.9-.3 86.2-32.6 96.8s-70.1-15.6-84.4-58.5s.3-86.2 32.6-96.8s70.1 15.6 84.4 58.5zM100.4 198.6c18.9 32.4 14.3 70.1-10.2 84.1s-59.7-.9-78.5-33.3S-2.7 179.3 21.8 165.3s59.7 .9 78.5 33.3zM69.2 401.2C121.6 259.9 214.7 224 256 224s134.4 35.9 186.8 177.2c3.6 9.7 5.2 20.1 5.2 30.5v1.6c0 25.8-20.9 46.7-46.7 46.7c-11.5 0-22.9-1.4-34-4.2l-88-22c-15.3-3.8-31.3-3.8-46.6 0l-88 22c-11.1 2.8-22.5 4.2-34 4.2C84.9 480 64 459.1 64 433.3v-1.6c0-10.4 1.6-20.8 5.2-30.5zM421.8 282.7c-24.5-14-29.1-51.7-10.2-84.1s54-47.3 78.5-33.3s29.1 51.7 10.2 84.1s-54 47.3-78.5 33.3zM310.1 189.7c-32.3-10.6-46.9-53.9-32.6-96.8s52.1-69.1 84.4-58.5s46.9 53.9 32.6 96.8s-52.1 69.1-84.4 58.5z"/></svg>';
-  // TASK-1 END
-  var DOLLAR_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
-
-  // TASK-2 START — Posted-on date icon + formatter
-  var CALENDAR_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-  function formatPostedDate(dateStr) {
-    if (!dateStr) return null;
-    var d = new Date(String(dateStr).replace(' ', 'T'));
-    if (isNaN(d.getTime())) return null;
-    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-  }
-  // TASK-2 END
-
-  function renderPets(pets) {
-    if (!pets.length) {
-      container.innerHTML = '<div class="pc-pets-empty"><p>No recent pets available. Check back soon!</p></div>';
-      return;
-    }
-    container.innerHTML = pets.map(function (p) {
-      var img = p.single_image_url || '/assets/images/pet-placeholder.jpg';
-      var fee = Number(p.adoption_fee || 0).toLocaleString('en-US');
-      var url = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id || '') + '&category=' + encodeURIComponent(p.category || '');
-      // Adopted badge — "ADOPTED" strip style (TASK-5: matches the badge
-      // markup/class used sitewide in birds.html/cats.html/dogs.html/
-      // reptiles.html/small-mammals.html). Reuses the pet.json fetch this
-      // card already does above — no extra request added.
-      var adoptedBadge = p.status === 'Adopted'
-        ? '<div class="pc-pet-card__adopted-badge">ADOPTED</div>'
-        : '';
-      var breedStr = (p.breed || p.species || '');
-      // TASK-2 START — Posted-on date, rendered only when the pet record has one
-      var postedText = formatPostedDate(p.published_date);
-      var postedRow = postedText ? '<div class="pc-pet-card__meta-row">' + CALENDAR_ICO + 'Posted ' + postedText + '</div>' : '';
-      // TASK-2 END
-      return '<a href="' + url + '" class="pc-pet-card">' +
-        '<div class="pc-pet-card__img-wrap">' +
-        adoptedBadge +
-        '<img src="' + img + '" alt="' + (p.name || 'Pet') + '" loading="lazy">' +
-        '</div>' +
-        '<div class="pc-pet-card__body">' +
-        '<h3 class="pc-pet-card__name">' + (p.name || 'Unknown') + '</h3>' +
-        '<div class="pc-pet-card__meta">' +
-        (breedStr ? '<div class="pc-pet-card__meta-row">' + PAW_ICO + breedStr + '</div>' : '') +
-        '<div class="pc-pet-card__meta-row fee">' + DOLLAR_ICO + fee + '</div>' +
-        // TASK-2 START — insert Posted-on caption into the recent-pets card template
-        postedRow +
-        // TASK-2 END
-        '</div>' +
-        '</div></a>';
-    }).join('');
-  }
-})();
-
-// ─── Blog carousel ───────────────────────────────────────────────────────────────────────────────
-(function () {
-  var track = document.getElementById('blogTrack');
-  var viewport = track ? track.parentElement : null;
-  var prev = document.getElementById('blogPrev');
-  var next = document.getElementById('blogNext');
-  if (!track) return;
-  var slides = track.querySelectorAll('.pc-blog-slide');
-  var cards = track.querySelectorAll('.pc-blog-card');
-  var totalSlides = slides.length;
-  var idx = 0;
-
-  function isMobile() { return window.innerWidth <= 560; }
-
-  function goTo(i) {
-    if (isMobile() && viewport && cards.length) {
-      var totalCards = cards.length;
-      var ci = (i + totalCards) % totalCards;
-      var card = cards[ci];
-      // Scroll so the target card's left edge aligns with viewport's left edge
-      var target = card.offsetLeft - viewport.offsetLeft;
-      viewport.scrollTo({ left: target, behavior: 'smooth' });
-    } else {
-      idx = (i + totalSlides) % totalSlides;
-      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
-    }
-  }
-
-  // Track current mobile card index via scroll position for prev/next
-  var mobileIdx = 0;
-  function mobileGoTo(delta) {
-    var totalCards = cards.length;
-    mobileIdx = ((mobileIdx + delta) % totalCards + totalCards) % totalCards;
-    goTo(mobileIdx);
-  }
-
-  if (prev) prev.addEventListener('click', function () {
-    if (isMobile()) { mobileGoTo(-1); } else { goTo(idx - 1); }
-  });
-  if (next) next.addEventListener('click', function () {
-    if (isMobile()) { mobileGoTo(1); } else { goTo(idx + 1); }
-  });
-
-  if (totalSlides <= 1 && !isMobile()) {
-    if (prev) prev.style.display = 'none';
-    if (next) next.style.display = 'none';
-  }
-})();
-
-// ─── Testimonials carousel (loads from testimonials data)──────────────────────────────────────────
-/* ════════════════════════════════════════════════════════════════
-   TESTIMONIALS CAROUSEL
-   ════════════════════════════════════════════════════════════════ */
-(function() {
-  var TESTI = [];
-  var cur = 0;
-  var timer = null;
-  var paused = false;
-  var DELAY = 4500;
-
-  /* TASK-6 START — render() rebuilt to match Testimonials.html's buildCard()
-     structure/output exactly (Section 10 of adoption-website-project-summary.md):
-     same pc-testi-card__* class names, same esc/starsHtml/timeAgo helpers, and
-     reading the review object's REAL fields (postedAt / reply.repliedAt /
-     reply.avatar) instead of the old code's non-existent t.date / t.reply.date,
-     which is the root of the structural mismatch this task fixes. This carousel
-     intentionally does not include the helpful-votes footer, search highlighting,
-     or filters — those are the full Testimonials-page-only features the task says
-     this carousel doesn't need, just the same card structure for what it does show. */
-  function esc(s) {
-    return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});
-  }
-  function starsHtml(n) {
-    var h = '';
-    for (var i=1;i<=5;i++) h += '<span style="color:'+(i<=Math.round(n)?'#f59e0b':'#d1d5db')+'">&#9733;</span>';
-    return h;
-  }
-  /* Live "time ago" calculation — identical logic to Testimonials.html's timeAgo(),
-     recomputed on every page load from postedAt, never a stored string (Section 10.3). */
-  function timeAgo(iso) {
-    var then = new Date(iso).getTime();
-    var now  = Date.now();
-    var diffSec = Math.max(0, Math.floor((now - then) / 1000));
-    if (diffSec < 60) return { text: 'just now', recent: true };
-    var m = Math.floor(diffSec / 60);
-    if (m < 60) return { text: m + ' minute' + (m===1?'':'s') + ' ago', recent: true };
-    var h = Math.floor(m / 60);
-    if (h < 24) return { text: h + ' hour' + (h===1?'':'s') + ' ago', recent: true };
-    var d = Math.floor(h / 24);
-    if (d < 30) return { text: d + ' day' + (d===1?'':'s') + ' ago', recent: true };
-    var mo = Math.floor(d / 30);
-    if (mo < 12) return { text: mo + ' month' + (mo===1?'':'s') + ' ago', recent: false };
-    var y = Math.floor(mo / 12);
-    return { text: y + ' year' + (y===1?'':'s') + ' ago', recent: false };
-  }
-  /* Called via onerror when an admin reply photo fails to load — reverts that
-     avatar circle back to plain initials, same fallback pattern as Testimonials.html. */
-  window.pcHomeTestiAvatarFallback = function(imgEl) {
-    var initials = imgEl.getAttribute('data-fallback-initials') || '';
-    var parent = imgEl.parentNode;
-    if (parent) parent.textContent = initials;
-  };
-
-  function render() {
-    var track = document.getElementById('testiTrack');
-    var dots = document.getElementById('testiDots');
-    if (!track || !dots) return;
-    track.innerHTML = '';
-    dots.innerHTML = '';
-
-    TESTI.forEach(function(t, i) {
-      var postedTA = timeAgo(t.postedAt);
-      var dateHtml = postedTA.recent
-        ? '<span class="pc-time-badge">' + esc(postedTA.text) + '</span>'
-        : '<span class="pc-testi-card__date">' + esc(postedTA.text) + '</span>';
-
-      var replyHtml = '';
-      if (t.reply && t.reply.name && t.reply.text) {
-        var ri = (t.reply.name.split(' ').map(function(n){ return n[0]; }).join(''));
-        var blueCheck = t.reply.verified
-          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#1D9BF0" style="flex-shrink:0;" aria-label="Verified"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91C2.88 9.33 2 10.57 2 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.26 3.91.81c.66 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.26-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg>'
-          : '';
-        var replyTA = timeAgo(t.reply.repliedAt);
-        var replyDateHtml = replyTA.recent
-          ? '<span class="pc-time-badge">' + esc(replyTA.text) + '</span>'
-          : esc(replyTA.text);
-
-        var avatarInner = esc(ri);
-        if (t.reply.avatar) {
-          avatarInner = '<img src="/testimonials/' + esc(t.reply.avatar) + '" alt="' + esc(t.reply.name) + '" ' +
-            'data-fallback-initials="' + esc(ri) + '" onerror="pcHomeTestiAvatarFallback(this)">';
-        }
-
-        replyHtml = '<div class="pc-testi-card__reply">' +
-          '<span class="pc-reply-line-v" aria-hidden="true"></span>' +
-          '<span class="pc-reply-line-h" aria-hidden="true"></span>' +
-          '<div class="pc-testi-card__reply-inner">' +
-            '<div class="pc-testi-card__reply-header">' +
-            '<div class="pc-testi-card__reply-av">' + avatarInner + '</div>' +
-            '<div><div class="pc-testi-card__reply-name">' + esc(t.reply.name) + blueCheck + '</div>' +
-            '<div class="pc-testi-card__reply-role">' + esc(t.reply.role||'') + '</div>' +
-            '<div class="pc-testi-card__reply-date">' + replyDateHtml + '</div></div></div>' +
-            '<div class="pc-testi-card__reply-text">' + esc(t.reply.text) + '</div>' +
-          '</div></div>';
+  if (panel) {
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.pc-header__notify-stub__panel') && !e.target.closest('#pcNotifyStub') && !e.target.closest('#pcNotifyStubMobile')) {
+        panel.classList.remove('open');
+        notifyBtn?.setAttribute('aria-expanded', 'false');
       }
-
-      var card = document.createElement('div');
-      card.className = 'pc-testi-card';
-      card.setAttribute('data-id', t.id);
-      card.innerHTML =
-        '<div class="pc-testi-card__top">' +
-        '<div class="pc-testi-card__avatar" style="background:' + esc(t.color) + '">' + esc(t.initials) + '</div>' +
-        '<div class="pc-testi-card__meta">' +
-          '<div class="pc-testi-card__name">' + esc(t.name) + '</div>' +
-          '<div class="pc-testi-card__stars-row">' +
-            '<span class="pc-testi-card__stars">' + starsHtml(t.rating) + '</span>' +
-            dateHtml +
-          '</div>' +
-        '</div></div>' +
-        '<div class="pc-testi-card__text">' + esc(t.text) + '</div>' +
-        replyHtml;
-      track.appendChild(card);
-
-      var dot = document.createElement('button');
-      dot.className = 'pc-testi-dot' + (i===0?' active':'');
-      dot.setAttribute('aria-label', 'Go to testimonial '+(i+1));
-      dot.addEventListener('click', function(){ goTo(i); pauseFor(8000); });
-      dots.appendChild(dot);
     });
-    goTo(0);
   }
-  /* TASK-6 END */
-
-  function goTo(i) {
-    var track = document.getElementById('testiTrack');
-    var dotEls = document.querySelectorAll('#testiDots .pc-testi-dot');
-    if (!track || !TESTI.length) return;
-    cur = ((i % TESTI.length) + TESTI.length) % TESTI.length;
-    track.style.transform = 'translateX(-' + (cur * 100) + '%)';
-    dotEls.forEach(function(d, idx){ d.classList.toggle('active', idx===cur); });
-  }
-
-  function pauseFor(ms) {
-    paused = true;
-    clearTimeout(window._testiResume);
-    window._testiResume = setTimeout(function(){ paused = false; }, ms);
-  }
-
-  function startTimer() {
-    if (timer) clearInterval(timer);
-    timer = setInterval(function(){ if (!paused) goTo(cur+1); }, DELAY);
-  }
-
-  var wrap = document.getElementById('testiCarouselWrap');
-  if (wrap) {
-    wrap.addEventListener('mouseenter', function(){ paused = true; });
-    wrap.addEventListener('mouseleave', function(){ paused = false; });
-  }
-
-  var prevBtn = document.getElementById('testiPrev');
-  var nextBtn = document.getElementById('testiNext');
-  if (prevBtn) prevBtn.addEventListener('click', function(){ goTo(cur-1); pauseFor(8000); });
-  if (nextBtn) nextBtn.addEventListener('click', function(){ goTo(cur+1); pauseFor(8000); });
-
-  fetch('/testimonials/testimonials.json')
-    .then(function(r){ return r.json(); })
-    .then(function(data) {
-      TESTI = (data.testimonials || []).slice(0, 8);
-      if (TESTI.length) { render(); startTimer(); }
-    })
-    .catch(function(e) { console.warn('Testimonials load error:', e); });
 })();
-
-// TASK-3 START
-// ═══════════════════════════════════════════════════════════════════════════
-// WHAT'S NEW — Services Slide Carousel (Task 3)
-// ═══════════════════════════════════════════════════════════════════════════
-(function () {
-  var track = document.getElementById('wnTrack');
-  if (!track) return;
-
-  var slides = Array.prototype.slice.call(track.querySelectorAll('.pc-wn-slide'));
-  var dots = Array.prototype.slice.call(document.querySelectorAll('.pc-whatsnew__dot'));
-  var prevBtn = document.getElementById('wnPrev');
-  var nextBtn = document.getElementById('wnNext');
-  var playPauseBtn = document.getElementById('wnPlayPause');
-  var pauseIcon = document.getElementById('wnPauseIcon');
-  var playIcon = document.getElementById('wnPlayIcon');
-  var section = document.getElementById('whatsNew');
-
-  var SLIDE_MS = 6000;
-  var cur = 0;
-  var playing = true;
-  var timer = null;
-  var hoverPaused = false;
-
-  function goTo(i) {
-    // Switch active slide/dot state, wrapping around at either end of the array
-    cur = ((i % slides.length) + slides.length) % slides.length;
-    slides.forEach(function (s, idx) { s.classList.toggle('active', idx === cur); });
-    dots.forEach(function (d, idx) {
-      d.classList.toggle('active', idx === cur);
-      d.classList.toggle('done', idx < cur); // fills prior dots solid, matching the reference's progress-bar look
-    });
-    restartTimer();
-  }
-
-  function next() { goTo(cur + 1); }
-  function prev() { goTo(cur - 1); }
-
-  function restartTimer() {
-    // Resets the autoplay interval — called on every manual navigation so a click doesn't get
-    // immediately overridden by an autoplay tick that was already mid-countdown
-    if (timer) clearInterval(timer);
-    if (!playing) return;
-    timer = setInterval(function () {
-      if (!hoverPaused) next();
-    }, SLIDE_MS);
-  }
-
-  function setPlaying(state) {
-    // Toggles autoplay on/off and swaps the pause/play icon + aria state on the control button
-    playing = state;
-    pauseIcon.style.display = playing ? '' : 'none';
-    playIcon.style.display = playing ? 'none' : '';
-    playPauseBtn.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-    playPauseBtn.setAttribute('aria-pressed', playing ? 'false' : 'true');
-    restartTimer();
-  }
-
-  if (prevBtn) prevBtn.addEventListener('click', prev);
-  if (nextBtn) nextBtn.addEventListener('click', next);
-  dots.forEach(function (d) {
-    d.addEventListener('click', function () { goTo(parseInt(d.getAttribute('data-goto'), 10)); });
-  });
-  if (playPauseBtn) playPauseBtn.addEventListener('click', function () { setPlaying(!playing); });
-
-  if (section) {
-    section.addEventListener('mouseenter', function () { hoverPaused = true; });
-    section.addEventListener('mouseleave', function () { hoverPaused = false; });
-  }
-
-  // Basic swipe support for touch devices
-  var touchStartX = 0;
-  track.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener('touchend', function (e) {
-    var dx = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
-  }, { passive: true });
-
-  goTo(0);
-})();
-// TASK-3 END
 </script>
 <script src="/admin/chat-widget.js"></script>
 

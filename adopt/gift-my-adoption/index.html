@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="description" content="Adopting a pet from Pet Center? Create a shareable Gift My Adoption registry so friends and family can chip in on your adoption fee, starter kit, or shipping.">
+<title>Gift My Adoption — Pet Center</title>
+
+<meta property="og:title" content="Gift My Adoption — Pet Center">
+<meta property="og:description" content="A shareable registry so friends and family can chip in on your specific adoption.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adopt.petcenterco.com/gift-my-adoption/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Gift My Adoption — Pet Center">
+<meta name="twitter:description" content="A shareable registry so friends and family can chip in on your specific adoption.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://adopt.petcenterco.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Gift My Adoption", "item": "https://adopt.petcenterco.com/gift-my-adoption/" }
+  ]
+}
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+/* ════════════════════════════════════════════════════════════════════════════
+   PET CENTER — Gift My Adoption (/gift-my-adoption/)
+   Distinct from Sponsor a Pet: this is adopter-initiated and tied to ONE
+   specific pending application via a real adoption_code — not a public
+   donation page for any visitor to give to any pet. Closer in concept to a
+   personal adoption-crowdfunding registry (validated pattern: Gift of
+   Adoption Fund's #GoAdoption personal fundraising pages) than to the
+   industry-standard Sponsor-a-Pet model. Colors: Navy #10214b | Gold #d7bd88
+   | Orange #ED7624. Header dropdowns use the Section 24 locked shell.
+   Rule: NO borders on cards — shadows only | NO emojis — Font Awesome icons.
+   ════════════════════════════════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --navy: #10214b; --navy-light: #1a2f5c; --gold: #d7bd88; --gold-dark: #b89968;
+  --orange: #ED7624; --orange-light: #fef0e6; --warm-gray: #d0c3ba; --chocolate: #3d2817;
+  --bg: #f9f7f4; --surface: #ffffff; --text: #2c2416; --muted: #7a6d5f;
+  --success: #0d7c4a; --success-bg: #e6f7ef; --error: #c0392b; --error-bg: #fdecea;
+  --shadow-sm: 0 2px 8px rgba(16,33,75,0.06); --shadow-md: 0 4px 20px rgba(16,33,75,0.10);
+  --shadow-lg: 0 8px 40px rgba(16,33,75,0.14);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --transition: 0.25s ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; width: 100%; }
+body { font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; padding-top: 68px; overflow-x: hidden; width: 100%; position: relative; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--orange); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--navy); }
+h1, h2, h3, h4 { font-family: 'Cormorant Garamond', Georgia, serif; color: var(--navy); line-height: 1.25; }
+h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 700; margin-bottom: 12px; }
+h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; }
+p { color: var(--muted); }
+.pc-container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.pc-container--narrow { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+.pc-section { padding: 68px 0; }
+.pc-section--sm { padding: 40px 0; }
+.pc-section--alt { background: var(--surface); }
+.pc-eyebrow { display: inline-block; font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+@media (max-width: 640px) { .pc-section { padding: 44px 0; } }
+
+.pc-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; border-radius: var(--radius-sm); font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; border: none; transition: all var(--transition); text-decoration: none; white-space: nowrap; min-height: 44px; }
+.pc-btn--primary { background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: #fff; box-shadow: 0 4px 14px rgba(16,33,75,0.25); }
+.pc-btn--primary:hover { background: linear-gradient(135deg, var(--navy-light), #243970); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16,33,75,0.32); }
+.pc-btn--orange { background: linear-gradient(135deg, var(--orange), #d96919); color: #fff; box-shadow: 0 4px 14px rgba(237,118,36,0.30); }
+.pc-btn--orange:hover { background: linear-gradient(135deg, #d96919, #c45e10); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(237,118,36,0.38); }
+.pc-btn--ghost { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--gold); }
+.pc-btn--ghost:hover { background: var(--orange-light); color: var(--orange); }
+.pc-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.pc-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 12px 32px; transition: background 0.35s ease, box-shadow 0.35s ease; overflow: visible; }
+.pc-header.scrolled, .pc-header--solid { background: rgba(16,33,75,0.97); box-shadow: 0 2px 20px rgba(0,0,0,0.18); }
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile { display: none; }
+@media (max-width: 900px) { .pc-header__logo--desktop { display: none; } .pc-header__logo--mobile { display: block; } }
+.pc-header__nav { display: flex; align-items: center; gap: 4px; list-style: none; }
+.pc-header__nav li { position: relative; }
+.pc-header__nav a { display: block; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); text-decoration: none; border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap; }
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover { background: rgba(215,189,136,0.12); }
+.pc-hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; background: none; border: none; width: 32px; height: auto; justify-content: center; }
+.pc-hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s ease; }
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: rgba(16,33,75,0.98); z-index: 999; max-height: 0; overflow: hidden; opacity: 0; pointer-events: none; transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+.pc-mobile-menu.open { max-height: calc(100vh - 68px); overflow-y: auto; opacity: 1; pointer-events: auto; padding: 16px 0 calc(100vh - 68px - 56px); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.pc-mobile-menu a { display: block; padding: 12px 28px; font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.9); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease; }
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate { margin: 12px 28px 0; display: inline-block; background: #ED7624; color: #fff; padding: 11px 24px; border-radius: 8px; font-weight: 600; border-bottom: none; }
+@media (max-width: 900px) { .pc-header__nav { display: none; } .pc-hamburger { display: flex; } }
+
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+.pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
+.pc-page-banner { background: linear-gradient(120deg, #10214b 0%, #1a3070 60%, #2a4080 100%); padding: 100px 0 56px; text-align: center; }
+.pc-page-banner__eyebrow { display: inline-block; font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #d7bd88; background: rgba(215,189,136,0.12); border: 1px solid rgba(215,189,136,0.3); padding: 5px 16px; border-radius: 20px; margin-bottom: 18px; }
+.pc-page-banner h1 { color: #fff; margin-bottom: 14px; }
+.pc-page-banner p { color: rgba(255,255,255,0.78); max-width: 620px; margin: 0 auto; font-size: 16px; }
+
+/* ─── Distinction callout ────────────────────────────────────────────────── */
+.pc-distinct-box { background: #EAF1EF; border-radius: var(--radius-md); padding: 22px 26px; display: flex; gap: 16px; align-items: flex-start; }
+.pc-distinct-box i { color: #3F5D53; font-size: 20px; margin-top: 2px; flex-shrink: 0; }
+.pc-distinct-box p { color: #3F5D53; opacity: 0.85; font-size: 13.5px; margin: 0; }
+.pc-distinct-box strong { color: #2c4a3f; }
+
+/* ─── Code lookup ─────────────────────────────────────────────────────────── */
+.pc-lookup-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 36px; text-align: center; }
+@media (max-width: 640px) { .pc-lookup-card { padding: 24px 20px; } }
+.pc-lookup-card i { color: var(--orange); font-size: 30px; margin-bottom: 14px; }
+.pc-lookup-form { display: flex; gap: 10px; max-width: 420px; margin: 20px auto 0; flex-wrap: wrap; justify-content: center; }
+.pc-lookup-form input { flex: 1; min-width: 220px; background: var(--bg); border: 1.5px solid var(--warm-gray); border-radius: 9px; padding: 12px 16px; font-size: 14px; font-family: inherit; outline: none; transition: all 0.3s; text-align: center; letter-spacing: 0.05em; text-transform: uppercase; }
+.pc-lookup-form input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(215,189,136,0.15); }
+.pc-lookup-note { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+.pc-lookup-error { display: none; align-items: center; gap: 8px; justify-content: center; background: var(--error-bg); color: var(--error); border-radius: var(--radius-sm); padding: 10px 16px; font-size: 13px; font-weight: 600; margin-top: 16px; }
+.pc-lookup-error.show { display: flex; }
+
+/* ─── How it works ───────────────────────────────────────────────────────── */
+.pc-intake-steps { display: flex; flex-direction: column; gap: 0; margin-top: 8px; }
+.pc-intake-step { display: flex; gap: 18px; padding: 20px 0; border-bottom: 1px solid var(--warm-gray); }
+.pc-intake-step:last-child { border-bottom: none; }
+.pc-intake-step__num { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 15px; }
+.pc-intake-step__body h3 { margin-bottom: 4px; }
+.pc-intake-step__body p { font-size: 13.5px; }
+
+/* ─── Sample registry preview ────────────────────────────────────────────── */
+.pc-preview-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; }
+.pc-preview-card__header { background: linear-gradient(135deg, var(--navy), var(--navy-light)); padding: 28px; text-align: center; color: #fff; }
+.pc-preview-card__header i { font-size: 34px; color: var(--gold); margin-bottom: 10px; }
+.pc-preview-card__header h3 { color: #fff; margin-bottom: 4px; }
+.pc-preview-card__header p { color: rgba(255,255,255,0.7); margin: 0; font-size: 13px; }
+.pc-preview-card__body { padding: 28px; }
+.pc-preview-bar { background: var(--bg); border-radius: 20px; height: 14px; overflow: hidden; margin-bottom: 8px; }
+.pc-preview-bar__fill { background: linear-gradient(90deg, var(--orange), var(--gold)); height: 100%; width: 62%; border-radius: 20px; }
+.pc-preview-stats { display: flex; justify-content: space-between; font-family: 'Sora', sans-serif; font-size: 12.5px; color: var(--muted); margin-bottom: 22px; }
+.pc-preview-stats strong { color: var(--navy); }
+.pc-preview-items { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.pc-preview-items li { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; padding: 10px 0; border-bottom: 1px solid var(--bg); }
+.pc-preview-items li:last-child { border-bottom: none; }
+.pc-preview-items span:first-child { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.pc-preview-items i { color: var(--gold-dark); width: 16px; }
+.pc-preview-items span:last-child { color: var(--navy); font-weight: 600; }
+
+.pc-faq-item { border-bottom: 1px solid var(--warm-gray); padding: 18px 0; }
+.pc-faq-item:first-child { padding-top: 0; }
+.pc-faq-item h3 { font-size: 15px; margin-bottom: 6px; display: flex; gap: 10px; align-items: flex-start; }
+.pc-faq-item h3 i { flex-shrink: 0; color: var(--orange); margin-top: 3px; font-size: 15px; }
+.pc-faq-item p { font-size: 13.5px; padding-left: 26px; }
+
+.pc-footer { background: #0b1834; padding: 60px 24px 28px; color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif; }
+.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+.pc-footer__top { display: grid; grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+.pc-footer__col h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: #d7bd88; margin-bottom: 16px; }
+.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.pc-footer__col ul a:hover { color: #d7bd88; }
+.pc-footer__bottom { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.pc-footer__copy { font-size: 12.5px; }
+.pc-footer__links { display: flex; gap: 20px; }
+.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+.pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+
+
+/* ─── Global Header (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+.pc-header__nav .has-drop > ul {
+  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  background: #10214b; border-radius: 8px; list-style: none;
+  min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+  padding: 6px 0; z-index: 100;
+}
+.pc-header__nav .has-drop:hover > ul { display: block; }
+.pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+
+/* Worker 22 Fix: Dropdown text visibility - scope row selector under parent for specificity */
+.pc-header__nav .pc-nav-dropdown__row { 
+  display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; 
+  border-bottom: 1px solid rgba(16,33,75,0.06); 
+  font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); 
+  text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; 
+}
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
+/* Worker 22 Fix: Nav overflow safety net for 900-1240px */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 24px;
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+
+/* ─── Global Footer (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
+.pc-footer {
+  background: #0b1834; padding: 60px 24px 28px;
+  color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
+}
+.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+.pc-footer__top {
+  display: grid;
+  /* Worker 22 Fix: 5 columns for 5 column groups */
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  gap: 40px; padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+.pc-footer__col h5 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+  font-weight: 700; color: #d7bd88; margin-bottom: 16px;
+}
+.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.pc-footer__col ul a:hover { color: #d7bd88; }
+.pc-footer__bottom {
+  padding-top: 24px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.pc-footer__copy { font-size: 12.5px; }
+.pc-footer__links { display: flex; gap: 20px; }
+.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+.pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 1024px) { .pc-footer__top { grid-template-columns: 1fr 1fr 1fr; } }
+@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 480px) {
+  .pc-footer__bottom { flex-direction: column; text-align: center; }
+  .pc-footer__links { justify-content: center; }
+}
+/* ─── Global Footer (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
+.pc-footer {
+  background: #0b1834; padding: 60px 24px 28px;
+  color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
+}
+.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+.pc-footer__top {
+  display: grid;
+  /* Worker 22 Fix: 5 columns for 5 column groups */
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  gap: 40px; padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+.pc-footer__col h5 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+  font-weight: 700; color: #d7bd88; margin-bottom: 16px;
+}
+.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.pc-footer__col ul a:hover { color: #d7bd88; }
+.pc-footer__bottom {
+  padding-top: 24px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.pc-footer__copy { font-size: 12.5px; }
+.pc-footer__links { display: flex; gap: 20px; }
+.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+.pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 1024px) { .pc-footer__top { grid-template-columns: 1fr 1fr 1fr; } }
+@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 480px) {
+  .pc-footer__bottom { flex-direction: column; text-align: center; }
+  .pc-footer__links { justify-content: center; }
+}</style>
+</head>
+<body>
+
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
+  </a>
+  <ul class="pc-header__nav">
+    <li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+        <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+        <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+        <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+        <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+        <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+        <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.11" href="#">About</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.12" href="/about.html">About Us</a></li>
+        <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+        <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        <li><a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.16" href="#">Get Involved</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+        <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+        <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+        <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+        <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.24" href="#">Community</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+        <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+        <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+      </ul>
+    </li>
+    <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping</a></li>
+    <li class="nav-donate"><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+    <li><a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a></li>
+    <li class="nav-signup"><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+  </ul>
+  <button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
+    <span></span><span></span><span></span>
+  </button>
+  <nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
+    <a data-i18n="common.pcHeader.1" href="/">Home</a>
+    <a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+    <a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+    <a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+    <a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+    <a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+    <a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+    <a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+    <a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a>
+    <a data-i18n="common.pcHeader.12" href="/about.html">About Us</a>
+    <a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a>
+    <a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a>
+    <a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a>
+    <a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a>
+    <a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a>
+    <a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a>
+    <a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a>
+    <a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a>
+    <a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a>
+    <a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a>
+    <a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a>
+    <a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a>
+    <a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a>
+    <a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a>
+    <a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a>
+
+    <!-- TASK-7a START -- mobile-menu equivalent of the desktop notification
+         icon stub above. FIX (self-audit pass): the original delivery only
+         added the stub to the desktop pc-header__nav list, never to this
+         separate #pcMobileMenu list the canonical pattern (Section 2.1 of
+         adoption-website-project-summary.md) requires to stay in sync -- a
+         visitor on mobile with a saved stub email previously had no way to
+         see the notification icon at all. This button is styled like the
+         existing mobile-menu rows (not the desktop popover button, which
+         wouldn't fit this list's plain-row pattern) and opens the exact
+         same #pcNotifyStubPanel the desktop button does, via the shared
+         script below -- one panel, two possible triggers, so the content
+         never has to be duplicated or kept in sync separately. Hidden by
+         default, same as the desktop li; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a class="mobile-donate" data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
+  </nav>
+  <!-- TASK-7a START -- notification stub panel, re-homed here (FIX,
+       self-audit pass). Previously lived inside the desktop-only
+       #pcNotifyStubLi, a descendant of .pc-header__nav -- which this page
+       sets to display:none at <=900px, collapsing the panel to a 0x0 box
+       that stayed functionally invisible no matter which trigger opened
+       it (confirmed via Playwright: classList showed .open, computed
+       style showed display:block/visibility:visible, but getBoundingClientRect
+       was 0x0 -- a real, rendered bug, not a hypothetical one). This
+       location is a direct child of <header>, which is never display:none
+       at any width, so the panel now works from both the desktop button
+       and the mobile-menu row above, positioned via its own CSS below
+       (fixed on mobile, absolute-to-header on desktop) rather than
+       inheriting position from whichever trigger happens to be visible. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
+</header>
+
+<section class="pc-page-banner">
+  <div class="pc-container">
+    <span class="pc-page-banner__eyebrow">For Adopters</span>
+    <h1>Gift My Adoption</h1>
+    <p>Adopting soon? Create a shareable page so friends and family can chip in on your adoption fee, starter kit, or shipping — like a registry, just for your pet.</p>
+  </div>
+</section>
+
+<section class="pc-section pc-section--sm">
+  <div class="pc-container--narrow">
+    <div class="pc-distinct-box">
+      <i class="fa-solid fa-circle-info"></i>
+      <p><strong>Not the same as Sponsor a Pet.</strong> Sponsor a Pet lets anyone support any pet still waiting for a home. Gift My Adoption is for you, the adopter, once you have a pending application — it's tied to your own adoption, not open to the public to browse.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Code lookup ═══ -->
+<section class="pc-section pc-section--alt">
+  <div class="pc-container--narrow">
+    <div class="pc-lookup-card">
+      <i class="fa-solid fa-gift"></i>
+      <h2>Have a Pending Application?</h2>
+      <p>Enter your adoption code to create or manage your registry page.</p>
+      <form class="pc-lookup-form" id="pcLookupForm" novalidate>
+        <input type="text" id="pcAdoptionCode" placeholder="e.g. ADPT-2026-0417" required>
+        <button type="submit" class="pc-btn pc-btn--orange">
+          <i class="fa-solid fa-arrow-right"></i> Find My Application
+        </button>
+      </form>
+      <div class="pc-lookup-error" id="pcLookupError"><i class="fa-solid fa-triangle-exclamation"></i><span>We couldn't find that code — double-check it and try again, or contact our team.</span></div>
+      <p class="pc-lookup-note">Your adoption code is on your application status page and in your confirmation email. Don't have one yet? <a href="/pets/dogs/">Start browsing adoptable pets</a> first.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ How it works ═══ -->
+<section class="pc-section">
+  <div class="pc-container--narrow">
+    <span class="pc-eyebrow">Simple & Personal</span>
+    <h2>How It Works</h2>
+    <div class="pc-intake-steps">
+      <div class="pc-intake-step"><div class="pc-intake-step__num">1</div><div class="pc-intake-step__body"><h3>Look up your application</h3><p>Enter your adoption code above once your application is pending or approved.</p></div></div>
+      <div class="pc-intake-step"><div class="pc-intake-step__num">2</div><div class="pc-intake-step__body"><h3>Build your registry</h3><p>Choose what to include — adoption fee, starter kit, first-month supplies, shipping — and add a personal note.</p></div></div>
+      <div class="pc-intake-step"><div class="pc-intake-step__num">3</div><div class="pc-intake-step__body"><h3>Share the link</h3><p>Send it to friends and family by text, email, or social — no account needed for them to contribute.</p></div></div>
+      <div class="pc-intake-step"><div class="pc-intake-step__num">4</div><div class="pc-intake-step__body"><h3>Bring your pet home</h3><p>Contributions apply directly to your adoption — nothing is held or redirected elsewhere.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Sample preview ═══ -->
+<section class="pc-section pc-section--alt">
+  <div class="pc-container--narrow">
+    <span class="pc-eyebrow">What It Looks Like</span>
+    <h2>A Sample Registry Page</h2>
+    <p style="margin-bottom:24px;">This is what friends and family see when you share your link — yours will show your own pet and goal.</p>
+    <div class="pc-preview-card">
+      <div class="pc-preview-card__header">
+        <i class="fa-solid fa-paw"></i>
+        <h3>Help Us Bring Home Biscuit</h3>
+        <p>Sarah & Mike's Adoption Registry</p>
+      </div>
+      <div class="pc-preview-card__body">
+        <div class="pc-preview-bar"><div class="pc-preview-bar__fill"></div></div>
+        <div class="pc-preview-stats"><span><strong>$310</strong> raised</span><span>Goal: $500</span></div>
+        <ul class="pc-preview-items">
+          <li><span><i class="fa-solid fa-paw"></i>Adoption Fee</span><span>$250 of $250</span></li>
+          <li><span><i class="fa-solid fa-box"></i>Starter Kit</span><span>$60 of $150</span></li>
+          <li><span><i class="fa-solid fa-truck"></i>Shipping</span><span>$0 of $100</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="pc-section">
+  <div class="pc-container--narrow">
+    <span class="pc-eyebrow">Questions</span>
+    <h2>Gift My Adoption FAQ</h2>
+    <div style="margin-top:20px;">
+      <div class="pc-faq-item"><h3><i class="fa-regular fa-circle-question"></i> What if my application isn't approved?</h3><p>If your application doesn't go through, we'll reach out about redirecting any contributions — either refunded to your contributors or donated to Pet Center, your choice.</p></div>
+      <div class="pc-faq-item"><h3><i class="fa-regular fa-circle-question"></i> Do contributors need a Pet Center account?</h3><p>No — anyone with your link can contribute without creating an account.</p></div>
+      <div class="pc-faq-item"><h3><i class="fa-regular fa-circle-question"></i> Can I use this for a pet I already adopted?</h3><p>Gift My Adoption is built around a pending application's adoption code, so it's meant to be set up before or right at adoption — not after the fact.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+        <p data-i18n="common.p.1">Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.pcHeader.2">Our Pets</h5>
+        <ul>
+          <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+          <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+          <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+          <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+          <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+          <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+          <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+          <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.2">Information</h5>
+        <ul>
+          <li><a data-i18n="common.a.8" href="/about.html">About Us</a></li>
+          <li><a data-i18n="common.pcHeader.15" href="/partners.html">Partners</a></li>
+          <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+          <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+          <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+          <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+          <li><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+          <li><a data-i18n="common.a.12" href="https://docs.petcenterco.com/health-guarantee/" rel="noopener" target="_blank">Health Guarantee</a></li>
+          <li><a data-i18n="common.a.13" href="https://docs.petcenterco.com/shipping-cancellation/" rel="noopener" target="_blank">Shipping &amp; Cancellation</a></li>
+          <li><a data-i18n="common.a.14" href="https://docs.petcenterco.com/shipping-insurance-claims/" rel="noopener" target="_blank">Shipping Insurance</a></li>
+          <li><a data-i18n="common.a.15" href="https://docs.petcenterco.com/data-retention-security/" rel="noopener" target="_blank">Data &amp; Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.3">Support</h5>
+        <ul>
+          <li><a data-i18n="common.a.16" href="/contact-us.html">Contact Us</a></li>
+          <li><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+          <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping Calculator</a></li>
+          <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+          <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+          <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+          <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+          <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+          <li><a data-i18n="common.a.18" href="https://docs.petcenterco.com/returns-refunds/" rel="noopener" target="_blank">Returns &amp; Refunds</a></li>
+          <li><a data-i18n="common.a.19" href="https://docs.petcenterco.com/faq/" rel="noopener" target="_blank">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.4">Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;"><span data-i18n="common.p.2">235-269 N Beverly Dr</span><br/><span data-i18n="common.p.3">Beverly Hills, CA</span><br/><span data-i18n="common.span.1" style="font-size:12px;opacity:.7;">Golden Triangle Shopping Center, Section #257</span></p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong data-i18n="common.strong.1" style="color:#d7bd88;">Hours:</strong><br/><span data-i18n="common.p.4">Mon – Fri: 7am – 9pm</span><br/><span data-i18n="common.p.5">Sat – Sun: 10am – 6pm</span></p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy" data-i18n="common.span.2">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a data-i18n="common.a.20" href="https://docs.petcenterco.com/privacy-policy/" rel="noopener" target="_blank">Privacy Policy</a>
+        <a data-i18n="common.a.21" href="https://docs.petcenterco.com/terms-of-service/" rel="noopener" target="_blank">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+'use strict';
+
+// ─── pcFreshNode helper (Worker 22 Canonical) ──────────────────────────────────────────────────────
+// Clone-and-replace utility applied to hamburger, every dropdown trigger, and notify-stub buttons
+// before binding listeners. Prevents duplicate listeners from silently canceling toggles.
+function pcFreshNode(node) {
+  if (!node) return null;
+  var fresh = node.cloneNode(true);
+  node.parentNode.replaceChild(fresh, node);
+  return fresh;
+}
+
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+// ─── Mobile hamburger menu (Worker 22 Canonical) ─────────────────────────────────────────────────
+// Includes pcFreshNode rebinding and guarded outside-click handler that only acts when menu is open
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = pcFreshNode(document.getElementById('pcMobileMenu'));
+  if (!hamburger || !mobileMenu) return;
+
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+
+  var links = mobileMenu.querySelectorAll('a');
+  links.forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+
+  // Worker 22 Fix: Guarded outside-click handler - only acts if menu is actually open
+  // Prevents unconditionally resetting body.style.overflow which fights with accessibility widget
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+
+// ─── Dropdown triggers rebinding (Worker 22 Canonical) ───────────────────────────────────────────
+// Apply pcFreshNode to all dropdown triggers to prevent duplicate listeners
+(function () {
+  var triggers = document.querySelectorAll('.pc-header__nav .has-drop > a');
+  triggers.forEach(function(trigger) {
+    pcFreshNode(trigger);
+  });
+})();
+
+// ─── TASK-7a Notification stub rebinding (Worker 22 Canonical) ───────────────────────────────────
+// If notification stub buttons exist, rebind them too
+(function () {
+  var notifyBtn = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var notifyMobile = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  if (notifyBtn && panel) {
+    notifyBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var isOpen = panel.classList.toggle('open');
+      notifyBtn.setAttribute('aria-expanded', isOpen);
+    });
+  }
+  if (notifyMobile && panel) {
+    notifyMobile.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (typeof window.pcCloseMobileMenu === 'function') window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      notifyBtn?.setAttribute('aria-expanded', 'true');
+    });
+  }
+  if (panel) {
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.pc-header__notify-stub__panel') && !e.target.closest('#pcNotifyStub') && !e.target.closest('#pcNotifyStubMobile')) {
+        panel.classList.remove('open');
+        notifyBtn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+})();
+</script>
+<script src="/admin/chat-widget.js"></script>
+</body>
+</html>

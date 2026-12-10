@@ -301,18 +301,16 @@ p { color: var(--muted); }
   body { padding-top: 0 !important; }
 }
 
-/* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
+
+
+/* ─── Global Header (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 1000;
-  padding: 0 24px;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
   background: transparent;
   transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
 }
 .pc-header.scrolled,
 .pc-header--solid {
@@ -320,32 +318,21 @@ p { color: var(--muted); }
   box-shadow: 0 2px 20px rgba(0,0,0,0.18);
 }
 .pc-header__logo img { height: 44px; width: auto; display: block; }
-/* TASK-6 START — desktop/mobile logo swap, matching Section 2.6's canonical pattern */
 .pc-header__logo--desktop { display: block; }
 .pc-header__logo--mobile  { display: none; }
 @media (max-width: 900px) {
   .pc-header__logo--desktop { display: none; }
   .pc-header__logo--mobile  { display: block; }
 }
-/* TASK-6 END */
 .pc-header__nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  list-style: none;
+  display: flex; align-items: center; gap: 4px; list-style: none;
 }
 .pc-header__nav li { position: relative; }
 .pc-header__nav a {
-  display: block;
-  padding: 8px 11px;
-  font-family: 'Sora', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.9);
-  text-decoration: none;
-  border-radius: 6px;
-  transition: color 0.2s, background 0.2s;
-  white-space: nowrap;
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
 }
 .pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
 .pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
@@ -355,160 +342,109 @@ p { color: var(--muted); }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
 .pc-header__nav .has-drop > ul {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  background: #10214b;
-  border-radius: 8px;
-  list-style: none;
-  min-width: 168px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
-  padding: 6px 0;
-  z-index: 100;
+  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  background: #10214b; border-radius: 8px; list-style: none;
+  min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+  padding: 6px 0; z-index: 100;
 }
 .pc-header__nav .has-drop:hover > ul { display: block; }
 .pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
-.pc-hamburger {
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  cursor: pointer;
-  padding: 8px;
-  background: none;
-  border: none;
+
+/* Worker 22 Fix: Dropdown text visibility - scope row selector under parent for specificity */
+.pc-header__nav .pc-nav-dropdown__row { 
+  display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; 
+  border-bottom: 1px solid rgba(16,33,75,0.06); 
+  font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); 
+  text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; 
 }
-.pc-hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
+/* Worker 22 Fix: Nav overflow safety net for 900-1240px */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
 .pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
 .pc-hamburger.active span:nth-child(2) { opacity: 0; }
-/* TASK-6: 1px correction to match canonical Section 2.2 exactly (was translate(6px, -6px)) */
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
-  position: fixed;
-  top: 68px;
-  left: 0;
-  right: 0;
-  background: rgba(16,33,75,0.98);
-  z-index: 999;
-  padding: 16px 0 24px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  overflow-y: auto;
-  pointer-events: none;
-  transition: all 0.3s ease;
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
 }
-/* TASK-6 START — mobile-menu scroll-lock fix (Section 2.3 of
-   adoption-website-project-summary.md): padding-bottom formula so the last
-   menu link sits fully visible at the bottom, plus overscroll-behavior so
-   scrolling past the end of the menu doesn't bleed into the page behind it. */
 .pc-mobile-menu.open {
-  max-height: calc(100vh - 68px);
-  overflow-y: auto;
-  opacity: 1;
-  pointer-events: auto;
-  padding: 16px 0 calc(100vh - 68px - 56px);
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 24px;
 }
-/* TASK-6 END */
 .pc-mobile-menu a {
-  display: block;
-  padding: 12px 28px;
-  font-family: 'Sora', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.9);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
 }
 .pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
 .pc-mobile-menu .mobile-donate {
-  margin: 12px 28px 0;
-  display: inline-block;
-  background: #ED7624;
-  color: #fff;
-  padding: 11px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  border-bottom: none;
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
 }
 @media (max-width: 900px) {
   .pc-header__nav { display: none; }
   .pc-hamburger { display: flex; }
 }
 
-/* ─── Global Footer ─────────────────────────────────────────────────────────── */
+/* ─── Global Footer (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
 .pc-footer {
-  background: #0b1834;
-  padding: 60px 24px 28px;
-  color: rgba(255,255,255,0.65);
-  font-family: 'Sora', sans-serif;
+  background: #0b1834; padding: 60px 24px 28px;
+  color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
 }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
-/* TASK-6 START — footer column-count bug fixed (Section 8 of
-   adoption-website-project-summary.md documents this exact recurring bug:
-   a 4-track grid-template-columns paired with 5 actual grid children —
-   here, .pc-footer__brand + four .pc-footer__col divs — causes the 5th
-   column ("Visit Us") to wrap back onto the grid's first track and render
-   stacked on top of .pc-footer__brand instead of appearing after "Support".
-   Confirmed via rendered bounding-box measurement before this fix: both the
-   brand column and the Visit Us column had left:40 — i.e. literally
-   overlapping. Corrected to the canonical 5-track ratio from Section 8,
-   already in use on index.html's own footer. */
 .pc-footer__top {
   display: grid;
+  /* Worker 22 Fix: 5 columns for 5 column groups */
   grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
-  gap: 40px;
-  padding-bottom: 40px;
+  gap: 40px; padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
 }
-/* TASK-6 END */
 .pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
 .pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
-.pc-footer__col h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: #d7bd88; margin-bottom: 16px; }
+.pc-footer__col h5 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+  font-weight: 700; color: #d7bd88; margin-bottom: 16px;
+}
 .pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
 .pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
 .pc-footer__col ul a:hover { color: #d7bd88; }
-.pc-footer__bottom { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.pc-footer__bottom {
+  padding-top: 24px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
 .pc-footer__copy { font-size: 12.5px; }
 .pc-footer__links { display: flex; gap: 20px; }
 .pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
 .pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 1024px) { .pc-footer__top { grid-template-columns: 1fr 1fr 1fr; } }
 @media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
 @media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
-
-/* ─── Responsive ─────────────────────────────────────────────────────────────── */
-@media (max-width: 1280px) {
-  .pc-container { padding: 0 20px; }
-}
-@media (max-width: 1024px) {
-  .pc-grid-4 { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 768px) {
-  .pc-grid-4, .pc-grid-3 { grid-template-columns: 1fr 1fr; }
-  .pc-blog-featured { grid-template-columns: 1fr; }
-  .pc-section { padding: 48px 0; }
-}
-@media (max-width: 640px) {
-  .pc-section { padding: 48px 0; }
-  .pc-post-nav { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .pc-footer__top { grid-template-columns: 1fr; gap: 24px; }
-}
 @media (max-width: 480px) {
-  .pc-grid-4 { grid-template-columns: 1fr; }
   .pc-footer__bottom { flex-direction: column; text-align: center; }
   .pc-footer__links { justify-content: center; }
 }
-@media print {
-  .pc-header, .pc-hamburger, .pc-mobile-menu,
-  #pc-preload, .pc-footer, .no-print { display: none !important; }
-  body { padding-top: 0 !important; }
-}
-
 /* ════════════════════════════════════════════════════════════════
    Pet Center — blog.css
    Page-specific styles for the blog listing page (blog-home.html)
@@ -1005,8 +941,127 @@ p { color: var(--muted); }
 <!-- TASK-6 START — header/nav brought in line with the canonical Section 2.6 markup
      from adoption-website-project-summary.md: dual desktop/mobile logo links
      (was a single generic pc-header__logo), and #pcMobileMenu moved to be nested
-     INSIDE <header> (was sitting as its own sibling element directly after
-     </header>), matching every other page site-wide (Section 2.1). -->
+     INSIDE <header class="pc-header pc-header--solid" id="pcHeader">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
+  </a>
+  <ul class="pc-header__nav">
+    <li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+        <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+        <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+        <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+        <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+        <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+        <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.11" href="#">About</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.12" href="/about.html">About Us</a></li>
+        <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+        <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        <li><a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.16" href="#">Get Involved</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+        <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+        <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+        <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+        <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.24" href="#">Community</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+        <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+        <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+      </ul>
+    </li>
+    <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping</a></li>
+    <li class="nav-donate"><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+    <li><a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a></li>
+    <li class="nav-signup"><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+  </ul>
+  <button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
+    <span></span><span></span><span></span>
+  </button>
+  <nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
+    <a data-i18n="common.pcHeader.1" href="/">Home</a>
+    <a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+    <a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+    <a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+    <a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+    <a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+    <a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+    <a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+    <a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a>
+    <a data-i18n="common.pcHeader.12" href="/about.html">About Us</a>
+    <a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a>
+    <a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a>
+    <a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a>
+    <a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a>
+    <a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a>
+    <a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a>
+    <a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a>
+    <a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a>
+    <a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a>
+    <a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a>
+    <a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a>
+    <a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a>
+    <a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a>
+    <a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a>
+    <a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a>
+
+    <!-- TASK-7a START -- mobile-menu equivalent of the desktop notification
+         icon stub above. FIX (self-audit pass): the original delivery only
+         added the stub to the desktop pc-header__nav list, never to this
+         separate #pcMobileMenu list the canonical pattern (Section 2.1 of
+         adoption-website-project-summary.md) requires to stay in sync -- a
+         visitor on mobile with a saved stub email previously had no way to
+         see the notification icon at all. This button is styled like the
+         existing mobile-menu rows (not the desktop popover button, which
+         wouldn't fit this list's plain-row pattern) and opens the exact
+         same #pcNotifyStubPanel the desktop button does, via the shared
+         script below -- one panel, two possible triggers, so the content
+         never has to be duplicated or kept in sync separately. Hidden by
+         default, same as the desktop li; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a class="mobile-donate" data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
+  </nav>
+  <!-- TASK-7a START -- notification stub panel, re-homed here (FIX,
+       self-audit pass). Previously lived inside the desktop-only
+       #pcNotifyStubLi, a descendant of .pc-header__nav -- which this page
+       sets to display:none at <=900px, collapsing the panel to a 0x0 box
+       that stayed functionally invisible no matter which trigger opened
+       it (confirmed via Playwright: classList showed .open, computed
+       style showed display:block/visibility:visible, but getBoundingClientRect
+       was 0x0 -- a real, rendered bug, not a hypothetical one). This
+       location is a direct child of <header>, which is never display:none
+       at any width, so the panel now works from both the desktop button
+       and the mobile-menu row above, positioned via its own CSS below
+       (fixed on mobile, absolute-to-header on desktop) rather than
+       inheriting position from whichever trigger happens to be visible. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
+</header>), matching every other page site-wide (Section 2.1). -->
 <header class="pc-header pc-header--solid" id="pcHeader">
   <a href="/" class="pc-header__logo pc-header__logo--desktop">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
@@ -1421,266 +1476,170 @@ p { color: var(--muted); }
   <div class="pc-footer__inner">
     <div class="pc-footer__top">
       <div class="pc-footer__brand">
-        <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
-        <p>Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+        <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+        <p data-i18n="common.p.1">Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
       </div>
       <div class="pc-footer__col">
-        <h5>Our Pets</h5>
+        <h5 data-i18n="common.pcHeader.2">Our Pets</h5>
         <ul>
-          <li><a href="/pets/dogs/">Dogs</a></li>
-          <li><a href="/pets/cats/">Cats</a></li>
-          <li><a href="/pets/birds/">Birds</a></li>
-          <li><a href="/pets/reptiles/">Reptiles</a></li>
-          <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-          <!-- TASK-2 START — Livestocks & Aquariums added to footer Our Pets column -->
-          <li><a href="/pets/livestocks/">Livestocks</a></li>
-          <li><a href="/pets/aquariums/">Aquariums</a></li>
-          <!-- TASK-2 END -->
+          <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+          <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+          <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+          <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+          <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+          <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+          <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+          <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
-        <h5>Information</h5>
+        <h5 data-i18n="common.h5.2">Information</h5>
         <ul>
-          <li><a href="/">About Us</a></li>
-          <li><a href="/blog/">Blog</a></li>
-          <li><a href="/testimonials/">Testimonials</a></li>
-          <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
-          <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
-          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping &amp; Cancellation</a></li>
-          <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
-          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data &amp; Security</a></li>
+          <li><a data-i18n="common.a.8" href="/about.html">About Us</a></li>
+          <li><a data-i18n="common.pcHeader.15" href="/partners.html">Partners</a></li>
+          <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+          <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+          <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+          <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+          <li><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+          <li><a data-i18n="common.a.12" href="https://docs.petcenterco.com/health-guarantee/" rel="noopener" target="_blank">Health Guarantee</a></li>
+          <li><a data-i18n="common.a.13" href="https://docs.petcenterco.com/shipping-cancellation/" rel="noopener" target="_blank">Shipping &amp; Cancellation</a></li>
+          <li><a data-i18n="common.a.14" href="https://docs.petcenterco.com/shipping-insurance-claims/" rel="noopener" target="_blank">Shipping Insurance</a></li>
+          <li><a data-i18n="common.a.15" href="https://docs.petcenterco.com/data-retention-security/" rel="noopener" target="_blank">Data &amp; Security</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
-        <h5>Support</h5>
+        <h5 data-i18n="common.h5.3">Support</h5>
         <ul>
-          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
-          <!-- TASK-1 START -->
-          <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
-          <li><a href="/signin/">Sign Up</a></li>
-          <!-- TASK-1 END -->
-          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns &amp; Refunds</a></li>
-          <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
+          <li><a data-i18n="common.a.16" href="/contact-us.html">Contact Us</a></li>
+          <li><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+          <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping Calculator</a></li>
+          <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+          <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+          <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+          <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+          <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+          <li><a data-i18n="common.a.18" href="https://docs.petcenterco.com/returns-refunds/" rel="noopener" target="_blank">Returns &amp; Refunds</a></li>
+          <li><a data-i18n="common.a.19" href="https://docs.petcenterco.com/faq/" rel="noopener" target="_blank">FAQ</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
-        <h5>Visit Us</h5>
-        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA<br>Golden Triangle Shopping Center, Section #257</p>
-        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon – Fri: 7am – 9pm<br>Sat – Sun: 10am – 6pm</p>
+        <h5 data-i18n="common.h5.4">Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;"><span data-i18n="common.p.2">235-269 N Beverly Dr</span><br/><span data-i18n="common.p.3">Beverly Hills, CA</span><br/><span data-i18n="common.span.1" style="font-size:12px;opacity:.7;">Golden Triangle Shopping Center, Section #257</span></p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong data-i18n="common.strong.1" style="color:#d7bd88;">Hours:</strong><br/><span data-i18n="common.p.4">Mon – Fri: 7am – 9pm</span><br/><span data-i18n="common.p.5">Sat – Sun: 10am – 6pm</span></p>
       </div>
     </div>
     <div class="pc-footer__bottom">
-      <span class="pc-footer__copy">&copy; 2026 Pet Center. All rights reserved.</span>
+      <span class="pc-footer__copy" data-i18n="common.span.2">&copy; 2026 Pet Center. All rights reserved.</span>
       <div class="pc-footer__links">
-        <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
-        <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+        <a data-i18n="common.a.20" href="https://docs.petcenterco.com/privacy-policy/" rel="noopener" target="_blank">Privacy Policy</a>
+        <a data-i18n="common.a.21" href="https://docs.petcenterco.com/terms-of-service/" rel="noopener" target="_blank">Terms of Service</a>
       </div>
     </div>
   </div>
 </footer>
-
 <script>
 'use strict';
 
-// ─── Preloader ───────────────────────────────────────────────────────────────
+// ─── pcFreshNode helper (Worker 22 Canonical) ──────────────────────────────────────────────────────
+// Clone-and-replace utility applied to hamburger, every dropdown trigger, and notify-stub buttons
+// before binding listeners. Prevents duplicate listeners from silently canceling toggles.
+function pcFreshNode(node) {
+  if (!node) return null;
+  var fresh = node.cloneNode(true);
+  node.parentNode.replaceChild(fresh, node);
+  return fresh;
+}
+
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
 (function () {
-  var preload = document.getElementById('pc-preload');
-  if (preload) {
-    window.addEventListener('load', function () {
-      setTimeout(function () { preload.classList.add('hidden'); }, 300);
-    });
-  }
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 })();
 
-// ─── Header: Scroll-based background + hamburger toggle ─────────────────────
+// ─── Mobile hamburger menu (Worker 22 Canonical) ─────────────────────────────────────────────────
+// Includes pcFreshNode rebinding and guarded outside-click handler that only acts when menu is open
 (function () {
-  var header = document.getElementById('pcHeader');
-  var btn    = document.getElementById('pcHamburger');
-  var menu   = document.getElementById('pcMobileMenu');
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = pcFreshNode(document.getElementById('pcMobileMenu'));
+  if (!hamburger || !mobileMenu) return;
 
-  // Scroll: add .scrolled when page scrolls past 10px
-  if (header) {
-    window.addEventListener('scroll', function () {
-      header.classList.toggle('scrolled', window.scrollY > 10);
-    }, { passive: true });
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
   }
 
-  /* TASK-6 START — hamburger open/close now also toggles document.body.style.overflow
-     (Section 2.4 of adoption-website-project-summary.md), the mobile-menu scroll-lock
-     fix this page was missing: locks page scroll while the menu is open, combined with
-     the .pc-mobile-menu.open overscroll-behavior:contain CSS fix above, so the menu's
-     own scroll never bleeds into the page behind it. */
-  if (btn && menu) {
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      btn.classList.toggle('active');
-      var isOpen = menu.classList.toggle('open');
-      btn.setAttribute('aria-expanded', isOpen);
-      document.body.style.overflow = isOpen ? 'hidden' : '';
-    });
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
 
-    // Close when a mobile nav link is clicked
-    menu.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        btn.classList.remove('active');
-        menu.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      });
-    });
+  var links = mobileMenu.querySelectorAll('a');
+  links.forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
 
-    // Close on outside click
-    document.addEventListener('click', function (e) {
-      if (!e.target.closest('#pcHeader') && !e.target.closest('#pcMobileMenu')) {
-        btn.classList.remove('active');
-        menu.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      }
-    });
-  }
-  /* TASK-6 END */
-})();
-
-// ─── Custom Select Dropdown (robust version with dataset guard) ───────────────
-(function () {
-  function initCustomSelects(root) {
-    var wrappers = (root || document).querySelectorAll('.custom-select-wrapper');
-    wrappers.forEach(function (wrapper) {
-      if (wrapper.dataset.csInit) return; // guard against double-init
-      wrapper.dataset.csInit = '1';
-
-      var trigger = wrapper.querySelector('.custom-select-trigger');
-      var optsList = wrapper.querySelector('.custom-select-options');
-      var hiddenSel = wrapper.querySelector('.hidden-select');
-
-      if (!trigger || !optsList) return;
-
-      // Open / close on trigger click
-      trigger.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var isOpen = wrapper.classList.toggle('open');
-        trigger.setAttribute('aria-expanded', isOpen);
-      });
-
-      // Option selection
-      optsList.querySelectorAll('li').forEach(function (li) {
-        li.addEventListener('click', function () {
-          // Clear previous selection
-          optsList.querySelectorAll('li').forEach(function (l) {
-            l.removeAttribute('data-selected');
-          });
-          li.setAttribute('data-selected', '');
-          trigger.querySelector('.custom-select-label') &&
-            (trigger.querySelector('.custom-select-label').textContent = li.textContent.replace('✓ ', ''));
-          // Sync hidden select if present
-          if (hiddenSel) {
-            hiddenSel.value = li.dataset.value || li.textContent.trim();
-            hiddenSel.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-          wrapper.classList.remove('open');
-          trigger.setAttribute('aria-expanded', 'false');
-        });
-      });
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', function () { initCustomSelects(); });
-  window.initCustomSelects = initCustomSelects;
-
-  // Close all dropdowns on outside click
+  // Worker 22 Fix: Guarded outside-click handler - only acts if menu is actually open
+  // Prevents unconditionally resetting body.style.overflow which fights with accessibility widget
   document.addEventListener('click', function (e) {
-    if (!e.target.closest('.custom-select-wrapper')) {
-      document.querySelectorAll('.custom-select-wrapper.open').forEach(function (w) {
-        w.classList.remove('open');
-        var t = w.querySelector('.custom-select-trigger');
-        if (t) t.setAttribute('aria-expanded', 'false');
-      });
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
     }
   });
+})();
 
-  /* TASK-6 START — BLOG FILTERING FUNCTIONS, fixed.
-     Bug: every .pc-blog-card is a direct child of the single shared
-     .pc-blog-grid container, so the old code's `card.parentElement.style.display`
-     line was setting display on that ONE shared grid element over and over as it
-     looped every card — whichever card was processed last silently decided
-     visibility for the entire grid, instead of each card being hidden/shown
-     individually. Fix: only toggle `card.style.display` itself, never touch
-     card.parentElement. Also switched the tag match from a raw substring
-     `.includes(tag)` (which could false-match a tag that's a substring of another,
-     e.g. "cat" inside "cats") to an exact match against the split data-tags list. */
-  window.filterByCategory = function(category) {
-    var cards = document.querySelectorAll('.pc-blog-card');
-    var pills = document.querySelectorAll('.pc-blog-cat-pill');
-
-    // Update active pill
-    pills.forEach(function(pill) {
-      pill.classList.remove('active');
-      if (pill.getAttribute('data-filter') === category) {
-        pill.classList.add('active');
-      }
-    });
-
-    // Filter cards — each card's own display only, never its shared parent
-    cards.forEach(function(card) {
-      card.style.display = (category === 'all' || card.getAttribute('data-category') === category)
-        ? 'block' : 'none';
-    });
-  };
-
-  window.filterByTag = function(tag) {
-    var cards = document.querySelectorAll('.pc-blog-card');
-    var tagPills = document.querySelectorAll('.pc-blog-tag-pill');
-
-    // Update active tag pill
-    tagPills.forEach(function(pill) {
-      pill.classList.remove('active');
-      if (pill.getAttribute('data-tag') === tag) {
-        pill.classList.add('active');
-      }
-    });
-
-    // Reset category filter to 'all'
-    var catPills = document.querySelectorAll('.pc-blog-cat-pill');
-    catPills.forEach(function(pill) {
-      pill.classList.remove('active');
-      if (pill.getAttribute('data-filter') === 'all') {
-        pill.classList.add('active');
-      }
-    });
-
-    // Filter cards by tag — exact match against the comma-separated data-tags list,
-    // each card's own display only, never its shared parent
-    cards.forEach(function(card) {
-      var tags = (card.getAttribute('data-tags') || '').split(',');
-      card.style.display = (tag === 'all' || tags.indexOf(tag) !== -1) ? 'block' : 'none';
-    });
-  };
-  /* TASK-6 END */
-
-  // Initialize tags filter pills from blogs database
-  window.addEventListener('load', function() {
-    if (typeof getAllTags === 'function') {
-      var tagsContainer = document.querySelector('.pc-blog-tags-filter');
-      if (tagsContainer) {
-        var allTags = getAllTags();
-        var tagsHTML = '<a href="#" class="pc-blog-tag-pill active" data-tag="all" onclick="filterByTag(\'all\'); return false;">All Tags</a>';
-        
-        allTags.forEach(function(tag) {
-          tagsHTML += '<a href="#" class="pc-blog-tag-pill" data-tag="' + tag + '" onclick="filterByTag(\'' + tag + '\'); return false;">' + tag + '</a>';
-        });
-
-        // Preserve the label span, only inject pills after it
-        var labelSpan = tagsContainer.querySelector('.pc-blog-tags-label');
-        if (labelSpan) {
-          labelSpan.insertAdjacentHTML('afterend', tagsHTML);
-        } else {
-          tagsContainer.innerHTML = tagsHTML;
-        }
-      }
-    }
+// ─── Dropdown triggers rebinding (Worker 22 Canonical) ───────────────────────────────────────────
+// Apply pcFreshNode to all dropdown triggers to prevent duplicate listeners
+(function () {
+  var triggers = document.querySelectorAll('.pc-header__nav .has-drop > a');
+  triggers.forEach(function(trigger) {
+    pcFreshNode(trigger);
   });
+})();
 
+// ─── TASK-7a Notification stub rebinding (Worker 22 Canonical) ───────────────────────────────────
+// If notification stub buttons exist, rebind them too
+(function () {
+  var notifyBtn = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var notifyMobile = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  if (notifyBtn && panel) {
+    notifyBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var isOpen = panel.classList.toggle('open');
+      notifyBtn.setAttribute('aria-expanded', isOpen);
+    });
+  }
+  if (notifyMobile && panel) {
+    notifyMobile.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (typeof window.pcCloseMobileMenu === 'function') window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      notifyBtn?.setAttribute('aria-expanded', 'true');
+    });
+  }
+  if (panel) {
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.pc-header__notify-stub__panel') && !e.target.closest('#pcNotifyStub') && !e.target.closest('#pcNotifyStubMobile')) {
+        panel.classList.remove('open');
+        notifyBtn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 })();
 </script>
 

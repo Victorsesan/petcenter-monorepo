@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Answer a few quick questions and find pets at Pet Center that fit exactly what you're looking for — across every category, not just one.">
+  <title>Find Your Match — Pet Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ════════════════════════════════════════════════════════════════════════════
+   PET CENTER ADOPTION WEBSITE — Design System v1.0
+   Colors: Navy #10214b | Gold #d7bd88 | Orange #ED7624
+   Typography: Cormorant Garamond (headers) | Sora (body)
+   Rule: NO borders on cards — shadows only | NO emojis — SVG icons only
+   TASK-8 (rebuild): icon cards, Message Bubble dropdown, and wizard-step
+   layout patterns copied verbatim from pet-match.html (Task 5) — the site's
+   own established, already-approved way of asking a visitor to pick a pet
+   category/breed — rather than reinvented from a generic icon library.
+   Shared design tokens/reset/header/footer copied verbatim from cats.html
+   per Warning & Instructions Rule 13 — do not re-derive these.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap');
+
+/* ─── CSS Variables ─────────────────────────────────────────────────────────── */
+:root {
+  --navy: #10214b;
+  --navy-light: #1a2f5c;
+  --gold: #d7bd88;
+  --gold-dark: #b89968;
+  --orange: #ED7624;
+  --orange-light: #fef0e6;
+  --warm-gray: #d0c3ba;
+  --chocolate: #3d2817;
+  --bg: #f9f7f4;
+  --surface: #ffffff;
+  --text: #2c2416;
+  --muted: #7a6d5f;
+  --success: #0d7c4a;
+  --success-bg: #e6f7ef;
+  --error: #c0392b;
+  --error-bg: #fdecea;
+  --border: rgba(16,33,75,0.12);
+  --shadow-sm: 0 2px 8px rgba(16,33,75,0.06);
+  --shadow-md: 0 4px 20px rgba(16,33,75,0.10);
+  --shadow-lg: 0 8px 40px rgba(16,33,75,0.14);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.25s ease;
+}
+
+/* ─── Reset & Base ───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; width: 100%; }
+body {
+  font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  padding-top: 68px;
+  overflow-x: hidden;
+  width: 100%;
+  position: relative;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--orange); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--navy); }
+button { font-family: inherit; }
+
+/* ─── Typography ─────────────────────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--navy);
+  line-height: 1.25;
+}
+h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 600; }
+h3 { font-size: clamp(1.2rem, 2.2vw, 1.8rem); font-weight: 600; }
+p { color: var(--muted); }
+
+/* ─── Layout Utilities ───────────────────────────────────────────────────────── */
+.pc-container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.text-center { text-align: center; }
+
+/* ─── Buttons (verbatim from cats.html's shared button system) ───────────────── */
+.pc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border-radius: var(--radius-sm);
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.pc-btn--primary {
+  background: linear-gradient(135deg, var(--navy), var(--navy-light));
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(16,33,75,0.25);
+}
+.pc-btn--primary:hover { background: linear-gradient(135deg, var(--navy-light), #243970); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16,33,75,0.32); }
+.pc-btn--orange {
+  background: linear-gradient(135deg, var(--orange), #d96919);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(237,118,36,0.30);
+}
+.pc-btn--orange:hover { background: linear-gradient(135deg, #d96919, #c45e10); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(237,118,36,0.38); }
+.pc-btn--ghost { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--gold); }
+.pc-btn--ghost:hover { background: var(--orange-light); color: var(--orange); }
+.pc-btn--sm { padding: 8px 18px; font-size: 13px; min-height: 36px; }
+.pc-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* ─── Pet Cards (verbatim from cats.html — quiz results reuse the same card) ──── */
+.pc-pet-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow var(--transition), transform var(--transition);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+.pc-pet-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+.pc-pet-card__img-wrap { position: relative; overflow: hidden; aspect-ratio: 4/3; background: var(--bg); }
+.pc-pet-card__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.pc-pet-card:hover .pc-pet-card__img { transform: scale(1.05); }
+.pc-pet-card__adopted-badge {
+  position: absolute; top: 12px; left: 0;
+  background: #10214b; color: #fff;
+  font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 0 4px 4px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.pc-pet-card__body { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 0; }
+.pc-pet-card__name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700; color: var(--navy); margin-bottom: 10px; line-height: 1.2; }
+.pc-pet-card__details { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.pc-pet-card__detail-row { display: flex; align-items: center; gap: 8px; font-family: 'Sora', sans-serif; font-size: 13px; color: var(--muted); font-weight: 400; }
+.pc-pet-card__detail-row svg { flex-shrink: 0; color: var(--gold-dark); opacity: 0.85; }
+.pc-pet-card__detail-val { color: var(--text); font-weight: 500; }
+.pc-pet-card__fee-row { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--bg); }
+.pc-pet-card__fee-row svg { color: var(--orange); flex-shrink: 0; }
+.pc-pet-card__fee { font-family: 'Sora', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--orange); }
+/* TASK-8 START — match-score ribbon, quiz-results-specific card addition */
+.pc-pet-card__match-badge {
+  position: absolute; top: 12px; right: 12px;
+  background: var(--navy); color: var(--gold);
+  font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700;
+  padding: 5px 11px; border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+/* TASK-8 END */
+
+/* ─── Pet Grid + loading/empty states (verbatim from cats.html) ──────────────── */
+.pc-pet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.pc-loading-squares { display: flex; gap: 8px; justify-content: center; padding: 60px 0; grid-column: 1 / -1; }
+.pc-loading-squares span { width: 14px; height: 14px; background: var(--gold); border-radius: 3px; animation: pcSquareMorph 1.2s ease-in-out infinite; }
+.pc-loading-squares span:nth-child(2) { animation-delay: .15s; }
+.pc-loading-squares span:nth-child(3) { animation-delay: .3s; }
+@keyframes pcSquareMorph {
+  0%, 100% { transform: scale(1) rotate(0deg); border-radius: 3px; }
+  50%      { transform: scale(1.3) rotate(45deg); border-radius: 6px; }
+}
+.pc-empty-state, .pc-quiz-no-match { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 24px; }
+.pc-empty-state__icon, .pc-quiz-no-match__icon { color: var(--gold-dark); margin-bottom: 18px; }
+.pc-empty-state h3, .pc-quiz-no-match__title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.pc-empty-state p, .pc-quiz-no-match__subtitle { font-family: 'Sora', sans-serif; font-size: 14px; color: var(--muted); max-width: 400px; margin: 0 auto 20px; }
+
+
+
+/* ─── Global Header (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+.pc-header__nav .has-drop > ul {
+  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  background: #10214b; border-radius: 8px; list-style: none;
+  min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+  padding: 6px 0; z-index: 100;
+}
+.pc-header__nav .has-drop:hover > ul { display: block; }
+.pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+
+/* Worker 22 Fix: Dropdown text visibility - scope row selector under parent for specificity */
+.pc-header__nav .pc-nav-dropdown__row { 
+  display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; 
+  border-bottom: 1px solid rgba(16,33,75,0.06); 
+  font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); 
+  text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; 
+}
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
+/* Worker 22 Fix: Nav overflow safety net for 900-1240px */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 24px;
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+
+/* ─── Global Footer (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
+.pc-footer {
+  background: #0b1834; padding: 60px 24px 28px;
+  color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
+}
+.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+.pc-footer__top {
+  display: grid;
+  /* Worker 22 Fix: 5 columns for 5 column groups */
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  gap: 40px; padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+.pc-footer__col h5 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+  font-weight: 700; color: #d7bd88; margin-bottom: 16px;
+}
+.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.pc-footer__col ul a:hover { color: #d7bd88; }
+.pc-footer__bottom {
+  padding-top: 24px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.pc-footer__copy { font-size: 12.5px; }
+.pc-footer__links { display: flex; gap: 20px; }
+.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+.pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 1024px) { .pc-footer__top { grid-template-columns: 1fr 1fr 1fr; } }
+@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 480px) {
+  .pc-footer__bottom { flex-direction: column; text-align: center; }
+  .pc-footer__links { justify-content: center; }
+}
+/* ════════════════════════════════════════════════════════════════════════════
+   TASK-8 START — quiz-specific styling
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.pc-quiz-banner { background: linear-gradient(135deg, var(--navy), var(--navy-light)); padding: 56px 0 40px; text-align: center; }
+.pc-quiz-banner__eyebrow { font-family: 'Sora', sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+.pc-quiz-banner h1 { color: #fff; margin-bottom: 12px; }
+.pc-quiz-banner p { color: rgba(255,255,255,0.75); max-width: 560px; margin: 0 auto; font-size: 15px; }
+
+/* ─── Wizard shell — copied structurally from pet-match.html's .pm-wizard,
+   topbar, progress track, and step-body pattern (Task 5's already-approved
+   wizard shell), rebuilt here under pc-quiz-* class names for this page ──── */
+.pc-quiz-shell { max-width: 620px; margin: -28px auto 0; padding: 0 20px 72px; position: relative; z-index: 2; }
+.pc-quiz-card {
+  background: var(--surface); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.pc-quiz-progress-label { padding: 26px 28px 8px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 700; color: var(--text); }
+.pc-quiz-progress-track { display: flex; gap: 6px; padding: 0 28px; }
+.pc-quiz-progress-seg { flex: 1; height: 5px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.pc-quiz-progress-seg.filled { background: var(--orange); }
+
+.pc-quiz-step-body { padding: 24px 28px 26px; }
+.pc-quiz-q {
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700;
+  color: var(--orange); margin-bottom: 6px;
+}
+.pc-quiz-q-sub { font-family: 'Sora', sans-serif; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+/* ─── Icon cards — copied verbatim in spirit and structure from pet-match.html's
+   .pm-icon-card / .pm-card-grid (Task 5's already-approved, hand-built,
+   per-species character icons at Section 11's stroke convention). Selecting a
+   category swaps this page straight to that category's breed list, exactly as
+   pet-match.html's own breed dropdown already does. ────────────────────────── */
+.pc-quiz-card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 420px) { .pc-quiz-card-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.pc-quiz-icon-card {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 8px 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  text-align: center;
+}
+.pc-quiz-icon-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.pc-quiz-icon-card input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.pc-quiz-icon-card svg {
+  width: 36px; height: 36px; display: block;
+  /* These source icons are real files with fills hardcoded to black (not currentColor),
+     per an explicit instruction to use their exact, unaltered SVG code rather than edit
+     any fill/stroke attribute inside them. A CSS filter is applied at the wrapper level
+     instead, to shift the rendered black to the site's Navy without touching a single
+     byte of the SVG markup itself. filter values were tuned so pure #000 renders as
+     approximately #10214b (var(--navy)). Applies to mono (single-tone) source icons only —
+     see .pc-quiz-icon-card--color below for the multi-color icon set, which is deliberately
+     exempted from this filter so it keeps its real color instead of rendering flat navy. */
+  filter: invert(9%) sepia(53%) saturate(2412%) hue-rotate(214deg) brightness(93%) contrast(93%);
+  transition: filter 0.15s ease;
+}
+.pc-quiz-icon-card span { font-size: 12.5px; font-weight: 600; color: var(--text); transition: color 0.15s ease; }
+.pc-quiz-icon-card.selected { background: linear-gradient(135deg, var(--navy), var(--navy-light)); box-shadow: 0 8px 22px rgba(16,33,75,0.30); }
+.pc-quiz-icon-card.selected svg {
+  /* Same technique, tuned to render pure #000 as white so the icon stays visible against
+     the selected card's Navy fill — again, filter only, no edit to the SVG's own markup.
+     Overridden below for --color cards, which never go flat white. */
+  filter: brightness(0) invert(1);
+}
+.pc-quiz-icon-card.selected span { color: #fff; }
+
+/* ── Multi-color source icons (lightning bolt, moon, balance scale, energy-level tick) ──
+   These 4 files carry their own real color palette (not a single black tone), so neither
+   the navy-tint filter above nor a flat-white selected state would make sense — both would
+   erase the color entirely. Unselected: shown at their real, unfiltered color. Selected: a
+   brightness/saturation boost plus a drop-shadow for contrast against the navy card, which
+   keeps every hue from the source file intact rather than reversing or flattening it. This
+   is the "reverse color on click" question raised directly — a literal hue-invert read as
+   muddy/wrong on these particular palettes when tested, so a contrast boost was used
+   instead; happy to swap in a true color-invert if that's closer to what was pictured. */
+.pc-quiz-icon-card--color svg { filter: none; transition: filter 0.15s ease; }
+.pc-quiz-icon-card--color.selected svg {
+  filter: brightness(1.15) saturate(1.3) drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+}
+.pc-quiz-icon-card input:focus-visible ~ svg { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
+
+/* Radio pill row (matches pet-match.html's .pm-radio-row) for size/age/yes-no
+   questions — a plain, precise, single-decision control, not a decorative
+   card, since the design system reserves icon cards for the animal/gender
+   category-style choices where a picture genuinely helps recognition. */
+.pc-quiz-radio-row { display: flex; flex-direction: column; gap: 12px; }
+.pc-quiz-radio-row--h { flex-direction: row; flex-wrap: wrap; gap: 20px; }
+.pc-quiz-radio-opt { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.pc-quiz-radio-opt input[type="radio"] { width: 18px; height: 18px; accent-color: var(--navy); flex-shrink: 0; margin: 0; cursor: pointer; }
+.pc-quiz-radio-opt span { font-size: 15px; color: var(--text); font-weight: 500; }
+.pc-quiz-hint { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   CUSTOM DROPDOWN SYSTEM — "Message Bubble" locked shell, copied verbatim
+   from PETCENTER_DESIGN_SYSTEM_v1_0.md Section 24 / pet-match.html's own
+   implementation. Used here for the Breed step, exactly the same component,
+   same behavior, same per-category breed lists as pet-match.html Step 3.
+   ════════════════════════════════════════════════════════════════════════════ */
+.pc-quiz-dropdown-field { position: relative; }
+.pc-quiz-dropdown-field label { display: block; font-size: 13px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.pc-quiz-dropdown-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 11px 14px;
+  background: #ffffff; border: 1.5px solid var(--border); border-radius: 9px;
+  cursor: pointer; user-select: none;
+  transition: all 0.2s cubic-bezier(.4,0,.2,1);
+  font-family: 'Sora', sans-serif; font-size: 15px; color: var(--text);
+}
+.pc-quiz-dropdown-trigger .placeholder { color: var(--muted); }
+.pc-quiz-dropdown-trigger:hover, .pc-quiz-dropdown-trigger.active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(215,189,136,0.15); }
+.pc-quiz-dropdown-trigger .chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; color: var(--muted); }
+.pc-quiz-dropdown-trigger.active .chevron { transform: rotate(180deg); }
+.pc-quiz-dropdown-panel {
+  /* position: fixed (not absolute) is required here — .pc-quiz-card, its ancestor, has
+     overflow: hidden for its own rounded corners, which would otherwise silently clip this
+     panel's lower rows any time the list is tall enough to need them, exactly the "last
+     option hidden under the dropdown box" bug this was built to fix. Fixed positioning lets
+     the panel render in the page's own stacking context instead of the card's, so it's never
+     clipped by an ancestor. top/left/width are set from the trigger's real screen position
+     in JS every time the panel opens (see openPanel()) since fixed positioning has no
+     relationship to the trigger's location otherwise. */
+  position: fixed; margin-top: 6px;
+  background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10);
+  border-radius: 14px 0 14px 14px;
+  box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08);
+  overflow: hidden; z-index: 2000;
+  opacity: 0; visibility: hidden;
+  transform: translateY(-8px) scale(0.98); transform-origin: top left;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s;
+  pointer-events: none;
+}
+.pc-quiz-dropdown-panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-quiz-dropdown-panel__search { padding: 10px 12px; border-bottom: 1px solid rgba(16,33,75,0.08); }
+.pc-quiz-dropdown-panel__search input { width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-family: 'Sora', sans-serif; font-size: 13.5px; outline: none; }
+.pc-quiz-dropdown-panel__search input:focus { border-color: var(--gold); }
+.pc-quiz-dropdown-panel__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+.pc-quiz-dropdown-panel__row {
+  display: flex; align-items: center; gap: 10px; padding: 11px 16px;
+  border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06);
+  cursor: pointer; font-size: 14.5px; color: var(--text);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.pc-quiz-dropdown-panel__row:last-child { border-bottom: none; }
+.pc-quiz-dropdown-panel__row:hover { background: rgba(16,33,75,0.05); }
+.pc-quiz-dropdown-panel__row.is-active { background: rgba(215,189,136,0.12); border-left-color: var(--gold); font-weight: 600; }
+.pc-quiz-dropdown-panel__row--empty { color: var(--muted); cursor: default; }
+.pc-quiz-dropdown-panel__row--empty:hover { background: none; }
+
+/* Bottom nav bar — matches pet-match.html's .pm-bottom-bar circular Next
+   button + text Back link pattern, rather than two side-by-side buttons. */
+.pc-quiz-bottom-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 28px 28px; }
+.pc-quiz-back-link {
+  background: none; border: none; cursor: pointer; color: var(--muted);
+  font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 500;
+  padding: 8px 4px; visibility: hidden;
+}
+.pc-quiz-back-link.visible { visibility: visible; }
+.pc-quiz-back-link:hover { color: var(--text); }
+.pc-quiz-nav-btn {
+  width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--orange), #d96919);
+  color: #fff; box-shadow: 0 6px 18px rgba(237,118,36,0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+.pc-quiz-nav-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(237,118,36,0.42); }
+.pc-quiz-nav-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.pc-quiz-step { display: none; }
+.pc-quiz-step.active { display: block; animation: pcQuizStepIn 0.25s ease; }
+@keyframes pcQuizStepIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+
+/* Results state */
+.pc-quiz-results__head { text-align: center; padding: 28px 28px 0; }
+.pc-quiz-results__count { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--navy); font-weight: 700; }
+.pc-quiz-results__actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; margin-bottom: 4px; }
+.pc-quiz-recap { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 28px 24px; margin-top: 20px; }
+.pc-quiz-recap__chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px 6px 14px;
+  font-family: 'Sora', sans-serif; font-size: 12.5px; color: var(--text);
+  cursor: pointer; transition: all 0.15s ease;
+}
+.pc-quiz-recap__chip:hover { border-color: var(--gold-dark); background: var(--orange-light); }
+.pc-quiz-results-outer { max-width: 1280px; margin: 0 auto; padding: 0 24px 24px; }
+.pc-quiz-no-match__suggestions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.pc-quiz-loading { display: flex; flex-direction: column; align-items: center; padding: 60px 0; grid-column: 1 / -1; }
+.pc-quiz-loading p { margin-top: 16px; font-size: 13.5px; color: var(--muted); }
+.pc-spinner { width: 20px; height: 20px; border: 2px solid rgba(16,33,75,0.15); border-top-color: var(--navy); border-radius: 50%; animation: pcSpin 0.7s linear infinite; display: inline-block; }
+@keyframes pcSpin { to { transform: rotate(360deg); } }
+
+@media (max-width: 1024px) { .pc-pet-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) { .pc-pet-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+@media (max-width: 480px) { .pc-pet-grid { grid-template-columns: 1fr; } }
+/* TASK-8 END */
+  </style>
+</head>
+<body>
+
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
+  </a>
+  <ul class="pc-header__nav">
+    <li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+        <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+        <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+        <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+        <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+        <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+        <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.11" href="#">About</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.12" href="/about.html">About Us</a></li>
+        <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+        <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        <li><a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.16" href="#">Get Involved</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+        <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+        <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+        <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+        <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.24" href="#">Community</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+        <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+        <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+      </ul>
+    </li>
+    <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping</a></li>
+    <li class="nav-donate"><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+    <li><a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a></li>
+    <li class="nav-signup"><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+  </ul>
+  <button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
+    <span></span><span></span><span></span>
+  </button>
+  <nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
+    <a data-i18n="common.pcHeader.1" href="/">Home</a>
+    <a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+    <a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+    <a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+    <a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+    <a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+    <a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+    <a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+    <a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a>
+    <a data-i18n="common.pcHeader.12" href="/about.html">About Us</a>
+    <a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a>
+    <a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a>
+    <a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a>
+    <a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a>
+    <a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a>
+    <a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a>
+    <a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a>
+    <a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a>
+    <a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a>
+    <a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a>
+    <a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a>
+    <a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a>
+    <a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a>
+    <a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a>
+    <a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a>
+
+    <!-- TASK-7a START -- mobile-menu equivalent of the desktop notification
+         icon stub above. FIX (self-audit pass): the original delivery only
+         added the stub to the desktop pc-header__nav list, never to this
+         separate #pcMobileMenu list the canonical pattern (Section 2.1 of
+         adoption-website-project-summary.md) requires to stay in sync -- a
+         visitor on mobile with a saved stub email previously had no way to
+         see the notification icon at all. This button is styled like the
+         existing mobile-menu rows (not the desktop popover button, which
+         wouldn't fit this list's plain-row pattern) and opens the exact
+         same #pcNotifyStubPanel the desktop button does, via the shared
+         script below -- one panel, two possible triggers, so the content
+         never has to be duplicated or kept in sync separately. Hidden by
+         default, same as the desktop li; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a class="mobile-donate" data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
+  </nav>
+  <!-- TASK-7a START -- notification stub panel, re-homed here (FIX,
+       self-audit pass). Previously lived inside the desktop-only
+       #pcNotifyStubLi, a descendant of .pc-header__nav -- which this page
+       sets to display:none at <=900px, collapsing the panel to a 0x0 box
+       that stayed functionally invisible no matter which trigger opened
+       it (confirmed via Playwright: classList showed .open, computed
+       style showed display:block/visibility:visible, but getBoundingClientRect
+       was 0x0 -- a real, rendered bug, not a hypothetical one). This
+       location is a direct child of <header>, which is never display:none
+       at any width, so the panel now works from both the desktop button
+       and the mobile-menu row above, positioned via its own CSS below
+       (fixed on mobile, absolute-to-header on desktop) rather than
+       inheriting position from whichever trigger happens to be visible. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
+</header>
+
+<section class="pc-quiz-banner">
+  <div class="pc-container">
+    <div class="pc-quiz-banner__eyebrow">Every Category, One Quiz</div>
+    <h1>Find Your Match</h1>
+    <p>Tell us exactly what you're looking for, and we'll search everything currently available — cats, dogs, birds, reptiles, small mammals, livestock, and aquarium pets.</p>
+  </div>
+</section>
+
+<div class="pc-quiz-shell">
+  <div class="pc-quiz-card" id="pcQuizCard">
+
+    <div id="pcQuizWizardChrome">
+      <div class="pc-quiz-progress-label"><span id="pcQuizStepLabel">Step 1 of 9</span></div>
+      <div class="pc-quiz-progress-track" id="pcQuizProgressTrack"></div>
+    </div>
+
+    <form class="pc-quiz-step-body" id="pcQuizForm" novalidate autocomplete="off">
+      <!-- Steps injected here by JS, one .pc-quiz-step per QUIZ_STEPS entry -->
+    </form>
+
+    <div class="pc-quiz-bottom-bar" id="pcQuizBottomBar">
+      <button type="button" class="pc-quiz-back-link" id="pcQuizBack">Back</button>
+      <button type="button" class="pc-quiz-nav-btn" id="pcQuizNext" aria-label="Next" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <!-- Results view (hidden until the quiz is complete) -->
+    <div id="pcQuizResultsView" style="display:none;">
+      <div class="pc-quiz-results__head">
+        <div class="pc-quiz-results__count"><span id="pcMatchCount">0</span> pets match your answers</div>
+        <p>Based on exactly what you told us.</p>
+        <div class="pc-quiz-results__actions">
+          <button class="pc-btn pc-btn--ghost pc-btn--sm" id="pcQuizRestart" type="button">Start Over</button>
+        </div>
+      </div>
+      <div class="pc-quiz-recap" id="pcQuizRecap"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Results grid rendered outside the narrow wizard card, full-width, so pet cards get proper room -->
+<div class="pc-quiz-results-outer" id="pcQuizResultsOuter" style="display:none;">
+  <div class="pc-pet-grid" id="pcQuizResultsGrid"></div>
+</div>
+
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+        <p data-i18n="common.p.1">Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.pcHeader.2">Our Pets</h5>
+        <ul>
+          <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+          <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+          <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+          <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+          <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+          <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+          <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+          <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.2">Information</h5>
+        <ul>
+          <li><a data-i18n="common.a.8" href="/about.html">About Us</a></li>
+          <li><a data-i18n="common.pcHeader.15" href="/partners.html">Partners</a></li>
+          <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+          <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+          <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+          <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+          <li><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+          <li><a data-i18n="common.a.12" href="https://docs.petcenterco.com/health-guarantee/" rel="noopener" target="_blank">Health Guarantee</a></li>
+          <li><a data-i18n="common.a.13" href="https://docs.petcenterco.com/shipping-cancellation/" rel="noopener" target="_blank">Shipping &amp; Cancellation</a></li>
+          <li><a data-i18n="common.a.14" href="https://docs.petcenterco.com/shipping-insurance-claims/" rel="noopener" target="_blank">Shipping Insurance</a></li>
+          <li><a data-i18n="common.a.15" href="https://docs.petcenterco.com/data-retention-security/" rel="noopener" target="_blank">Data &amp; Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.3">Support</h5>
+        <ul>
+          <li><a data-i18n="common.a.16" href="/contact-us.html">Contact Us</a></li>
+          <li><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+          <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping Calculator</a></li>
+          <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+          <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+          <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+          <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+          <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+          <li><a data-i18n="common.a.18" href="https://docs.petcenterco.com/returns-refunds/" rel="noopener" target="_blank">Returns &amp; Refunds</a></li>
+          <li><a data-i18n="common.a.19" href="https://docs.petcenterco.com/faq/" rel="noopener" target="_blank">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.4">Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;"><span data-i18n="common.p.2">235-269 N Beverly Dr</span><br/><span data-i18n="common.p.3">Beverly Hills, CA</span><br/><span data-i18n="common.span.1" style="font-size:12px;opacity:.7;">Golden Triangle Shopping Center, Section #257</span></p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong data-i18n="common.strong.1" style="color:#d7bd88;">Hours:</strong><br/><span data-i18n="common.p.4">Mon – Fri: 7am – 9pm</span><br/><span data-i18n="common.p.5">Sat – Sun: 10am – 6pm</span></p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy" data-i18n="common.span.2">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a data-i18n="common.a.20" href="https://docs.petcenterco.com/privacy-policy/" rel="noopener" target="_blank">Privacy Policy</a>
+        <a data-i18n="common.a.21" href="https://docs.petcenterco.com/terms-of-service/" rel="noopener" target="_blank">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+'use strict';
+
+// ─── pcFreshNode helper (Worker 22 Canonical) ──────────────────────────────────────────────────────
+// Clone-and-replace utility applied to hamburger, every dropdown trigger, and notify-stub buttons
+// before binding listeners. Prevents duplicate listeners from silently canceling toggles.
+function pcFreshNode(node) {
+  if (!node) return null;
+  var fresh = node.cloneNode(true);
+  node.parentNode.replaceChild(fresh, node);
+  return fresh;
+}
+
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+// ─── Mobile hamburger menu (Worker 22 Canonical) ─────────────────────────────────────────────────
+// Includes pcFreshNode rebinding and guarded outside-click handler that only acts when menu is open
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = pcFreshNode(document.getElementById('pcMobileMenu'));
+  if (!hamburger || !mobileMenu) return;
+
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+
+  var links = mobileMenu.querySelectorAll('a');
+  links.forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+
+  // Worker 22 Fix: Guarded outside-click handler - only acts if menu is actually open
+  // Prevents unconditionally resetting body.style.overflow which fights with accessibility widget
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+
+// ─── Dropdown triggers rebinding (Worker 22 Canonical) ───────────────────────────────────────────
+// Apply pcFreshNode to all dropdown triggers to prevent duplicate listeners
+(function () {
+  var triggers = document.querySelectorAll('.pc-header__nav .has-drop > a');
+  triggers.forEach(function(trigger) {
+    pcFreshNode(trigger);
+  });
+})();
+
+// ─── TASK-7a Notification stub rebinding (Worker 22 Canonical) ───────────────────────────────────
+// If notification stub buttons exist, rebind them too
+(function () {
+  var notifyBtn = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var notifyMobile = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  if (notifyBtn && panel) {
+    notifyBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var isOpen = panel.classList.toggle('open');
+      notifyBtn.setAttribute('aria-expanded', isOpen);
+    });
+  }
+  if (notifyMobile && panel) {
+    notifyMobile.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (typeof window.pcCloseMobileMenu === 'function') window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      notifyBtn?.setAttribute('aria-expanded', 'true');
+    });
+  }
+  if (panel) {
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.pc-header__notify-stub__panel') && !e.target.closest('#pcNotifyStub') && !e.target.closest('#pcNotifyStubMobile')) {
+        panel.classList.remove('open');
+        notifyBtn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

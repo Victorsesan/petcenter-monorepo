@@ -488,26 +488,311 @@
     }
     .pc-footer-mini a { color: rgba(255,255,255,0.55); text-decoration: none; }
     .pc-footer-mini a:hover { color: #d7bd88; }
-  </style>
+  
+
+/* ─── Global Header (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+.pc-header__nav .has-drop > ul {
+  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  background: #10214b; border-radius: 8px; list-style: none;
+  min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+  padding: 6px 0; z-index: 100;
+}
+.pc-header__nav .has-drop:hover > ul { display: block; }
+.pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+
+/* Worker 22 Fix: Dropdown text visibility - scope row selector under parent for specificity */
+.pc-header__nav .pc-nav-dropdown__row { 
+  display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; 
+  border-bottom: 1px solid rgba(16,33,75,0.06); 
+  font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); 
+  text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; 
+}
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
+/* Worker 22 Fix: Nav overflow safety net for 900-1240px */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 24px;
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+
+/* ─── Global Footer (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
+.pc-footer {
+  background: #0b1834; padding: 60px 24px 28px;
+  color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
+}
+.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+.pc-footer__top {
+  display: grid;
+  /* Worker 22 Fix: 5 columns for 5 column groups */
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  gap: 40px; padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+.pc-footer__col h5 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+  font-weight: 700; color: #d7bd88; margin-bottom: 16px;
+}
+.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.pc-footer__col ul a:hover { color: #d7bd88; }
+.pc-footer__bottom {
+  padding-top: 24px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.pc-footer__copy { font-size: 12.5px; }
+.pc-footer__links { display: flex; gap: 20px; }
+.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+.pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 1024px) { .pc-footer__top { grid-template-columns: 1fr 1fr 1fr; } }
+@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 480px) {
+  .pc-footer__bottom { flex-direction: column; text-align: center; }
+  .pc-footer__links { justify-content: center; }
+}
+/* ─── Global Footer (Worker 22 Canonical) ─────────────────────────────────────────────────────────────────────────── */
+.pc-footer {
+  background: #0b1834; padding: 60px 24px 28px;
+  color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
+}
+.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+.pc-footer__top {
+  display: grid;
+  /* Worker 22 Fix: 5 columns for 5 column groups */
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  gap: 40px; padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+.pc-footer__col h5 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+  font-weight: 700; color: #d7bd88; margin-bottom: 16px;
+}
+.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.pc-footer__col ul a:hover { color: #d7bd88; }
+.pc-footer__bottom {
+  padding-top: 24px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.pc-footer__copy { font-size: 12.5px; }
+.pc-footer__links { display: flex; gap: 20px; }
+.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+.pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 1024px) { .pc-footer__top { grid-template-columns: 1fr 1fr 1fr; } }
+@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 480px) {
+  .pc-footer__bottom { flex-direction: column; text-align: center; }
+  .pc-footer__links { justify-content: center; }
+}</style>
 </head>
 <body>
 <script src="adopt.petcenterco.com/admin/chat-widget.js"></script>
 <!-- Header -->
-<header class="pc-header">
-  <a href="../index.html" class="pc-header__logo">
-    <img src="../assets/images/logo-petcenter.png" alt="Pet Center">
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
   </a>
   <ul class="pc-header__nav">
-    <li><a href="../index.html">Home</a></li>
-    <li><a href="../dogs.html">Our Pets</a></li>
-    <li><a href="../blog-home.html">Blog</a></li>
-    <li><a href="index.html" style="color:#d7bd88;">Testimonials</a></li>
-    <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
-    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
+    <li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+        <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+        <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+        <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+        <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+        <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+        <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.11" href="#">About</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.12" href="/about.html">About Us</a></li>
+        <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+        <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
+        <li><a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.16" href="#">Get Involved</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+        <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+        <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+        <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+        <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+        <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+      </ul>
+    </li>
+    <li class="has-drop"><a data-i18n="common.pcHeader.24" href="#">Community</a>
+      <ul>
+        <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+        <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+        <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+      </ul>
+    </li>
+    <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping</a></li>
+    <li class="nav-donate"><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+    <li><a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a></li>
+    <li class="nav-signup"><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
   </ul>
-  <button class="pc-hamburger" id="pcHam" aria-label="Open menu">
+  <button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
     <span></span><span></span><span></span>
   </button>
+  <nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
+    <a data-i18n="common.pcHeader.1" href="/">Home</a>
+    <a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+    <a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+    <a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+    <a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+    <a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+    <a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+    <a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+    <a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a>
+    <a data-i18n="common.pcHeader.12" href="/about.html">About Us</a>
+    <a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a>
+    <a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a>
+    <a data-i18n="common.pcHeader.15" href="/partners.html">Vet & Rescue Partners</a>
+    <a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a>
+    <a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a>
+    <a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a>
+    <a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a>
+    <a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a>
+    <a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a>
+    <a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a>
+    <a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a>
+    <a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a>
+    <a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a>
+    <a data-i18n="common.pcHeader.30" href="/contact-us.html">Contact</a>
+    <a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a>
+
+    <!-- TASK-7a START -- mobile-menu equivalent of the desktop notification
+         icon stub above. FIX (self-audit pass): the original delivery only
+         added the stub to the desktop pc-header__nav list, never to this
+         separate #pcMobileMenu list the canonical pattern (Section 2.1 of
+         adoption-website-project-summary.md) requires to stay in sync -- a
+         visitor on mobile with a saved stub email previously had no way to
+         see the notification icon at all. This button is styled like the
+         existing mobile-menu rows (not the desktop popover button, which
+         wouldn't fit this list's plain-row pattern) and opens the exact
+         same #pcNotifyStubPanel the desktop button does, via the shared
+         script below -- one panel, two possible triggers, so the content
+         never has to be duplicated or kept in sync separately. Hidden by
+         default, same as the desktop li; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a class="mobile-donate" data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
+  </nav>
+  <!-- TASK-7a START -- notification stub panel, re-homed here (FIX,
+       self-audit pass). Previously lived inside the desktop-only
+       #pcNotifyStubLi, a descendant of .pc-header__nav -- which this page
+       sets to display:none at <=900px, collapsing the panel to a 0x0 box
+       that stayed functionally invisible no matter which trigger opened
+       it (confirmed via Playwright: classList showed .open, computed
+       style showed display:block/visibility:visible, but getBoundingClientRect
+       was 0x0 -- a real, rendered bug, not a hypothetical one). This
+       location is a direct child of <header>, which is never display:none
+       at any width, so the panel now works from both the desktop button
+       and the mobile-menu row above, positioned via its own CSS below
+       (fixed on mobile, absolute-to-header on desktop) rather than
+       inheriting position from whichever trigger happens to be visible. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
 </header>
 <nav class="pc-mobile-menu" id="pcMobMenu">
   <a href="../index.html">Home</a>
@@ -678,838 +963,175 @@
 </div>
 
 <!-- Footer -->
-<footer style="background:#10214b;color:#fff;padding:48px 24px 24px;margin-top:60px;">
-  <div style="max-width:1280px;margin:0 auto;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:36px;margin-bottom:36px;">
-      <div>
-        <img src="../assets/images/logo-petcenter.png" alt="Pet Center" style="height:44px;margin-bottom:16px;">
-        <p style="color:rgba(255,255,255,.65);font-size:13.5px;line-height:1.7;">Connecting loving families with animals in need. Every adoption changes two lives.</p>
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
+        <p data-i18n="common.p.1">Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
       </div>
-      <div>
-        <h5 style="font-family:'Sora',sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#d7bd88;margin-bottom:14px;">Our Pets</h5>
-        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;padding:0;margin:0;">
-          <li><a href="../dogs.html" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Dogs</a></li>
-          <li><a href="../cats.html" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Cats</a></li>
-          <li><a href="../birds.html" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Birds</a></li>
-          <li><a href="../reptiles.html" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Reptiles</a></li>
-          <li><a href="../small-mammals.html" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Small Mammals</a></li>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.pcHeader.2">Our Pets</h5>
+        <ul>
+          <li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
+          <li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
+          <li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
+          <li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
+          <li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
+          <li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
+          <li><a data-i18n="common.pcHeader.10" href="/pets/quiz/">Find Your Match</a></li>
+          <li><a data-i18n="common.pcHeader.14" href="/species-guide.html">Species Care Guide</a></li>
         </ul>
       </div>
-      <div>
-        <h5 style="font-family:'Sora',sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#d7bd88;margin-bottom:14px;">Quick Links</h5>
-        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;padding:0;margin:0;">
-          <li><a href="../adoption-application.html" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Apply to Adopt</a></li>
-          <li><a href="../index.html" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Home</a></li>
-          <li><a href="../rehome/" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Sign Up</a></li>
-          <li><a href="https://donate.petcenterco.com" target="_blank" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Donate</a></li>
-          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" style="color:rgba(255,255,255,.72);font-size:13.5px;text-decoration:none;">Contact Us</a></li>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.2">Information</h5>
+        <ul>
+          <li><a data-i18n="common.a.8" href="/about.html">About Us</a></li>
+          <li><a data-i18n="common.pcHeader.15" href="/partners.html">Partners</a></li>
+          <li><a data-i18n="common.pcHeader.13" href="/services.html">Our Services</a></li>
+          <li><a data-i18n="common.pcHeader.25" href="/blog.html">Blog</a></li>
+          <li><a data-i18n="common.pcHeader.26" href="/testimonials.html">Testimonials</a></li>
+          <li><a data-i18n="common.pcHeader.27" href="/success-stories.html">Success Stories</a></li>
+          <li><a data-i18n="common.pcHeader.29" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
+          <li><a data-i18n="common.a.12" href="https://docs.petcenterco.com/health-guarantee/" rel="noopener" target="_blank">Health Guarantee</a></li>
+          <li><a data-i18n="common.a.13" href="https://docs.petcenterco.com/shipping-cancellation/" rel="noopener" target="_blank">Shipping &amp; Cancellation</a></li>
+          <li><a data-i18n="common.a.14" href="https://docs.petcenterco.com/shipping-insurance-claims/" rel="noopener" target="_blank">Shipping Insurance</a></li>
+          <li><a data-i18n="common.a.15" href="https://docs.petcenterco.com/data-retention-security/" rel="noopener" target="_blank">Data &amp; Security</a></li>
         </ul>
       </div>
-      <div>
-        <h5 style="font-family:'Sora',sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#d7bd88;margin-bottom:14px;">Visit Us</h5>
-        <p style="color:rgba(255,255,255,.72);font-size:13.5px;line-height:1.7;margin-bottom:12px;">235-269 N Beverly Dr<br>Beverly Hills, CA<br>Golden Triangle Shopping Center<br>Section #257</p>
-        <p style="color:rgba(255,255,255,.72);font-size:13.5px;line-height:1.7;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon &ndash; Fri: 7:00 AM &ndash; 9:00 PM<br>Sat &ndash; Sun: 10:00 AM &ndash; 6:00 PM</p>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.3">Support</h5>
+        <ul>
+          <li><a data-i18n="common.a.16" href="/contact-us.html">Contact Us</a></li>
+          <li><a data-i18n="common.pcHeader.31" href="/signup.html">Sign Up</a></li>
+          <li><a data-i18n="common.pcHeader.28" href="/shipping.html">Shipping Calculator</a></li>
+          <li><a data-i18n="common.pcHeader.17" href="/volunteer.html">Volunteer</a></li>
+          <li><a data-i18n="common.pcHeader.18" href="/foster.html">Foster a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.19" href="/events.html">Events & Adoption Days</a></li>
+          <li><a data-i18n="common.pcHeader.20" href="/lost-and-found.html">Lost & Found Pets</a></li>
+          <li><a data-i18n="common.pcHeader.21" href="/rehoming-resources.html">Can't Keep Your Pet?</a></li>
+          <li><a data-i18n="common.pcHeader.22" href="/sponsor-a-pet.html">Sponsor a Pet</a></li>
+          <li><a data-i18n="common.pcHeader.23" href="/gift-my-adoption.html">Gift My Adoption</a></li>
+          <li><a data-i18n="common.a.18" href="https://docs.petcenterco.com/returns-refunds/" rel="noopener" target="_blank">Returns &amp; Refunds</a></li>
+          <li><a data-i18n="common.a.19" href="https://docs.petcenterco.com/faq/" rel="noopener" target="_blank">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5 data-i18n="common.h5.4">Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;"><span data-i18n="common.p.2">235-269 N Beverly Dr</span><br/><span data-i18n="common.p.3">Beverly Hills, CA</span><br/><span data-i18n="common.span.1" style="font-size:12px;opacity:.7;">Golden Triangle Shopping Center, Section #257</span></p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong data-i18n="common.strong.1" style="color:#d7bd88;">Hours:</strong><br/><span data-i18n="common.p.4">Mon – Fri: 7am – 9pm</span><br/><span data-i18n="common.p.5">Sat – Sun: 10am – 6pm</span></p>
       </div>
     </div>
-    <div style="border-top:1px solid rgba(255,255,255,.12);padding-top:20px;text-align:center;">
-      <span style="color:rgba(255,255,255,.5);font-size:13px;">&copy; 2026 Pet Center. All rights reserved.</span>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy" data-i18n="common.span.2">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a data-i18n="common.a.20" href="https://docs.petcenterco.com/privacy-policy/" rel="noopener" target="_blank">Privacy Policy</a>
+        <a data-i18n="common.a.21" href="https://docs.petcenterco.com/terms-of-service/" rel="noopener" target="_blank">Terms of Service</a>
+      </div>
     </div>
   </div>
 </footer>
-
 <script>
-/* ── hamburger ── */
-(function(){
-  var btn = document.getElementById('pcHam');
-  var menu = document.getElementById('pcMobMenu');
-  btn.addEventListener('click', function(){ menu.classList.toggle('open'); });
-  document.addEventListener('click', function(e){
-    if (!menu.contains(e.target) && !btn.contains(e.target)) menu.classList.remove('open');
-  });
+'use strict';
+
+// ─── pcFreshNode helper (Worker 22 Canonical) ──────────────────────────────────────────────────────
+// Clone-and-replace utility applied to hamburger, every dropdown trigger, and notify-stub buttons
+// before binding listeners. Prevents duplicate listeners from silently canceling toggles.
+function pcFreshNode(node) {
+  if (!node) return null;
+  var fresh = node.cloneNode(true);
+  node.parentNode.replaceChild(fresh, node);
+  return fresh;
+}
+
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 })();
 
-/* ══════════════════════════════════════════════════════════════════
-   REVIEWS PAGE LOGIC
-   ══════════════════════════════════════════════════════════════════ */
-var ALL_TESTI = [];
-var BUSINESS = { type:'', location:{}, hours:{} };
-var PAGE_SIZE = 10;
-var currentPage = 1;
+// ─── Mobile hamburger menu (Worker 22 Canonical) ─────────────────────────────────────────────────
+// Includes pcFreshNode rebinding and guarded outside-click handler that only acts when menu is open
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = pcFreshNode(document.getElementById('pcMobileMenu'));
+  if (!hamburger || !mobileMenu) return;
 
-/* Active filter/search state (draft = being edited in sheet, applied = committed) */
-var draftSort = 'relevant';
-var appliedSort = 'relevant';
-var draftTopics = [];
-var appliedTopics = [];
-var searchTerm = '';
-
-/* Called via onerror on the "Powered by Google" PNG. If the PNG is
-   missing or fails to load, swap in the SVG fallback stored intact
-   inside the <template> tag (copied byte-for-byte from the source
-   file — never retyped, so it can't drift out of sync). */
-function pcGoogleBadgeFallback(imgEl) {
-  var tpl = document.getElementById('pcGoogleSvgFallback');
-  if (!tpl) return;
-  var svgNode = tpl.content.cloneNode(true);
-  imgEl.replaceWith(svgNode);
-}
-
-function esc(s) {
-  return String(s||'').replace(/[&<>"']/g, function(c){
-    return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);
-  });
-}
-
-/* Called via onerror when an admin profile photo fails to load — reverts
-   that avatar circle back to plain initials (the original fallback look). */
-function pcAvatarFallback(imgEl) {
-  var initials = imgEl.getAttribute('data-fallback-initials') || '';
-  var parent = imgEl.parentNode;
-  if (parent) parent.textContent = initials;
-}
-
-function starsHtml(n) {
-  var h = '';
-  for (var i=1;i<=5;i++) h += '<span style="color:'+(i<=Math.round(n)?'#f59e0b':'#d1d5db')+'">&#9733;</span>';
-  return h;
-}
-
-/* ── Google-style relative time ── */
-function timeAgo(iso) {
-  var then = new Date(iso).getTime();
-  var now  = Date.now();
-  var diffSec = Math.max(0, Math.floor((now - then) / 1000));
-
-  if (diffSec < 60) return { text: 'just now', recent: true };
-  var m = Math.floor(diffSec / 60);
-  if (m < 60) return { text: m + ' minute' + (m===1?'':'s') + ' ago', recent: true };
-  var h = Math.floor(m / 60);
-  if (h < 24) return { text: h + ' hour' + (h===1?'':'s') + ' ago', recent: true };
-  var d = Math.floor(h / 24);
-  if (d < 30) return { text: d + ' day' + (d===1?'':'s') + ' ago', recent: true };
-  var mo = Math.floor(d / 30);
-  if (mo < 12) return { text: mo + ' month' + (mo===1?'':'s') + ' ago', recent: false };
-  var y = Math.floor(mo / 12);
-  return { text: y + ' year' + (y===1?'':'s') + ' ago', recent: false };
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   BUSINESS INFO ROW: overall rating, review count, type, open/closed
-   ══════════════════════════════════════════════════════════════════ */
-function computeOverallRating(reviews) {
-  if (!reviews.length) return 0;
-  var sum = reviews.reduce(function(acc, r){ return acc + (r.rating||0); }, 0);
-  return Math.round((sum / reviews.length) * 10) / 10;
-}
-
-function renderBusinessInfo() {
-  var overall = computeOverallRating(ALL_TESTI);
-  document.getElementById('pcOverallScore').textContent = overall.toFixed(1);
-  document.getElementById('pcOverallStars').innerHTML = starsHtml(overall);
-  document.getElementById('pcReviewCount').textContent = ALL_TESTI.length;
-  document.getElementById('pcBizType').textContent = BUSINESS.type || '';
-
-  var statusEl = document.getElementById('pcBizStatus');
-  var status = getBusinessStatus(BUSINESS.hours, BUSINESS.location && BUSINESS.location.timezone);
-  statusEl.classList.remove('open','closed');
-  if (status.open) {
-    statusEl.classList.add('open');
-    statusEl.textContent = status.label ? status.label : ('Open · Closes ' + status.time);
-  } else {
-    statusEl.classList.add('closed');
-    statusEl.textContent = 'Closed · Opens ' + status.time;
-  }
-}
-
-/* Reads business.hours + business.location.timezone LIVE — nothing here
-   is hardcoded to any particular state/country/timezone. Change the JSON
-   and this recalculates automatically on next load. */
-function getBusinessStatus(hours, timezone) {
-  if (!hours || !Object.keys(hours).length) {
-    return { open: true, label: 'Open 24/7' };
-  }
-  timezone = timezone || 'UTC';
-  var dayKeys = ['sun','mon','tue','wed','thu','fri','sat'];
-
-  var now = new Date();
-  var parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: timezone, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
-  }).formatToParts(now);
-
-  var weekdayShort = '', hh = 0, mm = 0;
-  parts.forEach(function(p){
-    if (p.type === 'weekday') weekdayShort = p.value.toLowerCase();
-    if (p.type === 'hour')    hh = parseInt(p.value, 10);
-    if (p.type === 'minute')  mm = parseInt(p.value, 10);
-  });
-  // Intl weekday short forms: "Sun","Mon",... normalize to our 3-letter keys
-  var wdMap = { sun:'sun', mon:'mon', tue:'tue', wed:'wed', thu:'thu', fri:'fri', sat:'sat' };
-  var todayKey = wdMap[weekdayShort] || dayKeys[now.getDay()];
-  var todayIdx = dayKeys.indexOf(todayKey);
-  var nowMinutes = hh * 60 + mm;
-
-  function toMinutes(hhmm) {
-    var parts2 = hhmm.split(':');
-    return parseInt(parts2[0],10) * 60 + parseInt(parts2[1],10);
-  }
-  function fmt12(hhmm) {
-    var parts2 = hhmm.split(':');
-    var H = parseInt(parts2[0],10), M = parts2[1];
-    var ampm = H >= 12 ? 'PM' : 'AM';
-    var H12 = H % 12; if (H12 === 0) H12 = 12;
-    return H12 + (M === '00' ? '' : ':' + M) + ' ' + ampm;
-  }
-
-  var today = hours[todayKey];
-  if (today && today.open && today.close) {
-    var openMin = toMinutes(today.open);
-    var closeMin = toMinutes(today.close);
-    var isOvernight = closeMin < openMin;
-    var isOpenNow = isOvernight
-      ? (nowMinutes >= openMin || nowMinutes < closeMin)
-      : (nowMinutes >= openMin && nowMinutes < closeMin);
-
-    if (isOpenNow) {
-      return { open: true, time: fmt12(today.close) };
-    }
-  }
-
-  // Closed now — find the next day (starting today, if it hasn't opened yet) with valid hours
-  for (var offset = 0; offset <= 7; offset++) {
-    var idx = (todayIdx + offset) % 7;
-    var key = dayKeys[idx];
-    var dayHours = hours[key];
-    if (dayHours && dayHours.open) {
-      if (offset === 0) {
-        var openMinToday = toMinutes(dayHours.open);
-        if (nowMinutes < openMinToday) {
-          return { open: false, time: fmt12(dayHours.open) };
-        }
-        continue; // today already passed its open window, check next days
-      }
-      return { open: false, time: fmt12(dayHours.open) };
-    }
-  }
-  return { open: true, label: 'Open 24/7' };
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   TOPICS — manually curated per review (reverted from automated
-   extraction, which produced inaccurate junk phrases like "the staff
-   was" or "but the application"). Each review in testimonials.json now
-   carries a "topics": ["..."] array, added by whoever writes the review
-   into the JSON. This is 100% accurate since a human chose the topics,
-   at the cost of needing manual upkeep as new reviews are added.
-   ══════════════════════════════════════════════════════════════════ */
-var CURRENT_TOPICS = [];
-
-function aggregateTopics(reviews) {
-  var counts = {}; // topic string -> { count, ids: [] }
-  reviews.forEach(function(r) {
-    var topics = Array.isArray(r.topics) ? r.topics : [];
-    var seenInThisReview = {};
-    topics.forEach(function(topic) {
-      var key = String(topic).trim();
-      if (!key || seenInThisReview[key]) return;
-      seenInThisReview[key] = true;
-      if (!counts[key]) counts[key] = { phrase: key, count: 0, ids: [] };
-      counts[key].count += 1;
-      counts[key].ids.push(r.id);
-    });
-  });
-  return Object.keys(counts)
-    .map(function(k){ return counts[k]; })
-    .sort(function(a,b){ return b.count - a.count; });
-}
-
-function renderTopicChips() {
-  CURRENT_TOPICS = aggregateTopics(ALL_TESTI);
-  var wrap = document.getElementById('pcTopicChips');
-  if (!CURRENT_TOPICS.length) {
-    wrap.innerHTML = '<span class="pc-chip-empty">No topics yet</span>';
-    return;
-  }
-  wrap.innerHTML = CURRENT_TOPICS.map(function(t) {
-    var selected = draftTopics.indexOf(t.phrase) !== -1 ? ' selected' : '';
-    return '<button type="button" class="pc-chip' + selected + '" data-topic="' + esc(t.phrase) + '">' +
-      esc(t.phrase) + ' ' + t.count + '</button>';
-  }).join('');
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   SORT + FILTER (topics) + SEARCH — compose together
-   ══════════════════════════════════════════════════════════════════ */
-function getFilteredSorted() {
-  var arr = ALL_TESTI.slice();
-
-  // Topic filter (OR logic across selected topics)
-  if (appliedTopics.length) {
-    var topicIdSets = appliedTopics.map(function(phrase) {
-      var found = CURRENT_TOPICS.filter(function(t){ return t.phrase === phrase; })[0];
-      return found ? found.ids.map(Number) : [];
-    });
-    arr = arr.filter(function(r) {
-      return topicIdSets.some(function(idSet){ return idSet.indexOf(r.id) !== -1; });
-    });
-  }
-
-  // Search filter (single word, case-insensitive, review text only)
-  if (searchTerm) {
-    var term = searchTerm.toLowerCase();
-    arr = arr.filter(function(r) {
-      return String(r.text||'').toLowerCase().indexOf(term) !== -1;
-    });
-  }
-
-  // Sort
-  if (appliedSort === 'newest')  arr.sort(function(a,b){ return new Date(b.postedAt) - new Date(a.postedAt); });
-  if (appliedSort === 'highest') arr.sort(function(a,b){ return b.rating - a.rating; });
-  if (appliedSort === 'lowest')  arr.sort(function(a,b){ return a.rating - b.rating; });
-  // 'relevant' = original JSON order, no re-sort
-
-  return arr;
-}
-
-function highlightTerm(text, term) {
-  if (!term) return esc(text);
-  var escText = esc(text);
-  var escTerm = esc(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  var re = new RegExp('(' + escTerm + ')', 'ig');
-  return escText.replace(re, '<strong>$1</strong>');
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   CARD RENDERING
-   ══════════════════════════════════════════════════════════════════ */
-/* Issue 8 fix: separate, clearly worded counts for yes vs no votes,
-   instead of one ambiguous combined "found this helpful" line. */
-function buildHelpfulCountText(yes, no) {
-  var parts = [];
-  if (yes > 0) parts.push(yes + ' ' + (yes === 1 ? 'person' : 'people') + ' agreed to this');
-  if (no > 0) parts.push(no + ' ' + (no === 1 ? 'person' : 'people') + " didn't agree to this");
-  return parts.join(' · ');
-}
-
-function buildCard(t) {
-  var postedTA = timeAgo(t.postedAt);
-  var dateHtml = postedTA.recent
-    ? '<span class="pc-time-badge">' + esc(postedTA.text) + '</span>'
-    : '<span class="pc-testi-card__date">' + esc(postedTA.text) + '</span>';
-
-  var replyHtml = '';
-  if (t.reply && t.reply.name && t.reply.text) {
-    var ri = (t.reply.name.split(' ').map(function(n){ return n[0]; }).join(''));
-    var blueCheck = t.reply.verified
-      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#1D9BF0" style="flex-shrink:0;" aria-label="Verified"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91C2.88 9.33 2 10.57 2 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.26 3.91.81c.66 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.26-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg>'
-      : '';
-    var replyTA = timeAgo(t.reply.repliedAt);
-    var replyDateHtml = replyTA.recent
-      ? '<span class="pc-time-badge">' + esc(replyTA.text) + '</span>'
-      : esc(replyTA.text);
-
-    /* Admin avatar: use a real photo if reply.avatar is set, falling back
-       to the existing navy/gold initials circle if the field is missing
-       or the image fails to load. */
-    var avatarInner = esc(ri);
-    if (t.reply.avatar) {
-      avatarInner = '<img src="' + esc(t.reply.avatar) + '" alt="' + esc(t.reply.name) + '" ' +
-        'data-fallback-initials="' + esc(ri) + '" onerror="pcAvatarFallback(this)">';
-    }
-
-    replyHtml = '<div class="pc-testi-card__reply">' +
-      '<span class="pc-reply-line-v" aria-hidden="true"></span>' +
-      '<span class="pc-reply-line-h" aria-hidden="true"></span>' +
-      '<div class="pc-testi-card__reply-inner">' +
-        '<div class="pc-testi-card__reply-header">' +
-        '<div class="pc-testi-card__reply-av">' + avatarInner + '</div>' +
-        '<div><div class="pc-testi-card__reply-name">' + esc(t.reply.name) + blueCheck + '</div>' +
-        '<div class="pc-testi-card__reply-role">' + esc(t.reply.role||'') + '</div>' +
-        '<div class="pc-testi-card__reply-date">' + replyDateHtml + '</div></div></div>' +
-        '<div class="pc-testi-card__reply-text">' + esc(t.reply.text) + '</div>' +
-      '</div></div>';
-  }
-
-  var reviewTextHtml = highlightTerm(t.text, searchTerm);
-  var helpfulYes = t.helpfulYes || 0;
-  var helpfulNo = t.helpfulNo || 0;
-
-  return '<div class="pc-testi-card" data-id="' + t.id + '">' +
-    '<div class="pc-testi-card__top">' +
-    '<div class="pc-testi-card__avatar" style="background:' + esc(t.color) + '">' + esc(t.initials) + '</div>' +
-    '<div class="pc-testi-card__meta">' +
-      '<div class="pc-testi-card__name">' + esc(t.name) + '</div>' +
-      '<div class="pc-testi-card__stars-row">' +
-        '<span class="pc-testi-card__stars">' + starsHtml(t.rating) + '</span>' +
-        dateHtml +
-      '</div>' +
-    '</div></div>' +
-    '<div class="pc-testi-card__text">' + reviewTextHtml + '</div>' +
-    replyHtml +
-    '<div class="pc-helpful-block">' +
-      '<div class="pc-helpful-count" id="helpfulCount-' + t.id + '">' +
-        buildHelpfulCountText(helpfulYes, helpfulNo) +
-      '</div>' +
-      '<div class="pc-helpful-row">' +
-        '<div class="pc-helpful-btns">' +
-          '<button type="button" class="pc-thumb pc-thumb-up' + (t._votedYes?' voted':'') + '" data-id="' + t.id + '" data-vote="yes" aria-label="Yes, helpful"' + (t._voted?' disabled':'') + '>' +
-            '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 22h-4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h4v11zM7 11l4.5-8.5a1.5 1.5 0 0 1 2.7 1.3L12.5 9H19a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/></svg>' +
-          '</button>' +
-          '<button type="button" class="pc-thumb pc-thumb-down' + (t._votedNo?' voted':'') + '" data-id="' + t.id + '" data-vote="no" aria-label="No, not helpful"' + (t._voted?' disabled':'') + '>' +
-            '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M17 2h4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4V2zM17 13l-4.5 8.5a1.5 1.5 0 0 1-2.7-1.3L11.5 15H5a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 6.4 3H17"/></svg>' +
-          '</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
-    '</div>';
-}
-
-function renderGrid(list) {
-  var grid = document.getElementById('testiGrid');
-  grid.innerHTML = list.length
-    ? list.map(buildCard).join('')
-    : '<div style="grid-column:1/-1;text-align:center;padding:48px;font-family:Sora,sans-serif;color:#9ca3af;">No reviews found.</div>';
-  attachThumbHandlers();
-}
-
-function renderPagination(total, sortedForPage) {
-  var pagination = document.getElementById('testiPagination');
-  var pageLabel = document.getElementById('testiPageLabel');
-  var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  currentPage = Math.min(currentPage, totalPages);
-
-  var pHtml = '';
-  pHtml += '<button class="pc-page-btn wide" onclick="goPage(' + (currentPage-1) + ')" ' + (currentPage<=1?'disabled':'') + '>&#8249; Prev</button>';
-  for (var p=1; p<=totalPages; p++) {
-    pHtml += '<button class="pc-page-btn' + (p===currentPage?' active':'') + '" onclick="goPage(' + p + ')">' + p + '</button>';
-  }
-  pHtml += '<button class="pc-page-btn wide" onclick="goPage(' + (currentPage+1) + ')" ' + (currentPage>=totalPages?'disabled':'') + '>Next &#8250;</button>';
-  pagination.innerHTML = pHtml;
-  pageLabel.textContent = 'Page ' + currentPage + ' of ' + totalPages;
-}
-
-function renderPage() {
-  var filteredSorted = getFilteredSorted();
-  var total = filteredSorted.length;
-  var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  currentPage = Math.min(currentPage, totalPages);
-
-  var start = (currentPage - 1) * PAGE_SIZE;
-  var end = Math.min(start + PAGE_SIZE, total);
-  var pageItems = filteredSorted.slice(start, end);
-
-  var grid = document.getElementById('testiGrid');
-  grid.style.opacity = '0';
-  setTimeout(function() {
-    renderGrid(pageItems);
-    renderPagination(total, filteredSorted);
-    grid.style.transition = 'opacity .15s ease';
-    grid.style.opacity = '1';
-  }, 60);
-}
-
-/* AJAX-style page navigation (all data is already client-side in ALL_TESTI,
-   so this is instant/local — no page reload occurs, matching the no-reload
-   requirement. Structured through this single function so a future swap to
-   a real server-paginated endpoint is a one-function change. */
-function fetchAndRenderPage(pageNum) {
-  currentPage = pageNum;
-  renderPage();
-}
-
-function goPage(n) {
-  fetchAndRenderPage(n);
-  window.scrollTo({ top: document.querySelector('.pc-testi-main').offsetTop - 80, behavior: 'smooth' });
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   HELPFUL VOTES (thumbs up/down) — persists via vote-helpful.php
-   ══════════════════════════════════════════════════════════════════ */
-function attachThumbHandlers() {
-  document.querySelectorAll('.pc-thumb').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var id = parseInt(btn.dataset.id, 10);
-      var vote = btn.dataset.vote;
-      var card = btn.closest('.pc-testi-card');
-      var upBtn = card.querySelector('.pc-thumb-up');
-      var downBtn = card.querySelector('.pc-thumb-down');
-      var countEl = document.getElementById('helpfulCount-' + id);
-      var rec = ALL_TESTI.filter(function(t){ return t.id === id; })[0];
-
-      if (upBtn.disabled || downBtn.disabled) return; // already voted this session
-
-      btn.classList.add('voted');
-      upBtn.disabled = true;
-      downBtn.disabled = true;
-      if (rec) {
-        rec._voted = true;
-        rec._votedYes = (vote === 'yes');
-        rec._votedNo = (vote === 'no');
-      }
-
-      fetch('vote-helpful.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'id=' + id + '&vote=' + vote
-      })
-      .then(function(r){ return r.json(); })
-      .then(function(data) {
-        if (data.success) {
-          countEl.textContent = buildHelpfulCountText(data.helpfulYes||0, data.helpfulNo||0);
-          // keep in-memory copy in sync for consistent re-renders (e.g. after filtering)
-          if (rec) { rec.helpfulYes = data.helpfulYes; rec.helpfulNo = data.helpfulNo; }
-        } else {
-          btn.classList.remove('voted');
-          upBtn.disabled = false;
-          downBtn.disabled = false;
-          if (rec) { rec._voted = false; rec._votedYes = false; rec._votedNo = false; }
-        }
-      })
-      .catch(function() {
-        btn.classList.remove('voted');
-        upBtn.disabled = false;
-        downBtn.disabled = false;
-        if (rec) { rec._voted = false; rec._votedYes = false; rec._votedNo = false; }
-      });
-    });
-  });
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   LOAD DATA
-   ══════════════════════════════════════════════════════════════════ */
-fetch('testimonials.json')
-  .then(function(r){ return r.json(); })
-  .then(function(data) {
-    ALL_TESTI = data.testimonials || [];
-    BUSINESS = data.business || { type:'', location:{}, hours:{} };
-    renderBusinessInfo();
-    renderTopicChips();
-    renderPage();
-  })
-  .catch(function() {
-    document.getElementById('testiGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px;font-family:Sora,sans-serif;color:#9ca3af;">Could not load reviews.</div>';
-  });
-
-/* ══════════════════════════════════════════════════════════════════
-   DRAG-TO-CLOSE (shared by Filters + Review-form sheets)
-   Lets a user grab the handle (or the sheet itself) and drag it down
-   to dismiss, instead of only being able to tap the × button.
-   ══════════════════════════════════════════════════════════════════ */
-function enableDragToClose(sheetEl, handleEl, onClose) {
-  var startY = 0;
-  var currentY = 0;
-  var dragging = false;
-  var sheetHeight = 0;
-
-  function pointerDown(e) {
-    dragging = true;
-    startY = (e.touches ? e.touches[0].clientY : e.clientY);
-    currentY = startY;
-    sheetHeight = sheetEl.offsetHeight || 1;
-    sheetEl.style.transition = 'none';
-  }
-  function pointerMove(e) {
-    if (!dragging) return;
-    currentY = (e.touches ? e.touches[0].clientY : e.clientY);
-    var delta = Math.max(0, currentY - startY); // only allow dragging downward
-    sheetEl.style.transform = 'translateY(' + delta + 'px)';
-  }
-  function pointerUp() {
-    if (!dragging) return;
-    dragging = false;
-    sheetEl.style.transition = '';
-    var delta = Math.max(0, currentY - startY);
-    if (delta > sheetHeight * 0.25) {
-      // dragged down far enough — close it
-      sheetEl.style.transform = '';
-      onClose();
-    } else {
-      // snap back open
-      sheetEl.style.transform = '';
-    }
-  }
-
-  [handleEl, sheetEl].forEach(function(el) {
-    if (!el) return;
-    el.addEventListener('touchstart', pointerDown, { passive: true });
-    el.addEventListener('mousedown', function(e) {
-      // Only start a drag from the handle itself for mouse (desktop),
-      // so normal clicks inside the sheet body/form still work fine.
-      if (el === handleEl) pointerDown(e);
-    });
-  });
-  document.addEventListener('touchmove', pointerMove, { passive: true });
-  document.addEventListener('mousemove', pointerMove);
-  document.addEventListener('touchend', pointerUp);
-  document.addEventListener('mouseup', pointerUp);
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   FILTERS BOTTOM SHEET
-   ══════════════════════════════════════════════════════════════════ */
-(function(){
-  var filterBtn = document.getElementById('pcFilterBtn');
-  var sheet = document.getElementById('pcFilterSheet');
-  var backdrop = document.getElementById('pcFilterBackdrop');
-  var closeBtn = document.getElementById('pcFilterClose');
-  var clearBtn = document.getElementById('pcFilterClear');
-  var applyBtn = document.getElementById('pcFilterApply');
-  var sortChips = document.getElementById('pcSortChips');
-  var topicChips = document.getElementById('pcTopicChips');
-
-  function openSheet() {
-    draftSort = appliedSort;
-    draftTopics = appliedTopics.slice();
-    syncSortChipsUI();
-    renderTopicChips();
-    sheet.classList.add('open');
-    backdrop.classList.add('show');
-    filterBtn.classList.add('active');
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
   }
-  function closeSheet() {
-    sheet.classList.remove('open');
-    backdrop.classList.remove('show');
-    filterBtn.classList.remove('active');
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }
-  function syncSortChipsUI() {
-    sortChips.querySelectorAll('.pc-chip').forEach(function(chip) {
-      chip.classList.toggle('selected', chip.dataset.sort === draftSort);
-    });
-  }
 
-  filterBtn.addEventListener('click', openSheet);
-  closeBtn.addEventListener('click', closeSheet);
-  backdrop.addEventListener('click', function(e){ if (e.target === backdrop) closeSheet(); });
-  enableDragToClose(sheet, sheet.querySelector('.pc-sheet-handle'), closeSheet);
-
-  sortChips.addEventListener('click', function(e) {
-    var chip = e.target.closest('.pc-chip');
-    if (!chip) return;
-    draftSort = chip.dataset.sort;
-    syncSortChipsUI();
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
   });
 
-  topicChips.addEventListener('click', function(e) {
-    var chip = e.target.closest('.pc-chip');
-    if (!chip || !chip.dataset.topic) return;
-    var phrase = chip.dataset.topic;
-    var idx = draftTopics.indexOf(phrase);
-    if (idx === -1) draftTopics.push(phrase); else draftTopics.splice(idx, 1);
-    renderTopicChips();
+  var links = mobileMenu.querySelectorAll('a');
+  links.forEach(function (link) {
+    link.addEventListener('click', closeMenu);
   });
 
-  clearBtn.addEventListener('click', function() {
-    draftSort = 'relevant';
-    draftTopics = [];
-    syncSortChipsUI();
-    renderTopicChips();
-  });
-
-  applyBtn.addEventListener('click', function() {
-    appliedSort = draftSort;
-    appliedTopics = draftTopics.slice();
-    currentPage = 1;
-    renderPage();
-    closeSheet();
-  });
-})();
-
-/* ══════════════════════════════════════════════════════════════════
-   SEARCH BAR — single word, case-insensitive, debounced, Squares loader
-   ══════════════════════════════════════════════════════════════════ */
-(function(){
-  var searchBtn = document.getElementById('pcSearchBtn');
-  var wrap = document.getElementById('pcSearchBarWrap');
-  var input = document.getElementById('pcSearchInput');
-  var clearBtn = document.getElementById('pcSearchClear');
-  var debounceTimer = null;
-  var DEBOUNCE_MS = 450;
-
-  searchBtn.addEventListener('click', function() {
-    var isOpen = wrap.classList.toggle('open');
-    searchBtn.classList.toggle('active', isOpen);
-    if (isOpen) {
-      setTimeout(function(){ input.focus(); }, 150);
-    } else {
-      input.value = '';
-      searchTerm = '';
-      currentPage = 1;
-      renderPage();
+  // Worker 22 Fix: Guarded outside-click handler - only acts if menu is actually open
+  // Prevents unconditionally resetting body.style.overflow which fights with accessibility widget
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
     }
   });
+})();
 
-  clearBtn.addEventListener('click', function() {
-    input.value = '';
-    searchTerm = '';
-    currentPage = 1;
-    wrap.classList.remove('open');
-    searchBtn.classList.remove('active');
-    renderPage();
-  });
-
-  function showLoadingSquares() {
-    var grid = document.getElementById('testiGrid');
-    grid.innerHTML = '<div class="pc-loading-squares"><span></span><span></span><span></span></div>';
-  }
-
-  input.addEventListener('input', function() {
-    var raw = input.value.trim();
-    // Single-word only: if a space is typed, use just the first word for matching
-    var word = raw.split(/\s+/)[0] || '';
-
-    clearTimeout(debounceTimer);
-    if (word) showLoadingSquares();
-
-    debounceTimer = setTimeout(function() {
-      searchTerm = word;
-      currentPage = 1;
-      renderPage();
-    }, DEBOUNCE_MS);
+// ─── Dropdown triggers rebinding (Worker 22 Canonical) ───────────────────────────────────────────
+// Apply pcFreshNode to all dropdown triggers to prevent duplicate listeners
+(function () {
+  var triggers = document.querySelectorAll('.pc-header__nav .has-drop > a');
+  triggers.forEach(function(trigger) {
+    pcFreshNode(trigger);
   });
 })();
 
-/* ══════════════════════════════════════════════════════════════════
-   "LEAVE A REVIEW" TRIGGER STARS ↔ REVIEW-FORM SHEET
-   ══════════════════════════════════════════════════════════════════ */
-var selectedRating = 0;
-
-function setRatingEverywhere(v) {
-  selectedRating = v;
-
-  // Page-level trigger stars
-  document.querySelectorAll('#pcTriggerStars .pc-t-star').forEach(function(s, i) {
-    s.classList.toggle('active', i < v);
-  });
-
-  // Form-sheet stars
-  var formStars = document.querySelectorAll('#starRow .pc-star');
-  var ratingInput = document.getElementById('tRating');
-  var starText = document.getElementById('starText');
-  var labels = ['','Terrible','Poor','Average','Good','Excellent'];
-  ratingInput.value = v;
-  formStars.forEach(function(s, i){ s.classList.toggle('active', i < v); s.style.color = i < v ? '#f59e0b' : ''; });
-  if (v > 0) {
-    starText.textContent = labels[v] + ' (' + v + '/5)';
-    starText.classList.add('chosen');
-  } else {
-    starText.textContent = 'Select a rating';
-    starText.classList.remove('chosen');
-  }
-}
-
-(function(){
-  var reviewSheet = document.getElementById('pcReviewSheet');
-  var reviewBackdrop = document.getElementById('pcReviewBackdrop');
-  var reviewClose = document.getElementById('pcReviewClose');
-
-  function openReviewSheet() {
-    reviewSheet.classList.add('open');
-    reviewBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeReviewSheet() {
-    reviewSheet.classList.remove('open');
-    reviewBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-  window._pcCloseReviewSheet = closeReviewSheet;
-
-  // Trigger stars on the page — clicking any star opens the sheet immediately
-  document.querySelectorAll('#pcTriggerStars .pc-t-star').forEach(function(star) {
-    star.addEventListener('click', function() {
-      var v = parseInt(star.dataset.v, 10);
-      setRatingEverywhere(v);
-      openReviewSheet();
+// ─── TASK-7a Notification stub rebinding (Worker 22 Canonical) ───────────────────────────────────
+// If notification stub buttons exist, rebind them too
+(function () {
+  var notifyBtn = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var notifyMobile = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  if (notifyBtn && panel) {
+    notifyBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var isOpen = panel.classList.toggle('open');
+      notifyBtn.setAttribute('aria-expanded', isOpen);
     });
-  });
-
-  reviewClose.addEventListener('click', closeReviewSheet);
-  reviewBackdrop.addEventListener('click', function(e){ if (e.target === reviewBackdrop) closeReviewSheet(); });
-  enableDragToClose(reviewSheet, reviewSheet.querySelector('.pc-sheet-handle'), closeReviewSheet);
-
-  // Form-sheet stars also settable directly (keeps trigger stars in sync too)
-  document.querySelectorAll('#starRow .pc-star').forEach(function(star) {
-    star.addEventListener('click', function() {
-      setRatingEverywhere(parseInt(star.dataset.v, 10));
+  }
+  if (notifyMobile && panel) {
+    notifyMobile.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (typeof window.pcCloseMobileMenu === 'function') window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      notifyBtn?.setAttribute('aria-expanded', 'true');
     });
-  });
-})();
-
-/* ── Char count ── */
-document.getElementById('tText').addEventListener('input', function() {
-  document.getElementById('tCharCount').textContent = this.value.length;
-});
-
-/* ── Form submit ── */
-document.getElementById('testiForm').addEventListener('submit', function(e) {
-  e.preventDefault();
-  var name   = document.getElementById('tName').value.trim();
-  var email  = document.getElementById('tEmail').value.trim();
-  var rating = parseInt(document.getElementById('tRating').value);
-  var text   = document.getElementById('tText').value.trim();
-
-  if (!name || name.length < 2) { showMsg('error','Please enter your name (min 2 characters).'); return; }
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg('error','Please enter a valid email address.'); return; }
-  if (!rating || rating < 1 || rating > 5) { showMsg('error','Please select a star rating.'); return; }
-  if (!text || text.length < 10) { showMsg('error','Please write at least 10 characters.'); return; }
-
-  var btn = document.querySelector('.pc-submit-btn');
-  btn.disabled = true;
-  btn.textContent = 'Posting...';
-
-  var body = 'name=' + encodeURIComponent(name) +
-             '&email=' + encodeURIComponent(email) +
-             '&rating=' + rating +
-             '&text=' + encodeURIComponent(text);
-
-  fetch('save-testimonial.php', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: body
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(data) {
-    btn.disabled = false;
-    btn.textContent = 'Post Review';
-    if (data.success) {
-      showMsg('success', 'Thank you! Your review has been posted.');
-      document.getElementById('testiForm').reset();
-      document.getElementById('tCharCount').textContent = '0';
-      setRatingEverywhere(0);
-
-      if (data.testimonial) {
-        var t = data.testimonial;
-        t.helpfulYes = t.helpfulYes || 0;
-        t.helpfulNo = t.helpfulNo || 0;
-        ALL_TESTI.unshift(t); // newest first for immediate visibility
-        renderBusinessInfo();
-        renderTopicChips();
-        currentPage = 1;
-        renderPage();
+  }
+  if (panel) {
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.pc-header__notify-stub__panel') && !e.target.closest('#pcNotifyStub') && !e.target.closest('#pcNotifyStubMobile')) {
+        panel.classList.remove('open');
+        notifyBtn?.setAttribute('aria-expanded', 'false');
       }
-      // Clear form + auto-close the sheet on success
-      setTimeout(function(){
-        if (window._pcCloseReviewSheet) window._pcCloseReviewSheet();
-      }, 900);
-    } else {
-      showMsg('error', data.message || 'Could not save your review. Please try again.');
-    }
-  })
-  .catch(function() {
-    btn.disabled = false;
-    btn.textContent = 'Post Review';
-    showMsg('error', 'Network error. Please try again.');
-  });
-});
-
-function showMsg(type, text) {
-  var el = document.getElementById('tFormMsg');
-  el.className = 'pc-form-msg ' + type;
-  el.textContent = text;
-  setTimeout(function(){ el.className = 'pc-form-msg'; }, 6000);
-}
+    });
+  }
+})();
 </script>
 </body>
 </html>
