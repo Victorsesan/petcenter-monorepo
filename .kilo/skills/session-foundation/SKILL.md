@@ -27,6 +27,13 @@ Bundled resources (relative to this skill folder):
    not yours, **stop**: identify the owner via board/context file and coordinate
    before touching anything. Never overwrite another session's work.
 
+> **Loading ≠ compliance (proven 2026-12-12):** a fresh session had the
+> protocol auto-loaded and the skill offered, yet skipped Phases 0–2 and
+> started work, orienting only when challenged. Presence of instructions
+> never guarantees execution. If you detect you've started un-oriented:
+> stop, run Phases 0–2 now, and disclose the deviation — never silently
+> continue. `AGENTS.md` at repo root repeats this gate (always loaded).
+
 ## Phase 1 — Discover
 
 1. Run `scripts/detect-stack.sh`. Note the stack and which check commands exist.
