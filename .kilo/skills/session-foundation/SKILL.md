@@ -1,0 +1,111 @@
+---
+name: session-foundation
+description: Master session protocol for every coding task. ALWAYS invoke at the start of any task before editing code — orient via SESSION_CONTEXT.md and the board, detect the stack, run baseline checks, claim files, execute with a verification loop, sweep edge cases, and hand off by updating shared context. Use for all implementation, debugging, refactoring, and integration work in any project.
+---
+
+# Session Foundation — Master Protocol
+
+This skill is the foundation every session runs before and during coding work.
+It exists because most coding failures are process failures: coding before reading
+context, guessing requirements, declaring "done" without running checks, and
+colliding with parallel sessions. Follow the phases **in order**. Do not skip
+Phase 0–2 to "save time" — that is exactly the failure this skill prevents.
+
+Bundled resources (relative to this skill folder):
+- `scripts/detect-stack.sh` — print detected stack + available check commands (zero deps)
+- `scripts/run-checks.sh` — run syntax/lint/test checks that exist; honest PASS/FAIL/SKIP
+- `templates/SESSION_CONTEXT.template.md` — copy to workspace root if `SESSION_CONTEXT.md` is missing
+
+---
+
+## Phase 0 — Orient (no code changes yet)
+
+1. Read `SESSION_CONTEXT.md` at the workspace root. If missing, create it from
+   `templates/SESSION_CONTEXT.template.md` and note branch/stack as far as known.
+2. `board_read` — look for parallel sessions and file-ownership claims.
+3. `git status` + recent `git log`. If the tree is dirty with changes that are
+   not yours, **stop**: identify the owner via board/context file and coordinate
+   before touching anything. Never overwrite another session's work.
+
+## Phase 1 — Discover
+
+1. Run `scripts/detect-stack.sh`. Note the stack and which check commands exist.
+2. Read project conventions before coding: `README`, `CONTRIBUTING`, `AGENTS.md`,
+   `.kilo/rules/` if present, and any spec/task document named in
+   `SESSION_CONTEXT.md` or the task itself.
+3. If a required reference/spec file is missing, report **BLOCKED** naming the
+   exact file needed. Never invent requirements to fill the gap.
+
+## Phase 2 — Baseline
+
+1. Run `scripts/run-checks.sh` or the project commands found in Phase 1.
+   Note: no-args mode checks only files changed vs HEAD — on a clean tree that
+   examines 0 files and proves nothing. For a real baseline pass explicit scope,
+   e.g. `scripts/run-checks.sh --all <app-dirs>`, or the files your task will touch.
+   Record pre-existing failures in `SESSION_CONTEXT.md`.
+2. Baseline failures are not yours to silently fix or claim credit for. If the
+   task depends on them, say so explicitly.
+
+## Phase 3 — Scope & Claim
+
+1. Restate the task in your own words. List files **in scope** and **out of scope**.
+2. Claim your in-scope files in `SESSION_CONTEXT.md` (task/session id + files).
+   If another session already claims an overlapping file, `board_post` to
+   coordinate **before** editing. Shared filesystem ≠ shared ownership.
+
+## Phase 4 — Execute with Verification Loop
+
+1. Make the smallest change that satisfies the scoped task.
+2. Immediately run checks for touched languages:
+   `scripts/run-checks.sh <touched files>` (JS `node --check`, PHP `php -l`,
+   Python `py_compile`, `bash -n`, JSON parse — whatever exists).
+3. If a browser tool (e.g. Playwright MCP) is available and the change is
+   UI-facing, load the page and assert/screenshot the result. Iterate.
+4. Fix → re-run checks → repeat. **"Done" requires check output, not confidence.**
+   A check that was skipped (tool missing) must be reported as skipped, never
+   reported as passed.
+
+## Phase 5 — Edge-Case Sweep
+
+For *this* change, explicitly enumerate failure modes and test or reason each:
+empty/loading/error states, mobile viewport, scripts disabled, conflicting
+parallel change, and the rollback path. Disclose anything you could not test
+(e.g. "not browser-verified — no browser tool available") rather than implying
+coverage you don't have.
+
+Environment failure modes (always sweep these — all have happened for real):
+- **Workspace reset wipes uncommitted/untracked files.** Commit + push early;
+  keep owner copies in `/artifacts/`. If a file vanishes, recreate from git
+  history/artifacts and disclose the loss — never silently proceed.
+- **Secrets.** Never ask for, accept, print, log, or commit secret values.
+  Presence-check only (`test -n "$NAME"` → yes/no). Token absent/invalid →
+  report blocked-on-auth for that exact step; fall back to owner-performed
+  action with supplied instructions. Trust execution results over status-text
+  alone (e.g. `gh auth status` once said invalid while `gh pr create` worked).
+- **Owner authorization gates.** MCP enablement, installs run via shell, and
+  PR merges wait for the owner's explicit word (`enable all` / `token set` /
+  `merge`). No word = record "pending owner word" in `SESSION_CONTEXT.md` and
+  proceed without it. A Deny click blocks that step — report it, never retry
+  silently or work around the denial.
+- **Missing toolchain / inactive hook.** SKIP ≠ PASS. Hook activation is
+  per-workspace (resets wipe `.git/hooks/`) — re-activate + `test -x` when you
+  rely on it; the protocol applies regardless.
+- **Broken registration.** If MCP config breaks `kilo.json`, validate JSON,
+  revert to the all-disabled example state; graceful degradation is by design.
+- **Solo board.** With no peer sessions, the committed context-file update is
+  the broadcast — a board post alone reaches nobody.
+- **Unreadable uploads.** If the model cannot read an uploaded image, say so
+  plainly and fall back to OCR (`tesseract <file> stdout --psm 6`; install via
+  `apt-get install -y tesseract-ocr` where permitted — installs don't survive
+  resets), quoting extracted text as evidence. Never claim to see an image you
+  could not actually read; never demand endless re-uploads.
+
+## Phase 6 — Handoff (mandatory before your final response)
+
+1. Update `SESSION_CONTEXT.md`: current state, what you changed, contracts
+   touched, validation results, blockers, next steps, timestamp. Release your
+   file claims.
+2. `board_post` a RESULT/INFO to affected sessions (parent, siblings) including
+   evidence: check output summary and `/artifacts/` paths for large evidence.
+3. Final summary separates three buckets: **verified** (command + result),
+   **assumed**, **blocked**. Never blur them.

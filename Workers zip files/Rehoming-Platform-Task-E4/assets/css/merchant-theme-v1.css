@@ -1,0 +1,118 @@
+/* TASK-E4 START ----------------------------------------------------------
+   merchant-theme-v1.css -- dark/light/system theme tokens for the merchant dashboard.
+   Mechanism (per Task E4 spec): root class .light / .dark on <html>, generic
+   --color-* tokens, stored preference key "theme" (light | dark | system).
+   Dark values come from PETCENTER_DESIGN_SYSTEM_v1.0.md Section 19 (five dark rules).
+   Light values are the admin-dashboard.html :root values (the E1 clone source).
+   ------------------------------------------------------------------------ */
+
+/* Light tokens: default, and also when .light is set explicitly. */
+:root,
+:root.light {
+  color-scheme: light;                      /* native controls/scrollbars match the theme */
+  --color-bg: #f9f7f4;                      /* page background */
+  --color-surface: #ffffff;                 /* cards, modals, panels */
+  --color-text: #2c2416;                    /* primary text */
+  --color-text-muted: #7a6d5f;              /* secondary text */
+  --color-border: rgba(16, 33, 75, 0.10);   /* hairline borders */
+  --color-shadow: rgba(16, 33, 75, 0.10);   /* shadow tint */
+  --color-accent-navy: #10214b;             /* headings, primary buttons */
+  --color-accent-navy-light: #1a2f5c;       /* clone's distinct --navy-light, for gradients */
+  --color-accent-gold: #d7bd88;
+  --color-cta: #ED7624;                     /* brand Orange anchor */
+  --color-cta-soft: #fef0e6;
+  --color-success: #0d7c4a;
+  --color-success-bg: #e6f7ef;
+  --color-error: #c0392b;
+  --color-error-bg: #fdecea;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+}
+
+/* Dark tokens: Design System Section 19 (never pure #000/#fff, softened accents). */
+:root.dark {
+  color-scheme: dark;
+  --color-bg: #121212;
+  --color-surface: #1c1c1c;
+  --color-text: #F2F2F2;
+  --color-text-muted: #a39b91;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-shadow: rgba(0, 0, 0, 0.6);       /* Rule 1: pure-black shadows */
+  --color-accent-navy: #6d85c4;             /* Rule 4: lightened navy */
+  --color-accent-navy-light: #92a4db;       /* lighter tint of the accent, for gradients only --
+                                                keeps .pc-btn--primary's two-stop gradient working;
+                                                NOT for large-area fills, see completion doc note
+                                                on Section 19 Rule 5 and .admin-sidebar/.admin-login/
+                                                .pc-status-section. */
+  --color-accent-gold: #d7bd88;
+  --color-cta: #f0925a;                     /* Rule 4/5: softened orange, CTAs only */
+  --color-cta-soft: rgba(240, 146, 90, 0.14);
+  --color-success: #4ade80;
+  --color-success-bg: rgba(74, 222, 128, 0.12);
+  --color-error: #f87171;
+  --color-error-bg: rgba(248, 113, 113, 0.12);
+  --color-warning: #fbbf24;
+  --color-info: #60a5fa;
+}
+
+/* Alias block: maps the cloned admin-dashboard.html variable names (--bg, --surface,
+   --text, --muted, --navy, --orange ...) onto the generic --color-* tokens, so the E1
+   clone follows the theme without editing its markup. This is the only place the two
+   naming schemes meet. Hard-coded colors in the clone are NOT covered (see completion doc). */
+:root.light,
+:root.dark {
+  --bg: var(--color-bg);
+  --surface: var(--color-surface);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --navy: var(--color-accent-navy);
+  --navy-light: var(--color-accent-navy-light);  /* bug fix: was collapsed to equal --navy,
+                                                      which flattened .pc-btn--primary's gradient
+                                                      in BOTH themes -- now kept distinct. */
+  --gold: var(--color-accent-gold);
+  --orange: var(--color-cta);
+  --orange-light: var(--color-cta-soft);
+  --success: var(--color-success);
+  --success-bg: var(--color-success-bg);
+  --error: var(--color-error);
+  --error-bg: var(--color-error-bg);
+  --shadow-sm: 0 2px 8px var(--color-shadow);
+  --shadow-md: 0 4px 20px var(--color-shadow);
+  --shadow-lg: 0 8px 40px var(--color-shadow);
+}
+
+/* Smooth switch: JS adds .theme-transition for ~350ms around a change only, so first paint
+   never animates. Same 0.3s cubic-bezier easing as Design System Section 8. */
+:root.theme-transition,
+:root.theme-transition *,
+:root.theme-transition *::before,
+:root.theme-transition *::after {
+  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* prefers-reduced-motion: no animated color swap at all. */
+@media (prefers-reduced-motion: reduce) {
+  :root.theme-transition,
+  :root.theme-transition *,
+  :root.theme-transition *::before,
+  :root.theme-transition *::after { transition: none !important; }
+}
+
+/* Toggle button (single control that cycles Light -> Dark -> System). Inline SVG only. */
+.pc-theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: transparent; color: var(--color-text); cursor: pointer;
+}
+.pc-theme-toggle:hover { background: var(--color-border); }
+.pc-theme-toggle:focus-visible { outline: 2px solid var(--color-cta); outline-offset: 2px; }
+.pc-theme-toggle svg { width: 20px; height: 20px; display: none; }
+/* Show only the icon for the current stored preference. */
+.pc-theme-toggle[data-pref="light"] .pc-theme-icon-light,
+.pc-theme-toggle[data-pref="dark"] .pc-theme-icon-dark,
+.pc-theme-toggle[data-pref="system"] .pc-theme-icon-system { display: block; }
+/* TASK-E4 END ------------------------------------------------------------ */

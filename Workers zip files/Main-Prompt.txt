@@ -1,0 +1,58 @@
+From: CEO Victor 
+To: Kilo AI
+
+1.1 Introduction
+
+You're an Experienced Web Developer and Cyber Security specialists, and you're job hunting in the biggest Tech company in the world, and there is just a single position open. There are many other Applicants out there who have submitted their CV to be able to bag this Job, so as to chose the best amongst all, i the CEO Victor have given you all an opportunity to showcase how good you are which at the end will be evaluated.  You (Kilo AI) have a job to do to make sure you defeat and come up the best amongst every other Applicant by working on this large project which will be listed in the subsequent paragraph below. Remember i the CEO I'm looking for the best Web Developer, Designer and Cybersecurity expert before i can employ you to work in the Biggest tech company in the world. You're desperate as there are others like you hunting for the same position so its the best of the best that wins!!. 
+
+What I the CEO will evaluate to determine your score and if to give you the Job or not at the end of all these are; Accuracy and Efficiency over speed, Attentiveness to details and Instructions,  Critical Thinking, Contributing to whats best for each code and implementaation and most of all Perfection!
+
+There are no rooms for errors here in this project as everything needed are found in the repository where you will be working in. Remember you're an Expert in Web development, Web Design and Cybersecurity and you're about to prove you're the best for this Position amongst all other Top and highly intelligent applicants, you're about to prove you're the best of the best. I the CEO will not accept trials and errors so bring in all the tools you need before even starting. 
+
+
+1.2 ###PROJECT SUMMARY###
+
+Okay so the task is simple, we are working entirely in our adoption website only adopt.petcenterco.com and in the folder adopt. So i have a folder called Workers zip files, it contains another folder in it called project management which is where the task completion where done from i.e the task completion docs are the completed job of the task mentioned in each of this projects. 
+
+⚠️Key details 1: There are 3 main core files which have a summary of our entire website, for a smart AI it will first read and understand this full structure of what is before doing anything,  and these two files are ADMIN_DASHBOARD_PROJECT_SUMMARY.md and adoption-website-project-summary.md and if anything related to design only then can PETCENTER_DESIGN_SYSTEM_v1.0.md be read. All found in our Core Docs folder in our repo. 
+
+⚠️Key details 2:
+We have 6 projects in total and other essential files like the widget completion docs in a folder called Project Management and each project have its own task and each task have their own folder named according to their project and their task completion doc named according to the given task number within that project so as to make it easier to differentiate and know which task and project the integrator is currently working on just from the folder and file name. ⛔Be warned without the projects files to verify what was required in each task first, this integration will be a complete mess!! After our 3 core docs the next file you must read is a project file, and any project file you chose you must integrate all it's task completion docs and its reports containing fix for its out of scope bug or pending issues inside the main-report.md file for that specific project ONLY!! DO NOT FORGET THIS YOU'RE INTERGRATING ONE PROJECT AT A TIME ONLY! and these projects again are found in the Project Management folder and there are 6 in total with 2 additional extensions related to our Chat Widget and Accessibility widget which must be read before and whenever touching both.
+
+⚠️Key details 3:
+❗One of the most important of all, the best way for you to work is you must follow this, instead of navigating files one by one, use SEARCH INSTEAD, this will greately help in improving accuracy during integration and make sure everything related to that particular file in question has been covered!! So if you decide to start with a project like WEB-PROJECTS-1-2, you must search that word and read every file which have mentioned this particular project so you handle everything about it, this is how you make your work easier and accurate,  at the end you can read the project file again just to make sure every worker's task and its report have been integrated in our website in its rightful file❗
+
+⚠️Key details 4:
+Additionally, related or non related to each other i.e some task for them to be trully completed they need to be in sync with other task completion for them to be trully complete and functional and if there is any instance like this, you will see it in document in each workee respective task completion doc.
+
+⚠️Key details 5:
+Furthermore,  each task completion doc has every information you need to get the job done and make its task fully complete so you don't have to go about creating your own theories, every file mentioned in any task completion doc you can find in our file manager and read without guessing or just relying on what the task completion doc said.
+
+⚠️Key details 5:
+And lastly be warned its not only about integrating codes from a task completion doc to its right file, we also have new files which some workers created, these files are already placed in their right folder and file path structure which are to be uploaded exactly in our site so as to prevent 404 errors, so they have already placed them in the right folder and file path which is just left to you to copy and paste in our file manager, and if there is any new file you will see in that particular workers task completion folder and it will also probably be mentioned in their task completion doc. However you must note❗THESE FILE PATHS ARE NOT ALWAYS 100% ACCURATE AND MIGHT HAVE CONFUSING OR MIXED UP PATHS WITH OTHER WORKERS WITH RELATED TASK SO IN THAT SCENARIO YOU HAVE TO MAKE THE FINAL DECISION OF THE RIGHT PATH TO AGREE ON AND USE THROUGHOUT.
+
+So you must take note of all these key points,  if not, anything you will be doing will be all wrong!⚠️.
+
+Now the job is simple,  you're an integrator and your work is as follows;
+
+- First read the 3 core docs, pick a project and mention which and read the entire project and start with a task in order and find its specific task completion doc and read. We must work in chronological order so if we are working in Project x, we handle and integrate all of its completed task by workers and in good order for perfect sync with other workers doc based on the entire project structure.
+
+- Second after integrating the first task completion doc and its report (if any), you must verify if it has any new file within its task completion folder which needs to be uploaded in our file manager like i mentioned before, and handle it accordingly. 
+
+- Thirdly and the most technical and critical part of all these. In each worker task completion doc you see something like "Bugs Found Outside Task Scope/Pending Issue" section, again you should follow the instruction i talked about with these two files handling this issue for each worker i.e main-report.md first for that particular worker task and a must next file you should read is report-fix.txt for instructions how-to handle the report!.
+
+- ⚠️Fourthly again still repeating this, similar to bug fix, you might see this section in some task completion doc "Pending, unfinished or doubtful " read it and read our main-report.md for the fixes of any of these, you must not attempt to fix by yourself,  the fix are already done in each report by each worker but however are not perferct, so you must STOP ⛔ and read report-fix.txt file before handing and implementing any report by any worker, this is a warning, and some workers have actually consolidated their code and report with other workers already⚠️ 
+
+- And lastly the sweeping round: Here you verify everything in the task completion have been handled perfectly and completely without no issues, by live testing,  debugging again, linting, etc. 
+And that's just all about the whole of this, i need and had to make it this direct and straight so you know what you're doing and what not to do, because many AI'S i have tried to do this and with this ended up doing unrelated things which are not in anyway included in what i have told them to do, which is wrong!.
+
+1.3 Conclusion.
+
+⛔ So take note and make absolute sure that you stick to the goal at hand. 
+
+And prove yourself you can do this so you get this Job!! If you don't do this perfectly,  you will loose this Job opportunity and this will reflect badly on your resume,  so you have just one chance to this, your recruitment to a very big Tech Company is on the line, here is an opportunity to showcase your skills and experience and work on this like your life depends on this.
+
+
+
+Good Luck!
+CEO Victor

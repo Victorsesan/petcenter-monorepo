@@ -1,0 +1,127 @@
+# ==================================================================
+# Pet Center adoption site — root .htaccess
+#
+# NOTE: no existing root .htaccess was provided as part of Task 2's
+# files, so this is delivered as a complete, standalone file. If a
+# root .htaccess already exists on the live server (adopt.petcenterco.com's
+# document root), do NOT overwrite it with this one — instead, paste
+# the block below (between "TASK-2 START" and "TASK-2 END") into the
+# existing file, ideally near any other RewriteEngine/RewriteCond
+# rules already there. See Task-2-Completion.md for the full
+# reasoning and a note on why this couldn't be confirmed from within
+# this task.
+# ==================================================================
+
+# TASK-2 START — Accept-Language First-Visit Detection
+# ------------------------------------------------------------------
+# Sends a genuinely first-time visitor from the English homepage to
+# their browser's preferred supported language, exactly once.
+#
+# Why this lives here (Apache/.htaccess) and not in PHP or JS:
+#   - The site's pages are static, hand-authored .html files with no
+#     PHP execution wired into them (confirmed against Section 1 of
+#     adoption-website-project-summary.md and the full text of
+#     ADMIN_DASHBOARD_PROJECT_SUMMARY.md — every existing PHP file on
+#     this project is a separate .php backend script, never embedded
+#     in a .html page, and neither doc shows any AddHandler/AddType
+#     making .html execute PHP). Making that happen would mean either
+#     converting every page to .php (breaking the folder/clean-URL
+#     convention in Warning & Instructions rule 5) or adding a new,
+#     unverified server-level PHP handler.
+#   - A single Apache RewriteCond/RewriteRule block here reads the
+#     real Accept-Language HTTP header (JS can only see
+#     navigator.language, a close but not identical proxy) and needs
+#     zero changes to any page file — no per-page duplication, no new
+#     server config beyond this one shared file.
+#   - Real Accept-Language redirects via mod_rewrite are a long-
+#     standing, well-documented Apache pattern (RewriteCond
+#     %{HTTP:Accept-Language}), not something novel or unproven here.
+#
+# "First visit" here means "no cookie yet" — Apache has no way to read
+# localStorage, so this cannot check Task 9's `preferences.lang`
+# object directly. accessibility-widget.js's seedLangFromAutoDetect()
+# (added as a CEO-directed follow-on, see Task-2-Completion.md) reads
+# the pc_lang_checked cookie set below and seeds preferences.lang from
+# the URL once, so the Settings widget's own picker reflects reality
+# for a visitor who landed here through this rule.
+#
+# Scope note: this only ever matches the homepage itself ("/" or
+# "/index.html"). Right now only the homepage has been scaffolded into
+# every language folder (Task 1) — the category/detail/blog/etc. pages
+# don't have /es/... equivalents yet, so redirecting a deep link would
+# 404 instead of showing a translated page. Extend the REQUEST_URI
+# condition below to cover more paths only once a given page actually
+# has real per-language content deployed (Tasks 4-8/10's job).
+#
+# SECOND VERIFICATION ROUND (re-audit): two hardening fixes applied
+# below, found during a full re-trace against both project docs:
+#   1. HTTP_COOKIE matching is now anchored to a cookie boundary
+#      ((^|;\s*)...(;|$)) rather than a bare substring. A bare
+#      "!pc_lang_checked=1" would also match inside a hypothetical,
+#      differently-named cookie that happens to contain that text
+#      (e.g. "some_pc_lang_checked=1") and wrongly skip the rule for
+#      that visitor. No such cookie exists anywhere in either project
+#      doc today, so this was latent, not live-breaking — hardened
+#      anyway since a later, unrelated task could add one without
+#      knowing this dependency exists.
+#   2. Added "bingpreview" to the bot-exclusion list. The substring
+#      "bot" already catches Googlebot/Bingbot/DuckDuckBot/Applebot/
+#      PetalBot/SemrushBot/AhrefsBot/MJ12bot, and "spider" catches
+#      Baiduspider, but Bing's separate link-unfurling preview crawler
+#      identifies as "bingpreview", which contains none of the
+#      existing substrings and would have been redirected and
+#      possibly indexed under a non-canonical language URL.
+# ------------------------------------------------------------------
+
+RewriteEngine On
+
+# --- Spanish ---
+RewriteCond %{REQUEST_URI} ^/(index\.html)?$
+RewriteCond %{HTTP_COOKIE} !(^|;\s*)pc_lang_checked=1(;|$) [NC]
+RewriteCond %{HTTP_USER_AGENT} !(bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|bingpreview) [NC]
+RewriteCond %{HTTP:Accept-Language} ^es [NC]
+RewriteRule ^ /es/ [R=302,L,CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
+
+# --- Portuguese ---
+RewriteCond %{REQUEST_URI} ^/(index\.html)?$
+RewriteCond %{HTTP_COOKIE} !(^|;\s*)pc_lang_checked=1(;|$) [NC]
+RewriteCond %{HTTP_USER_AGENT} !(bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|bingpreview) [NC]
+RewriteCond %{HTTP:Accept-Language} ^pt [NC]
+RewriteRule ^ /pt/ [R=302,L,CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
+
+# --- French ---
+RewriteCond %{REQUEST_URI} ^/(index\.html)?$
+RewriteCond %{HTTP_COOKIE} !(^|;\s*)pc_lang_checked=1(;|$) [NC]
+RewriteCond %{HTTP_USER_AGENT} !(bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|bingpreview) [NC]
+RewriteCond %{HTTP:Accept-Language} ^fr [NC]
+RewriteRule ^ /fr/ [R=302,L,CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
+
+# --- Arabic ---
+RewriteCond %{REQUEST_URI} ^/(index\.html)?$
+RewriteCond %{HTTP_COOKIE} !(^|;\s*)pc_lang_checked=1(;|$) [NC]
+RewriteCond %{HTTP_USER_AGENT} !(bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|bingpreview) [NC]
+RewriteCond %{HTTP:Accept-Language} ^ar [NC]
+RewriteRule ^ /ar/ [R=302,L,CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
+
+# --- Chinese (Simplified only) ---
+# The site only ships a Simplified-Chinese manifest (preferences.lang value
+# "zh-Hans", per Task 8's CEO-confirmed decision — see Task 1 architecture
+# notes). zh-TW / zh-HK / zh-Hant (Traditional) are deliberately excluded
+# via the second condition below rather than matched broadly on "zh", so a
+# Traditional-Chinese reader isn't shown Simplified text with no way to
+# tell the difference.
+RewriteCond %{REQUEST_URI} ^/(index\.html)?$
+RewriteCond %{HTTP_COOKIE} !(^|;\s*)pc_lang_checked=1(;|$) [NC]
+RewriteCond %{HTTP_USER_AGENT} !(bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|bingpreview) [NC]
+RewriteCond %{HTTP:Accept-Language} ^zh [NC]
+RewriteCond %{HTTP:Accept-Language} !^zh-(TW|HK|Hant) [NC]
+RewriteRule ^ /zh/ [R=302,L,CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
+
+# --- No redirect needed (English, Traditional Chinese, or an unsupported
+# language) — still set the cookie so this visitor isn't re-evaluated on
+# every future homepage request. "-" means "serve the request unchanged". ---
+RewriteCond %{REQUEST_URI} ^/(index\.html)?$
+RewriteCond %{HTTP_COOKIE} !(^|;\s*)pc_lang_checked=1(;|$) [NC]
+RewriteRule ^ - [CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
+
+# TASK-2 END

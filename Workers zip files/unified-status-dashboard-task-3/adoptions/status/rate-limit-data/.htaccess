@@ -1,0 +1,19 @@
+# TASK-3 START
+# adoption-status-check.php creates this folder at runtime
+# (adoptions/status/rate-limit-data/) to store its per-IP rate-limit
+# counters and the failed-lookup counter. None of these files are ever
+# meant to be requested directly -- this folder lives inside the public
+# web root only because that's the pattern already established for this
+# kind of lightweight file-based limiter (see Task 1's api/.htaccess),
+# so it needs the same explicit deny-all protection that pattern relies on.
+#
+# Apache 2.4+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+# Apache 2.2 fallback
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>
+# TASK-3 END

@@ -1,0 +1,52 @@
+# Session Context — Pet Center Adoption Platform (monorepo root)
+
+> Shared-filesystem coordination file. Every session reads this at start
+> (Phase 0) and updates it at handoff (Phase 6). Parallel sessions share the
+> filesystem but NOT context. Keep it factual and timestamped.
+
+## Current State
+- **Branch:** `kilo/lucid-meteor-pcv` (working branch for this setup task)
+- **Last sync:** 2026-12-12T02:11:27Z (session-foundation-setup handoff)
+- **Stack:** PHP (132 tracked files) + JS (36 tracked), no root build system; node v24.22.1 present, php/python3 NOT installed in this env (`detect-stack.sh`, 2026-12-12)
+- **Active tasks:** Install general Kilo session-foundation environment (skill, protocol, checks, free connector examples)
+- **Blocked:** None known. Note: `main` was reset to `fa70c66` earlier (2026-12-11); remote backup branch `backup/dec-2026-changes-20261210` + tag `backup-main-pre-revert-20261210` hold the reverted December commits. (Executor: verify with `git log --oneline origin/main -3` before relying on this.)
+- **Recent changes:** 2026-12-12 — session-foundation environment installed (11 files, see Validation Status). Workspace resets wiped uncommitted `.kilo/` twice during setup — commit+push promptly is now proven necessary, not optional.
+- 2026-12-12 — **Image-blind workaround + profile confirmation:** owner uploaded Kilo-profile screenshots; model cannot read images directly ("model does not support image input") despite upload button. Installed free `tesseract-ocr` via apt-get in workspace, OCR'd all 6 screenshots (`tesseract <file> stdout --psm 6`), extracted profile contents (see Claims). Protocol What-Ifs + SKILL Phase 5 + `HUMAN_SETUP.md` trouble section now carry the fallback ladder (OCR → owner types headings); apt installs don't survive resets. Plan profile section rewritten with confirmed labels + per-section setup (env var, protocol-URL instruction, MCP on `enable all`).
+- 2026-12-12 — **What-If doc audit** (`6dd8636`): all 7 environment docs swept against a 20-item failure-mode matrix. Fixes: protocol new "When things go wrong" table (16 rows) + DD6/DD7 ownership corrected in intro/appendix (no longer "human-side"); SKILL Phase 5 environment failure modes; `HUMAN_SETUP.md` trouble section (lost token, vanished files, blocked merge, accidental Deny) + Part 3 auto-read overclaim corrected; plan +2 rows (reset-before-commit, misleading `gh auth status`); template Forbidden State +secrets/SKIP rules; `/session-start` missing-file BLOCKED rule. Auto-included in PR #2.
+- 2026-12-12 — **Distribution execution** (plan `.kilo/plans/1796778899083-distribution-and-activation-plan.md`, DD1–DD7): plan file recreated after another reset wipe and committed (`34a3dad`); `HUMAN_SETUP.md` written (plain-language, owner = non-technical; Kilo executes MCP/Playwright/hook/merge, owner only gives one-word authorizations + creates token, `3410423`); hook activated + proven on commit; **PR #2 opened** `kilo/lucid-meteor-pcv` → `main` (https://github.com/Victorsesan/petcenter-monorepo/pull/2). Merge-tree trial clean (exit 0). **Awaiting owner word `merge`** — nothing merges without it (DD1). Step 5c (MCP+Playwright) awaiting `enable all`; GitHub token presence-check FAILED 2026-12-12 (`GITHUB_TOKEN` absent; `gh` GH_TOKEN invalid yet `gh pr create` succeeded — PR is the evidence).
+
+## Project Contracts / Invariants
+<!-- Fill per-project as work proceeds: API shapes, storage keys, event names,
+     design tokens other work depends on. Update + board_post on any change. -->
+- TODO: record project-specific contracts here (this file ships generic on purpose)
+
+## Session Claims (file ownership)
+- none (image-ocr-workaround released at handoff, 2026-12-12)
+- **Owner Kilo profile CONFIRMED via OCR 2026-12-12:** "Website Integrator" set as **Default profile** AND **pinned to `victorsesan/petcenter-monorepo`**. Sections: Environment variables, Setup commands, Slash commands, MCP servers, Skills, Instructions, Profile agents, Import config. Pinned profile auto-loads for sessions targeting this repo — works even before PR #2 merges. Per-section setup recorded in distribution plan (profile section).
+- **Pending owner words (step 5c/8 gates):** `enable all` (MCP+Playwright — NOT yet given), `token set` (GITHUB_TOKEN presence-check FAILED 2026-12-12 — env absent), `merge` (PR #2 merge — NOT yet given; Kilo executes via `gh` on that word)
+
+## Validation Status
+- **Last run:** 2026-12-12T02:11:27Z
+- **Command:** `bash .kilo/skills/session-foundation/scripts/run-checks.sh <new files>` (+ honesty test, spot-check)
+- **Result:** new files PASS=4 FAIL=0 SKIP=1 (pre-commit hook: no checker for extensionless file); honesty test FAIL-as-expected exit=1 (temp file named, deleted); spot-check `adopt/admin/chat-widget.js` PASS=1; loading evidence: Kilo discovered `session-foundation` skill and auto-loaded `KILO_WORKING_PROTOCOL.md` via `instructions` (observed in-session); `kilo2 debug config` CLI unavailable in this env
+- **Pre-existing failures (baseline):** none found in spot-check; full `--all adopt` baseline NOT run (php toolchain absent here — PHP lint would SKIP)
+- **Distribution run 2026-12-12:** spot-check `adopt/admin/chat-widget.js` PASS=1 exit 0; hook activated (`test -x` ✓) and ran live on commit `3410423` (SKIP=2 md files, checks passed); `git merge-tree --write-tree origin/main HEAD` exit 0 (clean); `gh pr create` exit 0 → PR #2 URL above; artifacts exported `/artifacts/kilo-session-foundation/` (5 files incl. plan + HUMAN_SETUP)
+
+## Reference Files (source of truth)
+- `.kilo/plans/1796772762567-general-kilo-free-environment-plan.md` — environment plan + implementation pack (§11). NOTE: wiped by a workspace reset before execution; deliverables were executed from the session's working copy and shipped in commit `59a1588`.
+- `KILO_WORKING_PROTOCOL.md` — session protocol (human-readable twin of the master skill)
+- `.kilo/plans/1796778899083-distribution-and-activation-plan.md` — distribution/activation plan DD1–DD7 (committed `34a3dad`)
+- `HUMAN_SETUP.md` — owner's plain-language setup page (committed `3410423`); copies of all key docs at `/artifacts/kilo-session-foundation/`
+
+## Next Steps
+- **Owner:** reply `merge` when ready → executing session merges PR #2 via `gh`, verifies `origin/main` tip moved, then runs post-merge proof (plan steps 9–11: fresh-session skill/protocol proof on `main`, board `ALL` post, Activation block in this file). If the merge/PR operation fails (conflict, auth): STOP, report exact error + PR URL, leave PR open for owner decision — never force, never direct-push to `main` as a workaround. Reply `enable all` → MCP registration + Playwright install (step 5c). Token creation steps: `HUMAN_SETUP.md` Part 1 → reply `token set` (presence-check only, DD7).
+- Fresh workspaces must re-activate hook: `cp .kilo/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit` (resets wipe `.git/hooks/` activation).
+- Owner-gated (DD6): protocol works without connectors; Kilo registers free MCPs on `enable all` per `HUMAN_SETUP.md` Part 2.
+
+## Forbidden State
+- Editing files claimed by another session without coordinating first.
+- Force-pushing a shared branch (e.g. `main`) without a backup branch.
+- Declaring work "done" without check output (verified vs assumed vs blocked).
+
+---
+*Update timestamp + sections at every handoff.*

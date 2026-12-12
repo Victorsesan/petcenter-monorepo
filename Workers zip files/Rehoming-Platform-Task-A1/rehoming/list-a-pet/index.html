@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List a Pet for Rehoming | Pet Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<script src="./video-upload-manager.js" defer></script>
+<style>
+/*
+  TASK-A1 START
+  ─────────────────────────────────────────────────────────────────────────
+  SUPERSEDES the previous pet-posting-form-v1.html, which was built as a
+  standalone page with its own invented form design. That was a mistake —
+  admin-dashboard.html's "Publish Pets" panel (id="publishPanel",
+  addPetForm()) is the documented, exact feature this is supposed to
+  mirror for merchants (Rule 7: never recreate a feature from scratch —
+  go to the exact file it's documented in and use the exact same code).
+  This version clones that panel's CSS/markup/JS verbatim wherever
+  possible: same .pc-btn/.pc-cat-btn/.pc-form-* classes, the same
+  addPetForm() field template and upload-dropzone pattern, the same PC
+  helper object, the same initUploadField/initVideoField upload machinery.
+
+  Deliberate, flagged deviations from a pure 1:1 clone (not oversights):
+  1. Upload endpoints (admin-upload-temp.php, publish-pet.php) require an
+     admin session merchants don't have. Pointed at not-yet-built
+     merchant-scoped equivalents (merchant-upload-temp.php,
+     merchant-publish-listing.php) with a clear TODO — building those
+     endpoints/merchant auth is Phase B's scope, not A1's file zone.
+  2. adminToken / checkTokenBeforeAction() (admin's own session-token
+     system) are not called here for the same reason — no merchant
+     session model exists yet. Left as a TODO at the exact call site so
+     whoever builds merchant auth has a marked spot to wire it in.
+  3. spay_neuter_status and listing_type render as radio-button groups,
+     not the <select> convention the rest of the cloned template uses —
+     this isn't a drift from the source, it's what Task A1 explicitly
+     specifies for exactly these two fields.
+  4. upgradeNativeSelectsToCustom() (Section 24 custom-dropdown styling)
+     is NOT called here — instead, the 8 single-select fields (size, gender,
+     house_trained, vaccinated, 4 compatibility fields) were converted
+     directly to the Section 24 dropdown shell (see initDropdowns() below)
+     rather than upgraded post-hoc, so this function is simply unneeded here.
+  ───────────────────────────────────────────────────────────────────────── */
+
+/* ── Copied verbatim from admin-dashboard.html ── */
+:root {
+  --navy: #10214b; --navy-light: #1a2f5c; --gold: #d7bd88; --gold-dark: #b89968;
+  --orange: #ED7624; --orange-light: #fef0e6; --warm-gray: #d0c3ba; --chocolate: #3d2817;
+  --bg: #f9f7f4; --surface: #ffffff; --text: #2c2416; --muted: #7a6d5f;
+  --success: #0d7c4a; --success-bg: #e6f7ef; --error: #c0392b; --error-bg: #fdecea;
+  --shadow-sm: 0 2px 8px rgba(16,33,75,0.06); --shadow-md: 0 4px 20px rgba(16,33,75,0.10);
+  --radius-sm: 8px; --radius-md: 12px; --transition: 0.25s ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family:'Sora',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); font-size:15px; line-height:1.65; }
+h1,h2,h3,h4 { font-family:'Cormorant Garamond',Georgia,serif; color:var(--navy); line-height:1.25; }
+.pc-container { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+
+.pc-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 28px; border-radius:var(--radius-sm); font-family:'Sora',sans-serif; font-size:14px; font-weight:600; letter-spacing:.02em; cursor:pointer; border:none; transition:all var(--transition); white-space:nowrap; min-height:44px; }
+.pc-btn--primary { background:linear-gradient(135deg,var(--navy),var(--navy-light)); color:#fff; box-shadow:0 4px 14px rgba(16,33,75,.25); }
+.pc-btn--primary:hover { background:linear-gradient(135deg,var(--navy-light),#243970); transform:translateY(-1px); }
+.pc-btn--ghost { background:transparent; color:var(--navy); box-shadow:inset 0 0 0 2px var(--gold); }
+.pc-btn--ghost:hover { background:var(--orange-light); color:var(--orange); }
+.pc-btn--sm { padding:8px 18px; font-size:13px; min-height:36px; }
+.pc-cat-btn.active { background:var(--gold) !important; color:var(--navy) !important; box-shadow:inset 0 0 0 2px var(--navy) !important; }
+.pc-cat-btn.active:hover { background:var(--gold) !important; color:var(--navy) !important; }
+.pc-btn:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+
+.pc-form-group { margin-bottom: 18px; }
+.pc-form-label { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:7px; }
+.pc-form-input, .pc-form-select, .pc-form-textarea { width:100%; padding:12px 16px; border-radius:var(--radius-sm); border:none; background:var(--bg); font-family:'Sora',sans-serif; font-size:14px; color:var(--text); box-shadow:var(--shadow-sm); outline:none; transition:box-shadow var(--transition); }
+.pc-form-input:focus, .pc-form-select:focus, .pc-form-textarea:focus { box-shadow:0 0 0 3px rgba(215,189,136,.45), var(--shadow-sm); }
+.pc-form-textarea { min-height:100px; resize:vertical; }
+.pc-form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; }
+.admin-panel { background:var(--surface); border-radius:var(--radius-md); padding:28px; box-shadow:var(--shadow-sm); }
+
+.video-upload-progress { display:none; margin-top:16px; padding:12px; background:#f0f8f5; border-radius:8px; }
+.video-upload-progress.active { display:block; }
+.video-progress-bar { width:100%; height:8px; background:#e0e0e0; border-radius:4px; overflow:hidden; margin-bottom:8px; }
+.video-progress-fill { height:100%; background:linear-gradient(90deg,#0d7c4a,#0d9c5a); width:0%; transition:width .3s ease; }
+.video-progress-text { font-size:12px; color:#0d7c4a; font-weight:500; }
+.video-upload-status { font-size:12px; color:#666; margin-top:8px; }
+.video-upload-status.uploading { color:#0d7c4a; }
+.video-upload-status.error { color:#c0392b; }
+
+/* ── New for this page (not in the source panel): min-length validation UI
+     for A1's fields, and a plain radio-pill treatment matching pc-form-*
+     visual language rather than inventing a separate system. ── */
+.pc-char-count { font-size:11.5px; color:var(--muted); text-align:right; margin-top:4px; }
+.pc-char-count.ok { color:var(--success); }
+.pc-form-group.has-error .pc-form-input,
+.pc-form-group.has-error .pc-form-textarea { box-shadow:0 0 0 2px var(--error); }
+.pc-form-group .pc-error-msg { display:none; font-size:12px; color:var(--error); margin-top:6px; }
+.pc-form-group.has-error .pc-error-msg { display:block; }
+.pc-radio-row { display:flex; flex-wrap:wrap; gap:10px; }
+.pc-radio-pill { position:relative; }
+.pc-radio-pill input { position:absolute; opacity:0; inset:0; cursor:pointer; margin:0; }
+.pc-radio-pill span { display:inline-flex; align-items:center; border-radius:999px; padding:10px 18px; font-size:13.5px; font-weight:500; color:var(--text); background:var(--bg); box-shadow:var(--shadow-sm); cursor:pointer; }
+.pc-radio-pill input:checked + span { background:var(--gold); color:var(--navy); font-weight:700; box-shadow:inset 0 0 0 2px var(--navy); }
+.pc-foster-fields { display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--warm-gray); }
+.pc-foster-fields.show { display:block; }
+.pc-checkbox-row { display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:13.5px; color:var(--text); line-height:1.5; }
+.pc-checkbox-row input[type="checkbox"] { width:18px; height:18px; margin-top:1px; accent-color: var(--gold-dark, #b89968); cursor:pointer; flex-shrink:0; }
+
+/* ── Section 24 — Custom Dropdown System, copied exactly (locked shell) from
+     PETCENTER_DESIGN_SYSTEM_v1.0.md. Used here as a plain single-select
+     (no search bar) for the form's 2-3-option fields — the search bar
+     itself is "content inside the shell," which the spec leaves flexible;
+     the trigger/panel/row shell, shadow, radius, and animation are the
+     locked, mandatory parts and are unchanged from spec. ── */
+[data-dropdown] { position: relative; }
+.dropdown-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 11px 14px;
+  background: #ffffff;
+  border: 1.5px solid rgba(16,33,75,0.12);
+  border-radius: 9px;
+  cursor: pointer; user-select: none;
+  transition: all 0.2s cubic-bezier(.4,0,.2,1);
+  font-family: 'Sora', sans-serif; font-size: 14px; color: var(--text);
+}
+.dropdown-trigger:hover, .dropdown-trigger.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(215,189,136,0.15);
+}
+.dropdown-trigger .chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); font-size: 12px; color: var(--muted); }
+.dropdown-trigger.active .chevron { transform: rotate(180deg); }
+
+.dropdown-panel {
+  position: absolute; top: 100%; margin-top: 6px; min-width: 100%;
+  background: #ffffff;
+  border: 1.5px solid rgba(16,33,75,0.10);
+  border-radius: 14px 0 14px 14px; /* sharp top-right corner — the message-bubble notch, not a mistake */
+  box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08);
+  overflow: hidden;
+  z-index: 999;
+  opacity: 0; visibility: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top left;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s;
+  pointer-events: none;
+}
+.dropdown-panel.open {
+  opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto;
+}
+.dropdown-panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; }
+.dropdown-panel__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+
+.dropdown-panel__row {
+  display: flex; align-items: center; gap: 10px; padding: 11px 16px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid rgba(16,33,75,0.06);
+  cursor: pointer;
+  font-size: 14px; color: var(--text);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.dropdown-panel__row:last-child { border-bottom: none; }
+.dropdown-panel__row:hover { background: rgba(16,33,75,0.05); }
+.dropdown-panel__row.is-active, .dropdown-panel__row.selected {
+  background: rgba(215,189,136,0.12);
+  border-left-color: var(--gold);
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<div class="pc-container">
+  <h2 style="margin-bottom:6px;">List a Pet for Rehoming</h2>
+  <p style="color:var(--muted);font-size:13.5px;margin-bottom:28px;">This mirrors Pet Center's own Publish Pet flow — the same category selection, fields, and upload steps admins use to publish adoptable pets.</p>
+
+  <div id="publishPanel" class="admin-panel">
+
+    <!-- Category Selection Buttons — identical markup/classes/onclick pattern
+         to admin-dashboard.html's publishPanel, renamed selectListingCategory
+         to keep this file's globals from colliding if it's ever loaded
+         alongside admin-dashboard.html's own script. -->
+    <div style="display:flex;gap:12px;margin-bottom:30px;flex-wrap:wrap;">
+      <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectListingCategory('dogs');" data-listing-cat="dogs"><i class="fas fa-dog" style="font-size:22px;"></i>Dogs</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectListingCategory('cats');" data-listing-cat="cats"><i class="fas fa-cat" style="font-size:22px;"></i>Cats</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectListingCategory('birds');" data-listing-cat="birds"><i class="fas fa-dove" style="font-size:22px;"></i>Birds</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectListingCategory('reptiles');" data-listing-cat="reptiles"><i class="fas fa-dragon" style="font-size:22px;"></i>Reptiles</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectListingCategory('small-mammals');" data-listing-cat="small-mammals"><i class="fas fa-otter" style="font-size:22px;"></i>Small Mammals</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectListingCategory('livestocks');" data-listing-cat="livestocks"><i class="fas fa-horse" style="font-size:22px;"></i>Livestocks</button>
+      <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectListingCategory('aquariums');" data-listing-cat="aquariums"><i class="fas fa-fish" style="font-size:22px;"></i>Aquariums</button>
+    </div>
+
+    <!-- Listing Form Area — mirrors #publishFormArea -->
+    <div id="listingFormArea" style="display:none;">
+      <h4 style="margin-bottom:24px;">Listing: <span id="listingCategoryLabel" style="color:var(--orange);"></span></h4>
+      <div id="listingFormsList"></div>
+      <div style="display:flex;gap:10px;margin-top:24px;align-items:center;flex-wrap:wrap;">
+        <button type="button" onclick="addListingForm()" class="pc-btn pc-btn--ghost">+ Add Another Pet</button>
+        <button type="button" id="submitListingBtn" onclick="submitAllListings()" class="pc-btn pc-btn--primary">List 1 Pet</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/*
+  TASK-A1 START
+  Cloned from admin-dashboard.html's addPetForm()/selectPublishCategory()/
+  publishAllPets() and the shared PC/upload helpers, with Task A1's six
+  fields merged into the field template using the exact same data-field
+  convention as every other field. Renamed globals (listingForms vs
+  petForms, etc.) only to avoid collisions if this file is ever loaded in
+  the same document as admin-dashboard.html — the logic itself is
+  unchanged from the source.
+*/
+
+// ── PC helpers (copied verbatim) ──
+const PC = window.PC = {
+  esc: s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])),
+  toast: (msg, type = 'success') => {
+    const div = document.createElement('div');
+    div.style.cssText = `position:fixed;bottom:20px;right:20px;z-index:9999;background:${type === 'success' ? '#0d7c4a' : '#c0392b'};color:#fff;padding:15px 20px;border-radius:8px;font-size:14px;font-weight:500;max-width:320px;word-wrap:break-word;`;
+    div.textContent = msg;
+    document.body.appendChild(div);
+    setTimeout(() => { div.style.opacity = '0'; div.style.transition = 'opacity 0.3s'; setTimeout(() => div.remove(), 300); }, 3500);
+  }
+};
+
+let currentListingCategory = null;
+let listingForms = {};
+let listingFormCount = 0;
+let uploadFields = {};
+
+function selectListingCategory(category) {
+  currentListingCategory = category;
+  const label = { 'dogs':'Dogs','cats':'Cats','birds':'Birds','reptiles':'Reptiles','small-mammals':'Small Mammals','livestocks':'Livestocks','aquariums':'Aquariums' }[category];
+  document.getElementById('listingCategoryLabel').textContent = label;
+  document.getElementById('listingFormArea').style.display = 'block';
+  document.getElementById('listingFormsList').innerHTML = '';
+  listingForms = {};
+  listingFormCount = 0;
+  document.querySelectorAll('.pc-cat-btn').forEach(btn => btn.classList.remove('active'));
+  const activeBtn = document.querySelector(`[data-listing-cat="${category}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+  addListingForm();
+}
+
+function updateSubmitBtnLabel() {
+  const btn = document.getElementById('submitListingBtn');
+  if (!btn) return;
+  const n = Object.keys(listingForms).length;
+  btn.textContent = `List ${n} Pet${n !== 1 ? 's' : ''}`;
+}
+
+function addListingForm() {
+  const category = currentListingCategory;
+  if (!category) { PC.toast('Please select a category first', 'error'); return; }
+  listingFormCount++;
+  const key = 'pet_' + listingFormCount;
+  const speciesDefault = { dogs:'Dog', cats:'Cat', birds:'Bird', reptiles:'Reptile', 'small-mammals':'Small Mammal', livestocks:'Livestock', aquariums:'Aquarium' }[category] || '';
+  const container = document.getElementById('listingFormsList');
+  const form = document.createElement('div');
+  form.id = key;
+  form.style.cssText = 'background:#f9f7f2;padding:22px;border-radius:10px;border-left:4px solid #d7bd88;margin-bottom:20px;';
+  form.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <h3 style="margin:0;">Pet ${listingFormCount}</h3>
+      <button type="button" onclick="removeListingForm('${key}')" class="pc-btn pc-btn--ghost pc-btn--sm">Remove</button>
+    </div>
+    <div class="pc-form-row">
+      <div class="pc-form-group"><label class="pc-form-label">Name *</label><input type="text" class="pc-form-input" data-field="name" placeholder="e.g., Fluffy"></div>
+      <div class="pc-form-group"><label class="pc-form-label">Species</label><input type="text" class="pc-form-input" data-field="species" placeholder="e.g., Dog" value="${speciesDefault}"></div>
+    </div>
+    <div class="pc-form-row">
+      <div class="pc-form-group"><label class="pc-form-label">Breed *</label><input type="text" class="pc-form-input" data-field="breed" placeholder="e.g., Golden Retriever"></div>
+      <div class="pc-form-group"><label class="pc-form-label">Age (years) *</label><input type="number" class="pc-form-input" data-field="age_years" placeholder="2" min="0" step="0.5"></div>
+    </div>
+    <div class="pc-form-row">
+      <div class="pc-form-group" data-dropdown="size" data-dropdown-label="Select size"><label class="pc-form-label">Size *</label>
+        <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-trigger__label">Select size</span><i class="fas fa-chevron-down chevron"></i></div>
+        <input type="hidden" data-field="size" value="">
+        <div class="dropdown-panel"><div class="dropdown-panel__scroll">
+          <div class="dropdown-panel__row" data-value="Small">Small</div>
+          <div class="dropdown-panel__row" data-value="Medium">Medium</div>
+          <div class="dropdown-panel__row" data-value="Large">Large</div>
+        </div></div>
+      </div>
+      <div class="pc-form-group" data-dropdown="gender" data-dropdown-label="Select gender"><label class="pc-form-label">Gender *</label>
+        <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-trigger__label">Select gender</span><i class="fas fa-chevron-down chevron"></i></div>
+        <input type="hidden" data-field="gender" value="">
+        <div class="dropdown-panel"><div class="dropdown-panel__scroll">
+          <div class="dropdown-panel__row" data-value="Male">Male</div>
+          <div class="dropdown-panel__row" data-value="Female">Female</div>
+        </div></div>
+      </div>
+      <div class="pc-form-group"><label class="pc-form-label">Adoption Fee *</label><input type="number" class="pc-form-input" data-field="adoption_fee" placeholder="150" min="0"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;">
+      <div class="pc-form-group" style="margin-bottom:0;" data-dropdown="house_trained" data-dropdown-label="No"><label class="pc-form-label">House Trained?</label>
+        <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-trigger__label">No</span><i class="fas fa-chevron-down chevron"></i></div>
+        <input type="hidden" data-field="house_trained" value="no">
+        <div class="dropdown-panel"><div class="dropdown-panel__scroll">
+          <div class="dropdown-panel__row is-active" data-value="no">No</div>
+          <div class="dropdown-panel__row" data-value="yes">Yes</div>
+        </div></div>
+      </div>
+      <div class="pc-form-group" style="margin-bottom:0;" data-dropdown="vaccinated" data-dropdown-label="No"><label class="pc-form-label">Vaccinated?</label>
+        <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-trigger__label">No</span><i class="fas fa-chevron-down chevron"></i></div>
+        <input type="hidden" data-field="vaccinated" value="no">
+        <div class="dropdown-panel"><div class="dropdown-panel__scroll">
+          <div class="dropdown-panel__row is-active" data-value="no">No</div>
+          <div class="dropdown-panel__row" data-value="yes">Yes</div>
+        </div></div>
+      </div>
+    </div>
+    <div class="pc-form-group"><label class="pc-form-label">Short Description</label><input type="text" class="pc-form-input" data-field="description_short" placeholder="Brief one-liner"></div>
+    <div class="pc-form-group"><label class="pc-form-label">Full Description</label><textarea class="pc-form-input" data-field="description_full" placeholder="Detailed information" style="min-height:80px;"></textarea></div>
+    <div class="pc-form-group"><label class="pc-form-label">Health Info</label><textarea class="pc-form-input" data-field="health_info" placeholder="Vaccinations, medical history, microchip..." style="min-height:56px;"></textarea></div>
+
+    <!-- TASK-A1 START — seven new fields, same data-field convention as every
+         field above. Positioned near the existing fields they relate to:
+         health_status next to Health Info, temperament next to Personality,
+         reason_for_rehoming/spay_neuter_status/listing_type/currency_code
+         as their own new groups since nothing existing corresponds to them. -->
+    <div class="pc-form-group" id="field_health_status_${key}">
+      <label class="pc-form-label">Health &amp; medical history — vaccinations, known conditions, medications * <span style="font-weight:400;text-transform:none;">(min 20 characters)</span></label>
+      <textarea class="pc-form-input" data-field="health_status" data-a1-minlen="20" placeholder="e.g. Fully vaccinated, spayed, no known conditions, not on any medication." style="min-height:70px;"></textarea>
+      <div class="pc-char-count" data-a1-count="health_status_${key}">0 / 20 characters minimum</div>
+      <div class="pc-error-msg">Please enter at least 20 characters describing health history.</div>
+    </div>
+
+    <div class="pc-form-group"><label class="pc-form-label">Personality Tags <span style="font-weight:400;text-transform:none;font-size:11px;color:#9a8a7a;">(comma-separated)</span></label><input type="text" class="pc-form-input" data-field="personality" placeholder="Friendly, Playful, Calm"></div>
+
+    <div class="pc-form-group" id="field_temperament_${key}">
+      <label class="pc-form-label">Temperament * <span style="font-weight:400;text-transform:none;">(min 20 characters — energy level, behavior around people/other animals/kids)</span></label>
+      <textarea class="pc-form-input" data-field="temperament" data-a1-minlen="20" placeholder="e.g. High energy, affectionate with people, good with kids, still learning to share space with other dogs." style="min-height:70px;"></textarea>
+      <div class="pc-char-count" data-a1-count="temperament_${key}">0 / 20 characters minimum</div>
+      <div class="pc-error-msg">Please enter at least 20 characters describing temperament.</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;">
+      <div class="pc-form-group" style="margin-bottom:0;" data-dropdown="compatible_kids" data-dropdown-label="Unknown"><label class="pc-form-label">Good with Kids?</label>
+        <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-trigger__label">Unknown</span><i class="fas fa-chevron-down chevron"></i></div>
+        <input type="hidden" data-field="compatible_kids" value="unknown">
+        <div class="dropdown-panel"><div class="dropdown-panel__scroll">
+          <div class="dropdown-panel__row is-active" data-value="unknown">Unknown</div>
+          <div class="dropdown-panel__row" data-value="yes">Yes</div>
+          <div class="dropdown-panel__row" data-value="no">No</div>
+        </div></div>
+      </div>
+      <div class="pc-form-group" style="margin-bottom:0;" data-dropdown="compatible_dogs" data-dropdown-label="Unknown"><label class="pc-form-label">Good with Dogs?</label>
+        <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-trigger__label">Unknown</span><i class="fas fa-chevron-down chevron"></i></div>
+        <input type="hidden" data-field="compatible_dogs" value="unknown">
+        <div class="dropdown-panel"><div class="dropdown-panel__scroll">
+          <div class="dropdown-panel__row is-active" data-value="unknown">Unknown</div>
+          <div class="dropdown-panel__row" data-value="yes">Yes</div>
+          <div class="dropdown-panel__row" data-value="no">No</div>
+        </div></div>
+      </div>
+      <div class="pc-form-group" style="margin-bottom:0;" data-dropdown="compatible_cats" data-dropdown-label="Unknown"><label class="pc-form-label">Good with Cats?</label>
+        <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-trigger__label">Unknown</span><i class="fas fa-chevron-down chevron"></i></div>
+        <input type="hidden" data-field="compatible_cats" value="unknown">
+        <div class="dropdown-panel"><div class="dropdown-panel__scroll">
+          <div class="dropdown-panel__row is-active" data-value="unknown">Unknown</div>
+          <div class="dropdown-panel__row" data-value="yes">Yes</div>
+          <div class="dropdown-panel__row" data-value="no">No</div>
+        </div></div>
+      </div>
+      <div class="pc-form-group" style="margin-bottom:0;" data-dropdown="compatible_other_pets" data-dropdown-label="Unknown"><label class="pc-form-label">Good with Other Pets?</label>
+        <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-trigger__label">Unknown</span><i class="fas fa-chevron-down chevron"></i></div>
+        <input type="hidden" data-field="compatible_other_pets" value="unknown">
+        <div class="dropdown-panel"><div class="dropdown-panel__scroll">
+          <div class="dropdown-panel__row is-active" data-value="unknown">Unknown</div>
+          <div class="dropdown-panel__row" data-value="yes">Yes</div>
+          <div class="dropdown-panel__row" data-value="no">No</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="pc-form-group" id="field_reason_for_rehoming_${key}">
+      <label class="pc-form-label">Why Is This Pet Being Rehomed? * <span style="font-weight:400;text-transform:none;">(min 15 characters)</span></label>
+      <textarea class="pc-form-input" data-field="reason_for_rehoming" data-a1-minlen="15" placeholder="Being upfront here builds trust with adopters." style="min-height:60px;"></textarea>
+      <div class="pc-char-count" data-a1-count="reason_for_rehoming_${key}">0 / 15 characters minimum</div>
+      <div class="pc-error-msg">Please enter at least 15 characters explaining the reason for rehoming.</div>
+    </div>
+
+    <div class="pc-form-group" id="field_spay_neuter_status_${key}">
+      <label class="pc-form-label">Spay / Neuter Status *</label>
+      <div class="pc-radio-row" role="radiogroup" aria-label="Spay or neuter status">
+        <label class="pc-radio-pill"><input type="radio" name="spay_neuter_status_${key}" data-field="spay_neuter_status" value="spayed_neutered" required><span>Spayed / Neutered</span></label>
+        <label class="pc-radio-pill"><input type="radio" name="spay_neuter_status_${key}" data-field="spay_neuter_status" value="not_yet"><span>Not Yet</span></label>
+        <label class="pc-radio-pill"><input type="radio" name="spay_neuter_status_${key}" data-field="spay_neuter_status" value="unknown"><span>Unknown</span></label>
+      </div>
+      <div class="pc-error-msg">Please select a spay/neuter status.</div>
+    </div>
+
+    <div class="pc-form-group" id="field_listing_type_${key}">
+      <label class="pc-form-label">Listing Type *</label>
+      <div class="pc-radio-row" role="radiogroup" aria-label="Listing type">
+        <label class="pc-radio-pill"><input type="radio" name="listing_type_${key}" data-field="listing_type" value="permanent" checked><span>Permanent</span></label>
+        <label class="pc-radio-pill"><input type="radio" name="listing_type_${key}" data-field="listing_type" value="foster"><span>Foster</span></label>
+      </div>
+      <div class="pc-error-msg">Please select a listing type.</div>
+      <div class="pc-foster-fields" id="foster_fields_${key}">
+        <div class="pc-form-group"><label class="pc-form-label">Estimated Foster Duration</label><input type="text" class="pc-form-input" data-field="foster_duration_estimate" placeholder="e.g. 2-4 weeks"></div>
+        <div class="pc-form-group" style="margin-bottom:0;"><label class="pc-form-label">What's Covered</label><textarea class="pc-form-input" data-field="foster_covers" placeholder="e.g. We cover food and vet visits; fosterer provides a home and daily care." style="min-height:56px;"></textarea></div>
+      </div>
+    </div>
+
+    <div class="pc-form-group" style="margin-bottom:0;">
+      <label class="pc-form-label">Urgent Rehoming</label>
+      <label class="pc-checkbox-row">
+        <input type="checkbox" data-field="is_urgent" data-field-type="bool">
+        <span>This is an urgent rehoming situation (eviction, health crisis, deployment, etc.)</span>
+      </label>
+    </div>
+
+    <div class="pc-form-group" style="margin-bottom:0;">
+      <label class="pc-form-label">Currency</label>
+      <div style="font-size:12.5px;color:var(--muted);background:#f4f1ec;border-radius:8px;padding:10px 14px;">
+        Set automatically from your account's country (<strong style="color:var(--navy);" data-a1-currency-display="${key}">USD</strong>) — not user-editable.
+      </div>
+      <!-- TODO: value should come from the merchant's stored country field once
+           merchant accounts exist (Phase B) — hardcoded placeholder for now. -->
+      <input type="hidden" data-field="currency_code" value="USD">
+    </div>
+    <!-- TASK-A1 END -->
+
+    <div class="pc-form-group">
+      <label class="pc-form-label">Pet Video (optional)</label>
+      <div id="video_${key}" style="padding:20px;border:2px dashed #d7bd88;border-radius:8px;text-align:center;cursor:pointer;background:linear-gradient(180deg,#fff,#fffaf6);">
+        <div style="color:#10214b;font-weight:600;margin-bottom:4px;">Click or drag — 1 video</div>
+        <div style="font-size:12px;color:#888;">MP4, WebM, MOV, AVI (max 50MB)</div>
+      </div>
+      <div id="video_${key}_list" style="margin-top:8px;"></div>
+      <div id="video_${key}_progress" class="video-upload-progress">
+        <div class="video-progress-bar"><div class="video-progress-fill" id="video_${key}_progressFill"></div></div>
+        <div class="video-progress-text" id="video_${key}_progressText">0%</div>
+        <div class="video-upload-status" id="video_${key}_status"></div>
+      </div>
+    </div>
+    <div class="pc-form-group">
+      <label class="pc-form-label">Single Image (grid card) *</label>
+      <div id="single_${key}" style="padding:20px;border:2px dashed #d7bd88;border-radius:8px;text-align:center;cursor:pointer;background:linear-gradient(180deg,#fff,#fffaf6);">
+        <div style="color:#10214b;font-weight:600;margin-bottom:4px;">Click or drag — 1 image</div>
+        <div style="font-size:12px;color:#888;">JPG, PNG (max 10MB)</div>
+      </div>
+      <div id="single_${key}_list" style="margin-top:8px;"></div>
+    </div>
+    <div class="pc-form-group" style="margin-bottom:0;">
+      <label class="pc-form-label">Bulk Images (carousel)</label>
+      <div id="bulk_${key}" style="padding:20px;border:2px dashed #d7bd88;border-radius:8px;text-align:center;cursor:pointer;background:linear-gradient(180deg,#fff,#fffaf6);">
+        <div style="color:#10214b;font-weight:600;margin-bottom:4px;">Click or drag — Multiple images</div>
+        <div style="font-size:12px;color:#888;">JPG, PNG (max 10MB each)</div>
+      </div>
+      <div id="bulk_${key}_list" style="margin-top:8px;"></div>
+    </div>
+  `;
+  container.appendChild(form);
+  initUploadField(`single_${key}`, document.getElementById(`single_${key}`), document.getElementById(`single_${key}_list`), true);
+  initUploadField(`bulk_${key}`, document.getElementById(`bulk_${key}`), document.getElementById(`bulk_${key}_list`), false);
+  initVideoField(document.getElementById(`video_${key}`), document.getElementById(`video_${key}_list`), `video_${key}`);
+  listingForms[key] = form;
+  updateSubmitBtnLabel();
+
+  // TASK-A1: wire up min-length live counters + foster-field reveal for this card
+  form.querySelectorAll('[data-a1-minlen]').forEach(el => {
+    const min = parseInt(el.getAttribute('data-a1-minlen'), 10);
+    const fieldName = el.getAttribute('data-field');
+    const counterName = fieldName + '_' + key;
+    const counter = form.querySelector(`[data-a1-count="${counterName}"]`);
+    const wrap = document.getElementById(`field_${fieldName}_${key}`);
+    const update = () => {
+      const len = el.value.trim().length;
+      if (counter) { counter.textContent = `${len} / ${min} characters minimum`; counter.classList.toggle('ok', len >= min); }
+      if (wrap && len >= min) wrap.classList.remove('has-error');
+    };
+    el.addEventListener('input', update);
+    update();
+  });
+  // Same live-clear for the two radio groups once a selection is made
+  ['spay_neuter_status', 'listing_type'].forEach(fieldName => {
+    form.querySelectorAll(`input[data-field="${fieldName}"]`).forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.getElementById(`field_${fieldName}_${key}`)?.classList.remove('has-error');
+      });
+    });
+  });
+  const listingTypeRadios = form.querySelectorAll(`input[name="listing_type_${key}"]`);
+  const fosterWrap = document.getElementById(`foster_fields_${key}`);
+  const syncFoster = () => {
+    const checked = form.querySelector(`input[name="listing_type_${key}"]:checked`);
+    fosterWrap.classList.toggle('show', checked && checked.value === 'foster');
+  };
+  listingTypeRadios.forEach(r => r.addEventListener('change', syncFoster));
+  syncFoster();
+
+  // Section 24 custom dropdowns for this card's size/gender/house_trained/
+  // vaccinated/compatibility fields (see initDropdowns() below).
+  initDropdowns(form);
+}
+
+// ── Section 24 Custom Dropdown System — locked shell wiring ──
+// One init call handles every [data-dropdown] instance inside the given
+// scope (mirrors Section 25's "single init call finds every instance"
+// pattern used elsewhere in the design system). Each instance gets: open/
+// close on trigger click, row selection sets the paired hidden data-field
+// input + trigger label + is-active row, closes all other open dropdowns
+// before opening a new one, closes on outside click or Escape, and flips
+// upward when there isn't enough room below — all required by Section
+// 24's "Common Bugs This Shell Must Solve" list.
+let openDropdownPanel = null;
+function closeAllDropdowns() {
+  document.querySelectorAll('.dropdown-panel.open').forEach(p => {
+    p.classList.remove('open', 'flip-up');
+    const trigger = p.closest('[data-dropdown]')?.querySelector('.dropdown-trigger');
+    if (trigger) { trigger.classList.remove('active'); trigger.setAttribute('aria-expanded', 'false'); }
+  });
+  openDropdownPanel = null;
+}
+function initDropdowns(scope) {
+  scope.querySelectorAll('[data-dropdown]').forEach(wrap => {
+    const trigger = wrap.querySelector('.dropdown-trigger');
+    const panel = wrap.querySelector('.dropdown-panel');
+    const label = trigger.querySelector('.dropdown-trigger__label');
+    const hidden = wrap.querySelector('input[type="hidden"][data-field]');
+    if (!trigger || !panel || trigger.dataset.pcWired) return;
+    trigger.dataset.pcWired = '1';
+
+    function openPanel() {
+      closeAllDropdowns();
+      panel.classList.add('open');
+      trigger.classList.add('active');
+      trigger.setAttribute('aria-expanded', 'true');
+      openDropdownPanel = panel;
+      const rect = panel.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - trigger.getBoundingClientRect().bottom;
+      panel.classList.toggle('flip-up', rect.height > 0 && spaceBelow < rect.height + 12);
+    }
+    trigger.addEventListener('click', e => {
+      e.stopPropagation();
+      panel.classList.contains('open') ? closeAllDropdowns() : openPanel();
+    });
+    trigger.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger.click(); }
+    });
+    panel.querySelectorAll('.dropdown-panel__row').forEach(row => {
+      row.addEventListener('click', () => {
+        panel.querySelectorAll('.dropdown-panel__row').forEach(r => r.classList.remove('is-active'));
+        row.classList.add('is-active');
+        if (label) label.textContent = row.textContent;
+        if (hidden) { hidden.value = row.getAttribute('data-value'); hidden.dispatchEvent(new Event('change', { bubbles: true })); }
+        closeAllDropdowns();
+      });
+    });
+  });
+}
+document.addEventListener('click', () => { if (openDropdownPanel) closeAllDropdowns(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && openDropdownPanel) closeAllDropdowns(); });
+window.addEventListener('resize', () => { if (openDropdownPanel) closeAllDropdowns(); });
+window.addEventListener('scroll', () => { if (openDropdownPanel) closeAllDropdowns(); }, true);
+
+function removeListingForm(key) {
+  const el = document.getElementById(key);
+  if (el) el.remove();
+  delete listingForms[key];
+  updateSubmitBtnLabel();
+}
+
+// ── Upload machinery (copied verbatim from admin-dashboard.html) ──
+function initUploadField(key, dropElem, listElem, singleOnly) {
+  if (!dropElem || !listElem) return;
+  if (uploadFields[key] && uploadFields[key].input) uploadFields[key].input.remove();
+  uploadFields[key] = { drop: dropElem, list: listElem, arr: [], input: null, singleOnly: !!singleOnly, picking: false };
+  const field = uploadFields[key];
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/jpeg,image/jpg,image/png'; inp.multiple = !singleOnly;
+  inp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px;';
+  document.body.appendChild(inp);
+  field.input = inp;
+  dropElem.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (field.picking) return; field.picking = true; inp.click(); setTimeout(() => field.picking = false, 3000); });
+  ['dragenter','dragover'].forEach(ev => dropElem.addEventListener(ev, e => { e.preventDefault(); dropElem.style.borderColor = '#ED7624'; }));
+  ['dragleave','dragend'].forEach(ev => dropElem.addEventListener(ev, e => { e.preventDefault(); dropElem.style.borderColor = '#d7bd88'; }));
+  dropElem.addEventListener('drop', e => { e.preventDefault(); dropElem.style.borderColor = '#d7bd88'; const files = e.dataTransfer?.files ? Array.from(e.dataTransfer.files) : []; if (files.length) handleUploadFiles(key, files); });
+  inp.addEventListener('change', e => { field.picking = false; const files = e.target.files ? Array.from(e.target.files) : []; if (files.length) handleUploadFiles(key, files); try { inp.value = ''; } catch(_) {} });
+}
+
+async function handleUploadFiles(key, files) {
+  const field = uploadFields[key]; if (!field) return;
+  const allowed = ['image/jpeg','image/jpg','image/png'];
+  for (const f of files) {
+    if (f.size > 10*1024*1024) { PC.toast('File too large (max 10MB)', 'error'); continue; }
+    if (!allowed.includes(f.type)) { PC.toast('JPG or PNG only', 'error'); continue; }
+    if (field.singleOnly) { field.arr.forEach(it => URL.revokeObjectURL(it.url)); field.arr = []; }
+    const url = URL.createObjectURL(f);
+    const item = { file: f, url, name: f.name, size: f.size, type: f.type, uploading: false, uploaded: false, token: null };
+    field.arr.push(item);
+    renderUploadField(key);
+    preUploadFile(key, item);
+    if (field.singleOnly) break;
+  }
+}
+
+async function preUploadFile(key, item) {
+  const field = uploadFields[key]; if (!field) return;
+  item.uploading = true; renderUploadField(key);
+  try {
+    const fd = new FormData();
+    fd.append('file', item.file, item.name);
+    fd.append('field', key);
+    // TODO: merchant-upload-temp.php doesn't exist yet — needs a merchant-scoped
+    // equivalent of admin-upload-temp.php once merchant accounts exist (Phase B).
+    const res = await fetch('./merchant-upload-temp.php', { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json?.token) { item.token = json.token; item.uploaded = true; } else { item.uploadError = json?.message || 'Upload failed'; }
+  } catch (e) { item.uploadError = 'Network error'; console.error(e); }
+  item.uploading = false; renderUploadField(key);
+}
+
+function renderUploadField(key) {
+  const field = uploadFields[key]; if (!field) return;
+  field.list.innerHTML = '';
+  field.arr.forEach((it, idx) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;gap:12px;padding:10px;background:#f9f7f2;border-radius:6px;align-items:center;';
+    const img = document.createElement('img');
+    img.src = it.url; img.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:4px;';
+    const meta = document.createElement('div'); meta.style.flex = '1';
+    meta.innerHTML = `<strong>${PC.esc(it.name)}</strong><div style="font-size:12px;color:#999;">${(it.size/1024).toFixed(0)}KB${it.uploaded ? ' - ready' : (it.uploading ? '...' : '')}${it.uploadError ? ' - failed' : ''}</div>`;
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.textContent = 'Remove'; remove.className = 'pc-btn pc-btn--ghost pc-btn--sm';
+    remove.onclick = e => { e.preventDefault(); URL.revokeObjectURL(it.url); field.arr.splice(idx, 1); renderUploadField(key); };
+    div.appendChild(img); div.appendChild(meta); div.appendChild(remove);
+    field.list.appendChild(div);
+  });
+}
+
+function initVideoField(dropElem, listElem, key) {
+  if (uploadFields[key] && uploadFields[key].input) uploadFields[key].input.remove();
+  uploadFields[key] = { drop: dropElem, list: listElem, arr: [], input: null, picking: false };
+  const field = uploadFields[key];
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'video/*,.mp4,.webm,.mov,.avi,.mkv'; inp.multiple = false;
+  inp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px;';
+  document.body.appendChild(inp);
+  field.input = inp;
+  dropElem.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (field.picking) return; field.picking = true; inp.click(); setTimeout(() => field.picking = false, 3000); });
+  ['dragenter','dragover'].forEach(ev => dropElem.addEventListener(ev, e => { e.preventDefault(); dropElem.style.borderColor = '#ED7624'; }));
+  ['dragleave','dragend'].forEach(ev => dropElem.addEventListener(ev, e => { e.preventDefault(); dropElem.style.borderColor = '#d7bd88'; }));
+  dropElem.addEventListener('drop', e => { e.preventDefault(); dropElem.style.borderColor = '#d7bd88'; const files = e.dataTransfer?.files ? Array.from(e.dataTransfer.files) : []; if (files.length) handleVideoFiles(files, key); });
+  inp.addEventListener('change', e => { field.picking = false; const files = e.target.files ? Array.from(e.target.files) : []; if (files.length) handleVideoFiles(files, key); try { inp.value = ''; } catch(_) {} });
+}
+
+function handleVideoFiles(files, key) {
+  const field = uploadFields[key]; if (!field) return;
+  const allowed = ['video/mp4','video/webm','video/quicktime','video/x-msvideo','video/x-matroska'];
+  for (const f of files) {
+    if (f.size > 50*1024*1024) { PC.toast('Video too large (max 50MB)', 'error'); continue; }
+    if (!allowed.includes(f.type)) { PC.toast('MP4, WebM, MOV, AVI, MKV only', 'error'); continue; }
+    field.arr.forEach(it => it.url && URL.revokeObjectURL(it.url)); field.arr = [];
+    const url = URL.createObjectURL(f);
+    const item = { file: f, url, name: f.name, size: f.size, type: f.type, uploading: true, token: null, error: null };
+    field.arr.push(item);
+    renderVideoField(key);
+    startVideoUpload(item, key);
+  }
+}
+
+function startVideoUpload(item, key) {
+  item.uploading = true; item.error = null; item.token = null;
+  setVideoStatus(key, 'uploading', 'Starting upload...');
+  renderVideoField(key);
+  if (typeof VideoUploadManager === 'undefined') { item.uploading = false; setVideoStatus(key, '', ''); renderVideoField(key); return; }
+  VideoUploadManager.startUpload(item.file,
+    (pct) => setVideoProgress(key, pct),
+    (result) => { item.uploading = false; item.token = result.videoToken; setVideoStatus(key, 'uploading', 'Upload complete'); hideVideoProgress(key); renderVideoField(key); },
+    (err) => { item.uploading = false; item.error = err.message || 'Upload failed'; setVideoStatus(key, 'error', 'Failed: ' + item.error); renderVideoField(key); }
+  );
+}
+function setVideoProgress(key, pct) { const fill = document.getElementById(`${key}_progressFill`); const text = document.getElementById(`${key}_progressText`); const wrap = document.getElementById(`${key}_progress`); if (wrap) wrap.classList.add('active'); if (fill) fill.style.width = Math.round(pct) + '%'; if (text) text.textContent = Math.round(pct) + '%'; }
+function hideVideoProgress(key) { const wrap = document.getElementById(`${key}_progress`); if (wrap) setTimeout(() => wrap.classList.remove('active'), 1200); }
+function setVideoStatus(key, statusClass, message) { const el = document.getElementById(`${key}_status`); if (!el) return; el.textContent = message; el.className = 'video-upload-status' + (statusClass ? ' ' + statusClass : ''); }
+function renderVideoField(key) {
+  const field = uploadFields[key]; if (!field) return;
+  field.list.innerHTML = '';
+  if (field.arr.length > 0) {
+    const item = field.arr[0];
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;gap:12px;padding:10px;background:#f9f7f2;border-radius:6px;align-items:center;';
+    const meta = document.createElement('div'); meta.style.flex = '1';
+    const statusLabel = item.uploading ? ' - uploading' : (item.error ? ' - failed' : (item.token ? ' - ready' : ''));
+    meta.innerHTML = `<strong>${PC.esc(item.name)}</strong><div style="font-size:12px;color:#999;">${(item.size/1024/1024).toFixed(1)}MB${statusLabel}</div>`;
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.textContent = 'Remove'; remove.className = 'pc-btn pc-btn--sm pc-btn--ghost';
+    remove.onclick = e => { e.preventDefault(); field.arr = []; renderVideoField(key); hideVideoProgress(key); setVideoStatus(key, '', ''); };
+    div.appendChild(meta); div.appendChild(remove);
+    field.list.appendChild(div);
+  }
+}
+
+// ── Submission — mirrors publishAllPets()'s assembly pattern ──
+async function submitAllListings() {
+  // TODO: no merchant session/token system exists yet (Phase B). Admin's
+  // publishAllPets() calls checkTokenBeforeAction()+adminToken here — this
+  // is the exact spot to wire the merchant equivalent in once it exists.
+  const category = currentListingCategory;
+  if (!category) { PC.toast('Select a category first', 'error'); return; }
+  if (Object.keys(listingForms).length === 0) { PC.toast('Add at least one pet', 'error'); return; }
+
+  const btn = document.getElementById('submitListingBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+
+  const pets = [];
+  for (const key in listingForms) {
+    const form = listingForms[key];
+    const data = {};
+    form.querySelectorAll('[data-field]').forEach(inp => {
+      const f = inp.getAttribute('data-field');
+      if (inp.type === 'radio') { if (inp.checked) data[f] = inp.value; }
+      else if (inp.type === 'checkbox') { data[f] = inp.checked; }
+      else { data[f] = inp.value; }
+    });
+
+    if (!data.name || !data.name.trim()) { PC.toast('Each pet needs a name', 'error'); resetSubmitBtn(btn); return; }
+    if (!data.breed || !data.breed.trim()) { PC.toast('Each pet needs a breed', 'error'); resetSubmitBtn(btn); return; }
+    if (!data.size) { PC.toast('Each pet needs a size', 'error'); resetSubmitBtn(btn); return; }
+
+    // TASK-A1: real minimum-length + required validation for the six new
+    // fields — enforced here (not just marked required), same as the
+    // inline per-field checks wired up in addListingForm().
+    const minLenChecks = [
+      { field: 'health_status', min: 20, label: 'Health & Medical History' },
+      { field: 'temperament', min: 20, label: 'Temperament' },
+      { field: 'reason_for_rehoming', min: 15, label: 'Reason for rehoming' }
+    ];
+    for (const chk of minLenChecks) {
+      const val = (data[chk.field] || '').trim();
+      const wrap = document.getElementById(`field_${chk.field}_${key}`);
+      if (val.length < chk.min) {
+        if (wrap) wrap.classList.add('has-error');
+        PC.toast(`Pet "${data.name || key}": ${chk.label} needs at least ${chk.min} characters`, 'error');
+        resetSubmitBtn(btn);
+        return;
+      } else if (wrap) { wrap.classList.remove('has-error'); }
+    }
+    if (!data.spay_neuter_status) {
+      document.getElementById(`field_spay_neuter_status_${key}`)?.classList.add('has-error');
+      PC.toast(`Pet "${data.name || key}": please select a spay/neuter status`, 'error');
+      resetSubmitBtn(btn); return;
+    }
+    if (!data.listing_type) {
+      document.getElementById(`field_listing_type_${key}`)?.classList.add('has-error');
+      PC.toast(`Pet "${data.name || key}": please select a listing type`, 'error');
+      resetSubmitBtn(btn); return;
+    }
+    if (data.listing_type !== 'foster') { delete data.foster_duration_estimate; delete data.foster_covers; }
+
+    const singleField = uploadFields[`single_${key}`];
+    const videoField = uploadFields[`video_${key}`];
+    if (singleField && singleField.arr.some(f => f.uploading)) { PC.toast('Please wait — image is still uploading', 'error'); resetSubmitBtn(btn); return; }
+    if (videoField && videoField.arr.some(f => f.uploading)) { PC.toast(`Pet "${data.name || key}": please wait — video is still uploading`, 'error'); resetSubmitBtn(btn); return; }
+    if (!singleField || !singleField.arr[0] || !singleField.arr[0].token) { PC.toast(`Pet "${data.name || key}": single image is required and must finish uploading`, 'error'); resetSubmitBtn(btn); return; }
+
+    data.category = category;
+    data.single_token = singleField.arr[0].token;
+    const bulkField = uploadFields[`bulk_${key}`];
+    data.bulk_tokens = bulkField ? bulkField.arr.filter(f => f.token).map(f => f.token) : [];
+    data.video_token = (videoField && videoField.arr[0] && videoField.arr[0].token) ? videoField.arr[0].token : '';
+    pets.push(data);
+  }
+
+  console.log('submitAllListings payload (endpoint not yet built):', pets);
+  // TODO: merchant-publish-listing.php doesn't exist yet (Phase B — needs a
+  // merchant account to attribute the listing to). Assembly matches
+  // publish-pet.php's FormData shape so wiring the real endpoint in later
+  // is a drop-in, not a rework:
+  // const fd = new FormData(); fd.append('token', merchantToken); fd.append('pets', JSON.stringify(pets));
+  // await fetch('./merchant-publish-listing.php', { method:'POST', body: fd });
+  PC.toast(`${pets.length} pet${pets.length !== 1 ? 's' : ''} ready to submit (endpoint pending merchant accounts)`);
+  resetSubmitBtn(btn);
+}
+function resetSubmitBtn(btn) { if (btn) { btn.disabled = false; updateSubmitBtnLabel(); } }
+/* TASK-A1 END */
+</script>
+
+</body>
+</html>

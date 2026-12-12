@@ -1,0 +1,89 @@
+# Kilo Working Protocol
+
+How every session in this workspace must work, from first action to handoff.
+This document contains only steps the AI performs itself. Owner-side actions are
+limited to three things (corrected ownership, DD6): creating account credentials,
+giving one-word authorizations (`enable all` / `token set` / `merge`), and supplying
+the owner's own files — see `HUMAN_SETUP.md`. Registration, installs, hook
+activation, and PR merges are Kilo-executed once authorized. Secrets are
+presence-checked only (`test -n "$NAME"`), never requested in chat, pasted,
+printed, or committed (DD7).
+
+The protocol text is loaded into every session via `instructions` in
+`.kilo/kilo.json`. The detailed procedure lives in the `session-foundation`
+skill (`.kilo/skills/session-foundation/SKILL.md`), offered to the model by its
+description. `SESSION_CONTEXT.md` is deliberately not auto-loaded — read it
+on demand at Phase 0.
+
+## Before touching code
+0. Invoke the `session-foundation` skill. If invocation is unavailable, follow
+   this document directly — it is the same protocol, condensed.
+1. Read `SESSION_CONTEXT.md` (state, contracts, claims, blockers).
+2. `board_read` for parallel-session messages and claims.
+3. `git status` + recent log. Dirty tree that isn't yours → stop and coordinate.
+4. Run `.kilo/skills/session-foundation/scripts/detect-stack.sh`; read the
+   project conventions and any spec named for the task. Missing reference →
+   report BLOCKED with the exact filename; never guess requirements.
+5. Run baseline checks (`run-checks.sh --all <app-dirs>` on a clean tree — no-args mode checks only changed files, which proves nothing at baseline); note pre-existing failures.
+6. Restate scope (in/out files) and claim files in `SESSION_CONTEXT.md`.
+
+## While coding
+- Smallest change that satisfies the scoped task. No unrelated edits.
+- After each change, run checks for the touched languages
+  (`run-checks.sh <files>`: JS syntax, PHP lint, Python compile, shell syntax,
+  JSON parse — whatever toolchains exist).
+- UI-facing change + browser tool available → verify in the browser, iterate.
+- Treat SKIP (tool missing) as unknown, never as pass. Say so in your summary.
+
+## Multi-session rules (shared filesystem)
+- Truth lives in files, not chat: `SESSION_CONTEXT.md` + `/artifacts/` + git.
+- Claim files before editing; overlapping claim → `board_post` and pause.
+- One task per branch/session. Never force-push a shared branch without a
+  backup branch. Commit the `.kilo/` environment so new sessions inherit it.
+- Integration claims in board posts must cite evidence (check summaries,
+  artifact paths), not assertions.
+
+## When things go wrong (What-Ifs)
+| What-if | Do this |
+|---|---|
+| Workspace reset wipes uncommitted/untracked files (happened repeatedly) | Commit + push early and often; `/artifacts/kilo-session-foundation/` holds owner copies; if a plan/doc vanishes, recreate it from git history/artifacts and say so — never pretend the loss didn't happen |
+| New session starts from `main` before merge / `.kilo/` absent | Environment is inactive there — state that plainly; work on the branch that carries it until merged |
+| Skill invocation unavailable or skill not listed | Follow this protocol doc directly (it is the same protocol, condensed); report skill absence as assumed-not-verified |
+| `SESSION_CONTEXT.md` missing | Create it from `.kilo/skills/session-foundation/templates/SESSION_CONTEXT.template.md`, note branch/stack as far as known |
+| Dirty tree isn't yours / overlapping claim | Stop, identify owner via board/context, coordinate before editing |
+| Required reference/spec file missing | BLOCKED naming exact filename; never guess contents |
+| Toolchain missing (php/python/node) → SKIP | SKIP = unknown, never pass; say so in summary. Node missing also blocks `npx` MCP servers — report, offer the one install command |
+| Baseline checks show pre-existing failures | Record them as baseline; don't silently fix or claim them |
+| Token env var absent/invalid/expired, or `gh` auth fails | Presence-check only (DD7). Report blocked-on-auth with exact step; fall back to owner-opened PR with supplied title/body. Trust the execution result over `gh auth status` text alone (status once said invalid while `gh pr create` succeeded) |
+| Owner clicks Deny on a shell prompt | That step is blocked — report what was needed; no silent retries, no workaround that bypasses the denial |
+| Owner never replies `enable all` / `token set` / `merge` | Nothing auto-executes; record "pending owner word" in `SESSION_CONTEXT.md` Next Steps so fresh sessions don't re-ask redundantly. PR simply waits |
+| Pre-commit hook inactive in a fresh workspace (resets wipe `.git/hooks/`) | Re-activate: copy `.kilo/hooks/pre-commit` → `.git/hooks/pre-commit` + chmod + `test -x`. Protocol still applies without it |
+| MCP registration breaks `kilo.json` / a server fails to start | Validate JSON via `run-checks.sh`; revert to `mcp.example.json` state (all disabled); protocol works without connectors — graceful degradation by design |
+| UI change but no browser tool available | Disclose "not browser-verified" in summary; never imply coverage |
+| Bad merge/push lands | Rollback path: `git revert <merge-commit>` (PR merges are reversible). Force-push only with a backup branch per multi-session rules |
+| Board has no peers (solo session) | Board post reaches nobody — the committed `SESSION_CONTEXT.md` update is the durable broadcast; still update it |
+| Owner uploads an image/screenshot the model cannot read ("model does not support image input") | The upload button accepting a file ≠ this model can see it. Never claim to see it, never ask for endless re-uploads. Fallback ladder: (1) OCR it locally if tesseract is available or installable (`apt-get install -y tesseract-ocr`, then `tesseract <file> stdout --psm 6`) and quote the extracted text back as evidence; (2) if OCR unavailable/fails, ask the owner to type the visible headings/labels. Note: apt installs do not survive workspace resets — repeat per workspace |
+
+## Definition of done
+All of: scoped files changed only · checks run with output (failures fixed or
+explicitly deferred with reason) · edge cases enumerated and addressed or
+disclosed · `SESSION_CONTEXT.md` updated with claims released · board RESULT
+posted where peers are affected · final summary split into
+verified / assumed / blocked.
+
+## Appendix — Recommended free connectors (rationale only)
+Registration is **Kilo-executed** on the owner's one-word `enable all` (DD6);
+creating the GitHub token itself is the owner's security-boundary step (DD7 —
+presence-checked only). The protocol above works fully without any of them
+installed. If registration breaks anything, revert to `.kilo/mcp.example.json`
+(all disabled) — see What-Ifs table.
+
+| Connector (free, open-source) | What it gives a session | Failure it prevents |
+|---|---|---|
+| memory (`@modelcontextprotocol/server-memory`) | Persistent knowledge graph across sessions | Re-learning facts every session; contradictory decisions |
+| sequential-thinking (`@modelcontextprotocol/server-sequential-thinking`) | Structured step-by-step reasoning scaffold | Shallow, skipped-step reasoning on complex tasks |
+| git (`@modelcontextprotocol/server-git`) | Structured git operations | Ad-hoc/sloppy git commands; accidental history damage |
+| github (`@modelcontextprotocol/server-github`, free PAT) | PRs/issues from session | Manual copy-paste PR creation; unlinked work |
+| fetch (`mcp-server-fetch`) | Official docs/pages at work time | Guessed APIs and hallucinated library behavior |
+| Playwright MCP (`@playwright/mcp`) | Real browser: load, click, screenshot, assert | "Looks right" UI claims never observed in a browser |
+| filesystem (`@modelcontextprotocol/server-filesystem`) | Scoped file ops beyond built-ins | Unbounded file access; accidental out-of-scope edits |
