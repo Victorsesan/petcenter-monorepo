@@ -58,6 +58,49 @@ typing, and verification are Kilo's job. A plain-language rendering ships as
 | Merge to `main` | **Decision yours, execution Kilo's** | One word: `merge` | Opens PR and merges via `gh` (if authenticated); verifies `origin/main` tip moved. Without the word, PR simply waits — nothing auto-merges |
 | Shell permission prompts during runs | **You (one click each)** | Click Allow/Deny — Kilo cannot approve its own shell | Proceeds on Allow; on Deny reports that exact step as blocked with what was needed. No silent retries |
 
+## Owner's Kilo Profile (default) — what belongs there vs in the project (added 2026-12-12)
+
+Owner created a Kilo profile and set it as default. **Confirmed 2026-12-12 via OCR**
+(tesseract installed free in workspace; text quotes are evidence): profile name
+**"Website Integrator"**, description *"Combine external codes and files into Github
+website PetCenter monorepo, debug, modify, enhance and test for live production."*,
+**Default profile ON**, and **PINNED TO REPOSITORIES: `victorsesan/petcenter-monorepo`**.
+Visible CONFIGURATION sections: Environment variables · Setup commands · Slash
+commands · MCP servers · Skills · Instructions · Profile agents · Import config.
+Second image-blind What-If recorded in protocol/skill (upload button ≠ vision;
+OCR fallback ladder).
+Critical distinction: **a Kilo profile only sets account-level defaults (model,
+agent, sign-ins, env vars, MCP). It does not activate the project environment.**
+Pinned profile = useful account-level channel (env/MCP load for this repo today),
+but project rules travel with repo files on `main` — full activation still requires
+`merge` (PR #2).
+
+| Setting | Where it belongs | Owner action |
+|---|---|---|
+| Default agent | Profile/defaults | Set **Code** (implement-capable). Plan/Ask as defaults would make new sessions read-only and unable to execute — sessions can still switch per task |
+| Default model | Profile/defaults | Keep the **free** model (Kilo Gateway free / Auto Free). Do not add paid provider API keys |
+| Sign-in (Kilo Gateway) | Profile | Sign in only if prompted; free models work signed out |
+| Permissions (shell/edit prompts) | Profile/global config | Leave at **ask** defaults. Do NOT set allow-all — owner clicks Allow per prompt (Kilo cannot self-approve) |
+| MCP servers | **Project** `.kilo/kilo.json` (committed, travels with repo) — not hand-built in profile UI | Nothing by hand: reply `enable all`, Kilo registers from `mcp.example.json` + installs Playwright browser |
+| `GITHUB_TOKEN` | Environment of the workspace/machine (not chat, not a repo file) | Create token (HUMAN_SETUP Part 1), place value in env settings under that exact name if such a field exists on the profile/workspace screen, else workspace env settings; reply `token set` |
+| Theme, keybinds, display | Profile/CLI settings | Cosmetic — optional, skip |
+
+Per-section setup on the confirmed "Website Integrator" profile (owner clicks;
+Kilo cannot edit the owner's Kilo profile from inside a workspace session):
+- **Environment variables** → add `GITHUB_TOKEN` (value only here) after creating
+  the token per `HUMAN_SETUP.md` Part 1; then reply `token set` in chat.
+- **Instructions** → add the protocol URL
+  `https://raw.githubusercontent.com/Victorsesan/petcenter-monorepo/kilo/lucid-meteor-pcv/KILO_WORKING_PROTOCOL.md`
+  so even pre-merge `main` sessions load it via the pinned profile; after PR #2
+  merges, switch the URL branch to `main` (repo `instructions` then covers it natively).
+- **MCP servers** → leave empty until owner replies `enable all`; Kilo then
+  registers the 7 free servers (project config + profile parity) and installs
+  Playwright Chromium.
+- **Skills / Slash commands / Setup commands** → leave empty for now; repo skill +
+  `/session-start` arrive via merge (avoid duplicate definitions drifting apart).
+- **Profile agents** → ensure default agent is Code if such a choice exists.
+- **Import config** → unused; Kilo ships config as repo files, not pasted blobs.
+
 ## Execution Steps (Code agent, in order)
 
 **Phase 0 — Orient**

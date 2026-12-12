@@ -102,6 +102,16 @@ merge, install, or switch things on without your word. That's by design.
 - **"I clicked Deny by accident."** Just tell Kilo in chat. That step pauses;
   Kilo will ask again when it's actually needed. Nothing breaks permanently
   from a wrong click.
+- **"I uploaded a screenshot/photo but Kilo says it can't see it."** The upload
+  button accepting your picture does not mean every Kilo model can view images —
+  some text-only models can't. Kilo is now required to first try reading the
+  picture's text automatically (a free text-extraction tool), and to show you
+  what it read as proof. If that fails too, Kilo will ask you to type the
+  headings you see. You never need to re-upload the same picture over and over.
+- **"I made a Kilo profile (example: 'Website Integrator') and pinned/defaulted
+  it."** Good — pinning it to this repository means sessions for this repo load
+  your profile automatically. Kilo still needs your three words below; the
+  profile holds settings, the repo files hold the working rules.
 
 ## Words Kilo listens for from you
 

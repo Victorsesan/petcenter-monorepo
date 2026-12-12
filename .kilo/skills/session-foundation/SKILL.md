@@ -94,6 +94,11 @@ Environment failure modes (always sweep these — all have happened for real):
   revert to the all-disabled example state; graceful degradation is by design.
 - **Solo board.** With no peer sessions, the committed context-file update is
   the broadcast — a board post alone reaches nobody.
+- **Unreadable uploads.** If the model cannot read an uploaded image, say so
+  plainly and fall back to OCR (`tesseract <file> stdout --psm 6`; install via
+  `apt-get install -y tesseract-ocr` where permitted — installs don't survive
+  resets), quoting extracted text as evidence. Never claim to see an image you
+  could not actually read; never demand endless re-uploads.
 
 ## Phase 6 — Handoff (mandatory before your final response)
 

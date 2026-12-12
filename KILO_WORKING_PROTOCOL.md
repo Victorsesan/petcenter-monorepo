@@ -62,6 +62,7 @@ on demand at Phase 0.
 | UI change but no browser tool available | Disclose "not browser-verified" in summary; never imply coverage |
 | Bad merge/push lands | Rollback path: `git revert <merge-commit>` (PR merges are reversible). Force-push only with a backup branch per multi-session rules |
 | Board has no peers (solo session) | Board post reaches nobody — the committed `SESSION_CONTEXT.md` update is the durable broadcast; still update it |
+| Owner uploads an image/screenshot the model cannot read ("model does not support image input") | The upload button accepting a file ≠ this model can see it. Never claim to see it, never ask for endless re-uploads. Fallback ladder: (1) OCR it locally if tesseract is available or installable (`apt-get install -y tesseract-ocr`, then `tesseract <file> stdout --psm 6`) and quote the extracted text back as evidence; (2) if OCR unavailable/fails, ask the owner to type the visible headings/labels. Note: apt installs do not survive workspace resets — repeat per workspace |
 
 ## Definition of done
 All of: scoped files changed only · checks run with output (failures fixed or
