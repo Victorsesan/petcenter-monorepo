@@ -70,12 +70,38 @@ merge, install, or switch things on without your word. That's by design.
 
 ## Part 3 — What you will see when it's working
 
-- Every new Kilo session on this project starts by reading this setup and the shared
-  status file (`SESSION_CONTEXT.md`) — automatically, without you asking.
+- Every new Kilo session on this project starts by reading the shared status file
+  (`SESSION_CONTEXT.md`) — automatically, without you asking. That file points to
+  this page, so any session can find your instructions.
 - Kilo checks its own code changes before calling anything "done" and shows you the
   check results.
 - If two chats/sessions work at the same time, each announces which files it is
   working on so they don't overwrite each other.
+
+## If something looks missing or goes wrong
+
+- **"I lost my GitHub key (token)."** No problem — it cannot be recovered, and it
+  doesn't need to be. Repeat Part 1 step 1 to make a new one, replace the old value
+  in the same settings box (Part 1 step 2), and you can also delete/revoke the lost
+  one in GitHub settings at any time. Then reply `token set`.
+- **"Files or chats seem to have disappeared."** Kilo workspaces sometimes reset
+  and wipe things that were never saved to GitHub. Saved work is safe in two
+  places: the GitHub branch `kilo/lucid-meteor-pcv`, and your downloadable copies
+  in `/artifacts/kilo-session-foundation/`. Kilo is required to tell you if
+  anything was lost — it must never pretend nothing happened.
+- **"Kilo says the merge/install is blocked."** That usually means one
+  thing is missing (your word, your key, or an Allow click). Kilo must tell you
+  in plain words exactly which step stopped and what single action unblocks it.
+  Nothing merges or installs "halfway" behind your back.
+- **"A merge went wrong."** Merges made through pull requests can be undone
+  safely (Kilo uses the Undo/`revert` path). Tell Kilo what looks wrong —
+  undoing is Kilo's job, not yours.
+- **"One of the free extra tools failed to switch on."** The rest of the system
+  still works without it — Kilo is designed that way. Kilo reports which tool
+  failed; switching it off again is always safe.
+- **"I clicked Deny by accident."** Just tell Kilo in chat. That step pauses;
+  Kilo will ask again when it's actually needed. Nothing breaks permanently
+  from a wrong click.
 
 ## Words Kilo listens for from you
 

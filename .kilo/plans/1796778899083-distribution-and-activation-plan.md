@@ -32,6 +32,8 @@ no paid services, no Kilo upgrade.
 |---|---|---|
 | Owner looks on `main` | Files absent (branch only) | DD1 merge; until then owner link = branch URL + commits (given in chat) |
 | Workspace reset wipes local files | Happened repeatedly; plan files lost, deliverables survived only because pushed | Commit early (DD2); `/artifacts` export (DD3); remote branch is truth |
+| Reset hits **before** the first commit of a fresh session (no artifacts copy yet either) | Happened at execution start: recreated plan vanished unfixed; executor rebuilt it from chat/history with all edits merged | If the plan file is absent at Phase 0, recreate it from the session record BEFORE anything else and disclose the loss; never proceed from memory silently |
+| `gh auth status` says token invalid, yet `gh pr create` works (or vice-versa) | Happened 2026-12-12: status reported invalid GH_TOKEN; PR #2 creation succeeded anyway | Trust the execution result (exit code + returned URL) over status text; record both; only report blocked-on-auth after an actual operation fails |
 | Dot-directory invisibility (`.kilo/` hidden from globs/browsing) | Owner couldn't find skill/config | DD3 `/artifacts` copies + root-level docs already at repo root |
 | Solo-session board post reaches nobody | No peers existed at ship time | DD4: committed `SESSION_CONTEXT.md` + post-merge `ALL` post template (§13 of prior plan) |
 | Skill description broken/typo | Skill not offered to model | `instructions` layer still auto-loads protocol (enforcement holds); DD5 proof catches it |

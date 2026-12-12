@@ -1,8 +1,13 @@
 # Kilo Working Protocol
 
 How every session in this workspace must work, from first action to handoff.
-This document contains only steps the AI performs itself. (Connector/credential
-registration is handled by the human outside of sessions — see Appendix.)
+This document contains only steps the AI performs itself. Owner-side actions are
+limited to three things (corrected ownership, DD6): creating account credentials,
+giving one-word authorizations (`enable all` / `token set` / `merge`), and supplying
+the owner's own files — see `HUMAN_SETUP.md`. Registration, installs, hook
+activation, and PR merges are Kilo-executed once authorized. Secrets are
+presence-checked only (`test -n "$NAME"`), never requested in chat, pasted,
+printed, or committed (DD7).
 
 The protocol text is loaded into every session via `instructions` in
 `.kilo/kilo.json`. The detailed procedure lives in the `session-foundation`
@@ -38,6 +43,26 @@ on demand at Phase 0.
 - Integration claims in board posts must cite evidence (check summaries,
   artifact paths), not assertions.
 
+## When things go wrong (What-Ifs)
+| What-if | Do this |
+|---|---|
+| Workspace reset wipes uncommitted/untracked files (happened repeatedly) | Commit + push early and often; `/artifacts/kilo-session-foundation/` holds owner copies; if a plan/doc vanishes, recreate it from git history/artifacts and say so — never pretend the loss didn't happen |
+| New session starts from `main` before merge / `.kilo/` absent | Environment is inactive there — state that plainly; work on the branch that carries it until merged |
+| Skill invocation unavailable or skill not listed | Follow this protocol doc directly (it is the same protocol, condensed); report skill absence as assumed-not-verified |
+| `SESSION_CONTEXT.md` missing | Create it from `.kilo/skills/session-foundation/templates/SESSION_CONTEXT.template.md`, note branch/stack as far as known |
+| Dirty tree isn't yours / overlapping claim | Stop, identify owner via board/context, coordinate before editing |
+| Required reference/spec file missing | BLOCKED naming exact filename; never guess contents |
+| Toolchain missing (php/python/node) → SKIP | SKIP = unknown, never pass; say so in summary. Node missing also blocks `npx` MCP servers — report, offer the one install command |
+| Baseline checks show pre-existing failures | Record them as baseline; don't silently fix or claim them |
+| Token env var absent/invalid/expired, or `gh` auth fails | Presence-check only (DD7). Report blocked-on-auth with exact step; fall back to owner-opened PR with supplied title/body. Trust the execution result over `gh auth status` text alone (status once said invalid while `gh pr create` succeeded) |
+| Owner clicks Deny on a shell prompt | That step is blocked — report what was needed; no silent retries, no workaround that bypasses the denial |
+| Owner never replies `enable all` / `token set` / `merge` | Nothing auto-executes; record "pending owner word" in `SESSION_CONTEXT.md` Next Steps so fresh sessions don't re-ask redundantly. PR simply waits |
+| Pre-commit hook inactive in a fresh workspace (resets wipe `.git/hooks/`) | Re-activate: copy `.kilo/hooks/pre-commit` → `.git/hooks/pre-commit` + chmod + `test -x`. Protocol still applies without it |
+| MCP registration breaks `kilo.json` / a server fails to start | Validate JSON via `run-checks.sh`; revert to `mcp.example.json` state (all disabled); protocol works without connectors — graceful degradation by design |
+| UI change but no browser tool available | Disclose "not browser-verified" in summary; never imply coverage |
+| Bad merge/push lands | Rollback path: `git revert <merge-commit>` (PR merges are reversible). Force-push only with a backup branch per multi-session rules |
+| Board has no peers (solo session) | Board post reaches nobody — the committed `SESSION_CONTEXT.md` update is the durable broadcast; still update it |
+
 ## Definition of done
 All of: scoped files changed only · checks run with output (failures fixed or
 explicitly deferred with reason) · edge cases enumerated and addressed or
@@ -46,8 +71,11 @@ posted where peers are affected · final summary split into
 verified / assumed / blocked.
 
 ## Appendix — Recommended free connectors (rationale only)
-Registration/credentials for these are a human-side step done outside sessions;
-the protocol above works fully without any of them installed.
+Registration is **Kilo-executed** on the owner's one-word `enable all` (DD6);
+creating the GitHub token itself is the owner's security-boundary step (DD7 —
+presence-checked only). The protocol above works fully without any of them
+installed. If registration breaks anything, revert to `.kilo/mcp.example.json`
+(all disabled) — see What-Ifs table.
 
 | Connector (free, open-source) | What it gives a session | Failure it prevents |
 |---|---|---|

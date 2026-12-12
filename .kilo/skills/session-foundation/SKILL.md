@@ -73,6 +73,28 @@ parallel change, and the rollback path. Disclose anything you could not test
 (e.g. "not browser-verified — no browser tool available") rather than implying
 coverage you don't have.
 
+Environment failure modes (always sweep these — all have happened for real):
+- **Workspace reset wipes uncommitted/untracked files.** Commit + push early;
+  keep owner copies in `/artifacts/`. If a file vanishes, recreate from git
+  history/artifacts and disclose the loss — never silently proceed.
+- **Secrets.** Never ask for, accept, print, log, or commit secret values.
+  Presence-check only (`test -n "$NAME"` → yes/no). Token absent/invalid →
+  report blocked-on-auth for that exact step; fall back to owner-performed
+  action with supplied instructions. Trust execution results over status-text
+  alone (e.g. `gh auth status` once said invalid while `gh pr create` worked).
+- **Owner authorization gates.** MCP enablement, installs run via shell, and
+  PR merges wait for the owner's explicit word (`enable all` / `token set` /
+  `merge`). No word = record "pending owner word" in `SESSION_CONTEXT.md` and
+  proceed without it. A Deny click blocks that step — report it, never retry
+  silently or work around the denial.
+- **Missing toolchain / inactive hook.** SKIP ≠ PASS. Hook activation is
+  per-workspace (resets wipe `.git/hooks/`) — re-activate + `test -x` when you
+  rely on it; the protocol applies regardless.
+- **Broken registration.** If MCP config breaks `kilo.json`, validate JSON,
+  revert to the all-disabled example state; graceful degradation is by design.
+- **Solo board.** With no peer sessions, the committed context-file update is
+  the broadcast — a board post alone reaches nobody.
+
 ## Phase 6 — Handoff (mandatory before your final response)
 
 1. Update `SESSION_CONTEXT.md`: current state, what you changed, contracts

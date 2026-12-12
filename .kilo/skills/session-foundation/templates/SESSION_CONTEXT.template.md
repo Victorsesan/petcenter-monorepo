@@ -39,6 +39,8 @@
 - Editing files claimed by another session without coordinating first.
 - Force-pushing a shared branch (e.g. `main`) without a backup branch.
 - Declaring work "done" without check output (verified vs assumed vs blocked).
+- Pasting, printing, logging, or committing secret values (tokens/passwords) — presence-check env vars only (`test -n "$NAME"`), values never enter chat or git.
+- Treating SKIP (missing toolchain/checker) as PASS.
 
 ---
 *Update timestamp + sections at every handoff. Stale info here misleads parallel sessions.*

@@ -19,7 +19,7 @@
 - TODO: record project-specific contracts here (this file ships generic on purpose)
 
 ## Session Claims (file ownership)
-- none (distribution-activation released at handoff, 2026-12-12)
+- whatif-doc-audit (2026-12-12): `KILO_WORKING_PROTOCOL.md`, `.kilo/skills/session-foundation/SKILL.md`, `.kilo/skills/session-foundation/templates/SESSION_CONTEXT.template.md`, `.kilo/command/session-start.md`, `.kilo/plans/1796778899083-distribution-and-activation-plan.md`, `HUMAN_SETUP.md`, `SESSION_CONTEXT.md` (release at handoff)
 - **Pending owner words (step 5c/8 gates):** `enable all` (MCP+Playwright — NOT yet given), `token set` (GITHUB_TOKEN presence-check FAILED 2026-12-12 — env absent), `merge` (PR #2 merge — NOT yet given; Kilo executes via `gh` on that word)
 
 ## Validation Status
@@ -36,9 +36,9 @@
 - `HUMAN_SETUP.md` — owner's plain-language setup page (committed `3410423`); copies of all key docs at `/artifacts/kilo-session-foundation/`
 
 ## Next Steps
-- **Owner:** reply `merge` when ready → executing session merges PR #2 via `gh`, verifies `origin/main` tip moved, then runs post-merge proof (plan steps 9–11: fresh-session skill/protocol proof on `main`, board `ALL` post, Activation block in this file). Reply `enable all` → MCP registration + Playwright install (step 5c). Token creation steps: `HUMAN_SETUP.md` Part 1 → reply `token set` (presence-check only, DD7).
+- **Owner:** reply `merge` when ready → executing session merges PR #2 via `gh`, verifies `origin/main` tip moved, then runs post-merge proof (plan steps 9–11: fresh-session skill/protocol proof on `main`, board `ALL` post, Activation block in this file). If the merge/PR operation fails (conflict, auth): STOP, report exact error + PR URL, leave PR open for owner decision — never force, never direct-push to `main` as a workaround. Reply `enable all` → MCP registration + Playwright install (step 5c). Token creation steps: `HUMAN_SETUP.md` Part 1 → reply `token set` (presence-check only, DD7).
 - Fresh workspaces must re-activate hook: `cp .kilo/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit` (resets wipe `.git/hooks/` activation).
-- Human (outside sessions): protocol works without connectors; register free MCPs per `HUMAN_SETUP.md` Part 2 when ready.
+- Owner-gated (DD6): protocol works without connectors; Kilo registers free MCPs on `enable all` per `HUMAN_SETUP.md` Part 2.
 
 ## Forbidden State
 - Editing files claimed by another session without coordinating first.
