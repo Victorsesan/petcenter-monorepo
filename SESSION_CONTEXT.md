@@ -11,6 +11,7 @@
 - **Active tasks:** Install general Kilo session-foundation environment (skill, protocol, checks, free connector examples)
 - **Blocked:** None known. Note: `main` was reset to `fa70c66` earlier (2026-12-11); remote backup branch `backup/dec-2026-changes-20261210` + tag `backup-main-pre-revert-20261210` hold the reverted December commits. (Executor: verify with `git log --oneline origin/main -3` before relying on this.)
 - **Recent changes:** 2026-12-12 — session-foundation environment installed (11 files, see Validation Status). Workspace resets wiped uncommitted `.kilo/` twice during setup — commit+push promptly is now proven necessary, not optional.
+- 2026-12-12 — **What-If doc audit** (`6dd8636`): all 7 environment docs swept against a 20-item failure-mode matrix. Fixes: protocol new "When things go wrong" table (16 rows) + DD6/DD7 ownership corrected in intro/appendix (no longer "human-side"); SKILL Phase 5 environment failure modes; `HUMAN_SETUP.md` trouble section (lost token, vanished files, blocked merge, accidental Deny) + Part 3 auto-read overclaim corrected; plan +2 rows (reset-before-commit, misleading `gh auth status`); template Forbidden State +secrets/SKIP rules; `/session-start` missing-file BLOCKED rule. Auto-included in PR #2.
 - 2026-12-12 — **Distribution execution** (plan `.kilo/plans/1796778899083-distribution-and-activation-plan.md`, DD1–DD7): plan file recreated after another reset wipe and committed (`34a3dad`); `HUMAN_SETUP.md` written (plain-language, owner = non-technical; Kilo executes MCP/Playwright/hook/merge, owner only gives one-word authorizations + creates token, `3410423`); hook activated + proven on commit; **PR #2 opened** `kilo/lucid-meteor-pcv` → `main` (https://github.com/Victorsesan/petcenter-monorepo/pull/2). Merge-tree trial clean (exit 0). **Awaiting owner word `merge`** — nothing merges without it (DD1). Step 5c (MCP+Playwright) awaiting `enable all`; GitHub token presence-check FAILED 2026-12-12 (`GITHUB_TOKEN` absent; `gh` GH_TOKEN invalid yet `gh pr create` succeeded — PR is the evidence).
 
 ## Project Contracts / Invariants
@@ -19,7 +20,7 @@
 - TODO: record project-specific contracts here (this file ships generic on purpose)
 
 ## Session Claims (file ownership)
-- whatif-doc-audit (2026-12-12): `KILO_WORKING_PROTOCOL.md`, `.kilo/skills/session-foundation/SKILL.md`, `.kilo/skills/session-foundation/templates/SESSION_CONTEXT.template.md`, `.kilo/command/session-start.md`, `.kilo/plans/1796778899083-distribution-and-activation-plan.md`, `HUMAN_SETUP.md`, `SESSION_CONTEXT.md` (release at handoff)
+- none (whatif-doc-audit released at handoff, 2026-12-12)
 - **Pending owner words (step 5c/8 gates):** `enable all` (MCP+Playwright — NOT yet given), `token set` (GITHUB_TOKEN presence-check FAILED 2026-12-12 — env absent), `merge` (PR #2 merge — NOT yet given; Kilo executes via `gh` on that word)
 
 ## Validation Status
