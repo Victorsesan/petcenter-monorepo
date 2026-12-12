@@ -18,7 +18,8 @@
 - TODO: record project-specific contracts here (this file ships generic on purpose)
 
 ## Session Claims (file ownership)
-- none (session-foundation-setup released at handoff, 2026-12-12)
+- distribution-activation (2026-12-12): `.kilo/plans/1796778899083-distribution-and-activation-plan.md`, `HUMAN_SETUP.md`, `/artifacts/kilo-session-foundation/**`, PR creation for `kilo/lucid-meteor-pcv` → `main` (release at handoff)
+- **Pending owner words (step 5c/8 gates):** `enable all` (MCP+Playwright — NOT yet given), `token set` (GITHUB_TOKEN presence-check FAILED 2026-12-12 — env absent; `gh` GH_TOKEN invalid), `merge` (PR merge — NOT yet given)
 
 ## Validation Status
 - **Last run:** 2026-12-12T02:11:27Z
