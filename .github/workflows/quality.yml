@@ -1,0 +1,32 @@
+name: quality
+
+on:
+  push:
+  pull_request:
+    paths-ignore:
+      - 'Workers zip files/**'
+
+jobs:
+  stack-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Detect stack
+        run: bash .kilo/skills/session-foundation/scripts/detect-stack.sh
+      - name: Run stack-aware checks (scoped sweep of adopt/, excl. vendor/node_modules)
+        run: bash .kilo/skills/session-foundation/scripts/run-checks.sh --all adopt
+
+  playwright-template:
+    # TEMPLATE ONLY — enable after a dev server is wired into CI:
+    # remove `if: false`, start the app, install browsers, add real specs.
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Template placeholder — see comment above."
