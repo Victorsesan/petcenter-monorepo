@@ -27,7 +27,7 @@
 - **Pre-existing failures (baseline):** none found in spot-check; full `--all adopt` baseline NOT run (php toolchain absent here — PHP lint would SKIP)
 
 ## Reference Files (source of truth)
-- `.kilo/plans/1796772762567-general-kilo-free-environment-plan.md` — this environment's plan + implementation pack (§11)
+- `.kilo/plans/1796772762567-general-kilo-free-environment-plan.md` — environment plan + implementation pack (§11). NOTE: wiped by a workspace reset before execution; deliverables were executed from the session's working copy and shipped in commit `59a1588`.
 - `KILO_WORKING_PROTOCOL.md` — session protocol (human-readable twin of the master skill)
 
 ## Next Steps
