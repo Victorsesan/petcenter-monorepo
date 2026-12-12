@@ -6,7 +6,7 @@
 
 ## Current State
 - **Branch:** `kilo/lucid-meteor-pcv` (working branch for this setup task)
-- **Last sync:** 2026-12-12T02:11:27Z (session-foundation-setup handoff)
+- **Last sync:** 2026-12-12T11:25:34Z (activation handoff — PR #2 merged, see Activation below)
 - **Stack:** PHP (132 tracked files) + JS (36 tracked), no root build system; node v24.22.1 present, php/python3 NOT installed in this env (`detect-stack.sh`, 2026-12-12)
 - **Active tasks:** Install general Kilo session-foundation environment (skill, protocol, checks, free connector examples)
 - **Blocked:** None known. Note: `main` was reset to `fa70c66` earlier (2026-12-11); remote backup branch `backup/dec-2026-changes-20261210` + tag `backup-main-pre-revert-20261210` hold the reverted December commits. (Executor: verify with `git log --oneline origin/main -3` before relying on this.)
@@ -21,7 +21,8 @@
 - TODO: record project-specific contracts here (this file ships generic on purpose)
 
 ## Session Claims (file ownership)
-- none (image-ocr-workaround released at handoff, 2026-12-12)
+- none (activation released at handoff, 2026-12-12)
+- **Owner words RECEIVED 2026-12-12:** `set` + `enable all` + `merge` — all executed (see Activation). Exception honestly recorded: `GITHUB_TOKEN` presence-check FAILED in this cloud shell despite owner's profile env setting (profile env vars do not propagate into this workspace shell); `github` MCP therefore stays `disabled: true` **in this environment**. On the owner's own machine with `GITHUB_TOKEN` set in the OS/workspace env, remove `disabled` to enable it. Pushes/PRs here worked via platform bot credentials regardless (`gh auth status` text said invalid while `gh pr create`/`merge` succeeded — trust execution results).
 - **Owner Kilo profile CONFIRMED via OCR 2026-12-12:** "Website Integrator" set as **Default profile** AND **pinned to `victorsesan/petcenter-monorepo`**. Sections: Environment variables, Setup commands, Slash commands, MCP servers, Skills, Instructions, Profile agents, Import config. Pinned profile auto-loads for sessions targeting this repo — works even before PR #2 merges. Per-section setup recorded in distribution plan (profile section).
 - **Pending owner words (step 5c/8 gates):** `enable all` (MCP+Playwright — NOT yet given), `token set` (GITHUB_TOKEN presence-check FAILED 2026-12-12 — env absent), `merge` (PR #2 merge — NOT yet given; Kilo executes via `gh` on that word)
 
@@ -32,6 +33,12 @@
 - **Pre-existing failures (baseline):** none found in spot-check; full `--all adopt` baseline NOT run (php toolchain absent here — PHP lint would SKIP)
 - **Distribution run 2026-12-12:** spot-check `adopt/admin/chat-widget.js` PASS=1 exit 0; hook activated (`test -x` ✓) and ran live on commit `3410423` (SKIP=2 md files, checks passed); `git merge-tree --write-tree origin/main HEAD` exit 0 (clean); `gh pr create` exit 0 → PR #2 URL above; artifacts exported `/artifacts/kilo-session-foundation/` (5 files incl. plan + HUMAN_SETUP)
 
+## Activation (2026-12-12)
+- **Merged:** PR #2 (`kilo/lucid-meteor-pcv` → `main`) merged via `gh` on owner's `merge` word; merge commit `cf8abde833194ec3f0021bf028a32659a04d1bf1`; `origin/main` moved `fa70c66` → `cf8abde` (verified by fetch + log). Rollback if ever needed: `git revert cf8abde`.
+- **Fresh-checkout proof on `main`** (clean `git worktree` of `origin/main`, removed after): protocol/skill/context/plan/HUMAN_SETUP present; `.kilo/kilo.json` on main has `instructions: [KILO_WORKING_PROTOCOL.md]` + MCP enabled = memory, sequential-thinking, filesystem, git, fetch, playwright (github disabled — see Claims); `detect-stack.sh` ran from the clean checkout; baseline `run-checks.sh adopt/admin/chat-widget.js` PASS=1 exit 0. Skill *discovery* in a brand-new session on main was **not** re-proven by opening a new session (assumed from same mechanism proven pre-merge on branch + files now on main) — next fresh session should confirm skill listed.
+- **Enable-all execution:** MCP config committed `930b20b`; runtime reloaded live (memory/filesystem/playwright/sequential-thinking tools appeared same session); Playwright Chromium + Chrome installed exit 0; browser smoke PASS after `--no-sandbox` fix (root-in-container requirement; navigate example.com → title "Example Domain").
+- **Owner profile:** "Website Integrator" default + pinned to this repo (OCR-confirmed). Remaining owner-side nice-to-have: switch the profile Instructions URL branch from `kilo/lucid-meteor-pcv` to `main` (Kilo cannot edit the owner's profile UI).
+
 ## Reference Files (source of truth)
 - `.kilo/plans/1796772762567-general-kilo-free-environment-plan.md` — environment plan + implementation pack (§11). NOTE: wiped by a workspace reset before execution; deliverables were executed from the session's working copy and shipped in commit `59a1588`.
 - `KILO_WORKING_PROTOCOL.md` — session protocol (human-readable twin of the master skill)
@@ -39,7 +46,8 @@
 - `HUMAN_SETUP.md` — owner's plain-language setup page (committed `3410423`); copies of all key docs at `/artifacts/kilo-session-foundation/`
 
 ## Next Steps
-- **Owner:** reply `merge` when ready → executing session merges PR #2 via `gh`, verifies `origin/main` tip moved, then runs post-merge proof (plan steps 9–11: fresh-session skill/protocol proof on `main`, board `ALL` post, Activation block in this file). If the merge/PR operation fails (conflict, auth): STOP, report exact error + PR URL, leave PR open for owner decision — never force, never direct-push to `main` as a workaround. Reply `enable all` → MCP registration + Playwright install (step 5c). Token creation steps: `HUMAN_SETUP.md` Part 1 → reply `token set` (presence-check only, DD7).
+- **Done 2026-12-12:** `merge` + `enable all` executed (see Activation). Optional remaining owner actions: (1) in the "Website Integrator" profile UI, switch the Instructions URL branch `kilo/lucid-meteor-pcv` → `main`; (2) to enable the `github` MCP anywhere, ensure env var `GITHUB_TOKEN` is present in that environment (presence-check only, DD7) and remove `"disabled": true` from that server in `.kilo/kilo.json`.
+- Next fresh session on `main`: confirm `session-foundation` skill is listed (the one assumed-not-reproven item in Activation).
 - Fresh workspaces must re-activate hook: `cp .kilo/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit` (resets wipe `.git/hooks/` activation).
 - Owner-gated (DD6): protocol works without connectors; Kilo registers free MCPs on `enable all` per `HUMAN_SETUP.md` Part 2.
 
