@@ -27,6 +27,15 @@ on demand at Phase 0.
 5. Run baseline checks (`run-checks.sh --all <app-dirs>` on a clean tree — no-args mode checks only changed files, which proves nothing at baseline); note pre-existing failures.
 6. Restate scope (in/out files) and claim files in `SESSION_CONTEXT.md`.
 
+> **Loading ≠ compliance (proven 2026-12-12):** a fresh session had this
+> protocol auto-loaded yet skipped steps 0–5 and started coding, orienting
+> only when challenged. Auto-load guarantees the text is *present*, not that
+> the model *follows* it. Treat Phases 0–2 as a hard gate regardless — and
+> if you notice you're already working un-oriented, stop, orient, and
+> disclose the deviation in your summary. `AGENTS.md` (always loaded) now
+> repeats this gate; the pre-commit hook and CI remain the mechanical
+> backstops for outcomes.
+
 ## While coding
 - Smallest change that satisfies the scoped task. No unrelated edits.
 - After each change, run checks for the touched languages

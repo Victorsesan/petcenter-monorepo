@@ -70,9 +70,16 @@ merge, install, or switch things on without your word. That's by design.
 
 ## Part 3 — What you will see when it's working
 
-- Every new Kilo session on this project starts by reading the shared status file
-  (`SESSION_CONTEXT.md`) — automatically, without you asking. That file points to
-  this page, so any session can find your instructions.
+- Every new Kilo session on this project is *instructed* to start by invoking the
+  `session-foundation` skill and reading the shared status file
+  (`SESSION_CONTEXT.md`). Honest limit (proven 2026-12-12): instructions being
+  loaded does not force a session to follow them — one fresh session skipped
+  orientation and only owned up when challenged. Two mechanical backstops exist:
+  the safety hook blocks bad commits, and Kilo now also loads `AGENTS.md` (which
+  repeats the "orient first" order) into every session. If a session ever jumps
+  straight into work without orienting, one line fixes the moment: *"Stop. Run
+  session-foundation Phases 0–2 and report the deviation."* A good session will
+  do it and tell you plainly — that honesty is part of the setup.
 - Kilo checks its own code changes before calling anything "done" and shows you the
   check results.
 - If two chats/sessions work at the same time, each announces which files it is
