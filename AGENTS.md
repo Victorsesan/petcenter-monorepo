@@ -8,6 +8,10 @@ fresh session loaded the protocol yet skipped orientation and started coding).
 
 1. Invoke the `session-foundation` skill. If invocation is unavailable, follow
    `KILO_WORKING_PROTOCOL.md` directly — it is the same protocol, condensed.
+   **Then explicitly open/read this `AGENTS.md` with the read tool** — auto-load
+   is presence, not compliance; if no `read(AGENTS.md)` appears among your
+   first actions, orientation is incomplete (proven gap, fresh session
+   2026-12-13, which relied on auto-load and skipped the explicit read).
 2. Read `SESSION_CONTEXT.md` (state, claims, blockers, pending owner words).
 3. Read `Workers zip files/Main-Prompt.txt` in full (CEO Victor's standing
    orders — core condensed below; the file itself is authoritative). Re-read
@@ -16,12 +20,23 @@ fresh session loaded the protocol yet skipped orientation and started coding).
    the failure this prevents.
 4. `board_read` for parallel sessions and claims.
 5. `git status` + recent log. Dirty tree that isn't yours → stop and coordinate.
-6. Run `.kilo/skills/session-foundation/scripts/detect-stack.sh`.
-7. Run a scoped baseline check and record pre-existing failures
+6. **Run (execute)** `.kilo/skills/session-foundation/scripts/detect-stack.sh`
+   and record its output (tracked counts + toolchains present/absent).
+   **Reading the script does not count as running it** — a fresh session made
+   exactly that substitution on 2026-12-13 and claimed detect-stack "Yes".
+7. **Run (execute)** a scoped baseline check and record pre-existing failures
+   **and the PASS/FAIL/SKIP counts** in `SESSION_CONTEXT.md`
    (`run-checks.sh --all <app-dirs>` on a clean tree; never bare no-args).
+   Skipping baseline, or reading `run-checks.sh` instead of executing it, is
+   an incomplete orientation — disclose it as such, never claim it done.
 8. Restate scope (in/out files) and claim files in `SESSION_CONTEXT.md`.
 
-Only then start the task. If you catch yourself already working un-oriented:
+Only then start the task — **no glob/search/read of project, task, or feature
+files before steps 1–8 are complete and your claim is written** (a fresh
+session globbed task-assignment files mid-orientation on 2026-12-13; that is
+starting the task early). Use direct read/shell tools for orientation; do not
+burn steps on `session_move`/Code Mode filesystem tricks when already in the
+workspace root. If you catch yourself already working un-oriented:
 **stop, orient now, and disclose the deviation in your summary** — do not
 quietly continue (a fresh session did exactly that on 2026-12-12; the
 protocol now names it as a violation, not a vibe).
@@ -83,3 +98,7 @@ no session can claim it never saw them:
   (`merge` / `enable all`); record "pending owner word" instead of re-asking.
 - Done = checks run with output + `SESSION_CONTEXT.md` handoff with claims
   released + summary split verified / assumed / blocked.
+- **Evidence is quoted, not remembered:** inventory/verification answers quote
+  current tool output verbatim; never copy claims about skills, connectors, or
+  commands from `SESSION_CONTEXT.md` history (it goes stale — e.g. branch
+  names). Not observed at session start = say "not observed", do not infer.

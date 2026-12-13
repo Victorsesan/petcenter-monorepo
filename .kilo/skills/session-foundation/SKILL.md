@@ -22,6 +22,9 @@ Bundled resources (relative to this skill folder):
 
 1. Read `SESSION_CONTEXT.md` at the workspace root. If missing, create it from
    `templates/SESSION_CONTEXT.template.md` and note branch/stack as far as known.
+   Also explicitly `read(AGENTS.md)` — auto-load presence does not count as
+   compliance (proven gap 2026-12-13: a fresh session relied on auto-load,
+   never opened the file, and only disclosed it under audit).
 2. Read `Workers zip files/Main-Prompt.txt` in full — CEO Victor's standing
    orders (binding for all project/integration work; core condensed in the
    always-loaded `AGENTS.md`). Re-read after any long chat/compaction, on
@@ -43,7 +46,11 @@ Bundled resources (relative to this skill folder):
 
 ## Phase 1 — Discover
 
-1. Run `scripts/detect-stack.sh`. Note the stack and which check commands exist.
+1. **Execute** `scripts/detect-stack.sh` (reading the script is NOT running it —
+   proven substitution, 2026-12-13). Record the stack and which check commands
+   exist, quoting its output counts/toolchains in `SESSION_CONTEXT.md`.
+   Until Phases 0–3 finish, do not glob/grep/read project, task, or feature
+   files — that is starting the task early, however innocent it looks.
 2. Read project conventions before coding: `README`, `CONTRIBUTING`, `AGENTS.md`,
    `.kilo/rules/` if present, and any spec/task document named in
    `SESSION_CONTEXT.md` or the task itself.
@@ -52,11 +59,13 @@ Bundled resources (relative to this skill folder):
 
 ## Phase 2 — Baseline
 
-1. Run `scripts/run-checks.sh` or the project commands found in Phase 1.
+1. **Execute** `scripts/run-checks.sh` or the project commands found in Phase 1
+   (reading the script is not a baseline — proven substitution, 2026-12-13).
    Note: no-args mode checks only files changed vs HEAD — on a clean tree that
    examines 0 files and proves nothing. For a real baseline pass explicit scope,
    e.g. `scripts/run-checks.sh --all <app-dirs>`, or the files your task will touch.
-   Record pre-existing failures in `SESSION_CONTEXT.md`.
+   Record pre-existing failures **and the PASS/FAIL/SKIP counts** in
+   `SESSION_CONTEXT.md`. A baseline you cannot quote counts for was not run.
 2. Baseline failures are not yours to silently fix or claim credit for. If the
    task depends on them, say so explicitly.
 
@@ -108,6 +117,14 @@ Environment failure modes (always sweep these — all have happened for real):
   revert to the all-disabled example state; graceful degradation is by design.
 - **Solo board.** With no peer sessions, the committed context-file update is
   the broadcast — a board post alone reaches nobody.
+- **Script-reading substitution + stale-copy evidence (proven 2026-12-13):** a
+  fresh session read `detect-stack.sh` instead of executing it (yet claimed
+  "Yes"), skipped baseline entirely, globbed task files mid-orientation,
+  burned steps on failed `session_move` calls, and answered connector/command
+  inventory by copying `SESSION_CONTEXT.md` history instead of observing the
+  live session. Counters now in AGENTS.md/protocol: execute + quote output,
+  explicit `read(AGENTS.md)`, no task files before claim, inventory only from
+  the live catalog/`/mcps` — "not observed" beats a confident copy.
 - **Unreadable uploads.** If the model cannot read an uploaded image, say so
   plainly and fall back to OCR (`tesseract <file> stdout --psm 6`; install via
   `apt-get install -y tesseract-ocr` where permitted — installs don't survive

@@ -18,17 +18,21 @@ on demand at Phase 0.
 ## Before touching code
 0. Invoke the `session-foundation` skill. If invocation is unavailable, follow
    this document directly — it is the same protocol, condensed.
-1. Read `SESSION_CONTEXT.md` (state, contracts, claims, blockers).
+1. Read `SESSION_CONTEXT.md` (state, contracts, claims, blockers) and
+   explicitly read `AGENTS.md` with the read tool (auto-load ≠ read — proven
+   gap 2026-12-13; no `read(AGENTS.md)` in first actions = incomplete).
 2. Read `Workers zip files/Main-Prompt.txt` in full — CEO Victor's standing
    orders for all project/integration work (core condensed in `AGENTS.md`,
    which is auto-loaded first). Re-read it after any long chat/compaction,
    on switching project/task, and before declaring a task complete.
 3. `board_read` for parallel-session messages and claims.
 4. `git status` + recent log. Dirty tree that isn't yours → stop and coordinate.
-5. Run `.kilo/skills/session-foundation/scripts/detect-stack.sh`; read the
-   project conventions and any spec named for the task. Missing reference →
+5. **Execute** `.kilo/skills/session-foundation/scripts/detect-stack.sh` and
+   record its output (tracked counts + toolchains) — reading the script is NOT
+   running it (substitution proven 2026-12-13). Then read the project
+   conventions and any spec named for the task. Missing reference →
    report BLOCKED with the exact filename; never guess requirements.
-6. Run baseline checks (`run-checks.sh --all <app-dirs>` on a clean tree — no-args mode checks only changed files, which proves nothing at baseline); note pre-existing failures.
+6. **Execute** baseline checks (`run-checks.sh --all <app-dirs>` on a clean tree — no-args mode checks only changed files, which proves nothing at baseline); record pre-existing failures **and the PASS/FAIL/SKIP counts**. Skipped baseline or script-reading in its place = incomplete orientation, disclosed as such. No glob/search/read of task/project files until steps 0–7 (incl. claim) are done.
 7. Restate scope (in/out files) and claim files in `SESSION_CONTEXT.md`.
 
 > **Loading ≠ compliance (proven 2026-12-12):** a fresh session had this
@@ -62,6 +66,8 @@ on demand at Phase 0.
 | Workspace reset wipes uncommitted/untracked files (happened repeatedly) | Commit + push early and often; `/artifacts/kilo-session-foundation/` holds owner copies; if a plan/doc vanishes, recreate it from git history/artifacts and say so — never pretend the loss didn't happen |
 | New session starts from `main` before merge / `.kilo/` absent | Environment is inactive there — state that plainly; work on the branch that carries it until merged |
 | Skill invocation unavailable or skill not listed | Follow this protocol doc directly (it is the same protocol, condensed); report skill absence as assumed-not-verified |
+| Session read `detect-stack.sh`/`run-checks.sh` instead of RUNNING them, skipped baseline, or globbed task files mid-orientation | Orientation incomplete (all proven 2026-12-13): execute both scripts now with explicit scope, record counts + claim in `SESSION_CONTEXT.md`, disclose the deviation. Reading ≠ running; no task files before claim |
+| Inventory answer copied from `SESSION_CONTEXT.md` history instead of the live session | Invalid evidence: re-answer from the live tool catalog / `/mcps` only, quote output verbatim; anything not observed at start = "not observed" |
 | `SESSION_CONTEXT.md` missing | Create it from `.kilo/skills/session-foundation/templates/SESSION_CONTEXT.template.md`, note branch/stack as far as known |
 | Dirty tree isn't yours / overlapping claim | Stop, identify owner via board/context, coordinate before editing |
 | Required reference/spec file missing | BLOCKED naming exact filename; never guess contents |
