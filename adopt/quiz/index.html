@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Find your perfect pet match with Pet Center's breed and species quiz. Answer a few questions and we'll show you adoptable pets that fit your lifestyle.">
+  <title>Pet Match Quiz — Pet Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   PET CENTER ADOPTION WEBSITE — Design System v1.0
+   Colors: Navy #10214b | Gold #d7bd88 | Orange #ED7624
+   Typography: Cormorant Garamond (headers) | Sora (body)
+   Rule: NO borders on cards — shadows only | NO emojis — SVG icons only
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap');
+
+/* ─── CSS Variables ─────────────────────────────────────────────────────────── */
+:root {
+  --navy: #10214b;
+  --navy-light: #1a2f5c;
+  --gold: #d7bd88;
+  --gold-dark: #b89968;
+  --orange: #ED7624;
+  --orange-light: #fef0e6;
+  --warm-gray: #d0c3ba;
+  --chocolate: #3d2817;
+  --bg: #f9f7f4;
+  --surface: #ffffff;
+  --text: #2c2416;
+  --muted: #7a6d5f;
+  --success: #0d7c4a;
+  --success-bg: #e6f7ef;
+  --error: #c0392b;
+  --error-bg: #fdecea;
+  --shadow-sm: 0 2px 8px rgba(16,33,75,0.06);
+  --shadow-md: 0 4px 20px rgba(16,33,75,0.10);
+  --shadow-lg: 0 8px 40px rgba(16,33,75,0.14);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.25s ease;
+}
+
+/* ─── Reset & Base ───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; width: 100%; }
+body {
+  font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  padding-top: 68px;
+  overflow-x: hidden;
+  width: 100%;
+  position: relative;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--orange); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--navy); }
+
+/* ─── Typography ─────────────────────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--navy);
+  line-height: 1.25;
+}
+h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 600; }
+h3 { font-size: clamp(1.2rem, 2.2vw, 1.8rem); font-weight: 600; }
+h4 { font-size: 1.2rem; font-weight: 600; }
+p { color: var(--muted); }
+
+/* ─── Layout Utilities ───────────────────────────────────────────────────────── */
+.pc-container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.pc-section { padding: 72px 0; }
+.pc-section--sm { padding: 40px 0; }
+.text-center { text-align: center; }
+.text-navy { color: var(--navy); }
+.text-orange { color: var(--orange); }
+.text-muted { color: var(--muted); }
+
+/* ─── Buttons ─────────────────────────────────────────────────────────────────── */
+.pc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border-radius: var(--radius-sm);
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.pc-btn--primary {
+  background: linear-gradient(135deg, var(--navy), var(--navy-light));
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(16,33,75,0.25);
+}
+.pc-btn--primary:hover {
+  background: linear-gradient(135deg, var(--navy-light), #243970);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(16,33,75,0.32);
+}
+.pc-btn--orange {
+  background: linear-gradient(135deg, var(--orange), #d96919);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(237,118,36,0.30);
+}
+.pc-btn--orange:hover {
+  background: linear-gradient(135deg, #d96919, #c45e10);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(237,118,36,0.38);
+}
+.pc-btn--ghost {
+  background: transparent;
+  color: var(--navy);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.pc-btn--ghost:hover { background: var(--orange-light); color: var(--orange); }
+.pc-btn--signin { background: transparent; color: #d7bd88; box-shadow: inset 0 0 0 1px rgba(215,189,136,0.5); }
+.pc-btn--signin:hover { background: rgba(215,189,136,0.12); color: #d7bd88; }
+.pc-btn--sm { padding: 8px 18px; font-size: 13px; min-height: 36px; }
+.pc-btn--lg { padding: 16px 40px; font-size: 16px; }
+.pc-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* ─── Cards ────────────────────────────────────────────────────────────────────── */
+.pc-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+.pc-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.pc-card__body { padding: 20px; }
+.pc-card__footer { padding: 16px 20px; background: var(--bg); }
+
+/* ─── Pet Cards ─────────────────────────────────────────────────────────────────── */
+.pc-pet-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow var(--transition), transform var(--transition);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+.pc-pet-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+.pc-pet-card__img-wrap { position: relative; overflow: hidden; aspect-ratio: 4/3; background: var(--bg); }
+.pc-pet-card__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.pc-pet-card:hover .pc-pet-card__img { transform: scale(1.05); }
+
+/* Adopted badge — "OUT OF TOWN" style */
+.pc-pet-card__adopted-badge {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  background: #10214b;
+  color: #fff;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+/* Card body */
+.pc-pet-card__body {
+  padding: 16px 18px 18px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.pc-pet-card__name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+/* Detail rows with icons */
+.pc-pet-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.pc-pet-card__detail-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.pc-pet-card__detail-row svg {
+  flex-shrink: 0;
+  color: var(--gold-dark);
+  opacity: 0.85;
+}
+.pc-pet-card__detail-val {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Fee row */
+.pc-pet-card__fee-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--bg);
+}
+.pc-pet-card__fee-row svg { color: var(--orange); flex-shrink: 0; }
+.pc-pet-card__fee {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--orange);
+}
+
+/* Diary button */
+.pc-pet-card__diary {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: 'Sora', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gold-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: color var(--transition);
+}
+.pc-pet-card__diary:hover { color: var(--orange); }
+
+/* Posted-on date caption for pet cards */
+.pc-pet-card__posted {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.pc-pet-card__placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--muted); }
+
+/* ─── Quiz Progress Bar ──────────────────────────────────────────────────────── */
+.pc-quiz-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 32px;
+  padding: 0 8px;
+}
+.pc-quiz-progress__bar {
+  flex: 1;
+  height: 6px;
+  background: var(--warm-gray);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.pc-quiz-progress__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--orange));
+  border-radius: 999px;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pc-quiz-progress__label {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ─── Quiz Steps ─────────────────────────────────────────────────────────────── */
+.pc-quiz-step {
+  display: none;
+  animation: fadeIn 0.4s ease both;
+}
+.pc-quiz-step.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.pc-quiz-question {
+  margin-bottom: 32px;
+}
+.pc-quiz-question__label {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.pc-quiz-question__hint {
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* Quiz options */
+.pc-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.pc-quiz-option {
+  position: relative;
+}
+.pc-quiz-option input { position: absolute; opacity: 0; pointer-events: none; }
+.pc-quiz-option__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 16px;
+  background: var(--surface);
+  border: 2px solid var(--warm-gray);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: center;
+  min-height: 120px;
+}
+.pc-quiz-option__label:hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.pc-quiz-option input:checked + .pc-quiz-option__label {
+  border-color: var(--orange);
+  background: var(--orange-light);
+  box-shadow: 0 4px 20px rgba(237,118,36,0.2);
+}
+.pc-quiz-option__icon {
+  width: 48px;
+  height: 48px;
+  color: var(--gold-dark);
+  flex-shrink: 0;
+}
+.pc-quiz-option input:checked + .pc-quiz-option__label .pc-quiz-option__icon {
+  color: var(--orange);
+}
+.pc-quiz-option__text {
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.4;
+}
+
+/* Category-specific options (single select) */
+.pc-quiz-category-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.pc-quiz-category-option {
+  position: relative;
+}
+.pc-quiz-category-option input { position: absolute; opacity: 0; pointer-events: none; }
+.pc-quiz-category-option__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px;
+  background: var(--surface);
+  border: 2px solid var(--warm-gray);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: center;
+}
+.pc-quiz-category-option__label:hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.pc-quiz-category-option input:checked + .pc-quiz-category-option__label {
+  border-color: var(--orange);
+  background: var(--orange-light);
+  box-shadow: 0 4px 20px rgba(237,118,36,0.2);
+}
+.pc-quiz-category-option__icon { width: 40px; height: 40px; color: var(--gold-dark); }
+.pc-quiz-category-option input:checked + .pc-quiz-category-option__label .pc-quiz-category-option__icon { color: var(--orange); }
+.pc-quiz-category-option__text { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; color: var(--navy); }
+
+/* ─── Quiz Navigation ────────────────────────────────────────────────────────── */
+.pc-quiz-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--warm-gray);
+}
+
+/* ─── Results Section ────────────────────────────────────────────────────────── */
+.pc-results {
+  display: none;
+}
+.pc-results.show { display: block; animation: fadeIn 0.5s ease both; }
+.pc-results__header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.pc-results__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+.pc-results__subtitle { font-family: 'Sora', sans-serif; font-size: 16px; color: var(--muted); max-width: 600px; margin: 0 auto; }
+.pc-results__count { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; color: var(--gold-dark); margin-top: 8px; }
+
+.pc-results__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.pc-results__empty { grid-column: 1 / -1; text-align: center; padding: 64px 24px; }
+
+.pc-results__actions { display: flex; justify-content: center; gap: 16px; margin-top: 48px; flex-wrap: wrap; }
+
+/* ─── Loading State ──────────────────────────────────────────────────────────── */
+.pc-loading-squares { display: flex; gap: 8px; justify-content: center; padding: 60px 0; grid-column: 1 / -1; }
+.pc-loading-squares span { width: 14px; height: 14px; background: var(--gold); border-radius: 3px; animation: pcSquareMorph 1.2s ease-in-out infinite; }
+.pc-loading-squares span:nth-child(2) { animation-delay: .15s; }
+.pc-loading-squares span:nth-child(3) { animation-delay: .3s; }
+@keyframes pcSquareMorph { 0%, 100% { transform: scale(1) rotate(0deg); border-radius: 3px; } 50% { transform: scale(1.3) rotate(45deg); border-radius: 6px; } }
+
+/* ─── Empty State ────────────────────────────────────────────────────────────── */
+.pc-empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 64px 24px; }
+.pc-empty-state__icon { color: var(--gold-dark); margin-bottom: 18px; }
+.pc-empty-state__title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.pc-empty-state__subtitle { font-family: 'Sora', sans-serif; font-size: 14px; color: var(--muted); max-width: 340px; }
+
+/* ─── Responsive ─────────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) { .pc-results__grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) {
+  .pc-results__grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .pc-quiz-options { grid-template-columns: 1fr 1fr; }
+  .pc-quiz-category-options { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .pc-results__grid { grid-template-columns: 1fr; }
+  .pc-quiz-options { grid-template-columns: 1fr; }
+  .pc-quiz-category-options { grid-template-columns: 1fr; }
+  .pc-quiz-nav { flex-direction: column; gap: 12px; }
+  .pc-btn--lg { padding: 14px 28px; }
+}
+@media (max-width: 480px) { .pc-section { padding: 48px 0; } }
+
+/* ─── Animations ─────────────────────────────────────────────────────────────── */
+.fade-in { animation: fadeIn 0.5s ease both; }
+.slide-up { animation: slideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.10s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.20s; }
+
+/* ─── Spinner ─────────────────────────────────────────────────────────────────── */
+.pc-spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pc-spinner--dark { border-color: rgba(16,33,75,0.15); border-top-color: var(--navy); }
+
+/* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent; transition: background 0.35s ease, box-shadow 0.35s ease; overflow: visible;
+}
+.pc-header.scrolled, .pc-header--solid { background: rgba(16,33,75,0.97); box-shadow: 0 2px 20px rgba(0,0,0,0.18); }
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) { .pc-header__logo--desktop { display: none; } .pc-header__logo--mobile  { display: block; } }
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none; border-radius: 6px;
+  transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a, .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover, .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+.pc-header__nav .has-drop > ul {
+  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  background: #10214b; border-radius: 8px; list-style: none; min-width: 168px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.22); padding: 6px 0; z-index: 100;
+}
+.pc-header__nav .has-drop:hover > ul { display: block; }
+.pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px; cursor: pointer;
+  padding: 8px; background: none; border: none; width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s ease; }
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999; max-height: 0; overflow: hidden;
+  opacity: 0; pointer-events: none; transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto; opacity: 1; pointer-events: auto;
+  padding: 16px 0 calc(100vh - 68px - 56px); overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.06);
+  transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate { margin: 12px 28px 0; display: inline-block; background: #ED7624; color: #fff; padding: 11px 24px; border-radius: 8px; font-weight: 600; border-bottom: none; }
+@media (max-width: 900px) { .pc-header__nav { display: none; } .pc-hamburger { display: flex; } }
+
+/* ─── Quiz Banner ────────────────────────────────────────────────────────────── */
+.pc-quiz-banner {
+  background: linear-gradient(120deg, #10214b 0%, #1a3070 60%, #2a4080 100%);
+  padding: 100px 0 60px; position: relative; overflow: hidden;
+}
+.pc-quiz-banner::before { content: ''; position: absolute; inset: 0; background: url('/assets/images/cats-banner.jpg') center/cover no-repeat; opacity: 0.15; }
+.pc-quiz-banner__inner { position: relative; z-index: 1; text-align: center; max-width: 800px; margin: 0 auto; padding: 0 24px; }
+.pc-quiz-banner__eyebrow {
+  display: inline-block; font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: #d7bd88;
+  background: rgba(215,189,136,0.12); border: 1px solid rgba(215,189,136,0.3);
+  padding: 5px 16px; border-radius: 20px; margin-bottom: 20px;
+}
+.pc-quiz-banner h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 5vw, 60px); font-weight: 700; color: #fff; margin-bottom: 16px; line-height: 1.1; }
+.pc-quiz-banner p { color: rgba(255,255,255,0.75); font-family: 'Sora', sans-serif; font-size: 16px; max-width: 520px; margin: 0 auto; }
+
+/* ─── Global Footer ──────────────────────────────────────────────────────────── */
+.pc-footer { background: #0b1834; padding: 60px 24px 28px; color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif; }
+.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+.pc-footer__top { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+.pc-footer__col h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: #d7bd88; margin-bottom: 16px; }
+.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.pc-footer__col ul a:hover { color: #d7bd88; }
+.pc-footer__bottom { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.pc-footer__copy { font-size: 12.5px; }
+.pc-footer__links { display: flex; gap: 20px; }
+.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+.pc-footer__links a:hover { color: #d7bd88; }
+@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+
+/* ─── Retake Quiz Button ─────────────────────────────────────────────────────── */
+.pc-retake-btn { background: transparent; color: var(--gold); border: 2px solid var(--gold); }
+.pc-retake-btn:hover { background: var(--gold); color: var(--navy); }
+
+  </style>
+</head>
+<body>
+
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a href="/" class="pc-header__logo pc-header__logo--desktop">
+    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  </a>
+  <a href="/" class="pc-header__logo pc-header__logo--mobile">
+    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  </a>
+  <ul class="pc-header__nav">
+    <li><a href="/">Home</a></li>
+    <li class="has-drop"><a href="#">Our Pets</a>
+      <ul>
+        <li><a href="/pets/dogs/">Dogs</a></li>
+        <li><a href="/pets/cats/">Cats</a></li>
+        <li><a href="/pets/birds/">Birds</a></li>
+        <li><a href="/pets/reptiles/">Reptiles</a></li>
+        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+        <li><a href="/pets/livestocks/">Livestocks</a></li>
+        <li><a href="/pets/aquariums/">Aquariums</a></li>
+      </ul>
+    </li>
+    <li><a href="/quiz/">Pet Match Quiz</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/testimonials/">Testimonials</a></li>
+    <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
+    <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <a href="/quiz/">Pet Match Quiz</a>
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
+    <a href="/signin/">Sign Up</a>
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+</header>
+
+<section class="pc-quiz-banner">
+  <div class="pc-container">
+    <div class="pc-quiz-banner__inner">
+      <div class="pc-quiz-banner__eyebrow">Find Your Perfect Match</div>
+      <h1>Pet Match Quiz</h1>
+      <p>Answer a few quick questions and we'll show you adoptable pets that fit your lifestyle, home, and experience level — across all our available animals.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pc-section" id="quizSection">
+  <div class="pc-container">
+    <!-- Progress Bar -->
+    <div class="pc-quiz-progress" id="quizProgress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Quiz progress">
+      <div class="pc-quiz-progress__bar">
+        <div class="pc-quiz-progress__fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+      <span class="pc-quiz-progress__label" id="progressLabel">Step 1 of 6</span>
+    </div>
+
+    <!-- Quiz Form -->
+    <form id="quizForm" novalidate>
+      <!-- Step 1: Living Situation -->
+      <div class="pc-quiz-step active" data-step="1" role="group" aria-labelledby="q1-label">
+        <div class="pc-quiz-question">
+          <h2 id="q1-label" class="pc-quiz-question__label">What best describes your living situation?</h2>
+          <p class="pc-quiz-question__hint">This helps us match you with pets that thrive in your type of home.</p>
+          <div class="pc-quiz-options" role="radiogroup" aria-label="Living situation options">
+            <label class="pc-quiz-option">
+              <input type="radio" name="livingSituation" value="house_yard" required>
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="pc-quiz-option__text">House with Yard</span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="livingSituation" value="house_no_yard">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="pc-quiz-option__text">House, No Yard</span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="livingSituation" value="apartment">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg>
+                <span class="pc-quiz-option__text">Apartment/Condo</span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="livingSituation" value="other">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span class="pc-quiz-option__text">Other</span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="pc-quiz-nav">
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="prevBtn1" disabled>Back</button>
+          <button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="nextBtn1">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Activity Level -->
+      <div class="pc-quiz-step" data-step="2" role="group" aria-labelledby="q2-label">
+        <div class="pc-quiz-question">
+          <h2 id="q2-label" class="pc-quiz-question__label">How active is your household?</h2>
+          <p class="pc-quiz-question__hint">Different pets need different amounts of exercise and stimulation.</p>
+          <div class="pc-quiz-options" role="radiogroup" aria-label="Activity level options">
+            <label class="pc-quiz-option">
+              <input type="radio" name="activityLevel" value="high" required>
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/><path d="M22 12a10 10 0 1 0-20 0"/></svg>
+                <span class="pc-quiz-option__text">Very Active<br><small style="font-weight:400;">Daily runs, hikes, outdoor adventures</small></span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="activityLevel" value="moderate">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="pc-quiz-option__text">Moderately Active<br><small style="font-weight:400;">Regular walks, weekend activities</small></span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="activityLevel" value="low">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span class="pc-quiz-option__text">Low Key<br><small style="font-weight:400;">Short walks, mostly indoor relaxation</small></span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="pc-quiz-nav">
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="prevBtn2">Back</button>
+          <button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="nextBtn2">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Experience Level -->
+      <div class="pc-quiz-step" data-step="3" role="group" aria-labelledby="q3-label">
+        <div class="pc-quiz-question">
+          <h2 id="q3-label" class="pc-quiz-question__label">What's your experience level with pets?</h2>
+          <p class="pc-quiz-question__hint">We'll match you with pets suited to your comfort and knowledge level.</p>
+          <div class="pc-quiz-options" role="radiogroup" aria-label="Experience level options">
+            <label class="pc-quiz-option">
+              <input type="radio" name="experienceLevel" value="first_time" required>
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <span class="pc-quiz-option__text">First-Time Owner<br><small style="font-weight:400;">Never had a pet before</small></span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="experienceLevel" value="some_experience">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="pc-quiz-option__text">Some Experience<br><small style="font-weight:400;">Had pets growing up or previously</small></span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="experienceLevel" value="experienced">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="pc-quiz-option__text">Experienced<br><small style="font-weight:400;">Comfortable with training, special needs, etc.</small></span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="pc-quiz-nav">
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="prevBtn3">Back</button>
+          <button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="nextBtn3">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Other Pets & Kids -->
+      <div class="pc-quiz-step" data-step="4" role="group" aria-labelledby="q4-label">
+        <div class="pc-quiz-question">
+          <h2 id="q4-label" class="pc-quiz-question__label">Are there other pets or children in your home?</h2>
+          <p class="pc-quiz-question__hint">Select all that apply. This helps us find pets that are compatible with your household.</p>
+          <div class="pc-quiz-options" role="group" aria-label="Household members">
+            <label class="pc-quiz-option">
+              <input type="checkbox" name="household" value="kids" id="householdKids">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="pc-quiz-option__text">Children</span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="checkbox" name="household" value="dogs" id="householdDogs">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 16c0 .8-.6 1.4-1.4 1.4h-2V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v7Z"/><path d="M10 7h2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2"/><path d="M15 5c0-1.1.9-2 2-2 1.1 0 2 .9 2 2v1.3"/><path d="M7 11V5c0-1.1-.9-2-2-2S3 3.9 3 5v6"/></svg>
+                <span class="pc-quiz-option__text">Dogs</span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="checkbox" name="household" value="cats" id="householdCats">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 7.74-1.16 1.14.7 1.33 2.04.77 3.27C18.07 9.5 14.97 12 12 12s-6.07-2.5-6.51-4.47c-.56-1.23-.36-2.57.77-3.27 2.71-1.68 5.96-.84 7.74 1.16.65-.17 1.33-.26 2-.26z"/></svg>
+                <span class="pc-quiz-option__text">Cats</span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="checkbox" name="household" value="other_pets" id="householdOther">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span class="pc-quiz-option__text">Other Pets</span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="checkbox" name="household" value="none" id="householdNone">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <span class="pc-quiz-option__text">None of the Above</span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="pc-quiz-nav">
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="prevBtn4">Back</button>
+          <button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="nextBtn4">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 5: Preferred Categories -->
+      <div class="pc-quiz-step" data-step="5" role="group" aria-labelledby="q5-label">
+        <div class="pc-quiz-question">
+          <h2 id="q5-label" class="pc-quiz-question__label">What type of pet are you most interested in?</h2>
+          <p class="pc-quiz-question__hint">Select one or more categories. We'll prioritize these in your results.</p>
+          <div class="pc-quiz-category-options" role="radiogroup" aria-label="Pet category preferences">
+            <label class="pc-quiz-category-option">
+              <input type="checkbox" name="preferredCategories" value="dogs" id="catDogs">
+              <span class="pc-quiz-category-option__label">
+                <svg class="pc-quiz-category-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 16c0 .8-.6 1.4-1.4 1.4h-2V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v7Z"/><path d="M10 7h2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2"/><path d="M15 5c0-1.1.9-2 2-2 1.1 0 2 .9 2 2v1.3"/><path d="M7 11V5c0-1.1-.9-2-2-2S3 3.9 3 5v6"/></svg>
+                <span class="pc-quiz-category-option__text">Dogs</span>
+              </span>
+            </label>
+            <label class="pc-quiz-category-option">
+              <input type="checkbox" name="preferredCategories" value="cats" id="catCats">
+              <span class="pc-quiz-category-option__label">
+                <svg class="pc-quiz-category-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 7.74-1.16 1.14.7 1.33 2.04.77 3.27C18.07 9.5 14.97 12 12 12s-6.07-2.5-6.51-4.47c-.56-1.23-.36-2.57.77-3.27 2.71-1.68 5.96-.84 7.74 1.16.65-.17 1.33-.26 2-.26z"/></svg>
+                <span class="pc-quiz-category-option__text">Cats</span>
+              </span>
+            </label>
+            <label class="pc-quiz-category-option">
+              <input type="checkbox" name="preferredCategories" value="birds" id="catBirds">
+              <span class="pc-quiz-category-option__label">
+                <svg class="pc-quiz-category-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M12 22v-8"/><path d="M12 2v4"/></svg>
+                <span class="pc-quiz-category-option__text">Birds</span>
+              </span>
+            </label>
+            <label class="pc-quiz-category-option">
+              <input type="checkbox" name="preferredCategories" value="reptiles" id="catReptiles">
+              <span class="pc-quiz-category-option__label">
+                <svg class="pc-quiz-category-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+                <span class="pc-quiz-category-option__text">Reptiles</span>
+              </span>
+            </label>
+            <label class="pc-quiz-category-option">
+              <input type="checkbox" name="preferredCategories" value="small-mammals" id="catSmallMammals">
+              <span class="pc-quiz-category-option__label">
+                <svg class="pc-quiz-category-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="5" ry="3"/><path d="M7 14c0-1.1.9-2 2-2h6c1.1 0 2 .9 2 2"/></svg>
+                <span class="pc-quiz-category-option__text">Small Mammals</span>
+              </span>
+            </label>
+            <label class="pc-quiz-category-option">
+              <input type="checkbox" name="preferredCategories" value="livestocks" id="catLivestocks">
+              <span class="pc-quiz-category-option__label">
+                <svg class="pc-quiz-category-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/><path d="M14 8V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3"/></svg>
+                <span class="pc-quiz-category-option__text">Livestocks</span>
+              </span>
+            </label>
+            <label class="pc-quiz-category-option">
+              <input type="checkbox" name="preferredCategories" value="aquariums" id="catAquariums">
+              <span class="pc-quiz-category-option__label">
+                <svg class="pc-quiz-category-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M2 12a10 10 0 0 0 20 0"/><path d="M6 12a6 6 0 0 1 12 0"/><circle cx="12" cy="12" r="3"/></svg>
+                <span class="pc-quiz-category-option__text">Aquariums</span>
+              </span>
+            </label>
+            <label class="pc-quiz-category-option">
+              <input type="checkbox" name="preferredCategories" value="any" id="catAny" checked>
+              <span class="pc-quiz-category-option__label">
+                <svg class="pc-quiz-category-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                <span class="pc-quiz-category-option__text">Open to Any</span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="pc-quiz-nav">
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="prevBtn5">Back</button>
+          <button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="nextBtn5">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 6: Size & Special Preferences -->
+      <div class="pc-quiz-step" data-step="6" role="group" aria-labelledby="q6-label">
+        <div class="pc-quiz-question">
+          <h2 id="q6-label" class="pc-quiz-question__label">Any size preference or special considerations?</h2>
+          <p class="pc-quiz-question__hint">Optional — skip if you're flexible.</p>
+          <div class="pc-quiz-options" role="radiogroup" aria-label="Size preference">
+            <label class="pc-quiz-option">
+              <input type="radio" name="sizePreference" value="small">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/></svg>
+                <span class="pc-quiz-option__text">Small<br><small style="font-weight:400;">Under 25 lbs / compact habitats</small></span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="sizePreference" value="medium">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>
+                <span class="pc-quiz-option__text">Medium<br><small style="font-weight:400;">25–60 lbs / medium enclosures</small></span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="sizePreference" value="large">
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+                <span class="pc-quiz-option__text">Large<br><small style="font-weight:400;">Over 60 lbs / large habitats</small></span>
+              </span>
+            </label>
+            <label class="pc-quiz-option">
+              <input type="radio" name="sizePreference" value="any" checked>
+              <span class="pc-quiz-option__label">
+                <svg class="pc-quiz-option__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>
+                <span class="pc-quiz-option__text">No Preference<br><small style="font-weight:400;">I'm open to any size</small></span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="pc-quiz-nav">
+          <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="prevBtn6">Back</button>
+          <button type="submit" class="pc-btn pc-btn--orange pc-btn--lg" id="submitBtn">Find My Matches</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Results Section -->
+    <div class="pc-results" id="resultsSection" aria-live="polite">
+      <div class="pc-results__header">
+        <h2 class="pc-results__title">Your Pet Matches</h2>
+        <p class="pc-results__subtitle">Based on your answers, here are the adoptable pets that best fit your lifestyle.</p>
+        <p class="pc-results__count" id="resultsCount"></p>
+      </div>
+      <div class="pc-results__grid" id="resultsGrid">
+        <div class="pc-loading-squares"><span></span><span></span><span></span></div>
+      </div>
+      <div class="pc-results__actions">
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="retakeBtn">Retake Quiz</button>
+        <a href="/pets/" class="pc-btn pc-btn--ghost pc-btn--lg">Browse All Pets</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+        <p>Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Our Pets</h5>
+        <ul>
+          <li><a href="/pets/dogs/">Dogs</a></li>
+          <li><a href="/pets/cats/">Cats</a></li>
+          <li><a href="/pets/birds/">Birds</a></li>
+          <li><a href="/pets/reptiles/">Reptiles</a></li>
+          <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a href="/pets/livestocks/">Livestocks</a></li>
+          <li><a href="/pets/aquariums/">Aquariums</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Information</h5>
+        <ul>
+          <li><a href="/">About Us</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+          <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
+          <li><a href="/signin/">Sign Up</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
+          <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA</p>
+        <p style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.6;margin-top:4px;">Golden Triangle Shopping Center, Section #257</p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon – Fri: 7am – 9pm<br>Sat – Sun: 10am – 6pm</p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+// Quiz Configuration
+const QUIZ_STEPS = 6;
+const CATEGORIES = ['dogs', 'cats', 'birds', 'reptiles', 'small-mammals', 'livestocks', 'aquariums'];
+const CATEGORY_LABELS = {
+  'dogs': 'Dogs',
+  'cats': 'Cats',
+  'birds': 'Birds',
+  'reptiles': 'Reptiles',
+  'small-mammals': 'Small Mammals',
+  'livestocks': 'Livestocks',
+  'aquariums': 'Aquariums'
+};
+
+// Quiz State
+let currentStep = 1;
+let quizAnswers = {
+  livingSituation: '',
+  activityLevel: '',
+  experienceLevel: '',
+  household: [],
+  preferredCategories: ['any'],
+  sizePreference: 'any'
+};
+let allPets = [];
+
+// DOM Elements
+const steps = document.querySelectorAll('.pc-quiz-step');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const quizForm = document.getElementById('quizForm');
+const resultsSection = document.getElementById('resultsSection');
+const resultsGrid = document.getElementById('resultsGrid');
+const resultsCount = document.getElementById('resultsCount');
+const retakeBtn = document.getElementById('retakeBtn');
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  updateProgress();
+  setupStepNavigation();
+  setupFormInputs();
+  setupRetakeButton();
+  loadAllPets();
+});
+
+// ─── Progress Bar ─────────────────────────────────────────────────────────────
+function updateProgress() {
+  const percent = Math.round((currentStep / QUIZ_STEPS) * 100);
+  progressFill.style.width = percent + '%';
+  progressLabel.textContent = 'Step ' + currentStep + ' of ' + QUIZ_STEPS;
+  document.getElementById('quizProgress').setAttribute('aria-valuenow', percent);
+}
+
+// ─── Step Navigation ──────────────────────────────────────────────────────────
+function showStep(step) {
+  steps.forEach(function(s) {
+    s.classList.toggle('active', parseInt(s.dataset.step) === step);
+  });
+  currentStep = step;
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setupStepNavigation() {
+  // Next buttons
+  for (var i = 1; i <= QUIZ_STEPS; i++) {
+    var nextBtn = document.getElementById('nextBtn' + i);
+    var prevBtn = document.getElementById('prevBtn' + i);
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (validateCurrentStep()) {
+          saveCurrentStepAnswers();
+          showStep(currentStep + 1);
+        }
+      });
+    }
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function() {
+        saveCurrentStepAnswers();
+        showStep(currentStep - 1);
+      });
+    }
+  }
+}
+
+function validateCurrentStep() {
+  var currentStepEl = document.querySelector('.pc-quiz-step.active');
+  if (!currentStepEl) return true;
+  
+  var stepNum = parseInt(currentStepEl.dataset.step);
+  var requiredInputs = currentStepEl.querySelectorAll('input[required]');
+  
+  for (var i = 0; i < requiredInputs.length; i++) {
+    var input = requiredInputs[i];
+    if (input.type === 'radio') {
+      var radioGroup = currentStepEl.querySelectorAll('input[name="' + input.name + '"]');
+      var checked = Array.prototype.some.call(radioGroup, function(r) { return r.checked; });
+      if (!checked) {
+        input.focus();
+        return false;
+      }
+    } else if (input.type === 'checkbox') {
+      // For checkboxes, at least one must be checked if required
+      var checkboxGroup = currentStepEl.querySelectorAll('input[name="' + input.name + '"]');
+      var checked = Array.prototype.some.call(checkboxGroup, function(c) { return c.checked; });
+      if (!checked) {
+        input.focus();
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+function saveCurrentStepAnswers() {
+  var currentStepEl = document.querySelector('.pc-quiz-step.active');
+  if (!currentStepEl) return;
+  
+  var stepNum = parseInt(currentStepEl.dataset.step);
+  var inputs = currentStepEl.querySelectorAll('input');
+  
+  inputs.forEach(function(input) {
+    if (input.type === 'radio' && input.checked) {
+      quizAnswers[input.name] = input.value;
+    } else if (input.type === 'checkbox') {
+      var checkboxes = currentStepEl.querySelectorAll('input[name="' + input.name + '"]');
+      var values = Array.prototype.filter.call(checkboxes, function(c) { return c.checked; })
+        .map(function(c) { return c.value; });
+      if (values.length > 0) {
+        quizAnswers[input.name] = values;
+      }
+    }
+  });
+  
+  // Special handling for "none" checkbox - if checked, clear others
+  var noneCheckbox = currentStepEl.querySelector('input[value="none"]');
+  if (noneCheckbox && noneCheckbox.checked) {
+    var householdCheckboxes = currentStepEl.querySelectorAll('input[name="household"]');
+    householdCheckboxes.forEach(function(cb) {
+      if (cb.value !== 'none') cb.checked = false;
+    });
+    quizAnswers.household = ['none'];
+  }
+  
+  // Special handling for "any" category checkbox
+  var anyCheckbox = currentStepEl.querySelector('input[value="any"]');
+  if (anyCheckbox && anyCheckbox.checked) {
+    var catCheckboxes = currentStepEl.querySelectorAll('input[name="preferredCategories"]');
+    catCheckboxes.forEach(function(cb) {
+      if (cb.value !== 'any') cb.checked = false;
+    });
+    quizAnswers.preferredCategories = ['any'];
+  } else if (anyCheckbox) {
+    anyCheckbox.checked = false;
+  }
+}
+
+// ─── Form Inputs ──────────────────────────────────────────────────────────────
+function setupFormInputs() {
+  // Radio buttons - auto-advance on selection (optional UX enhancement)
+  document.querySelectorAll('input[type="radio"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      // Visual feedback is handled by CSS
+    });
+  });
+  
+  // Checkbox "none" and "any" mutual exclusion
+  var noneCheckbox = document.getElementById('householdNone');
+  if (noneCheckbox) {
+    noneCheckbox.addEventListener('change', function() {
+      var others = document.querySelectorAll('input[name="household"]:not([value="none"])');
+      others.forEach(function(cb) { cb.checked = !this.checked; }.bind(this));
+    });
+  }
+  
+  var anyCheckbox = document.getElementById('catAny');
+  var catCheckboxes = document.querySelectorAll('input[name="preferredCategories"]:not([value="any"])');
+  if (anyCheckbox) {
+    anyCheckbox.addEventListener('change', function() {
+      if (this.checked) {
+        catCheckboxes.forEach(function(cb) { cb.checked = false; });
+      }
+    });
+  }
+  catCheckboxes.forEach(function(cb) {
+    cb.addEventListener('change', function() {
+      if (this.checked) { anyCheckbox.checked = false; }
+      // Check if any category is selected, if none, check "any"
+      var anyChecked = Array.prototype.some.call(catCheckboxes, function(c) { return c.checked; });
+      if (!anyChecked) { anyCheckbox.checked = true; }
+    });
+  });
+  
+  // Form submit
+  quizForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveCurrentStepAnswers();
+    showResults();
+  });
+}
+
+// ─── Load All Pets ────────────────────────────────────────────────────────────
+function loadAllPets() {
+  var promises = CATEGORIES.map(function(category) {
+    return fetch('/adoptions/pets/' + category + '/index.json')
+      .then(function(r) {
+        if (!r.ok) throw new Error('index.json HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function(data) {
+        if (!data || !data.pets || !data.pets.length) return [];
+        return Promise.all(data.pets.map(function(petId) {
+          return fetch('/adoptions/pets/' + category + '/' + petId + '/pet.json')
+            .then(function(r) {
+              if (!r.ok) throw new Error('Failed to fetch pet: ' + petId);
+              return r.json();
+            })
+            .catch(function(err) {
+              console.warn('Error loading pet ' + petId + ':', err);
+              return null;
+            });
+        }));
+      })
+      .then(function(pets) {
+        return pets.filter(function(p) { return p; });
+      })
+      .catch(function(err) {
+        console.error('Error loading pets for category "' + category + '":', err);
+        return [];
+      });
+  });
+  
+  Promise.all(promises).then(function(results) {
+    allPets = results.flat();
+    console.log('Loaded ' + allPets.length + ' pets across all categories');
+  });
+}
+
+// ─── Scoring Algorithm ────────────────────────────────────────────────────────
+function calculateMatchScore(pet) {
+  var score = 0;
+  var maxScore = 100;
+  
+  // 1. Living Situation Match (15 points)
+  // House with yard -> large dogs, active pets
+  // Apartment -> small pets, cats, low-energy
+  if (quizAnswers.livingSituation === 'house_yard') {
+    if (pet.size === 'Large') score += 15;
+    else if (pet.size === 'Medium') score += 10;
+    else if (pet.category === 'dogs' && pet.activity_level === 'high') score += 10;
+  } else if (quizAnswers.livingSituation === 'apartment') {
+    if (pet.size === 'Small') score += 15;
+    else if (pet.category === 'cats') score += 12;
+    else if (pet.category === 'small-mammals') score += 12;
+    else if (pet.category === 'birds') score += 10;
+    else if (pet.category === 'aquariums') score += 10;
+    else if (pet.category === 'reptiles') score += 8;
+  } else if (quizAnswers.livingSituation === 'house_no_yard') {
+    if (pet.size === 'Medium') score += 12;
+    else if (pet.size === 'Small') score += 10;
+    else if (pet.category === 'cats') score += 10;
+  }
+  
+  // 2. Activity Level Match (20 points)
+  var petActivity = pet.activity_level || 'moderate';
+  if (quizAnswers.activityLevel === 'high' && petActivity === 'high') score += 20;
+  else if (quizAnswers.activityLevel === 'moderate' && petActivity === 'moderate') score += 20;
+  else if (quizAnswers.activityLevel === 'low' && petActivity === 'low') score += 20;
+  else if (quizAnswers.activityLevel === 'high' && petActivity === 'moderate') score += 10;
+  else if (quizAnswers.activityLevel === 'moderate' && (petActivity === 'high' || petActivity === 'low')) score += 10;
+  else if (quizAnswers.activityLevel === 'low' && petActivity === 'moderate') score += 10;
+  
+  // 3. Experience Level Match (15 points)
+  // First-time -> easy pets (cats, small mammals, low-maintenance)
+  // Experienced -> any, including high-maintenance
+  if (quizAnswers.experienceLevel === 'first_time') {
+    if (pet.category === 'cats') score += 15;
+    else if (pet.category === 'small-mammals') score += 12;
+    else if (pet.category === 'aquariums') score += 10;
+    else if (pet.category === 'birds' && pet.maintenance_level === 'low') score += 10;
+    else if (pet.category === 'dogs' && pet.size === 'Small' && pet.training_level === 'easy') score += 8;
+  } else if (quizAnswers.experienceLevel === 'some_experience') {
+    if (pet.category === 'dogs') score += 12;
+    else if (pet.category === 'cats') score += 12;
+    else if (pet.category === 'birds') score += 10;
+    else if (pet.category === 'reptiles') score += 8;
+  } else if (quizAnswers.experienceLevel === 'experienced') {
+    // All categories get bonus
+    score += 10;
+    if (pet.category === 'reptiles' || pet.category === 'birds') score += 5;
+  }
+  
+  // 4. Household Compatibility (20 points)
+  var household = quizAnswers.household || [];
+  var hasKids = household.includes('kids');
+  var hasDogs = household.includes('dogs');
+  var hasCats = household.includes('cats');
+  var hasOtherPets = household.includes('other_pets');
+  var hasNone = household.includes('none');
+  
+  if (!hasNone) {
+    // Check pet.json compatibility fields
+    if (hasKids && pet.compatible_kids === 'yes') score += 8;
+    else if (hasKids && pet.compatible_kids === 'no') score -= 20;
+    
+    if (hasDogs && pet.compatible_dogs === 'yes') score += 6;
+    else if (hasDogs && pet.compatible_dogs === 'no') score -= 15;
+    
+    if (hasCats && pet.compatible_cats === 'yes') score += 6;
+    else if (hasCats && pet.compatible_cats === 'no') score -= 15;
+    
+    if (hasOtherPets && pet.compatible_other_pets === 'yes') score += 6;
+    else if (hasOtherPets && pet.compatible_other_pets === 'no') score -= 10;
+  }
+  
+  // 5. Preferred Categories (20 points)
+  var preferredCats = quizAnswers.preferredCategories || ['any'];
+  if (!preferredCats.includes('any') && preferredCats.includes(pet.category)) {
+    score += 20;
+  } else if (preferredCats.includes('any')) {
+    // No bonus, but no penalty
+  } else {
+    // Penalty for non-preferred category
+    score -= 10;
+  }
+  
+  // 6. Size Preference (10 points)
+  if (quizAnswers.sizePreference !== 'any' && quizAnswers.sizePreference === pet.size.toLowerCase()) {
+    score += 10;
+  }
+  
+  // Normalize score to 0-100 range
+  score = Math.max(0, Math.min(100, score));
+  return score;
+}
+
+// ─── Show Results ─────────────────────────────────────────────────────────────
+function showResults() {
+  // Calculate scores for all pets
+  var scoredPets = allPets.map(function(pet) {
+    return {
+      pet: pet,
+      score: calculateMatchScore(pet)
+    };
+  });
+  
+  // Sort by score descending
+  scoredPets.sort(function(a, b) { return b.score - a.score; });
+  
+  // Filter: only show pets with score > 30, max 12 results
+  var matches = scoredPets.filter(function(item) { return item.score > 30; }).slice(0, 12);
+  
+  // Update UI
+  quizForm.style.display = 'none';
+  document.getElementById('quizProgress').style.display = 'none';
+  resultsSection.classList.add('show');
+  
+  resultsCount.textContent = matches.length + ' match' + (matches.length !== 1 ? 'es' : '') + ' found';
+  
+  if (matches.length === 0) {
+    resultsGrid.innerHTML = 
+      '<div class="pc-results__empty pc-empty-state">' +
+        '<svg class="pc-empty-state__icon" viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="8" x2="14" y2="14"/><line x1="14" y1="8" x2="8" y2="14"/></svg>' +
+        '<h3 class="pc-empty-state__title">No Strong Matches Found</h3>' +
+        '<p class="pc-empty-state__subtitle">Try adjusting your preferences or <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" onclick="retakeQuiz()">retake the quiz</button> with different answers.</p>' +
+      '</div>';
+    return;
+  }
+  
+  // Render pet cards
+  var iconBreed  = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  var iconAge    = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  var iconSize   = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+  var iconFee    = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+  var iconMatch  = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+  
+  var html = matches.map(function(item) {
+    var pet = item.pet;
+    var score = item.score;
+    var img = pet.single_image_url || '/assets/images/pet-placeholder.jpg';
+    var fee = (pet.adoption_fee || 0).toLocaleString('en-US');
+    var url = '/pets/detail/?pet_id=' + encodeURIComponent(pet.pet_id) + '&category=' + encodeURIComponent(pet.category);
+    var petName = pet.name || 'Unknown';
+    var breed = pet.breed || 'Mixed';
+    var age = pet.age_years ? pet.age_years + (pet.age_years === 1 ? ' year' : ' years') : '—';
+    var size = pet.size || '—';
+    var categoryLabel = CATEGORY_LABELS[pet.category] || pet.category;
+    
+    // Adopted badge
+    var adoptedBadge = pet.status === 'Adopted'
+      ? '<div class="pc-pet-card__adopted-badge">ADOPTED</div>'
+      : '';
+    
+    // Match score badge
+    var scoreColor = score >= 80 ? 'var(--success)' : score >= 60 ? 'var(--gold-dark)' : 'var(--orange)';
+    var scoreBadge = '<div class="pc-pet-card__match-score" style="position:absolute;top:12px;right:12px;background:' + scoreColor + ';color:#fff;font-family:Sora,sans-serif;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);z-index:1;">' + iconMatch + ' ' + score + '% Match</div>';
+    
+    return '<a href="' + url + '" class="pc-pet-card" style="position:relative;">' +
+      '<div class="pc-pet-card__img-wrap">' +
+        '<img src="' + img + '" alt="' + petName + '" class="pc-pet-card__img" loading="lazy">' +
+        adoptedBadge +
+        scoreBadge +
+      '</div>' +
+      '<div class="pc-pet-card__body">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
+          '<span style="font-family:Sora,sans-serif;font-size:11px;font-weight:700;color:var(--gold);background:var(--orange-light);padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;">' + categoryLabel + '</span>' +
+        '</div>' +
+        '<h3 class="pc-pet-card__name">' + petName + '</h3>' +
+        '<div class="pc-pet-card__details">' +
+          '<div class="pc-pet-card__detail-row">' + iconBreed + '<span class="pc-pet-card__detail-val">' + breed + '</span></div>' +
+          '<div class="pc-pet-card__detail-row">' + iconAge + '<span class="pc-pet-card__detail-val">' + age + '</span></div>' +
+          '<div class="pc-pet-card__detail-row">' + iconSize + '<span class="pc-pet-card__detail-val">' + size + '</span></div>' +
+        '</div>' +
+        '<div class="pc-pet-card__fee-row">' +
+          iconFee +
+          '<span class="pc-pet-card__fee">$' + fee + '</span>' +
+        '</div>' +
+        '<span class="pc-pet-card__diary">Read ' + petName + '\'s diary!</span>' +
+      '</div>' +
+    '</a>';
+  }).join('');
+  
+  resultsGrid.innerHTML = html;
+}
+
+// ─── Retake Quiz ──────────────────────────────────────────────────────────────
+function retakeQuiz() {
+  // Reset state
+  currentStep = 1;
+  quizAnswers = {
+    livingSituation: '',
+    activityLevel: '',
+    experienceLevel: '',
+    household: [],
+    preferredCategories: ['any'],
+    sizePreference: 'any'
+  };
+  
+  // Reset form
+  quizForm.reset();
+  quizForm.style.display = 'block';
+  document.getElementById('quizProgress').style.display = 'flex';
+  resultsSection.classList.remove('show');
+  
+  // Reset checkboxes
+  document.getElementById('catAny').checked = true;
+  document.querySelectorAll('input[name="preferredCategories"]:not([value="any"])').forEach(function(cb) { cb.checked = false; });
+  document.getElementById('householdNone').checked = false;
+  
+  showStep(1);
+}
+
+function setupRetakeButton() {
+  retakeBtn.addEventListener('click', retakeQuiz);
+}
+
+// Header scroll effect
+(function() {
+  var header = document.getElementById('pcHeader');
+  if (!header) return;
+  function updateHeaderOnScroll() {
+    if (window.scrollY > 0) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  }
+  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+  updateHeaderOnScroll();
+})();
+
+// Mobile Menu Toggle — canonical implementation
+(function () {
+  var hamburger = document.getElementById('pcHamburger');
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) closeMenu();
+  });
+})();
+
+</script>
+</body>
+</html>
