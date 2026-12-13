@@ -19,13 +19,17 @@ on demand at Phase 0.
 0. Invoke the `session-foundation` skill. If invocation is unavailable, follow
    this document directly — it is the same protocol, condensed.
 1. Read `SESSION_CONTEXT.md` (state, contracts, claims, blockers).
-2. `board_read` for parallel-session messages and claims.
-3. `git status` + recent log. Dirty tree that isn't yours → stop and coordinate.
-4. Run `.kilo/skills/session-foundation/scripts/detect-stack.sh`; read the
+2. Read `Workers zip files/Main-Prompt.txt` in full — CEO Victor's standing
+   orders for all project/integration work (core condensed in `AGENTS.md`,
+   which is auto-loaded first). Re-read it after any long chat/compaction,
+   on switching project/task, and before declaring a task complete.
+3. `board_read` for parallel-session messages and claims.
+4. `git status` + recent log. Dirty tree that isn't yours → stop and coordinate.
+5. Run `.kilo/skills/session-foundation/scripts/detect-stack.sh`; read the
    project conventions and any spec named for the task. Missing reference →
    report BLOCKED with the exact filename; never guess requirements.
-5. Run baseline checks (`run-checks.sh --all <app-dirs>` on a clean tree — no-args mode checks only changed files, which proves nothing at baseline); note pre-existing failures.
-6. Restate scope (in/out files) and claim files in `SESSION_CONTEXT.md`.
+6. Run baseline checks (`run-checks.sh --all <app-dirs>` on a clean tree — no-args mode checks only changed files, which proves nothing at baseline); note pre-existing failures.
+7. Restate scope (in/out files) and claim files in `SESSION_CONTEXT.md`.
 
 > **Loading ≠ compliance (proven 2026-12-12):** a fresh session had this
 > protocol auto-loaded yet skipped steps 0–5 and started coding, orienting

@@ -76,7 +76,12 @@ merge, install, or switch things on without your word. That's by design.
   loaded does not force a session to follow them — one fresh session skipped
   orientation and only owned up when challenged. Two mechanical backstops exist:
   the safety hook blocks bad commits, and Kilo now also loads `AGENTS.md` (which
-  repeats the "orient first" order) into every session. If a session ever jumps
+  repeats the "orient first" order) into every session. That same `AGENTS.md`
+  now also carries the core of your standing orders from `Main-Prompt.txt`
+  (reading order, search-first rule, "task not complete until…" checks,
+  new-file/path rules), and every session is ordered to read the full
+  `Main-Prompt.txt` first — and re-read it in long chats, when switching
+  task, and before calling work done — so it stops being forgotten. If a session ever jumps
   straight into work without orienting, one line fixes the moment: *"Stop. Run
   session-foundation Phases 0–2 and report the deviation."* A good session will
   do it and tell you plainly — that honesty is part of the setup.
