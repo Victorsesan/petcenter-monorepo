@@ -36,8 +36,19 @@ if (file_exists(__DIR__ . '/config.php')) {
 $UPLOAD_BASE = defined('UPLOAD_BASE') ? UPLOAD_BASE : __DIR__ . '/uploads/adoption-applications/';
 $TEMP_DIR    = rtrim($UPLOAD_BASE, '/\\') . DIRECTORY_SEPARATOR . 'temp';
 
-$ALLOWED_EXT  = ['jpg', 'jpeg', 'png', 'pdf'];
-$ALLOWED_MIME = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+// MINOR FIX (Pet Match Request / Task 5b): 'webp' was missing from both
+// allowlists below. This endpoint is shared — adoption-application uploads
+// use it via apply/index.html, and the Pet Match Request reference-image
+// upload (pet-match/index.html, adapted through pet-match-upload-temp.php)
+// also uses it. Task 5b's own documented client-side contract for that
+// second caller explicitly allows JPG/PNG/WEBP (see pet-match/index.html's
+// own allowedTypes array), but this server-side allowlist never included
+// WEBP, so a visitor uploading a perfectly valid .webp reference photo was
+// being rejected here with no indication WEBP was ever supported. Purely
+// additive — JPG/PNG/PDF support for the existing adoption-application
+// flow is unchanged.
+$ALLOWED_EXT  = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+$ALLOWED_MIME = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'application/pdf'];
 $MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB per individual file
 
 // Ensure temp dir exists
@@ -72,7 +83,7 @@ $field = isset($_POST['field']) ? preg_replace('/[^a-z_]/', '', $_POST['field'])
 if ($f['size'] > $MAX_FILE_SIZE) out(false, 'File too large. Max 10MB per file.');
 
 $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
-if (!in_array($ext, $ALLOWED_EXT)) out(false, 'File type not allowed. Use JPG, PNG or PDF.');
+if (!in_array($ext, $ALLOWED_EXT)) out(false, 'File type not allowed. Use JPG, PNG, WEBP or PDF.');
 
 $mime = function_exists('mime_content_type') ? @mime_content_type($f['tmp_name']) : $f['type'];
 if (!in_array($mime, $ALLOWED_MIME)) out(false, 'Invalid file content.');
