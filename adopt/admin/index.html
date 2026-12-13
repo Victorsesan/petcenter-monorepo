@@ -2749,6 +2749,16 @@ p { color: var(--muted); }
           <input type="number" id="editPetFee" class="pc-form-input" placeholder="150" min="0">
         </div>
       </div>
+      <!-- TASK-3-INTEGRATION-FIX — Location field added (placed after the Adoption Fee grid row,
+           not inside it, so the 2-column fee/size layout above is untouched). update-pet.php now
+           accepts 'location' (see its $text_fields list); this is the only way to add or correct
+           location on a pet published before that fix existed, or to add it when it was left blank.
+           Format matches what the Task 3/3b/3c location/"near me" distance filter already parses:
+           "City, State". -->
+      <div class="pc-form-group" style="margin-top:14px;margin-bottom:0;">
+        <label class="pc-form-label">Location <span style="font-weight:400;text-transform:none;font-size:11px;color:#9a8a7a;">(City, State — powers the site's location filter)</span></label>
+        <input type="text" id="editPetLocation" class="pc-form-input" placeholder="e.g., Austin, TX">
+      </div>
 
       <!-- Section: Descriptions -->
       <div style="background:#fff;border-radius:10px;padding:20px 22px;margin-bottom:18px;box-shadow:0 2px 8px rgba(16,33,75,0.06);">
@@ -4545,6 +4555,11 @@ function addPetForm() {
       <div class="pc-form-group" style="margin-bottom:0;"><label class="pc-form-label">Spayed / Neutered?</label><select class="pc-form-input" data-field="spayed_neutered" style="cursor:pointer;"><option value="no">No</option><option value="yes">Yes</option></select></div>
       <div class="pc-form-group" style="margin-bottom:0;"><label class="pc-form-label">Vaccinated?</label><select class="pc-form-input" data-field="vaccinated" style="cursor:pointer;"><option value="no">No</option><option value="yes">Yes</option></select></div>
     </div>
+    <!-- TASK-3-INTEGRATION-FIX — Location field added. publish-pet.php now writes this through
+         to pet.json, where it is the only source of truth the Task 3/3b/3c location/"near me"
+         distance filter reads from (see pet.location usage on the category pages and in
+         geo-filter.php). Format matches what those features already parse: "City, State". -->
+    <div class="pc-form-group"><label class="pc-form-label">Location <span style="font-weight:400;text-transform:none;font-size:11px;color:#9a8a7a;">(City, State — powers the site's location filter)</span></label><input type="text" class="pc-form-input" data-field="location" placeholder="e.g., Austin, TX"></div>
     <div class="pc-form-group"><label class="pc-form-label">Short Description</label><input type="text" class="pc-form-input" data-field="description_short" placeholder="Brief one-liner"></div>
     <div class="pc-form-group"><label class="pc-form-label">Full Description</label><textarea class="pc-form-input" data-field="description_full" placeholder="Detailed information" style="min-height:80px;resize:vertical;"></textarea></div>
     <div class="pc-form-group"><label class="pc-form-label">Health Info</label><textarea class="pc-form-input" data-field="health_info" placeholder="Vaccinations, medical history, microchip..." style="min-height:56px;resize:vertical;"></textarea></div>
@@ -4786,6 +4801,8 @@ async function openEditPetModal(petId, category) {
     document.getElementById('editPetSize').value        = pet.size || '';
     document.getElementById('editPetGender').value      = pet.gender || '';
     document.getElementById('editPetFee').value         = pet.adoption_fee != null ? pet.adoption_fee : '';
+    // TASK-3-INTEGRATION-FIX — prefill location (see editPetLocation markup comment above)
+    document.getElementById('editPetLocation').value    = pet.location || '';
     document.getElementById('editPetDescShort').value   = pet.description_short || '';
     document.getElementById('editPetDescFull').value    = pet.description_full || '';
     document.getElementById('editPetHealth').value      = pet.health_info || '';
@@ -4899,6 +4916,8 @@ async function savePetChanges() {
   fd.append('size',                  size);
   fd.append('gender',                document.getElementById('editPetGender').value);
   fd.append('adoption_fee',          document.getElementById('editPetFee').value   || '0');
+  // TASK-3-INTEGRATION-FIX — send location to update-pet.php (see editPetLocation markup comment above)
+  fd.append('location',              document.getElementById('editPetLocation').value.trim());
   fd.append('description_short',     document.getElementById('editPetDescShort').value.trim());
   fd.append('description_full',      document.getElementById('editPetDescFull').value.trim());
   fd.append('health_info',           document.getElementById('editPetHealth').value.trim());
