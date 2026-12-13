@@ -18,7 +18,7 @@
       },
       "git": {
         "type": "local",
-        "command": ["npx", "-y", "@modelcontextprotocol/server-git"],
+        "command": ["uvx", "mcp-server-git"],
         "disabled": true
       },
       "github": {
