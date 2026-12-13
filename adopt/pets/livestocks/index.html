@@ -681,21 +681,22 @@ p { color: var(--muted); }
 .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
-.pc-header__nav .has-drop > ul {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  background: #10214b;
-  border-radius: 8px;
-  list-style: none;
-  min-width: 168px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
-  padding: 6px 0;
-  z-index: 100;
-}
-.pc-header__nav .has-drop:hover > ul { display: block; }
-.pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+/* TASK-2c START — Section 24 Custom Dropdown System ("Message Bubble" locked shell) replaces the old
+   hover-only .has-drop rules: click-to-open trigger, rotating chevron, 5-item scroll cap, flip-up if no room */
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+/* TASK-2c FIX — scope rows under .pc-header__nav: the header anchor rule (white, higher specificity) otherwise overrides the navy row text (white-on-white). Per main-report Worker22 §5.5.6. */
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+/* TASK-2c END */
 .pc-hamburger {
   display: none;
   flex-direction: column;
@@ -853,7 +854,10 @@ p { color: var(--muted); }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  /* TASK-2c START — footer grid corrected to 5 values to match the 5 footer columns (documented recurring bug,
+     adoption-website-project-summary.md Section 8; canonical value from that section) */
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  /* TASK-2c END */
   gap: 40px;
   padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -950,21 +954,48 @@ p { color: var(--muted); }
   </a>
   <ul class="pc-header__nav">
     <li><a href="/">Home</a></li>
-    <li class="has-drop"><a href="#">Our Pets</a>
-      <ul>
-        <li><a href="/pets/dogs/">Dogs</a></li>
-        <li><a href="/pets/cats/">Cats</a></li>
-        <li><a href="/pets/birds/">Birds</a></li>
-        <li><a href="/pets/reptiles/">Reptiles</a></li>
-        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-        <!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
-        <li><a href="/pets/livestocks/">Livestocks</a></li>
-        <li><a href="/pets/aquariums/">Aquariums</a></li>
-        <!-- TASK-2 END -->
-      </ul>
+    <!-- TASK-2c START — About Us + Partners top-level links; Our Pets and Get Involved use the Section 24 dropdown shell
+         (the original Our Pets items and their TASK-2 Livestocks/Aquariums anchors are preserved inside it) -->
+    <li><a href="/about/">About Us</a></li>
+    <li><a href="/partners/">Partners</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" href="/pets/small-mammals/">Small Mammals</a>
+          <!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
+          <a class="pc-nav-dropdown__row" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" href="/pets/aquariums/">Aquariums</a>
+          <!-- TASK-2 END -->
+        </div>
+      </div>
     </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" href="/sponsor-a-pet/">Sponsor a Pet</a>
+        </div>
+      </div>
+    </li>
+    <!-- TASK-2c END -->
     <li><a href="/blog/">Blog</a></li>
     <li><a href="/testimonials/">Testimonials</a></li>
+    <!-- TASK-2c START — Success Stories top-level link, after Testimonials -->
+    <li><a href="/success-stories/">Success Stories</a></li>
+    <!-- TASK-2c END -->
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
     <!-- TASK-1 START -->
@@ -977,6 +1008,10 @@ p { color: var(--muted); }
   </button>
   <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
     <a href="/">Home</a>
+    <!-- TASK-2c START — About Us + Partners in the mobile menu -->
+    <a href="/about/">About Us</a>
+    <a href="/partners/">Partners</a>
+    <!-- TASK-2c END -->
     <a href="/pets/dogs/">Dogs</a>
     <a href="/pets/cats/">Cats</a>
     <a href="/pets/birds/">Birds</a>
@@ -986,8 +1021,18 @@ p { color: var(--muted); }
     <a href="/pets/livestocks/">Livestocks</a>
     <a href="/pets/aquariums/">Aquariums</a>
     <!-- TASK-2 END -->
+    <!-- TASK-2c START — Get Involved links in the mobile menu -->
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <!-- TASK-2c END -->
     <a href="/blog/">Blog</a>
     <a href="/testimonials/">Testimonials</a>
+    <!-- TASK-2c START — Success Stories in the mobile menu -->
+    <a href="/success-stories/">Success Stories</a>
+    <!-- TASK-2c END -->
     <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
     <!-- TASK-1 START -->
     <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
@@ -1145,14 +1190,23 @@ p { color: var(--muted); }
           <li><a href="/pets/livestocks/">Livestocks</a></li>
           <li><a href="/pets/aquariums/">Aquariums</a></li>
           <!-- TASK-2 END -->
+          <!-- TASK-2c START — Species Care Readiness Guide, footer-only, under Our Pets -->
+          <li><a href="/species-guide/">Species Care Guide</a></li>
+          <!-- TASK-2c END -->
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Information</h5>
         <ul>
-          <li><a href="/">About Us</a></li>
+          <!-- TASK-2c START — About Us previously pointed at "/" (home); now points at the new /about/ page, plus Partners -->
+          <li><a href="/about/">About Us</a></li>
+          <li><a href="/partners/">Partners</a></li>
+          <!-- TASK-2c END -->
           <li><a href="/blog/">Blog</a></li>
           <li><a href="/testimonials/">Testimonials</a></li>
+          <!-- TASK-2c START — Success Stories -->
+          <li><a href="/success-stories/">Success Stories</a></li>
+          <!-- TASK-2c END -->
           <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
           <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
           <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
@@ -1168,6 +1222,15 @@ p { color: var(--muted); }
           <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
           <li><a href="/signin/">Sign Up</a></li>
           <!-- TASK-1 END -->
+          <!-- TASK-2c START — new Get Involved / rehoming pages appended beneath Contact Us and Sign Up -->
+          <li><a href="/volunteer/">Volunteer</a></li>
+          <li><a href="/foster/">Foster a Pet</a></li>
+          <li><a href="/events/">Events &amp; Adoption Days</a></li>
+          <li><a href="/lost-and-found/">Lost &amp; Found Pets</a></li>
+          <li><a href="/rehoming-resources/">Can't Keep Your Pet?</a></li>
+          <li><a href="/sponsor-a-pet/">Sponsor a Pet</a></li>
+          <li><a href="/gift-my-adoption/">Gift My Adoption</a></li>
+          <!-- TASK-2c END -->
           <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
           <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
         </ul>
@@ -1209,6 +1272,36 @@ p { color: var(--muted); }
   window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
   updateHeaderOnScroll();
 })();
+
+// TASK-2c START — Section 24 dropdown controller: click to open, outside-click/Escape to close,
+// flips upward if there is no room below, closes on scroll/resize
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  function closeAll() {
+    dropdowns.forEach(function (d) {
+      var t = d.querySelector('.pc-nav-dropdown__trigger'), p = d.querySelector('.pc-nav-dropdown__panel');
+      t.classList.remove('active'); t.setAttribute('aria-expanded', 'false'); p.classList.remove('open', 'flip-up');
+    });
+  }
+  dropdowns.forEach(function (dd) {
+    var trigger = dd.querySelector('.pc-nav-dropdown__trigger'), panel = dd.querySelector('.pc-nav-dropdown__panel');
+    trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { panel.classList.add('flip-up'); }
+        panel.classList.add('open'); trigger.classList.add('active'); trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
+// TASK-2c END
 
 // Mobile Menu Toggle — canonical implementation (Section 2.4)
 (function () {
