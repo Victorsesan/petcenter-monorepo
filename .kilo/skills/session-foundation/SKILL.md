@@ -22,8 +22,15 @@ Bundled resources (relative to this skill folder):
 
 1. Read `SESSION_CONTEXT.md` at the workspace root. If missing, create it from
    `templates/SESSION_CONTEXT.template.md` and note branch/stack as far as known.
-2. `board_read` — look for parallel sessions and file-ownership claims.
-3. `git status` + recent `git log`. If the tree is dirty with changes that are
+2. Read `Workers zip files/Main-Prompt.txt` in full — CEO Victor's standing
+   orders (binding for all project/integration work; core condensed in the
+   always-loaded `AGENTS.md`). Re-read after any long chat/compaction, on
+   project/task switch, and before declaring a task complete. For integration
+   work Phase 1 then applies its reading order (core docs → project →
+   task-completion doc → `main-report.md` fixes + `report-fix.txt` → new files
+   incl. repo-root `Reports New/` → sweep).
+3. `board_read` — look for parallel sessions and file-ownership claims.
+4. `git status` + recent `git log`. If the tree is dirty with changes that are
    not yours, **stop**: identify the owner via board/context file and coordinate
    before touching anything. Never overwrite another session's work.
 
