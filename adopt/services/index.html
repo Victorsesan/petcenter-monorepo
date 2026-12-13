@@ -479,7 +479,10 @@ p { color: var(--muted); }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  /* INTEGRATOR FIX (Task 4 integration, Worker 22 footer-grid fix): footer has 5 children
+     (brand + 4 link columns) but this rule had only 4 values, dropping the 5th column onto
+     an implicit row. Values match the fix applied to the category pages. */
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
   gap: 40px;
   padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -730,6 +733,14 @@ p { color: var(--muted); }
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
         <a href="https://docs.petcenterco.com/shipping-cancellation/" class="pc-btn pc-btn--ghost" target="_blank" rel="noopener">Shipping Terms</a>
+        <!-- INTEGRATOR FIX START — links the Shipping & Local Delivery service article to the
+             Worldwide Shipping Calculator (shipping/index.html, Task 4/4b). The calculator shipped
+             with no inbound link from anywhere on the site (flagged under "Bugs Found Outside Task
+             Scope" in Task-4-Completion.md, item 1) — this is the one clearly in-scope, single-file
+             placement for it; see the Task 4 integration handoff for the separate sitewide
+             footer/nav rollout decision. -->
+        <a href="/shipping/" class="pc-btn pc-btn--ghost">Shipping Cost Calculator</a>
+        <!-- INTEGRATOR FIX END -->
       </div>
     </div>
   </div>
