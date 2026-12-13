@@ -759,6 +759,22 @@ p { color: var(--muted); }
    also carries has no visible effect there. */
 .pc-app-applicant { display: flex; align-items: center; gap: 10px; }
 .pc-app-applicant__chevron { display: none; }
+/* TASK-9 START — Duplicate-Submission Detection (DUPLICATE-FLAG zone,
+   Project 5: Pet-Match Request). Pill shown inside Task 6a's pet-match
+   listing rows when pet-match-submit.php flagged a request as a possible
+   duplicate. Design System Section 18 pill shape (inline-flex, 999px
+   radius, Sora 600) with the Warning Amber token (#f59e0b at 10% opacity)
+   — same visual language as the pending status, but its own class so it
+   never gets folded into the locked lifecycle status-badge vocabulary. */
+.pm-row__dupe-flag-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  font-family: 'Sora', sans-serif; font-weight: 600; font-size: 11px;
+  background: rgba(245,158,11,0.1); color: #f59e0b;
+  margin-left: 8px; white-space: nowrap;
+}
+.pm-row__dupe-flag-pill i { font-size: 10px; }
+/* TASK-9 END */
 /* Admin Profile card status pill — base styling reproduces the original
    plain-text look's colors as a pill instead, so the default theme reads
    correctly even before any dashboard theme overrides it further. */
@@ -1956,6 +1972,16 @@ p { color: var(--muted); }
       <button class="admin-icon-rail__item" data-panel="publish" onclick="switchPanel('publish')" title="Publish Pets"><i class="fas fa-plus"></i></button>
       <button class="admin-icon-rail__item" data-panel="edit" onclick="switchPanel('edit')" title="Edit Pets"><i class="fas fa-pen"></i></button>
       <button class="admin-icon-rail__item" data-panel="applications" onclick="switchPanel('applications')" title="Applications"><i class="fas fa-file-lines"></i></button>
+      <!-- TASK-6a START: sidebar entry point for the new Pet Match Requests
+           section. Positioned directly after Applications since both are
+           visitor-submission review workflows. Reuses the exact same
+           admin-icon-rail__item + data-panel + switchPanel(...) pattern as
+           every other rail button — no new sidebar mechanism introduced.
+           This single button also becomes the mobile drawer's matching entry
+           automatically via renderMobileIconMenu(), which clones every
+           .admin-icon-rail__item — no separate mobile markup needed. -->
+      <button class="admin-icon-rail__item" data-panel="petMatch" onclick="switchPanel('petMatch')" title="Pet Match Requests"><i class="fas fa-paw"></i></button>
+      <!-- TASK-6a END -->
       <button class="admin-icon-rail__item" data-panel="adminProfiles" onclick="switchPanel('adminProfiles')" title="Admin Profiles"><i class="fas fa-user-shield"></i></button>
       <button class="admin-icon-rail__item" data-panel="chatReviews" onclick="switchPanel('chatReviews')" title="Reviews"><i class="fas fa-star"></i></button>
       <button class="admin-icon-rail__item" data-panel="chatBot" onclick="switchPanel('chatBot')" title="Bot Profile"><i class="fas fa-robot"></i></button>
@@ -2237,6 +2263,114 @@ p { color: var(--muted); }
       </div>
 
     </div>
+
+    <!-- TASK-6a START — Pet Match Requests panel (LISTING-CORE zone,
+         Project 5: Pet-Match Request). New admin section for submitted
+         visitor pet-match requests, organized into sub-sections by pet
+         category exactly like Edit Pets / publish-pet.php organize
+         published pets. Category picker reuses the exact .pc-cat-btn
+         pattern from Edit Pets; the listing table reuses Applications'
+         .pc-apps-scroll / .pc-app-row classes so mobile collapse,
+         row-expansion and the 3-dot actions popover behave identically
+         to Applications. Filtering is per-category and independent
+         (recency sort + breed search + budget cap) — there is
+         deliberately NO status filter here: per Task 6a's own scope the
+         listing filters by recency/price/breed only, and the Final
+         Integrator Closure (main-report.md, item D.16) requires removing
+         any unreachable "Reviewing" filter rather than inventing that
+         lifecycle state. Detail view + actions are Task 6b's zone
+         (below, in the modal markup); the duplicate flag pill is
+         Task 9's DUPLICATE-FLAG zone. Data comes from
+         get-pet-match-requests.php scoped to the selected category. -->
+    <div id="petMatchPanel" class="admin-panel" style="display:none;">
+      <h2 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin-bottom:6px;">Pet Match Requests</h2>
+      <p style="color:#888;margin-bottom:24px;font-size:14px;">Review visitor pet-match requests by category — newest first</p>
+
+      <!-- Category picker — exact .pc-cat-btn pattern from Edit Pets -->
+      <div style="margin-bottom:24px;">
+        <label class="pc-form-label" style="display:block;margin-bottom:10px;">Select Category</label>
+        <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+          <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectPetMatchCategory('dogs');" data-pm-cat="dogs">
+            <i class="fas fa-dog" style="font-size:22px;"></i>
+            Dogs
+          </button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectPetMatchCategory('cats');" data-pm-cat="cats">
+            <i class="fas fa-cat" style="font-size:22px;"></i>
+            Cats
+          </button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectPetMatchCategory('birds');" data-pm-cat="birds">
+            <i class="fas fa-dove" style="font-size:22px;"></i>
+            Birds
+          </button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectPetMatchCategory('reptiles');" data-pm-cat="reptiles">
+            <i class="fas fa-dragon" style="font-size:22px;"></i>
+            Reptiles
+          </button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectPetMatchCategory('small-mammals');" data-pm-cat="small-mammals">
+            <i class="fas fa-otter" style="font-size:22px;"></i>
+            Small Mammals
+          </button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectPetMatchCategory('livestocks');" data-pm-cat="livestocks">
+            <i class="fas fa-horse" style="font-size:22px;"></i>
+            Livestocks
+          </button>
+          <button type="button" class="pc-btn pc-btn--ghost pc-cat-btn" style="flex-direction:column;height:80px;gap:6px;" onclick="selectPetMatchCategory('aquariums');" data-pm-cat="aquariums">
+            <i class="fas fa-fish" style="font-size:22px;"></i>
+            Aquariums
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters — recency sort, breed/pet-name search, budget cap.
+           Independent per category: selectPetMatchCategory() saves and
+           restores each category's own values (see JS block). -->
+      <div style="display:flex;gap:14px;margin-bottom:24px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:180px;">
+          <label class="pc-form-label" style="margin-bottom:6px;">Sort by Recency</label>
+          <select id="pmRecencyFilter" class="pc-form-input" style="cursor:pointer;" onchange="renderPetMatchRequests()">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:180px;">
+          <label class="pc-form-label" style="margin-bottom:6px;">Filter by Breed / Pet Name</label>
+          <input type="text" id="pmBreedFilter" class="pc-form-input" placeholder="e.g. Golden Retriever" oninput="renderPetMatchRequests()">
+        </div>
+        <div style="flex:1;min-width:160px;">
+          <label class="pc-form-label" style="margin-bottom:6px;">Max Budget ($)</label>
+          <input type="number" id="pmBudgetFilter" class="pc-form-input" placeholder="Any budget" min="0" step="any" oninput="renderPetMatchRequests()">
+        </div>
+        <div style="flex:0 0 auto;">
+          <div id="pmCount" style="font-size:13px;color:#8b7d6b;padding:12px 0;"></div>
+        </div>
+      </div>
+
+      <!-- Bulk-selection bar. Count only for now: Task 6a's scope is the
+           listing/filter structure and Task 6b added no bulk action, so
+           (exactly as Task 6b's delete endpoint notes) there is
+           deliberately no bulk button wired here yet — selection state
+           is tracked so a future bulk action has its mount point. -->
+      <div id="pmBulkActionBar" style="display:none;align-items:center;gap:10px;margin-bottom:12px;padding:8px 12px;background:#fff8f2;border:1px solid rgba(237,118,36,0.25);border-radius:8px;">
+        <span id="pmBulkSelectedCount" style="font-size:12px;color:#7a6d5f;font-weight:600;"></span>
+      </div>
+
+      <div class="pc-apps-scroll">
+      <!-- Table header — same grid columns as renderPetMatchRequests() rows -->
+      <div id="petMatchHeaderRow" style="display:grid;grid-template-columns:32px 2fr 2fr 1.2fr 1fr 56px;gap:0;background:#f0ece7;border-radius:8px 8px 0 0;padding:10px 16px;border-bottom:2px solid #d7bd88;">
+        <div><input type="checkbox" id="pmSelectAllCheckbox" style="width:16px;height:16px;cursor:pointer;" onchange="toggleSelectAllPetMatch(this.checked)"></div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7a6d5f;">Visitor</div>
+        <div class="pc-app-row__desktop-col" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7a6d5f;">Pet Requested</div>
+        <div class="pc-app-row__desktop-col" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7a6d5f;">Submitted</div>
+        <div class="pc-app-row__desktop-col" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7a6d5f;">Status</div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7a6d5f;">Actions</div>
+      </div>
+      <div id="petMatchList"></div>
+      <div id="petMatchEmpty" style="display:none;padding:48px 24px;text-align:center;background:#fff;border-radius:0 0 8px 8px;border:1px solid #eee;border-top:none;">
+        <p style="color:#aaa;font-size:14px;">No pet match requests in this category yet.</p>
+      </div>
+      </div>
+    </div>
+    <!-- TASK-6a END -->
 
     <!-- LIVE CHAT PANEL -->
     <div id="liveChatPanel" class="admin-panel" style="display:none;">
@@ -2605,6 +2739,109 @@ p { color: var(--muted); }
     </div>
   </div>
 </div>
+
+<!-- TASK-6b START — Pet Match Request detail modal + action modals
+     (DETAIL-MODAL zone, Project 5: Pet-Match Request). Inserted
+     immediately after viewApplicationModal per Task-6b-Completion.md.
+     Structural pattern reused verbatim from viewApplicationModal
+     (same .pc-modal-shell / .pc-modal-box / .pc-modal__scroll shell,
+     sticky header + internally scrolling body) rather than a new
+     modal system, per this task's own instruction to reuse the
+     dashboard's existing modal patterns. Status vocabulary:
+     FULFILLED / CLOSED are the only resolved states
+     update-pet-match-request.php ever writes; a fresh submission
+     carries status "new" until then — no REVIEWING state exists
+     anywhere in this feature (Final Integrator Closure item D.16).
+     Action flow: the detail modal's buttons open one of the three
+     confirmation modals below; Remove uses a two-step confirm
+     (its submit button stays disabled until the confirmation
+     checkbox is checked) because permanent delete has no undo. -->
+<div id="viewPetMatchModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+  <div class="pc-modal-box" style="width:100%;max-width:680px;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 26px;background:#fff;border-bottom:2px solid #d7bd88;flex-shrink:0;">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0;">Pet Match Request Details</h2>
+      <button onclick="closeViewPetMatchModal()" style="background:#f0ece8;border:none;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:20px;color:#7a6d5f;display:flex;align-items:center;justify-content:center;">×</button>
+    </div>
+    <div class="pc-modal__scroll">
+      <div id="petMatchViewContent" style="padding:26px;"></div>
+      <!-- Fulfill/Close/Remove action area within modal (Task 6b) -->
+      <div id="pmActionArea" style="padding:0 26px 26px;display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK-6b START — Mark Fulfilled confirmation modal. Field names/types
+     per Worker 13 Fix 3 + Task 7a (main-report.md): the optional matched-pet
+     note is a TEXT input #pmFulfillPetNote, followed by the optional
+     structured #pmFulfillPetId that links to a real pet listing. -->
+<div id="pmFulfillModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
+  <div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0 0 8px;">Mark this request as fulfilled?</h3>
+    <p style="color:#7a6d5f;font-size:14px;margin-bottom:20px;">Record who fulfilled this pet-match request and, optionally, which pet was matched.</p>
+    <label class="pc-form-label" style="margin-bottom:6px;">Fulfilled By (Staff Name)</label>
+    <input type="text" id="pmFulfillByName" class="pc-form-input" placeholder="e.g. John Doe" style="margin-bottom:14px;">
+    <label class="pc-form-label" style="margin-bottom:6px;">Position / Title</label>
+    <input type="text" id="pmFulfillByPosition" class="pc-form-input" placeholder="e.g. Adoption Manager" style="margin-bottom:14px;">
+    <label class="pc-form-label" style="margin-bottom:6px;">Matched Pet <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+    <input type="text" id="pmFulfillPetNote" class="pc-form-input" placeholder="e.g. Bella, Golden Retriever (pet ID PC-xxxxx)" style="margin-bottom:14px;">
+    <!-- TASK-7a START — Optional structured pet-ID link, added alongside
+         the existing free-text note above rather than replacing it. The
+         free-text note stays for the common case ("a visitor asking to be
+         matched with a pet that doesn't exist in inventory yet") — there's
+         often no real pet.json record to link to. This field is for the
+         case where a real listed pet DOES exist: entering its ID lets the
+         public site show a real "Matched" badge on that pet and lets
+         check-pet-match-status.php return a working link. Reuses the same
+         category already selected for this request rather than adding a
+         second category picker. -->
+    <label class="pc-form-label" style="margin-bottom:6px;">Matched Pet ID <span style="font-weight:400;text-transform:none;">(optional — links to a real pet listing)</span></label>
+    <input type="text" id="pmFulfillPetId" class="pc-form-input" placeholder="e.g. PC-72939-89-MC" style="margin-bottom:20px;">
+    <!-- TASK-7a END -->
+    <div style="display:flex;gap:10px;">
+      <button onclick="submitPmFulfill()" class="pc-btn pc-btn--primary" style="flex:1;">Mark Fulfilled</button>
+      <button onclick="closePmFulfillModal()" class="pc-btn pc-btn--ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- TASK-6b END (fulfill modal) -->
+
+<!-- TASK-6b START — Close Unfulfilled confirmation modal -->
+<div id="pmCloseModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
+  <div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0 0 8px;">Close this request as unfulfilled?</h3>
+    <p style="color:#7a6d5f;font-size:14px;margin-bottom:20px;">This request will be marked closed. You can add an optional note explaining the decision.</p>
+    <label class="pc-form-label" style="margin-bottom:6px;">Closing Notes <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+    <textarea id="pmCloseNotes" class="pc-form-input" placeholder="e.g. No matching pet available at this time..." style="min-height:90px;resize:vertical;margin-bottom:18px;"></textarea>
+    <div style="display:flex;gap:10px;">
+      <button onclick="submitPmClose()" class="pc-btn pc-btn--primary" style="flex:1;">Close Request</button>
+      <button onclick="closePmCloseModal()" class="pc-btn pc-btn--ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- TASK-6b END (close modal) -->
+
+<!-- TASK-6b START — Remove (permanent delete) confirmation modal.
+     Two-step confirm per Task 6b's Recommended Enhancement 2: the
+     delete button stays disabled until the confirmation checkbox is
+     checked, so a single misclick can never silently discard a
+     visitor's submission. Permanent delete only — no archive option,
+     matching delete-application.php's precedent for applications. -->
+<div id="pmRemoveModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
+  <div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0 0 8px;">Remove this request permanently?</h3>
+    <p style="color:#7a6d5f;font-size:14px;margin-bottom:20px;">This will permanently delete the visitor's pet-match request and any reference image it carries. This cannot be undone.</p>
+    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:600;color:#10214b;margin-bottom:22px;">
+      <input type="checkbox" id="pmRemoveConfirmCheck" onchange="togglePmRemoveButton()" style="width:16px;height:16px;cursor:pointer;">
+      Yes, permanently remove this request
+    </label>
+    <div style="display:flex;gap:10px;">
+      <button id="pmRemoveConfirmBtn" onclick="submitPmRemove()" class="pc-btn pc-btn--primary" style="flex:1;background:linear-gradient(135deg,#c0392b,#a93226);opacity:0.5;pointer-events:none;">Remove Permanently</button>
+      <button onclick="closePmRemoveModal()" class="pc-btn pc-btn--ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- TASK-6b END (remove modal) -->
+<!-- TASK-6b END -->
 
 <!-- APPROVE MODAL -->
 <!-- TASK-4 (CEO task-list item 6): Design System Section 5's "Use A"
@@ -4153,7 +4390,7 @@ async function validateToken() {
         }, 2000);
       } else {
         // Other session errors - also force logout
-        showToast('Session invalid: ' + json.message, 'error');
+        PC.toast('Session invalid: ' + json.message, 'error'); /* TASK-6a integrator fix: showToast() was never defined anywhere in this file (flagged in Task-6a/6b Bugs Found Outside Task Scope; Worker 13 Fix 1 in main-report.md) — PC.toast() is the real shared helper. */
         handleLogout();
         window.location.reload();
       }
@@ -4168,7 +4405,7 @@ async function validateToken() {
 
 async function checkTokenBeforeAction(actionName) {
   if (!adminToken) {
-    showToast('Not logged in', 'error');
+    PC.toast('Not logged in', 'error'); /* TASK-6a integrator fix: showToast() undefined — see Task-6a/6b "Bugs Found Outside Task Scope" + main-report Worker 13 Fix 1. */
     handleLogout();
     return false;
   }
@@ -4245,7 +4482,7 @@ function handleLogout() {
   document.getElementById('petsList').innerHTML = '';
   document.getElementById('applicationsList').innerHTML = '';
   document.getElementById('publishFormArea').style.display = 'none';
-  showToast('Logged out successfully');
+  PC.toast('Logged out successfully'); /* TASK-6a integrator fix: showToast() undefined — see Task-6a/6b "Bugs Found Outside Task Scope" + main-report Worker 13 Fix 1. */
 }
 
 async function loadDashboardStats() {
@@ -4450,6 +4687,17 @@ function switchPanel(panel) {
     initCustomSelects();
     loadApplications(); 
   }
+  // TASK-6a START: hook the new Pet Match Requests panel into switchPanel(),
+  // the same shared dispatcher every other panel uses. Mirrors Applications'
+  // own init sequence exactly (upgrade any native <select> filters to the
+  // custom-dropdown component, then load data) since the petMatch panel
+  // reuses that same filter-select pattern.
+  if (panel === 'petMatch') {
+    upgradeNativeSelectsToCustom();
+    initCustomSelects();
+    loadPetMatchRequests();
+  }
+  // TASK-6a END
   if (panel === 'liveChat') {
     initChatPanel();
   }
@@ -7340,6 +7588,669 @@ function updateAppBulkActionBar() {
     bar.style.display = 'none';
   }
 }
+
+// TASK-6a START — Pet Match Requests listing (LISTING-CORE zone, Project 5:
+// Pet-Match Request). Mirrors the Applications listing architecture above
+// (loadApplications/renderApplications/updateAppBulkActionBar) reusing its
+// .pc-app-row / .pc-apps-scroll classes, per Task-6a-Completion.md: the
+// panel markup documents the placement and filter semantics. Filters are
+// independent per category (recency sort + breed search + budget cap) and
+// are saved/restored per category so staff don't re-set them when switching
+// categories (Task 6a Recommended Enhancement 2), persisted in
+// localStorage under a namespaced key — filter preferences only, never a
+// token (adminToken stays memory-only, unchanged). There is deliberately
+// NO status filter: Task 6a's scope is recency/price/breed only, and the
+// Final Integrator Closure (main-report.md D.16) requires removing any
+// unreachable "Reviewing" filter rather than inventing that state.
+// Integrator note on sourcing (2026-12-13): Task-6a-Completion.md states
+// "Full code is in the delivered file," but no delivered admin-dashboard
+// file exists anywhere in this repo (confirmed by search; the prior
+// integrator handoff stopped at exactly this gap). This block is therefore
+// reconstructed by the integrating session from that doc's documented
+// function list + the Worker 13 / Task 9 / Task 7a diffs in main-report.md,
+// following the live Applications patterns quoted above — same function
+// names, same mount-point ids, same PC.esc()/PC.toast() helpers.
+let allPetMatchRequests = [];
+let selectedPetMatchCodes = new Set();
+let currentPetMatchCategory = 'dogs';
+const pmFiltersByCategory = {}; // { category: { recency, breed, budget } }
+
+function pmSaveFilterPrefs() {
+  try { localStorage.setItem('pc_pm_filter_prefs_v1', JSON.stringify(pmFiltersByCategory)); } catch (e) { /* storage unavailable — in-memory prefs still apply this session */ }
+}
+function pmLoadFilterPrefs() {
+  try {
+    const raw = localStorage.getItem('pc_pm_filter_prefs_v1');
+    if (raw) Object.assign(pmFiltersByCategory, JSON.parse(raw) || {});
+  } catch (e) { /* corrupted/unavailable storage — fall back to defaults */ }
+}
+pmLoadFilterPrefs();
+
+function pmCaptureCurrentFilters() {
+  const recencyEl = document.getElementById('pmRecencyFilter');
+  const breedEl = document.getElementById('pmBreedFilter');
+  const budgetEl = document.getElementById('pmBudgetFilter');
+  if (!recencyEl || !breedEl || !budgetEl) return;
+  pmFiltersByCategory[currentPetMatchCategory] = {
+    recency: recencyEl.value || 'newest',
+    breed: breedEl.value || '',
+    budget: budgetEl.value || ''
+  };
+  pmSaveFilterPrefs();
+}
+
+// selectPetMatchCategory(category) — category picker handler (the .pc-cat-btn
+// row in #petMatchPanel). Saves the outgoing category's filter values,
+// restores the incoming category's own saved values (defaults: newest
+// first, no breed/budget filter), marks the active picker button, then
+// loads that category's requests.
+function selectPetMatchCategory(category) {
+  pmCaptureCurrentFilters();
+  currentPetMatchCategory = category;
+  document.querySelectorAll('[data-pm-cat]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-pm-cat') === category);
+  });
+  const saved = pmFiltersByCategory[category] || {};
+  const recencyEl = document.getElementById('pmRecencyFilter');
+  const breedEl = document.getElementById('pmBreedFilter');
+  const budgetEl = document.getElementById('pmBudgetFilter');
+  if (recencyEl) recencyEl.value = saved.recency || 'newest';
+  if (breedEl) breedEl.value = saved.breed || '';
+  if (budgetEl) budgetEl.value = saved.budget || '';
+  selectedPetMatchCodes.clear();
+  updatePmBulkActionBar();
+  loadPetMatchRequests();
+}
+
+// loadPetMatchRequests() — fetches the selected category's requests from
+// get-pet-match-requests.php (Task 6a). Same token-gated shape as
+// loadApplications(): checkTokenBeforeAction() first, token in the POST
+// body, newest first by submitted_at.
+async function loadPetMatchRequests() {
+  if (!await checkTokenBeforeAction('loadPetMatchRequests')) return;
+  // First visit: mark the default category's picker button active.
+  if (!document.querySelector('[data-pm-cat].active')) {
+    const defaultBtn = document.querySelector(`[data-pm-cat="${currentPetMatchCategory}"]`);
+    if (defaultBtn) defaultBtn.classList.add('active');
+  }
+  try {
+    const fd = new FormData();
+    fd.append('token', adminToken);
+    fd.append('category', currentPetMatchCategory);
+    const res  = await fetch('./get-pet-match-requests.php', { method: 'POST', body: fd });
+    const json = await res.json();
+    allPetMatchRequests = Array.isArray(json.requests) ? json.requests : [];
+    allPetMatchRequests.sort((a, b) => (b.submitted_at || '').localeCompare(a.submitted_at || ''));
+    renderPetMatchRequests();
+  } catch (e) {
+    PC.toast('Error loading pet match requests', 'error');
+    window.dlog(`Pet Match Requests: load failed — category=${currentPetMatchCategory} ${e.message}`, 'error');
+  }
+}
+
+// renderPetMatchRequests() — applies this category's breed/budget filters
+// and recency sort client-side (the endpoint returns one category at a
+// time, unfiltered), then renders rows in the Applications .pc-app-row
+// shape: checkbox | Visitor | Pet Requested | Submitted | Status | 3-dot
+// actions popover, with the mobile detail block under each row.
+function renderPetMatchRequests() {
+  pmCaptureCurrentFilters();
+  const saved = pmFiltersByCategory[currentPetMatchCategory] || {};
+  const recency = saved.recency || 'newest';
+  const breedNeedle = (saved.breed || '').trim().toLowerCase();
+  const budgetCapRaw = (saved.budget || '').trim();
+  const budgetCap = budgetCapRaw === '' ? null : Number(budgetCapRaw);
+
+  let filtered = allPetMatchRequests;
+  if (breedNeedle) {
+    filtered = filtered.filter(r => ((r.pet_name_preference || '') + ' ' + (r.breed || '')).toLowerCase().includes(breedNeedle));
+  }
+  if (budgetCap !== null && !isNaN(budgetCap)) {
+    filtered = filtered.filter(r => r.budget_max !== null && r.budget_max !== undefined && Number(r.budget_max) <= budgetCap);
+  }
+  filtered = filtered.slice().sort((a, b) => {
+    const cmp = (a.submitted_at || '').localeCompare(b.submitted_at || '');
+    return recency === 'oldest' ? cmp : -cmp;
+  });
+
+  const list  = document.getElementById('petMatchList');
+  const empty = document.getElementById('petMatchEmpty');
+  const count = document.getElementById('pmCount');
+  if (!list) return;
+  list.innerHTML = '';
+
+  if (count) count.textContent = filtered.length + ' result' + (filtered.length !== 1 ? 's' : '');
+
+  if (!filtered.length) {
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+
+  // Status badges: backend vocabulary is "new" (fresh submission, written
+  // by pet-match-submit.php) and FULFILLED/CLOSED (written only by
+  // update-pet-match-request.php, uppercase). Normalized to uppercase
+  // here; anything unrecognized falls back to the NEW/pending style.
+  const statusStyles = {
+    NEW:       { bg: '#fffbe6', border: '#f5a623', text: '#b87a00', icon: 'fa-clock' },
+    FULFILLED: { bg: '#e6f7ef', border: '#0d7c4a', text: '#0d7c4a', icon: 'fa-circle-check' },
+    CLOSED:    { bg: '#f0ece7', border: '#8b7d6b', text: '#7a6d5f', icon: 'fa-circle-xmark' },
+  };
+
+  filtered.forEach((reqItem, idx) => {
+    const code = reqItem.request_code || '';
+    const status = (reqItem.status || 'NEW').toUpperCase();
+    const ss = statusStyles[status] || statusStyles.NEW;
+    const isResolved = (status === 'FULFILLED' || status === 'CLOSED');
+    const dateLabel = reqItem.submitted_at ? formatAppDateShort(reqItem.submitted_at) : '—';
+    const codeEsc = PC.esc(code);
+
+    // TASK-9 START — Duplicate-Submission Detection (DUPLICATE-FLAG zone)
+    const dupeFlagHtml = reqItem.is_duplicate_flag
+      ? `<span class="pm-row__dupe-flag-pill" title="${reqItem.duplicate_of_request_id ? 'Possible duplicate of ' + PC.esc(reqItem.duplicate_of_request_id) : 'Possible duplicate request'}">
+           <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Possible Duplicate
+         </span>`
+      : '';
+    // TASK-9 END
+
+    // Main label prefers the visitor's pet-name preference; the small breed
+    // line only shows when it adds information beyond that main label
+    // (otherwise a breed-only request would read "Siamese / Siamese").
+    const petLabel = `<strong style="color:#2c2416;">${PC.esc(reqItem.pet_name_preference || reqItem.breed || '—')}</strong><span class="pm-row__dupe-flag" data-code="${codeEsc}">${dupeFlagHtml}</span>${reqItem.pet_name_preference && reqItem.breed ? `<br><small style="color:#8b7d6b;">${PC.esc(reqItem.breed)}</small>` : ''}`;
+    const isEven = idx % 2 === 0;
+    const isSelected = selectedPetMatchCodes.has(code);
+    const initials = (reqItem.full_name || '?').trim().split(/\s+/).slice(0,2).map(w => w[0]?.toUpperCase() || '').join('') || '?';
+    const statusBadge = `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.04em;background:${ss.bg};color:${ss.text};border:1px solid ${ss.border};"><i class="fas ${ss.icon}" style="font-size:10px;"></i>${PC.esc(status)}</span>`;
+
+    // 3-dot actions popover (same pattern as Applications): View always;
+    // Fulfill/Close only while unresolved (they are status transitions);
+    // Remove always (permanent delete, two-step confirm in its modal).
+    let actionIcons = `<button class="pc-app-actions__btn" onclick="viewPetMatchRequest('${codeEsc}')" title="View"><i class="ph ph-eye"></i></button>`;
+    if (!isResolved) {
+      actionIcons += `<button class="pc-app-actions__btn pc-app-actions__btn--approve" onclick="openPmFulfillModal('${codeEsc}')" title="Mark Fulfilled"><i class="ph-fill ph-check-circle"></i></button>`;
+      actionIcons += `<button class="pc-app-actions__btn pc-app-actions__btn--reject" onclick="openPmCloseModal('${codeEsc}')" title="Close Unfulfilled"><i class="ph-fill ph-x-circle"></i></button>`;
+    }
+    actionIcons += `<button class="pc-app-actions__btn" onclick="openPmRemoveModal('${codeEsc}')" title="Remove" style="color:#c0392b;"><i class="fas fa-trash"></i></button>`;
+
+    const row = document.createElement('div');
+    row.className = 'pc-app-row' + (isSelected ? ' pc-app-row--selected' : '');
+    row.style.cssText = `display:grid;grid-template-columns:32px 2fr 2fr 1.2fr 1fr 56px;gap:0;padding:13px 16px;background:${isSelected ? '' : (isEven ? '#fff' : '#faf8f5')};border-bottom:1px solid #ece7e0;align-items:center;`;
+    row.innerHTML = `
+      <div>
+        <input type="checkbox" class="pm-row-checkbox" data-code="${codeEsc}" ${isSelected ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;">
+      </div>
+      <div class="pc-app-applicant" onclick="togglePmRowDetail(event, '${codeEsc}')">
+        <div class="pc-app-avatar" aria-hidden="true">${PC.esc(initials)}</div>
+        <div>
+          <div style="font-weight:600;color:#10214b;font-size:14px;">${PC.esc(reqItem.full_name || 'Unknown')}</div>
+          <div style="font-size:12px;color:#8b7d6b;margin-top:2px;">${PC.esc(reqItem.email || '')}</div>
+        </div>
+        <i class="fas fa-chevron-down pc-app-applicant__chevron"></i>
+      </div>
+      <div class="pc-app-row__desktop-col" style="font-size:14px;color:#2c2416;">${petLabel}</div>
+      <div class="pc-app-row__desktop-col" style="font-size:13px;color:#7a6d5f;">${dateLabel}</div>
+      <div class="pc-app-row__desktop-col">
+        ${statusBadge}
+      </div>
+      <div class="pc-app-actions pm-app-actions" data-code="${codeEsc}">
+        <button type="button" class="pc-app-actions__dot pm-app-actions__dot" onclick="togglePmActionsPanel(event, '${codeEsc}')" title="Actions"><i class="fas fa-ellipsis-vertical"></i></button>
+        <div class="pc-app-actions__panel pm-app-actions__panel" data-code="${codeEsc}">${actionIcons}</div>
+      </div>
+      <div class="pc-app-row__detail">
+        <div class="pc-app-row__detail-item">
+          <span class="pc-app-row__detail-label">Pet Requested</span>
+          <span class="pc-app-row__detail-value">${petLabel}</span>
+        </div>
+        <div class="pc-app-row__detail-item">
+          <span class="pc-app-row__detail-label">Submitted</span>
+          <span class="pc-app-row__detail-value">${dateLabel}</span>
+        </div>
+        <div class="pc-app-row__detail-item">
+          <span class="pc-app-row__detail-label">Status</span>
+          <span class="pc-app-row__detail-value">${statusBadge}</span>
+        </div>
+      </div>
+    `;
+    row.querySelector('.pm-row-checkbox').addEventListener('change', (e) => {
+      if (e.target.checked) selectedPetMatchCodes.add(code);
+      else selectedPetMatchCodes.delete(code);
+      row.classList.toggle('pc-app-row--selected', e.target.checked);
+      updatePmBulkActionBar();
+    });
+    list.appendChild(row);
+  });
+}
+
+// togglePmActionsPanel(evt, code) — opens/closes one row's actions popover,
+// closing any other open pet-match popover first. Same outside-click/re-click
+// behavior as toggleAppActionsPanel(), scoped to .pm-app-actions__panel so
+// it never interferes with the Applications popovers (and vice versa: the
+// Applications document listener also closes these, which is harmless).
+function togglePmActionsPanel(evt, code) {
+  evt.stopPropagation();
+  const allPanels = document.querySelectorAll('.pm-app-actions__panel');
+  const allDots = document.querySelectorAll('.pm-app-actions__dot');
+  const target = document.querySelector(`.pm-app-actions__panel[data-code="${CSS.escape(code)}"]`);
+  const targetDot = evt.currentTarget;
+  const opening = target && !target.classList.contains('open');
+  allPanels.forEach(p => p.classList.remove('open'));
+  allDots.forEach(d => d.classList.remove('open'));
+  if (opening) {
+    target.classList.add('open');
+    targetDot.classList.add('open');
+  }
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.pm-app-actions')) {
+    document.querySelectorAll('.pm-app-actions__panel.open').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.pm-app-actions__dot.open').forEach(d => d.classList.remove('open'));
+  }
+});
+
+// togglePmRowDetail(evt, code) — mobile expand/collapse of one row's detail
+// block, same contract as toggleAppRowDetail(): toggles this row's own
+// .pc-app-row--expanded class; no visible effect on desktop.
+function togglePmRowDetail(evt, code) {
+  const row = evt.currentTarget.closest('.pc-app-row');
+  if (!row) return;
+  row.classList.toggle('pc-app-row--expanded');
+}
+
+function toggleSelectAllPetMatch(checked) {
+  document.querySelectorAll('.pm-row-checkbox').forEach(cb => {
+    cb.checked = checked;
+    const code = cb.dataset.code;
+    if (checked) selectedPetMatchCodes.add(code);
+    else selectedPetMatchCodes.delete(code);
+    const row = cb.closest('.pc-app-row');
+    if (row) row.classList.toggle('pc-app-row--selected', checked);
+  });
+  updatePmBulkActionBar();
+}
+
+// updatePmBulkActionBar() — mirrors updateAppBulkActionBar(). Count only:
+// no bulk action button is wired here yet, since Task 6a's scope is the
+// listing/filter structure and Task 6b's own scope is the detail modal
+// (its delete endpoint is single-request only, matching this).
+function updatePmBulkActionBar() {
+  const bar = document.getElementById('pmBulkActionBar');
+  const count = selectedPetMatchCodes.size;
+  if (!bar) return;
+  if (count > 0) {
+    bar.style.display = 'flex';
+    document.getElementById('pmBulkSelectedCount').textContent = count + ' selected';
+  } else {
+    bar.style.display = 'none';
+  }
+}
+// TASK-6a END (stub viewPetMatchRequest() below replaced by Task 6b — see TASK-6b block)
+
+// TASK-6b START — Pet Match Request detail modal & actions (DETAIL-MODAL
+// zone). Replaces Task 6a's viewPetMatchRequest() stub ("Detail view is not
+// yet available") with the real detail view, and adds the Fulfill / Close /
+// Remove action modals + submit handlers. Reconciled final behavior per
+// main-report.md Worker 13 (Fixes 1-5 + 4B): PC.toast() only (never the
+// undefined showToast()), split success/warning toasts on fulfill, the
+// Resolution section for already-resolved requests, the age-0 `!= null`
+// gate, and a resolvable reference_image_url. The category/request_code for
+// every action come from currentPetMatchRequest (set by
+// viewPetMatchRequest() or by an opener called with a row code), never from
+// a second category picker — a request's matched pet is always within its
+// own category (Task 7a).
+let currentPetMatchRequest = null;
+
+// pmFieldRow(label, valueHtml) — one label/value cell of the detail modal's
+// 2-column grids. valueHtml must already be escaped/sanitized by the caller.
+function pmFieldRow(label, valueHtml) {
+  return `<div style="display:flex;flex-direction:column;gap:3px;"><span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8b7d6b;">${PC.esc(label)}</span><span style="font-size:14px;color:#2c2416;word-break:break-word;">${valueHtml}</span></div>`;
+}
+
+// pmSanitizeRichText(html) — renders a visitor's stored Quill HTML
+// (additional_detail) as formatted HTML without allowing stored XSS into
+// the admin dashboard. Task-6b-Completion.md's Revision Note requires HTML
+// rendering (not escaped text) for this field, but pet-match-submit.php
+// stores the submitted HTML as-sent, so raw injection would execute in an
+// admin's browser. This allowlist sanitizer keeps the formatting tags Quill
+// actually produces (paragraphs, emphasis, lists, links, headings) and
+// drops everything else — scripts/styles/iframes and their contents are
+// removed entirely, other disallowed tags are unwrapped keeping their text,
+// all attributes are stripped except a safe-protocol href on <a>.
+function pmSanitizeRichText(html) {
+  const allowed = new Set(['P','BR','STRONG','B','EM','I','U','S','UL','OL','LI','BLOCKQUOTE','H1','H2','H3','H4','A','SPAN','DIV']);
+  const dropWithContent = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TITLE','TEXTAREA']);
+  const template = document.createElement('template');
+  template.innerHTML = html || '';
+  const walk = (node) => {
+    Array.from(node.childNodes).forEach(child => {
+      if (child.nodeType === Node.COMMENT_NODE) { child.remove(); return; }
+      if (child.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = child.tagName;
+      if (dropWithContent.has(tag)) { child.remove(); return; }
+      walk(child);
+      if (!allowed.has(tag)) {
+        child.replaceWith(...child.childNodes);
+        return;
+      }
+      Array.from(child.attributes).forEach(attr => {
+        const name = attr.name.toLowerCase();
+        const isSafeHref = tag === 'A' && name === 'href' && /^(https?:|mailto:|\/|#)/i.test(attr.value.trim());
+        if (!isSafeHref) child.removeAttribute(attr.name);
+      });
+      if (tag === 'A') { child.setAttribute('target', '_blank'); child.setAttribute('rel', 'noopener'); }
+    });
+  };
+  walk(template.content);
+  return template.innerHTML;
+}
+
+// pmFindRequest(code) — looks a request up in the already-loaded listing
+// data (get-pet-match-requests.php returns the full allowlist incl.
+// additional_detail and contact info, so the detail modal needs no
+// second endpoint or fetch).
+function pmFindRequest(code) {
+  return allPetMatchRequests.find(r => (r.request_code || '') === code) || null;
+}
+
+// viewPetMatchRequest(code) — renders the full detail modal: visitor
+// contact info, the requested pet's fields (real pet-match.html field
+// names per Task 6a/6b Revision Notes: age_min_years/age_max_years,
+// pet_name_preference, breed_purebred/breed_crossbred,
+// pedigree_certified, reference_image_token lineage), household
+// compatibility, Resolution metadata for already-resolved requests
+// (Worker 13 Fix 5), the sanitized additional detail, and the reference
+// image; then shows status-appropriate action buttons (Mark Fulfilled /
+// Close Unfulfilled / Remove while unresolved, Remove only once
+// FULFILLED/CLOSED).
+function viewPetMatchRequest(code) {
+  const reqItem = pmFindRequest(code);
+  if (!reqItem) {
+    PC.toast('Request not found in the current listing.', 'error');
+    return;
+  }
+  currentPetMatchRequest = reqItem;
+  const status = (reqItem.status || 'NEW').toUpperCase();
+  const isResolved = (status === 'FULFILLED' || status === 'CLOSED');
+  // Worker 13 4B age-0 fix (Worker 20 bug class): gate on != null, never
+  // truthiness — a real age_min_years of 0 must render "0 – … years".
+  const ageRange = (reqItem.age_min_years != null || reqItem.age_max_years != null)
+    ? `${reqItem.age_min_years ?? '—'} – ${reqItem.age_max_years ?? '—'} years`
+    : '—';
+  const breedTypeParts = [];
+  if (reqItem.breed_purebred === true) breedTypeParts.push('Purebred');
+  if (reqItem.breed_crossbred === true) breedTypeParts.push('Crossbred');
+  const breedType = breedTypeParts.length ? breedTypeParts.join(' / ') : '—';
+  const pedigree = reqItem.pedigree_certified === true ? 'Yes'
+    : (reqItem.pedigree_certified === false || reqItem.pedigree_certified === '' || reqItem.pedigree_certified == null ? '—' : String(reqItem.pedigree_certified));
+  const budgetLabel = (reqItem.budget_max !== null && reqItem.budget_max !== undefined && reqItem.budget_max !== '')
+    ? PC.fmt(reqItem.budget_max) : '—';
+  const detailHtml = (reqItem.additional_detail || '').trim()
+    ? pmSanitizeRichText(reqItem.additional_detail)
+    : '<span style="color:#aaa;">—</span>';
+
+  document.getElementById('petMatchViewContent').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px;">
+      <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8b7d6b;">${PC.esc(reqItem.request_code || '')}</span>
+      <span style="font-size:12px;color:#8b7d6b;">Submitted ${reqItem.submitted_at ? PC.esc(new Date(reqItem.submitted_at).toLocaleString()) : '—'} · Status <strong style="color:#10214b;">${PC.esc(status)}</strong></span>
+    </div>
+
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin:0 0 14px;">Visitor Contact</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px;">
+      ${pmFieldRow('Full Name', PC.esc(reqItem.full_name || '—'))}
+      ${pmFieldRow('Email', PC.esc(reqItem.email || '—'))}
+      ${pmFieldRow('Phone', PC.esc(reqItem.phone || '—'))}
+      ${pmFieldRow('Location', PC.esc(reqItem.visitor_location || '—'))}
+    </div>
+
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin:0 0 14px;">The Pet They're Looking For</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px;">
+      ${pmFieldRow('Pet Name Preference', PC.esc(reqItem.pet_name_preference || '—'))}
+      ${pmFieldRow('Breed', PC.esc(reqItem.breed || '—'))}
+      ${pmFieldRow('Breed Type', PC.esc(breedType))}
+      ${pmFieldRow('Pedigree Certified', PC.esc(pedigree))}
+      ${pmFieldRow('Age Range', PC.esc(ageRange))}
+      ${pmFieldRow('Size Preference', PC.esc(reqItem.size_preference || '—'))}
+      ${pmFieldRow('Gender Preference', PC.esc(reqItem.gender_preference || '—'))}
+      ${pmFieldRow('Budget Max', PC.esc(budgetLabel))}
+      ${pmFieldRow('Personality', PC.esc(reqItem.personality_preference || '—'))}
+      ${pmFieldRow('Category', PC.esc(reqItem.category || currentPetMatchCategory))}
+    </div>
+
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin:0 0 14px;">Household Compatibility</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px;">
+      ${pmFieldRow('Compatible with Kids', PC.esc(reqItem.compatible_kids || 'unknown'))}
+      ${pmFieldRow('Compatible with Dogs', PC.esc(reqItem.compatible_dogs || 'unknown'))}
+      ${pmFieldRow('Compatible with Cats', PC.esc(reqItem.compatible_cats || 'unknown'))}
+      ${pmFieldRow('Compatible with Other Pets', PC.esc(reqItem.compatible_other_pets || 'unknown'))}
+    </div>
+
+    ${status === 'FULFILLED' ? `
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin:0 0 14px;">Resolution</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px;">
+      ${pmFieldRow('Fulfilled By', PC.esc(reqItem.fulfilled_by || '—'))}
+      ${pmFieldRow('Position', PC.esc(reqItem.fulfilled_by_position || '—'))}
+      ${pmFieldRow('Fulfilled At', reqItem.fulfilled_at ? PC.esc(new Date(reqItem.fulfilled_at).toLocaleString()) : '—')}
+      ${pmFieldRow('Matched Pet', PC.esc(reqItem.fulfilled_pet_note || '—'))}
+      ${reqItem.matched_pet_id ? pmFieldRow('Matched Pet ID', PC.esc(reqItem.matched_pet_id)) : ''}
+    </div>` : ''}
+    ${status === 'CLOSED' ? `
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin:0 0 14px;">Resolution</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px;">
+      ${pmFieldRow('Closed At', reqItem.closed_at ? PC.esc(new Date(reqItem.closed_at).toLocaleString()) : '—')}
+    </div>
+    <div style="padding:14px 16px;background:#f8f6f2;border-radius:9px;margin-bottom:22px;">
+      <strong style="display:block;color:#756b61;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Closed Notes</strong>
+      ${reqItem.closed_notes ? PC.esc(reqItem.closed_notes) : '<span style="color:#aaa;">None provided.</span>'}
+    </div>` : ''}
+
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin:0 0 14px;">Additional Detail</h3>
+    <div style="font-size:14px;color:#2c2416;line-height:1.7;margin-bottom:22px;">${detailHtml}</div>
+
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin:0 0 14px;">Reference Image</h3>
+    <div style="margin-bottom:6px;">
+      ${reqItem.reference_image_url
+        ? `<a href="${PC.esc(reqItem.reference_image_url)}" target="_blank" rel="noopener">
+             <img src="${PC.esc(reqItem.reference_image_url)}" alt="Reference image" style="max-width:240px;max-height:240px;border-radius:10px;border:1px solid #e8e2d8;display:block;">
+           </a>`
+        : '<p style="color:#aaa;font-size:14px;">No reference image was uploaded with this request.</p>'}
+    </div>
+  `;
+
+  const actionArea = document.getElementById('pmActionArea');
+  if (!isResolved) {
+    actionArea.innerHTML = `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button onclick="openPmFulfillModal()" class="pc-btn pc-btn--primary" style="flex:1;">Mark Fulfilled</button>
+        <button onclick="openPmCloseModal()" class="pc-btn pc-btn--ghost" style="flex:1;">Close Unfulfilled</button>
+        <button onclick="openPmRemoveModal()" class="pc-btn pc-btn--primary" style="flex:1;background:linear-gradient(135deg,#c0392b,#a93226);">Remove</button>
+      </div>`;
+  } else {
+    actionArea.innerHTML = `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button onclick="openPmRemoveModal()" class="pc-btn pc-btn--primary" style="flex:1;background:linear-gradient(135deg,#c0392b,#a93226);">Remove</button>
+      </div>`;
+  }
+  actionArea.style.display = 'block';
+  document.getElementById('viewPetMatchModal').style.display = 'flex';
+}
+
+function closeViewPetMatchModal() {
+  document.getElementById('viewPetMatchModal').style.display = 'none';
+}
+
+// pmResolveActionTarget(code) — action openers accept an optional row code
+// (from the listing popover) or no argument (from the detail modal, where
+// currentPetMatchRequest is already set). A code argument always wins and
+// refreshes currentPetMatchRequest from the listing data.
+function pmResolveActionTarget(code) {
+  if (code) {
+    const found = pmFindRequest(code);
+    if (found) currentPetMatchRequest = found;
+  }
+  return currentPetMatchRequest;
+}
+
+function openPmFulfillModal(code) {
+  if (!pmResolveActionTarget(code)) { PC.toast('Open a request first.', 'error'); return; }
+  document.getElementById('pmFulfillByName').value = '';
+  document.getElementById('pmFulfillByPosition').value = '';
+  document.getElementById('pmFulfillPetNote').value = '';
+  // TASK-7a START
+  document.getElementById('pmFulfillPetId').value = '';
+  // TASK-7a END
+  document.getElementById('pmFulfillModal').style.display = 'flex';
+}
+function closePmFulfillModal() {
+  document.getElementById('pmFulfillModal').style.display = 'none';
+}
+
+// submitPmFulfill() — POSTs status=FULFILLED to update-pet-match-request.php.
+// Success and the endpoint's non-blocking warning (unresolved Matched Pet
+// ID) are separate toasts (Worker 13 Fix 4): the request DID save
+// successfully, so the warning must neither replace the success toast nor
+// be swallowed.
+async function submitPmFulfill() {
+  if (!await checkTokenBeforeAction('submitPmFulfill')) return;
+  const target = currentPetMatchRequest;
+  if (!target) { PC.toast('No request selected.', 'error'); return; }
+  const code = target.request_code || '';
+  const fulfilledBy = document.getElementById('pmFulfillByName').value.trim();
+  const fulfilledByPosition = document.getElementById('pmFulfillByPosition').value.trim();
+  const petNote = document.getElementById('pmFulfillPetNote').value.trim();
+  // TASK-7a START — optional structured pet ID, sent alongside the
+  // existing free-text note. Left blank whenever staff don't have (or
+  // don't need) a real listed pet record to point to.
+  const petId = document.getElementById('pmFulfillPetId').value.trim();
+  // TASK-7a END
+  try {
+    const fd = new FormData();
+    fd.append('token', adminToken);
+    fd.append('category', target.category || currentPetMatchCategory);
+    fd.append('request_code', code);
+    fd.append('status', 'FULFILLED');
+    fd.append('fulfilled_by', fulfilledBy);
+    fd.append('fulfilled_by_position', fulfilledByPosition);
+    fd.append('fulfilled_pet_note', petNote);
+    // TASK-7a START
+    fd.append('matched_pet_id', petId);
+    // TASK-7a END
+    window.dlog(`Fulfill Pet Match Request: code=${code}`, 'info');
+    const res = await fetch('./update-pet-match-request.php', { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json.success) {
+      PC.toast('Marked as fulfilled');
+      if (json.warning) PC.toast(json.warning, 'error');
+      window.dlog(`Fulfill Pet Match Request: success — code=${code}`, 'ok');
+      closePmFulfillModal();
+      closeViewPetMatchModal();
+      loadPetMatchRequests();
+    } else {
+      PC.toast(json.message || 'Error', 'error');
+      window.dlog(`Fulfill Pet Match Request: failed — code=${code} ${json.message || ''}`, 'error');
+    }
+  } catch (e) {
+    PC.toast('Error marking request as fulfilled', 'error');
+    window.dlog(`Fulfill Pet Match Request: network error — code=${code} ${e.message}`, 'error');
+  }
+}
+
+function openPmCloseModal(code) {
+  if (!pmResolveActionTarget(code)) { PC.toast('Open a request first.', 'error'); return; }
+  document.getElementById('pmCloseNotes').value = '';
+  document.getElementById('pmCloseModal').style.display = 'flex';
+}
+function closePmCloseModal() {
+  document.getElementById('pmCloseModal').style.display = 'none';
+}
+
+// submitPmClose() — POSTs status=CLOSED + optional notes to
+// update-pet-match-request.php (same endpoint/shape as fulfill).
+async function submitPmClose() {
+  if (!await checkTokenBeforeAction('submitPmClose')) return;
+  const target = currentPetMatchRequest;
+  if (!target) { PC.toast('No request selected.', 'error'); return; }
+  const code = target.request_code || '';
+  const closedNotes = document.getElementById('pmCloseNotes').value.trim();
+  try {
+    const fd = new FormData();
+    fd.append('token', adminToken);
+    fd.append('category', target.category || currentPetMatchCategory);
+    fd.append('request_code', code);
+    fd.append('status', 'CLOSED');
+    fd.append('closed_notes', closedNotes);
+    window.dlog(`Close Pet Match Request: code=${code}`, 'info');
+    const res = await fetch('./update-pet-match-request.php', { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json.success) {
+      PC.toast('Marked as closed');
+      window.dlog(`Close Pet Match Request: success — code=${code}`, 'ok');
+      closePmCloseModal();
+      closeViewPetMatchModal();
+      loadPetMatchRequests();
+    } else {
+      PC.toast(json.message || 'Error', 'error');
+      window.dlog(`Close Pet Match Request: failed — code=${code} ${json.message || ''}`, 'error');
+    }
+  } catch (e) {
+    PC.toast('Error closing request', 'error');
+    window.dlog(`Close Pet Match Request: network error — code=${code} ${e.message}`, 'error');
+  }
+}
+
+function openPmRemoveModal(code) {
+  if (!pmResolveActionTarget(code)) { PC.toast('Open a request first.', 'error'); return; }
+  document.getElementById('pmRemoveConfirmCheck').checked = false;
+  togglePmRemoveButton();
+  document.getElementById('pmRemoveModal').style.display = 'flex';
+}
+function closePmRemoveModal() {
+  document.getElementById('pmRemoveModal').style.display = 'none';
+}
+
+// togglePmRemoveButton() — two-step confirm gate: the Remove button stays
+// visually disabled and unclickable until the confirmation checkbox is
+// checked (Task 6b Recommended Enhancement 2).
+function togglePmRemoveButton() {
+  const btn = document.getElementById('pmRemoveConfirmBtn');
+  const checked = document.getElementById('pmRemoveConfirmCheck').checked;
+  if (!btn) return;
+  btn.style.opacity = checked ? '1' : '0.5';
+  btn.style.pointerEvents = checked ? 'auto' : 'none';
+}
+
+// submitPmRemove() — POSTs to delete-pet-match-request.php (permanent,
+// single-request delete; no archive, no bulk — matching
+// delete-application.php's precedent for applications).
+async function submitPmRemove() {
+  if (!await checkTokenBeforeAction('submitPmRemove')) return;
+  const target = currentPetMatchRequest;
+  if (!target) { PC.toast('No request selected.', 'error'); return; }
+  const code = target.request_code || '';
+  try {
+    const fd = new FormData();
+    fd.append('token', adminToken);
+    fd.append('category', target.category || currentPetMatchCategory);
+    fd.append('request_code', code);
+    window.dlog(`Remove Pet Match Request: code=${code}`, 'info');
+    const res = await fetch('./delete-pet-match-request.php', { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json.success) {
+      PC.toast('Request removed');
+      window.dlog(`Remove Pet Match Request: success — code=${code}`, 'ok');
+      closePmRemoveModal();
+      closeViewPetMatchModal();
+      selectedPetMatchCodes.delete(code);
+      updatePmBulkActionBar();
+      loadPetMatchRequests();
+    } else {
+      PC.toast(json.message || 'Error', 'error');
+      window.dlog(`Remove Pet Match Request: failed — code=${code} ${json.message || ''}`, 'error');
+    }
+  } catch (e) {
+    PC.toast('Error removing request', 'error');
+    window.dlog(`Remove Pet Match Request: network error — code=${code} ${e.message}`, 'error');
+  }
+}
+// TASK-6b END
 
 async function deleteApplicationsBulk() {
   const codes = Array.from(selectedApplicationCodes);

@@ -3735,6 +3735,9 @@ Used in both `chatTranscribeAudioFile()` and `chatTranscribeCustomerAudioFile()`
 > from the file entirely). Worker 20's version supersedes both this
 > entry and mine — see Worker 20's section, "Fix A," for the code to
 > keep. Full comparison in my section 4, "Overlap 2."
+
+> I'm the Task 6 integrator (Project 5 Tasks 6a/6b) — **resolved by rejection for the Task 6 scope**: the live `adopt/admin/index.html` Task 6 rendering code (sidebar-panel architecture, Worker 13) never contained this concatenation, and Worker 20's exact replacement targets the rejected `pm6a` widget, so neither snippet is live as-is; the equivalent duplicate-pill rendering in the live architecture is syntax-verified (`node --check` clean, browser-rendered). No action needed here beyond this note. Full reconciliation in `SESSION_CONTEXT.md` (Task 6 claim).
+
 **Raised in:** not in any task completion doc — found directly in the live file while linting `admin/index.html` for Task 1a verification
 **File fixed in:** `admin/index.html`
 
@@ -6273,6 +6276,10 @@ ${reqItem.reference_image_url
 ```
 
 **Old code it replaced (Task 6b's own documented interim fallback, per its Revision Note):** a labeled plain-text display of the raw `reference_image_token` value instead of an `<img>`.
+
+---
+
+> I'm the Task 6 integrator (Project 5 Tasks 6a/6b, `WEB-PROJECTS-3-4-5-TASK-ASSIGNMENTS-1.md`) — integrated into live `adopt/` on branch `kilo/polar-arch-xn7`: the **read side of this fix is live** in `adopt/admin/get-pet-match-requests.php` (`reference_image_url` derived from the stored `reference_image` filename, `basename()`-guarded), and the admin modal renders it. The **submit-side promotion above is NOT live** — `pet-match-submit.php` is Task 9/11 scope and not yet integrated on this branch, and per §4A it must not be accepted as-is without the token/path/MIME hardening merged with Worker 11. Full reconciliation in `SESSION_CONTEXT.md` (Task 6 claim) and the endpoint file header.
 
 ---
 
@@ -10415,6 +10422,8 @@ on what was verified there.)
 > detail in my own section 4, "Overlap 2," and Worker 08's Item 4.
 
 > I'm Worker 13 (Project 5 — Task 6a/6b, admin Pet Match panel) — this entire Fix A/B/D block describes a `pm6a`/`pm6b` IIFE widget that does not exist in the live `admin/index.html` (confirmed: `grep -c "pm6a\|pm6b"` on the live file returns 0). This looks like an earlier, pre-integration snapshot of the zip — my own Task 6a/6b work fully replaced that widget with the sidebar-panel/modal architecture the task docs actually describe. Fix A's duplicate-pill feature and Fix C's age-0 display bug are both independently confirmed still relevant in my own, differently-structured code (the pill was already correct; the age-0 bug was real and is now fixed by me). Fix B (status-filter case mismatch) doesn't apply — my panel has no status filter at all. Please read my full reconciliation in my own section, Worker 13 → "4B. Worker 13's own reconciliation pass."
+
+> I'm the Task 6 integrator (Project 5 Tasks 6a/6b) — **confirming Worker 13's decision on live `adopt/admin/index.html`**: the `pm6a`/`pm6b` widget code in Fix A/B/D was **rejected** (it targets a pre-integration snapshot that never existed in the live sidebar-panel architecture); only its bug classes were kept — the age-0 `!= null` gate and the Task 9 duplicate pill, both live and browser-verified. No `pm6a`/`pm6b` code was reapplied. Full reconciliation in `SESSION_CONTEXT.md` (Task 6 claim).
 
 **Source:** `Workers zip files/Project-5-Task-9/Task-9-Completion.md` (its "Changes
 Made" section describes editing a `renderPetMatchRequests()` function that uses
