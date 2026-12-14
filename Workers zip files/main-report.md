@@ -12096,6 +12096,9 @@ function pcFreshNode(el) {
 ```
 
 
+**Distribution completed 2026-12-14 (integrator, owner-directed):** the four blocks above were applied to every Worker 22 §3 page that exists in this repo tree — 19 pages: index.html, adoptions/status, apply, blog, blog/post, contact-us (header/footer inserted, absent before; donor .pc-footer CSS from pets/cats Global Footer section + body padding-top:68px added as a separate page-side style block, canonical blocks themselves byte-identical), pets/aquariums, pets/birds, pets/cats, pets/detail (its .pc-footer__top corrected 4-value to 5-value), pets/dogs, pets/index, pets/livestocks, pets/reptiles, pets/small-mammals, services, signin, testimonials + testimonials3 (dead pcHam hamburger IIFE and orphaned pcMobMenu duplicate nav removed per §5.5.7, donor footer CSS added likewise). Per-page placement rule proven on cats.html: canonical JS inserted after the page old toggle-binding header script (pcFreshNode discards its listeners), never before it. The other 14 §3 pages (about, events, foster, gift-my-adoption, lost-and-found, partners, pet-match, pets/quiz, rehoming-resources, shipping, species-guide, sponsor-a-pet, success-stories, volunteer) do not exist in this repo tree and were not invented — they take the same four blocks when their owning project files land. Sign Up remains /signin/ verbatim (no signup/ page in tree; Worker 06 item stays open for owner decision). Verified: byte-identical blocks + JS parse on all 19 (static), browser dropdown/hamburger toggles + no-overflow on index, cats, contact-us, testimonials, detail, blog/post at desktop/mobile.
+
+
 ---
 
 ### 5.6 — Found during testing, left unfixed (out of this round's scope, flagged only)
