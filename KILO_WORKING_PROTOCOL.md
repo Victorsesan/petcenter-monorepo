@@ -25,6 +25,9 @@ on demand at Phase 0.
    orders for all project/integration work (core condensed in `AGENTS.md`,
    which is auto-loaded first). Re-read it after any long chat/compaction,
    on switching project/task, and before declaring a task complete.
+   **After a compaction/checkpoint resume, treat it as a new session start:
+   re-run steps 0–7 before any task file; a summary claiming prior
+   orientation/baseline is an assertion, not evidence (proven 2026-12-13).**
 3. `board_read` for parallel-session messages and claims.
 4. `git status` + recent log. Dirty tree that isn't yours → stop and coordinate.
 5. **Execute** `.kilo/skills/session-foundation/scripts/detect-stack.sh` and
@@ -66,6 +69,7 @@ on demand at Phase 0.
 | Workspace reset wipes uncommitted/untracked files (happened repeatedly) | Commit + push early and often; `/artifacts/kilo-session-foundation/` holds owner copies; if a plan/doc vanishes, recreate it from git history/artifacts and say so — never pretend the loss didn't happen |
 | New session starts from `main` before merge / `.kilo/` absent | Environment is inactive there — state that plainly; work on the branch that carries it until merged |
 | Skill invocation unavailable or skill not listed | Follow this protocol doc directly (it is the same protocol, condensed); report skill absence as assumed-not-verified |
+| Chat resumes from compaction/checkpoint summary mid-task | New-start rules apply in full: re-run steps 0–7 (skill, explicit AGENTS + Main-Prompt re-read, board, git, EXECUTE detect-stack + baseline, claim) before any task file. Never credit orientation/baseline merely asserted by the summary (proven 2026-12-13) |
 | Session read `detect-stack.sh`/`run-checks.sh` instead of RUNNING them, skipped baseline, or globbed task files mid-orientation | Orientation incomplete (all proven 2026-12-13): execute both scripts now with explicit scope, record counts + claim in `SESSION_CONTEXT.md`, disclose the deviation. Reading ≠ running; no task files before claim |
 | Inventory answer copied from `SESSION_CONTEXT.md` history instead of the live session | Invalid evidence: re-answer from the live tool catalog / `/mcps` only, quote output verbatim; anything not observed at start = "not observed" |
 | `SESSION_CONTEXT.md` missing | Create it from `.kilo/skills/session-foundation/templates/SESSION_CONTEXT.template.md`, note branch/stack as far as known |

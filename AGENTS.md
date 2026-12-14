@@ -36,7 +36,12 @@ files before steps 1–8 are complete and your claim is written** (a fresh
 session globbed task-assignment files mid-orientation on 2026-12-13; that is
 starting the task early). Use direct read/shell tools for orientation; do not
 burn steps on `session_move`/Code Mode filesystem tricks when already in the
-workspace root. If you catch yourself already working un-oriented:
+workspace root. **Compaction/checkpoint resume counts as a new start:** if
+this chat resumes from a summary, re-run steps 1–8 before touching any task
+file — a checkpoint asserting "orientation done, baseline PASS=…" is an
+assertion, not evidence (proven 2026-12-13: a compacted session credited its
+summary, skipped skill/detect/baseline, read Main-Prompt only near
+completion). If you catch yourself already working un-oriented:
 **stop, orient now, and disclose the deviation in your summary** — do not
 quietly continue (a fresh session did exactly that on 2026-12-12; the
 protocol now names it as a violation, not a vibe).

@@ -44,6 +44,14 @@ Bundled resources (relative to this skill folder):
 > stop, run Phases 0–2 now, and disclose the deviation — never silently
 > continue. `AGENTS.md` at repo root repeats this gate (always loaded).
 
+> **Compaction resume = new start (proven 2026-12-13):** a checkpoint summary
+> asserting "orientation done, baseline PASS=…" is hearsay, not evidence. On
+> resume, re-run Phases 0–2 yourself — explicit `read(AGENTS.md)`, Main-Prompt
+> re-read, `board_read`, git status, **execute** detect-stack + baseline,
+> verify the claim against the live tree — before touching any task file.
+> (A compacted session credited its summary, skipped all of these, read
+> Main-Prompt only near completion — then honestly disclosed it under audit.)
+
 ## Phase 1 — Discover
 
 1. **Execute** `scripts/detect-stack.sh` (reading the script is NOT running it —
