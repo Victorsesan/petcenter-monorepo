@@ -3,9 +3,13 @@
 How every session in this workspace must work, from first action to handoff.
 This document contains only steps the AI performs itself. Owner-side actions are
 limited to three things (corrected ownership, DD6): creating account credentials,
-giving one-word authorizations (`enable all` / `token set` / `merge`), and supplying
-the owner's own files — see `HUMAN_SETUP.md`. Registration, installs, hook
-activation, and PR merges are Kilo-executed once authorized. Secrets are
+giving one-word authorizations (`enable all` / `token set`), and supplying
+the owner's own files — see `HUMAN_SETUP.md`. **Merges to `main` need NO word:
+they are immediate once work is verified complete (CEO Victor standing rule,
+2026-12-15, superseding DD1's wait-for-`merge` gate) so every other session
+sees finished live code in `main` for perfect sync.** Registration, installs,
+hook activation, and PR merges are Kilo-executed (merges immediate; the rest
+once authorized). Secrets are
 presence-checked only (`test -n "$NAME"`), never requested in chat, pasted,
 printed, or committed (DD7).
 
@@ -52,6 +56,16 @@ on demand at Phase 0.
 - After each change, run checks for the touched languages
   (`run-checks.sh <files>`: JS syntax, PHP lint, Python compile, shell syntax,
   JSON parse — whatever toolchains exist).
+- **Mid-task self-correction loop (CEO Victor strict rule):** after every
+  write batch and at ¼/½/¾ of a task, stop and re-read `Main-Prompt.txt` + the
+  task-doc section being implemented + applicable `main-report.md` fixes
+  (UNIVERSALLY ACCEPTED first; `report-fix.txt` before any report); compare
+  written code line-by-line vs spec (paths/ids/names/values); run
+  `.kilo/skills/session-foundation/scripts/self-audit.sh` (or `/self-audit`);
+  fix deviations immediately. Repeat as the final sweep before done.
+- **Merge to `main` immediately when verified complete** — do not wait for
+  the owner's word (standing rule, 2026-12-15); other sessions must see
+  finished live code in `main` for perfect sync.
 - UI-facing change + browser tool available → verify in the browser, iterate.
 - Treat SKIP (tool missing) as unknown, never as pass. Say so in your summary.
 
@@ -79,7 +93,7 @@ on demand at Phase 0.
 | Baseline checks show pre-existing failures | Record them as baseline; don't silently fix or claim them |
 | Token env var absent/invalid/expired, or `gh` auth fails | Presence-check only (DD7). Report blocked-on-auth with exact step; fall back to owner-opened PR with supplied title/body. Trust the execution result over `gh auth status` text alone (status once said invalid while `gh pr create` succeeded) |
 | Owner clicks Deny on a shell prompt | That step is blocked — report what was needed; no silent retries, no workaround that bypasses the denial |
-| Owner never replies `enable all` / `token set` / `merge` | Nothing auto-executes; record "pending owner word" in `SESSION_CONTEXT.md` Next Steps so fresh sessions don't re-ask redundantly. PR simply waits |
+| Merge to `main` blocked (conflict / failed checks) | Standing rule (2026-12-15): merge IMMEDIATELY when verified complete — never wait for the owner's `merge` word. If checks fail or the merge conflicts, fix first; if truly blocked, STOP and report BLOCKED naming the exact error. (`enable all` / `token set` still wait for the owner's word — record "pending owner word" for those only.) |
 | Pre-commit hook inactive in a fresh workspace (resets wipe `.git/hooks/`) | Re-activate: copy `.kilo/hooks/pre-commit` → `.git/hooks/pre-commit` + chmod + `test -x`. Protocol still applies without it |
 | MCP registration breaks `kilo.json` / a server fails to start | Validate JSON via `run-checks.sh`; revert to `mcp.example.json` state (all disabled); protocol works without connectors — graceful degradation by design |
 | UI change but no browser tool available | Disclose "not browser-verified" in summary; never imply coverage |

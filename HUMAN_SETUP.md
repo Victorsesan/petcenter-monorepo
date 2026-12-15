@@ -60,11 +60,14 @@ If the file is missing, Kilo says so by name — it will never guess what should
 | Safety hook on every commit | Nothing (or one Allow click) | Copies and switches on the checker; verifies it |
 | Free extra tools (memory, thinking, files, git, docs lookup, browser) | Reply one word: **`enable all`** | Writes all settings itself; installs the browser tool; checks each one works |
 | Browser testing of pages | Click **Allow** when prompted | Installs and opens pages, takes screenshots |
-| Merging improvements into your main branch | Reply one word: **`merge`** | Opens the pull request, merges it, and confirms it landed on `main` |
+| Merging finished work into your main branch | Nothing — automatic (your standing rule) | Kilo merges to `main` immediately once work is verified complete, so every worker sees live code in `main`; if checks fail it fixes first or reports blocked with the exact error |
 | Any command Kilo wants to run | Click **Allow** (or Deny) | Runs it, shows you the result; if denied, Kilo reports that step as blocked — no silent retries |
 
-**Until you say the word, nothing in Part 2 happens automatically.** Kilo will not
-merge, install, or switch things on without your word. That's by design.
+**Tool switch-ons still wait for your word — merges don't.** Kilo will not
+install or switch tools on without `enable all` / `token set`. But merging
+finished work into `main` now happens automatically the moment checks pass
+(your standing rule, so every worker sees live code in `main` and stays in
+sync), and Kilo proves each landing and quotes the merge commit.
 
 ---
 
@@ -130,6 +133,7 @@ merge, install, or switch things on without your word. That's by design.
 - `enable all` → Kilo switches on the free extra tools + browser testing.
 - `token set` → Kilo checks (without seeing it) that your GitHub key is in place,
   then enables GitHub features.
-- `merge` → Kilo merges the finished work into `main` and proves it landed.
+- `merge` → no longer needed: merges to `main` happen automatically the moment
+  work is verified complete; Kilo proves each landing and quotes the merge commit.
 
 That's the whole list. Everything else is Kilo's typing, not yours.

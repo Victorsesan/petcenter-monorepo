@@ -95,6 +95,16 @@ Bundled resources (relative to this skill folder):
 4. Fix → re-run checks → repeat. **"Done" requires check output, not confidence.**
    A check that was skipped (tool missing) must be reported as skipped, never
    reported as passed.
+5. **Mid-task self-correction loop (CEO Victor strict rule, Main-Prompt):**
+   don't wait until the end to check yourself. After every write batch and at
+   ¼/½/¾ of a task: re-read `Main-Prompt.txt` + the task-doc section being
+   implemented + applicable `main-report.md` fixes (UNIVERSALLY ACCEPTED first,
+   `report-fix.txt` before any report); compare written code line-by-line vs
+   spec (paths/ids/names/values); run `scripts/self-audit.sh` (checks changed
+   files + scans for abnormal leftovers: debug/TODO/mismatched/duplicated/
+   half-finished code — findings are prompts to review and fix, quoted in your
+   summary); fix every deviation immediately before continuing. Full loop
+   again before handoff. Also exposed as the `/self-audit` command.
 
 ## Phase 5 — Edge-Case Sweep
 
@@ -113,10 +123,13 @@ Environment failure modes (always sweep these — all have happened for real):
   report blocked-on-auth for that exact step; fall back to owner-performed
   action with supplied instructions. Trust execution results over status-text
   alone (e.g. `gh auth status` once said invalid while `gh pr create` worked).
-- **Owner authorization gates.** MCP enablement, installs run via shell, and
-  PR merges wait for the owner's explicit word (`enable all` / `token set` /
-  `merge`). No word = record "pending owner word" in `SESSION_CONTEXT.md` and
-  proceed without it. A Deny click blocks that step — report it, never retry
+- **Owner authorization gates (corrected 2026-12-15).** MCP enablement and
+  installs run via shell still wait for the owner's explicit word
+  (`enable all` / `token set`); no word = record "pending owner word" and
+  proceed without it. **PR merges to `main` do NOT wait for any word** — CEO
+  Victor's standing rule: merge immediately once work is verified complete so
+  other sessions see finished live code in `main` (perfect sync). Failed
+  checks/conflicts → fix first or report BLOCKED with the exact error. A Deny click blocks that step — report it, never retry
   silently or work around the denial.
 - **Missing toolchain / inactive hook.** SKIP ≠ PASS. Hook activation is
   per-workspace (resets wipe `.git/hooks/`) — re-activate + `test -x` when you
@@ -144,7 +157,12 @@ Environment failure modes (always sweep these — all have happened for real):
 1. Update `SESSION_CONTEXT.md`: current state, what you changed, contracts
    touched, validation results, blockers, next steps, timestamp. Release your
    file claims.
-2. `board_post` a RESULT/INFO to affected sessions (parent, siblings) including
+2. **Merge to `main` immediately** (CEO Victor standing rule, 2026-12-15):
+   once checks pass and the handoff is recorded, merge the verified work to
+   `main` without asking for the owner's word, then verify on `origin/main`
+   and quote the merge commit. Never leave finished work stranded on a
+   branch. (Failed checks/conflict → fix, or BLOCKED with the exact error.)
+3. `board_post` a RESULT/INFO to affected sessions (parent, siblings) including
    evidence: check output summary and `/artifacts/` paths for large evidence.
-3. Final summary separates three buckets: **verified** (command + result),
+4. Final summary separates three buckets: **verified** (command + result),
    **assumed**, **blocked**. Never blur them.
