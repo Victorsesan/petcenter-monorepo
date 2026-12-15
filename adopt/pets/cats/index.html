@@ -2854,38 +2854,31 @@ function pcFreshNode(el) {
   });
 })();
 </script>
-
-
 <!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
-     and separate from the pet-grid script above on purpose: this whole
-     block is meant to be deleted in one piece and replaced once the CEO's
-     real account/auth system exists. It is NOT a session — it only checks
-     a plain email string a visitor's browser remembered from the pet-match
-     form, and asks the (also new, also part of this task) status-check
-     endpoint whether any Pet Match Request submitted under that email has
-     a Matched pet attached. Storage key deliberately namespaced
-     "pc_stub_" so it's unmistakable in devtools/localStorage as temporary. -->
+     and separate on purpose: this whole block is meant to be deleted in one
+     piece and replaced once the CEO's real account/auth system exists. It is
+     NOT a session — it only checks a plain email string a visitor's browser
+     remembered from the pet-match form, and asks the status-check endpoint
+     whether any Pet Match Request submitted under that email has a Matched
+     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
+     unmistakable in devtools/localStorage as temporary. -->
 <script>
 (function() {
   var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
   var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
 
-  var btn   = document.getElementById('pcNotifyStub');
+  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
   var panel = document.getElementById('pcNotifyStubPanel');
-  var dot   = document.getElementById('pcNotifyStubDot');
+  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
   var body  = document.getElementById('pcNotifyStubBody');
   if (!btn || !panel || !dot || !body) return;
 
-  // TASK-7a: mobile-menu equivalent trigger (FIX, self-audit pass — see the
-  // markup comment above for why this was missing). Optional lookups since
-  // older cached copies of this file won't have these elements yet; the
-  // desktop path above still works standalone if so.
-  var mobileBtn = document.getElementById('pcNotifyStubMobile');
-  var mobileDot = document.getElementById('pcNotifyStubMobileDot');
+  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
 
   var stubEmail = null;
   try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
-  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden (see pcNotifyStubLi below), matching Task 7a's own instruction that this only applies to a visitor who has an identity to check
+  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
 
   var li = document.getElementById('pcNotifyStubLi');
   if (li) li.style.display = 'flex';
@@ -2895,30 +2888,12 @@ function pcFreshNode(el) {
   function getSeen() {
     try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
   }
-  function markSeen(codes) {
-    try { localStorage.setItem(STUB_SEEN_KEY, JSON.stringify(codes)); } catch (e) { /* non-fatal */ }
-  }
-  // TASK-7a: fulfilled_pet_note is admin-typed free text served back to a
-  // public page and inserted via innerHTML below — escape it so it can
-  // only ever render as text, never as markup, regardless of what an
-  // admin happened to type into that field.
   function pmEscapeHtml(str) {
     var div = document.createElement('div');
     div.textContent = str == null ? '' : String(str);
     return div.innerHTML;
   }
 
-  // TASK-7a: calls the matching stub-appropriate endpoint (see
-  // check-pet-match-status.php, delivered in this task's zip) that looks
-  // up Pet Match Requests by email — the same trust level as the rest of
-  // this stub (an email string, not a verified session), consistent with
-  // Task 7b's own confirmed principle that nothing in this feature should
-  // pretend to a stronger identity guarantee than actually exists yet.
-  // TASK-7a FIX (hand-in review pass): was '/check-pet-match-status.php'
-  // (bare site root) — moved to /adoptions/ to sit alongside the data it
-  // reads, since no existing PHP file in either project summary doc lives
-  // directly at the site root; see that file's own LIVE LOCATION comment
-  // for the full reasoning.
   fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
     .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
     .then(function(data) {
@@ -2934,11 +2909,6 @@ function pcFreshNode(el) {
         if (mobileDot) mobileDot.style.display = 'block';
       }
 
-      // TASK-7a: uses a real pet_name/pet_url when
-      // check-pet-match-status.php resolved matched_pet_id to an actual
-      // pet.json; falls back to the free-text fulfilled_pet_note alone
-      // when no structured link exists yet (staff often won't have one —
-      // matched_pet_id is optional on the admin's Fulfilled action).
       body.innerHTML = matches.map(function(m) {
         if (m.pet_name && m.pet_url) {
           return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
@@ -2962,19 +2932,10 @@ function pcFreshNode(el) {
     var isOpen = panel.classList.toggle('open');
     btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     if (isOpen) {
-      // Mark whatever's currently displayed as seen once the visitor opens the panel
       dot.style.display = 'none';
       if (mobileDot) mobileDot.style.display = 'none';
     }
   });
-  // TASK-7a: mobile trigger opens the exact same panel (FIX, self-audit
-  // pass). The panel itself is positioned relative to the desktop header
-  // (see its CSS above), which sits behind the open mobile menu overlay —
-  // so this closes the mobile menu first, via the real closeMenu()
-  // (exposed as window.pcCloseMobileMenu by the hamburger's own IIFE
-  // above) rather than a second copy of its logic, before opening the
-  // panel, so the visitor actually sees it rather than it rendering
-  // invisibly underneath the menu.
   if (mobileBtn) {
     mobileBtn.addEventListener('click', function() {
       if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
