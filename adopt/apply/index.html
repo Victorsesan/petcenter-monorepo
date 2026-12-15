@@ -1844,6 +1844,7 @@
     <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
+    <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
     <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
          full context: no real account system exists yet, this is a temporary
@@ -2926,6 +2927,11 @@
     var sources = root.querySelectorAll('textarea.rte-source:not([data-rte-ready])');
 
     sources.forEach(function (source) {
+      // SYNC-SWEEP FIX (2026-12-15): if the Quill CDN script failed to load
+      // (offline/blocked CDN), skip RTE takeover for this field entirely —
+      // the plain textarea stays visible and usable instead of throwing
+      // "Quill is not defined" and leaving a half-built editor behind.
+      if (typeof Quill === 'undefined') return;
       source.setAttribute('data-rte-ready', '1');
       source.classList.add('rte-source-hidden'); // display:none — the textarea itself never renders once Quill takes over
       if (source.name) RTE_FIELD_NAMES.push(source.name);
