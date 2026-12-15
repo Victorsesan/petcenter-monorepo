@@ -1,28 +1,26 @@
-# Reports New — new files created by worker reports
+# Reports New — index
 
-Uploaded 2026-12-13 from the owner's `Report New` zip. The outer zip contained
-6 inner zips; every inner zip was unzipped (recursively — no deeper nesting
-existed) and its contents are preserved **exactly as they were inside its zip**,
-under a subfolder named after that zip. Provenance is kept on purpose: the zip
-name is the only link back to the report/worker that created the files, and
-per `Workers zip files/Main-Prompt.txt` the integrator — not the uploader —
-makes the final placement decision (paths inside worker zips are not always
-100% accurate and may be mixed up between related workers).
+Source: owner's `Reports New2` zip (received 2026-12-15), recursively unzipped.
+Replaced the previous `Reports New/` contents in full (34 worker files) with
+this set (38 worker files) — the 6 previous provenance subfolders are unchanged
+in content; 2 new subfolders were added (`geo-filter-newfile (1)`, `new-files`).
 
-Per Main-Prompt: a report is **not complete** till its new files mentioned in
-`Workers zip files/main-report.md` have been uploaded to the website at their
-correct paths (to prevent 404s). Before implementing any report, STOP and read
-`Workers zip files/report-fix.txt`.
+Layout rule (unchanged): each inner zip's contents are preserved exactly under
+a subfolder named after that zip. **Before building any new file mentioned in a
+report, search this folder first — if the file exists here, upload/use it
+exactly; never build your own version** (see `Workers zip files/Main-Prompt.txt`
+strict rule). The integrator still makes the final path decision where worker
+paths conflict or are mixed up.
 
-| Subfolder (source zip) | Files | Intended site-relative paths inside |
-|---|---|---|
-| `new-file-htaccess/` | 1 | `adoptions/pet-match-status-rate-limits/.htaccess` |
-| `new-files-account-1/` | 1 | `admin/chat-pin-setup.php` |
-| `new-files-account1/` | 11 | `signin/` (8 php) + `signup/` (index.html, signup-submit.php, verify-email.php) |
-| `new-files-claude-session-1/` | 1 | `admin/includes/.htaccess` |
-| `new_files/` | 2 | `chat-pin-setup.php`, `task-admin-project-1-task-3.md` |
-| `WEB-PROJECTS-1-2-Task1-reconstruction-new-files/` | 18 | `ar|en|es|fr|pt|zh/index.html`, `assets/i18n/<lang>/{common,index}.json`, `assets/js/{i18n-core,lang-redirect}.js` |
+| Subfolder (source zip) | Files |
+|---|---|
+| `geo-filter-newfile (1)/` ← `geo-filter-newfile (1).zip` (new 2026-12-14) | `adoptions/pets/geo-filter.php` |
+| `new-file-htaccess/` ← `new-file-htaccess.zip` | `adoptions/pet-match-status-rate-limits/.htaccess` |
+| `new-files/` ← `new-files.zip` (new 2026-12-14) | `admin/chat-pin-setup.php`, `admin/chat-session-token-setup.php`, `admin/includes/.htaccess` |
+| `new_files/` ← `new_files.zip` | `chat-pin-setup.php`, `task-admin-project-1-task-3.md` |
+| `new-files-account-1/` ← `new-files-account-1.zip` | `admin/chat-pin-setup.php` |
+| `new-files-account1/` ← `new-files-account1.zip` | `signin/account-config.php`, `signin/account-setup.php`, `signin/csrf-token.php`, `signin/forgot-password-submit.php`, `signin/login-submit.php`, `signin/logout.php`, `signin/resend-verification.php`, `signin/reset-password.php`, `signup/index.html`, `signup/signup-submit.php`, `signup/verify-email.php` |
+| `new-files-claude-session-1/` ← `new-files-claude-session-1.zip` | `admin/includes/.htaccess` |
+| `WEB-PROJECTS-1-2-Task1-reconstruction-new-files/` ← `WEB-PROJECTS-1-2-Task1-reconstruction-new-files.zip` | `ar/index.html`, `en/index.html`, `es/index.html`, `fr/index.html`, `pt/index.html`, `zh/index.html`, `assets/i18n/{ar,es,fr,pt,zh}/{common,index}.json` (10), `assets/js/i18n-core.js`, `assets/js/lang-redirect.js` |
 
-Total: 34 files. No file collisions occur if the tree were ever flattened;
-flattening was deliberately not done (would destroy provenance) — say the word
-and it can be restructured.
+Total: 38 worker files + this README = 39 tracked files.

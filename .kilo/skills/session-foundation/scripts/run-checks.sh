@@ -37,7 +37,7 @@ check_file() {
     *.php)
       if command -v php >/dev/null 2>&1; then
         if php -l "$f" >/dev/null 2>&1; then PASS=$((PASS + 1)); else note_fail "$f (php -l)"; fi
-      else note_skip "$f" "php not installed"; fi ;;
+      else note_skip "$f" "php not installed — install: apt-get update && apt-get install -y php-cli php-mbstring php-xml php-curl php-mysql (or .kilo/setup-script.sh)"; fi ;;
     *.py)
       if command -v python3 >/dev/null 2>&1; then
         if python3 -m py_compile "$f" >/dev/null 2>&1; then PASS=$((PASS + 1)); else note_fail "$f (py_compile)"; fi

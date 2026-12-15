@@ -838,10 +838,7 @@ p { color: var(--muted); }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
-  /* TASK-2c START — footer grid corrected to 5 values to match the 5 footer columns (documented recurring bug,
-     adoption-website-project-summary.md Section 8; canonical value from that section) */
   grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
-  /* TASK-2c END */
   gap: 40px;
   padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -2856,5 +2853,6 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
 </div>
 <!-- ═══ Filter Bottom Sheet — end ═══ -->
 <script src="/admin/chat-widget.js"></script>
+
 </body>
 </html>
