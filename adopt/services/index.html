@@ -894,6 +894,59 @@ p { color: var(--muted); }
     <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
   </div>
   <!-- TASK-7a END -->
+</header>, not inside this
+         li — this li sits inside .pc-header__nav, which is display:none at
+         mobile widths, which would collapse the panel to a 0x0 box with no
+         way to become visible; confirmed via Playwright rendering.) -->
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <a href="/pets/quiz/">Find Your Match</a>
+    <a href="/about/">About Us</a>
+    <a href="/services/">Our Services</a>
+    <a href="/species-guide/">Species Care Guide</a>
+    <a href="/partners/">Vet &amp; Rescue Partners</a>
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a href="/gift-my-adoption/">Gift My Adoption</a>
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="/success-stories/">Success Stories</a>
+    <a href="/shipping/">Shipping</a>
+    <a href="/contact-us/">Contact</a>
+    <a href="/signin/">Sign Up</a>
+    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
+         icon stub above. Opens the same #pcNotifyStubPanel via the shared
+         script below. Hidden by default; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+  <!-- TASK-7a START — notification stub panel, a direct child of <header>
+       (never display:none at any width) so it works from both the desktop
+       button and the mobile-menu row above. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
 </header>
 
 <!-- TASK-3 START -->
@@ -1017,6 +1070,14 @@ p { color: var(--muted); }
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
         <a href="https://docs.petcenterco.com/shipping-cancellation/" class="pc-btn pc-btn--ghost" target="_blank" rel="noopener">Shipping Terms</a>
+        <!-- INTEGRATOR FIX START — links the Shipping & Local Delivery service article to the
+             Worldwide Shipping Calculator (shipping/index.html, Task 4/4b). The calculator shipped
+             with no inbound link from anywhere on the site (flagged under "Bugs Found Outside Task
+             Scope" in Task-4-Completion.md, item 1) — this is the one clearly in-scope, single-file
+             placement for it; see the Task 4 integration handoff for the separate sitewide
+             footer/nav rollout decision. -->
+        <a href="/shipping/" class="pc-btn pc-btn--ghost">Shipping Cost Calculator</a>
+        <!-- INTEGRATOR FIX END -->
       </div>
     </div>
   </div>

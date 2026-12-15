@@ -113,9 +113,11 @@ p { color: var(--muted); }
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
-.pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
-.pc-nav-dropdown__row:last-child { border-bottom: none; }
-.pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+/* TASK-2c FIX — scope rows under .pc-header__nav: the header anchor rule (white, higher specificity) otherwise overrides the navy row text (white-on-white). Per main-report Worker22 §5.5.6. */
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
 
 .pc-page-banner { background: linear-gradient(120deg, #10214b 0%, #1a3070 60%, #2a4080 100%); padding: 100px 0 56px; text-align: center; }
 .pc-page-banner__eyebrow { display: inline-block; font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #d7bd88; background: rgba(215,189,136,0.12); border: 1px solid rgba(215,189,136,0.3); padding: 5px 16px; border-radius: 20px; margin-bottom: 18px; }
@@ -679,75 +681,6 @@ p { color: var(--muted); }
     </div>
   </div>
 </footer>
-
-<script>
-'use strict';
-(function() {
-  var header = document.getElementById('pcHeader');
-  if (!header) return;
-  function updateHeaderOnScroll() { if (window.scrollY > 0) { header.classList.add('scrolled'); } else { header.classList.remove('scrolled'); } }
-  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
-  updateHeaderOnScroll();
-})();
-(function () {
-  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
-  function closeAll() {
-    dropdowns.forEach(function (d) {
-      var t = d.querySelector('.pc-nav-dropdown__trigger'), p = d.querySelector('.pc-nav-dropdown__panel');
-      t.classList.remove('active'); t.setAttribute('aria-expanded', 'false'); p.classList.remove('open', 'flip-up');
-    });
-  }
-  dropdowns.forEach(function (dd) {
-    var trigger = dd.querySelector('.pc-nav-dropdown__trigger'), panel = dd.querySelector('.pc-nav-dropdown__panel');
-    trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var isOpen = panel.classList.contains('open');
-      closeAll();
-      if (!isOpen) {
-        var rect = trigger.getBoundingClientRect();
-        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { panel.classList.add('flip-up'); }
-        panel.classList.add('open'); trigger.classList.add('active'); trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-  document.addEventListener('click', closeAll);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
-  window.addEventListener('scroll', closeAll, { passive: true });
-  window.addEventListener('resize', closeAll);
-})();
-(function () {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-  function openMenu() { hamburger.classList.add('active'); mobileMenu.classList.add('open'); hamburger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; }
-  function closeMenu() { hamburger.classList.remove('active'); mobileMenu.classList.remove('open'); hamburger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }
-  hamburger.addEventListener('click', function (e) { e.stopPropagation(); mobileMenu.classList.contains('open') ? closeMenu() : openMenu(); });
-  mobileMenu.querySelectorAll('a').forEach(function (link) { link.addEventListener('click', closeMenu); });
-  document.addEventListener('click', function (e) { if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) { closeMenu(); } });
-})();
-
-// Adoption-code lookup — no real backend endpoint exists yet to validate a code against a
-// pending application (that lives in the adoption-application/status system, outside this
-// page's file scope). This validates the client-side format only and shows an honest message;
-// wiring it to a real lookup endpoint is a follow-up once that endpoint exists.
-(function () {
-  var form = document.getElementById('pcLookupForm');
-  var input = document.getElementById('pcAdoptionCode');
-  var error = document.getElementById('pcLookupError');
-  if (!form) return;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    error.classList.remove('show');
-    var code = input.value.trim();
-    if (!code) { input.focus(); return; }
-    // No live application-lookup endpoint yet — always shows the honest not-found state
-    // rather than pretending to validate a code it can't actually check.
-    error.classList.add('show');
-  });
-})();
-</script>
-<script src="/admin/chat-widget.js"></script>
-
 <script>
 'use strict';
 
@@ -961,5 +894,37 @@ function pcFreshNode(el) {
 })();
 </script>
 <!-- TASK-7a END -->
+
+<script>
+'use strict';
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
+
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
+
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
+
+
+// Adoption-code lookup — no real backend endpoint exists yet to validate a code against a
+// pending application (that lives in the adoption-application/status system, outside this
+// page's file scope). This validates the client-side format only and shows an honest message;
+// wiring it to a real lookup endpoint is a follow-up once that endpoint exists.
+(function () {
+  var form = document.getElementById('pcLookupForm');
+  var input = document.getElementById('pcAdoptionCode');
+  var error = document.getElementById('pcLookupError');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    error.classList.remove('show');
+    var code = input.value.trim();
+    if (!code) { input.focus(); return; }
+    // No live application-lookup endpoint yet — always shows the honest not-found state
+    // rather than pretending to validate a code it can't actually check.
+    error.classList.add('show');
+  });
+})();
+</script>
+<script src="/admin/chat-widget.js"></script>
+
 </body>
 </html>

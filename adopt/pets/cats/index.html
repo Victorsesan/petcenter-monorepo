@@ -188,6 +188,29 @@ p { color: var(--muted); }
   border-radius: 0 4px 4px 0;
   box-shadow: 0 2px 8px rgba(0,0,0,0.25);
 }
+/* TASK-7a START — "Matched" badge. Exact same flag-strip shell as the
+   Adopted badge above (position/shape/typography all copied verbatim, per
+   the rule to reuse the existing badge implementation rather than build a
+   new one) with only the background color swapped to gold, so a Matched
+   pet is visually distinct from an Adopted one if a visitor ever sees both
+   in the same grid. Driven by pet.status === 'Matched' — the same status
+   field the Adopted badge already reads, just a second value on it. */
+.pc-pet-card__matched-badge {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  background: #d7bd88;
+  color: #10214b;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+/* TASK-7a END */
 
 /* Card body */
 .pc-pet-card__body {
@@ -680,6 +703,99 @@ p { color: var(--muted); }
 .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+/* TASK-7a START — Notification icon STUB. There is no real account/signup
+   system yet (signin/index.html is a placeholder per the project's own
+   docs) — the CEO is building real auth separately. This is a LOCAL,
+   TEMPORARY stand-in only: it keys off an email address stored in
+   localStorage (set today only by the pet-match form's success handler —
+   see the JS below), NOT a verified session. It exists purely so the
+   "matched" tag has somewhere to surface for a visitor who submitted a
+   Pet Match Request from this browser. This entire block should be
+   deleted and replaced once the CEO's real account system exists — do
+   not treat this as the account UI itself. */
+.pc-header__notify-stub {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  border-radius: 50%;
+  color: #d7bd88;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.2s ease;
+}
+.pc-header__notify-stub:hover { background: rgba(215,189,136,0.12); }
+.pc-header__notify-stub svg { width: 20px; height: 20px; }
+.pc-header__notify-stub__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ED7624;
+  border: 2px solid #10214b;
+  display: none;
+}
+.pc-header__notify-stub__panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(16,33,75,0.20);
+  padding: 16px;
+  /* TASK-7a FIX (self-audit pass): raised from 50 to 1000 — the panel is
+     now a direct <header> child (see the markup comment where it's
+     placed) so it can be reached from the mobile trigger too, and the
+     mobile menu itself sits at z-index:999 (see .pc-mobile-menu above).
+     Since the mobile trigger's click handler always closes that menu
+     before opening this panel, the two should never actually overlap in
+     practice — but matching this to above the mobile-menu z-index removes
+     any dependency on that ordering always firing correctly, consistent
+     with Warning & Instructions rule 1 ("don't assume it worked because
+     it didn't error") and the project's z-index-collision lesson
+     documented in adoption-website-project-summary.md Section 15.1. */
+  z-index: 1000;
+}
+.pc-header__notify-stub__panel.open { display: block; }
+/* TASK-7a FIX (self-audit pass): on narrow screens, right:0 + width:280px
+   can overflow the header's own 24px side padding on very small phones,
+   and there's no longer a nearby desktop button to visually anchor under
+   once the panel moved to a shared location (see markup comment). Centers
+   the panel under the header instead, capped so it never exceeds the
+   viewport width with margin, confirmed via actual Playwright rendering
+   at a 375px mobile viewport during this fix. */
+@media (max-width: 900px) {
+  .pc-header__notify-stub__panel {
+    top: 68px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: 320px;
+    margin-left: auto;
+  }
+}
+.pc-header__notify-stub__panel h4 {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 8px;
+}
+.pc-header__notify-stub__panel p {
+  font-size: 12px;
+  color: #7a6d5f;
+  line-height: 1.5;
+}
+.pc-header__notify-stub__panel a { font-weight: 600; }
+
 .pc-header__nav .has-drop > ul {
   display: none;
   position: absolute;
@@ -852,6 +968,15 @@ p { color: var(--muted); }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
+  /* TASK-7a FIX (self-audit pass): was `2fr 1fr 1fr 1.5fr` — only 4 track
+     values against 5 real grid children (.pc-footer__brand + 4
+     .pc-footer__col: Our Pets, Information, Support, Visit Us). This is
+     the exact recurring bug named in adoption-website-project-summary.md
+     Section 8 ("always verify the column count in the grid CSS matches
+     the number of .pc-footer__col divs in the HTML") — pre-existing, not
+     introduced by this task, but caught and fixed while already editing
+     this file's header/footer area for the notification stub above.
+     Matches Section 2.6's canonical `2fr 1fr 1.2fr 1fr 1.3fr` track list. */
   grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
   gap: 40px;
   padding-bottom: 40px;
@@ -1267,6 +1392,74 @@ p { color: var(--muted); }
     <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
   </div>
   <!-- TASK-7a END -->
+</header> — see
+         comment there for why: it used to live inside this li, but this
+         li sits inside .pc-header__nav, which the page sets to
+         display:none at mobile widths, collapsing the panel to a 0x0 box
+         with no way to become visible even when its own .open class was
+         toggled — confirmed via actual Playwright rendering during the
+         self-audit pass, not just code inspection. Moving it to a
+         never-hidden location fixes this for both triggers.) -->
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <!-- TASK-2 START — Livestocks & Aquariums added to mobile menu -->
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <!-- TASK-2 END -->
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
+    <!-- TASK-1 START -->
+    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <a href="/signin/">Sign Up</a>
+    <!-- TASK-1 END -->
+    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
+         icon stub above. FIX (self-audit pass): the original delivery only
+         added the stub to the desktop pc-header__nav list, never to this
+         separate #pcMobileMenu list the canonical pattern (Section 2.1 of
+         adoption-website-project-summary.md) requires to stay in sync — a
+         visitor on mobile with a saved stub email previously had no way to
+         see the notification icon at all. This button is styled like the
+         existing mobile-menu rows (not the desktop popover button, which
+         wouldn't fit this list's plain-row pattern) and opens the exact
+         same #pcNotifyStubPanel the desktop button does, via the shared
+         script below — one panel, two possible triggers, so the content
+         never has to be duplicated or kept in sync separately. Hidden by
+         default, same as the desktop li; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+  <!-- TASK-7a START — notification stub panel, re-homed here (FIX,
+       self-audit pass). Previously lived inside the desktop-only
+       #pcNotifyStubLi, a descendant of .pc-header__nav — which this page
+       sets to display:none at <=900px, collapsing the panel to a 0x0 box
+       that stayed functionally invisible no matter which trigger opened
+       it (confirmed via Playwright: classList showed .open, computed
+       style showed display:block/visibility:visible, but getBoundingClientRect
+       was 0x0 — a real, rendered bug, not a hypothetical one). This
+       location is a direct child of <header>, which is never display:none
+       at any width, so the panel now works from both the desktop button
+       and the mobile-menu row above, positioned via its own CSS below
+       (fixed on mobile, absolute-to-header on desktop) rather than
+       inheriting position from whichever trigger happens to be visible. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
 </header>
 
 <section class="pc-cat-banner">
@@ -1510,6 +1703,11 @@ p { color: var(--muted); }
     hamburger.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }
+  // TASK-7a: exposed so the notification stub's mobile trigger (further
+  // down this page) can close the mobile menu through the real function
+  // rather than duplicating its four lines in a second place that could
+  // silently drift out of sync.
+  window.pcCloseMobileMenu = closeMenu;
 
   hamburger.addEventListener('click', function (e) {
     e.stopPropagation();
@@ -2464,11 +2662,21 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
       var adoptedBadge = p.status === 'Adopted'
         ? '<div class="pc-pet-card__adopted-badge">ADOPTED</div>'
         : '';
+
+      // TASK-7a START — "Matched" badge, same pattern as the Adopted badge
+      // directly above (reads the same pet.json status field, just a
+      // second value on it), for a pet that fulfilled a Pet Match Request
+      // per Task 6b's admin action.
+      var matchedBadge = p.status === 'Matched'
+        ? '<div class="pc-pet-card__matched-badge">MATCHED</div>'
+        : '';
+      // TASK-7a END
       
       return '<a href="' + url + '" class="pc-pet-card">' +
         '<div class="pc-pet-card__img-wrap">' +
           '<img src="' + img + '" alt="' + petName + '" class="pc-pet-card__img" loading="lazy">' +
           adoptedBadge +
+          matchedBadge +
         '</div>' +
         '<div class="pc-pet-card__body">' +
           '<h3 class="pc-pet-card__name">' + petName + '</h3>' +
@@ -2535,6 +2743,268 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
   loadPets();
 })();
 </script>
+<script>
+'use strict';
+
+// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
+// clone of an element with none of its previously-bound listeners, and swaps
+// it into the DOM in the original's place. Used below for every toggle-based
+// control (hamburger, dropdown triggers, notify-stub buttons) so that this
+// script works safely even on a page whose OLD header JS (left in place
+// elsewhere in the file rather than hunted down and deleted, which would have
+// been far riskier to do mechanically across dozens of differently-structured
+// pages) already bound a listener to the same element by the same id/class.
+// Without this, a toggle-based listener bound twice cancels itself out on
+// click (open, then immediately close again) — a real, easy-to-miss bug,
+// not a hypothetical one. A scroll listener or an unconditional close() call
+// is idempotent even if duplicated, so this is only applied where it matters.
+function pcFreshNode(el) {
+  if (!el) return el;
+  var clone = el.cloneNode(true);
+  el.parentNode.replaceChild(clone, el);
+  return clone;
+}
+
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
+// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
+// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    pairs.push({ trigger: trigger, panel: panel });
+  });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
+        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
+
+// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  // TASK-7a: exposed so the notification stub's mobile trigger can close the
+  // mobile menu through the real function rather than duplicating its logic.
+  window.pcCloseMobileMenu = closeMenu;
+
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+
+  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
+  // closeMenu() on every outside click (cats.html's original version)
+  // unconditionally resets body.style.overflow, which silently wipes out
+  // the sitewide accessibility widget's own scroll lock the instant its
+  // trigger is clicked, since the widget lives outside <header> too.
+  // Backported from the homepage's own independent fix for this same
+  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
+  // directly while its own overlay is open).
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+</script>
+<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
+     and separate on purpose: this whole block is meant to be deleted in one
+     piece and replaced once the CEO's real account/auth system exists. It is
+     NOT a session — it only checks a plain email string a visitor's browser
+     remembered from the pet-match form, and asks the status-check endpoint
+     whether any Pet Match Request submitted under that email has a Matched
+     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
+     unmistakable in devtools/localStorage as temporary. -->
+
+<!-- TASK-7a END -->
+
+
+<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
+     and separate from the pet-grid script above on purpose: this whole
+     block is meant to be deleted in one piece and replaced once the CEO's
+     real account/auth system exists. It is NOT a session — it only checks
+     a plain email string a visitor's browser remembered from the pet-match
+     form, and asks the (also new, also part of this task) status-check
+     endpoint whether any Pet Match Request submitted under that email has
+     a Matched pet attached. Storage key deliberately namespaced
+     "pc_stub_" so it's unmistakable in devtools/localStorage as temporary. -->
+<script>
+(function() {
+  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
+  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
+
+  var btn   = document.getElementById('pcNotifyStub');
+  var panel = document.getElementById('pcNotifyStubPanel');
+  var dot   = document.getElementById('pcNotifyStubDot');
+  var body  = document.getElementById('pcNotifyStubBody');
+  if (!btn || !panel || !dot || !body) return;
+
+  // TASK-7a: mobile-menu equivalent trigger (FIX, self-audit pass — see the
+  // markup comment above for why this was missing). Optional lookups since
+  // older cached copies of this file won't have these elements yet; the
+  // desktop path above still works standalone if so.
+  var mobileBtn = document.getElementById('pcNotifyStubMobile');
+  var mobileDot = document.getElementById('pcNotifyStubMobileDot');
+
+  var stubEmail = null;
+  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
+  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden (see pcNotifyStubLi below), matching Task 7a's own instruction that this only applies to a visitor who has an identity to check
+
+  var li = document.getElementById('pcNotifyStubLi');
+  if (li) li.style.display = 'flex';
+  btn.style.display = 'inline-flex';
+  if (mobileBtn) mobileBtn.style.display = 'block';
+
+  function getSeen() {
+    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function markSeen(codes) {
+    try { localStorage.setItem(STUB_SEEN_KEY, JSON.stringify(codes)); } catch (e) { /* non-fatal */ }
+  }
+  // TASK-7a: fulfilled_pet_note is admin-typed free text served back to a
+  // public page and inserted via innerHTML below — escape it so it can
+  // only ever render as text, never as markup, regardless of what an
+  // admin happened to type into that field.
+  function pmEscapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  // TASK-7a: calls the matching stub-appropriate endpoint (see
+  // check-pet-match-status.php, delivered in this task's zip) that looks
+  // up Pet Match Requests by email — the same trust level as the rest of
+  // this stub (an email string, not a verified session), consistent with
+  // Task 7b's own confirmed principle that nothing in this feature should
+  // pretend to a stronger identity guarantee than actually exists yet.
+  // TASK-7a FIX (hand-in review pass): was '/check-pet-match-status.php'
+  // (bare site root) — moved to /adoptions/ to sit alongside the data it
+  // reads, since no existing PHP file in either project summary doc lives
+  // directly at the site root; see that file's own LIVE LOCATION comment
+  // for the full reasoning.
+  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
+    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
+    .then(function(data) {
+      var matches = (data && data.matches) || [];
+      if (!matches.length) {
+        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
+        return;
+      }
+      var seen = getSeen();
+      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
+      if (unseenCount > 0) {
+        dot.style.display = 'block';
+        if (mobileDot) mobileDot.style.display = 'block';
+      }
+
+      // TASK-7a: uses a real pet_name/pet_url when
+      // check-pet-match-status.php resolved matched_pet_id to an actual
+      // pet.json; falls back to the free-text fulfilled_pet_note alone
+      // when no structured link exists yet (staff often won't have one —
+      // matched_pet_id is optional on the admin's Fulfilled action).
+      body.innerHTML = matches.map(function(m) {
+        if (m.pet_name && m.pet_url) {
+          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
+            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
+            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
+          '</div>';
+        }
+        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
+        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
+          '<strong style="color:#10214b;">Match found</strong><br>' +
+          '<span>' + note + '</span><br>' +
+          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
+        '</div>';
+      }).join('');
+    })
+    .catch(function() {
+      body.textContent = "Couldn't check for updates right now — try again shortly.";
+    });
+
+  btn.addEventListener('click', function() {
+    var isOpen = panel.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen) {
+      // Mark whatever's currently displayed as seen once the visitor opens the panel
+      dot.style.display = 'none';
+      if (mobileDot) mobileDot.style.display = 'none';
+    }
+  });
+  // TASK-7a: mobile trigger opens the exact same panel (FIX, self-audit
+  // pass). The panel itself is positioned relative to the desktop header
+  // (see its CSS above), which sits behind the open mobile menu overlay —
+  // so this closes the mobile menu first, via the real closeMenu()
+  // (exposed as window.pcCloseMobileMenu by the hamburger's own IIFE
+  // above) rather than a second copy of its logic, before opening the
+  // panel, so the visitor actually sees it rather than it rendering
+  // invisibly underneath the menu.
+  if (mobileBtn) {
+    mobileBtn.addEventListener('click', function() {
+      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      mobileBtn.setAttribute('aria-expanded', 'true');
+      dot.style.display = 'none';
+      if (mobileDot) mobileDot.style.display = 'none';
+    });
+  }
+  document.addEventListener('click', function(e) {
+    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
+      panel.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+})();
+</script>
+<!-- TASK-7a END -->
 
 <!-- ═══ Filter Bottom Sheet — start ═══ -->
 <div class="pc-sheet-backdrop" id="pcFilterBackdrop"></div>
@@ -2709,219 +3179,5 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
 </div>
 <!-- ═══ Filter Bottom Sheet — end ═══ -->
 <script src="/admin/chat-widget.js"></script>
-
-<script>
-'use strict';
-
-// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
-// clone of an element with none of its previously-bound listeners, and swaps
-// it into the DOM in the original's place. Used below for every toggle-based
-// control (hamburger, dropdown triggers, notify-stub buttons) so that this
-// script works safely even on a page whose OLD header JS (left in place
-// elsewhere in the file rather than hunted down and deleted, which would have
-// been far riskier to do mechanically across dozens of differently-structured
-// pages) already bound a listener to the same element by the same id/class.
-// Without this, a toggle-based listener bound twice cancels itself out on
-// click (open, then immediately close again) — a real, easy-to-miss bug,
-// not a hypothetical one. A scroll listener or an unconditional close() call
-// is idempotent even if duplicated, so this is only applied where it matters.
-function pcFreshNode(el) {
-  if (!el) return el;
-  var clone = el.cloneNode(true);
-  el.parentNode.replaceChild(clone, el);
-  return clone;
-}
-
-// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
-(function () {
-  var hdr = document.getElementById('pcHeader');
-  if (!hdr) return;
-  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
-
-// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
-// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
-// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
-(function () {
-  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
-  var pairs = [];
-  dropdowns.forEach(function (dd) {
-    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
-    var panel = dd.querySelector('.pc-nav-dropdown__panel');
-    pairs.push({ trigger: trigger, panel: panel });
-  });
-  function closeAll() {
-    pairs.forEach(function (p) {
-      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
-    });
-  }
-  pairs.forEach(function (p) {
-    p.trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var isOpen = p.panel.classList.contains('open');
-      closeAll();
-      if (!isOpen) {
-        var rect = p.trigger.getBoundingClientRect();
-        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
-        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-  document.addEventListener('click', closeAll);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
-  window.addEventListener('scroll', closeAll, { passive: true });
-  window.addEventListener('resize', closeAll);
-})();
-
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
-(function () {
-  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-  // TASK-7a: exposed so the notification stub's mobile trigger can close the
-  // mobile menu through the real function rather than duplicating its logic.
-  window.pcCloseMobileMenu = closeMenu;
-
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  mobileMenu.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
-  // closeMenu() on every outside click (cats.html's original version)
-  // unconditionally resets body.style.overflow, which silently wipes out
-  // the sitewide accessibility widget's own scroll lock the instant its
-  // trigger is clicked, since the widget lives outside <header> too.
-  // Backported from the homepage's own independent fix for this same
-  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
-  // directly while its own overlay is open).
-  document.addEventListener('click', function (e) {
-    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
-</script>
-<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
-     and separate on purpose: this whole block is meant to be deleted in one
-     piece and replaced once the CEO's real account/auth system exists. It is
-     NOT a session — it only checks a plain email string a visitor's browser
-     remembered from the pet-match form, and asks the status-check endpoint
-     whether any Pet Match Request submitted under that email has a Matched
-     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
-     unmistakable in devtools/localStorage as temporary. -->
-<script>
-(function() {
-  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
-  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
-
-  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
-  var panel = document.getElementById('pcNotifyStubPanel');
-  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
-  var body  = document.getElementById('pcNotifyStubBody');
-  if (!btn || !panel || !dot || !body) return;
-
-  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
-  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
-
-  var stubEmail = null;
-  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
-  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
-
-  var li = document.getElementById('pcNotifyStubLi');
-  if (li) li.style.display = 'flex';
-  btn.style.display = 'inline-flex';
-  if (mobileBtn) mobileBtn.style.display = 'block';
-
-  function getSeen() {
-    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
-  }
-  function pmEscapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
-    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
-    .then(function(data) {
-      var matches = (data && data.matches) || [];
-      if (!matches.length) {
-        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
-        return;
-      }
-      var seen = getSeen();
-      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
-      if (unseenCount > 0) {
-        dot.style.display = 'block';
-        if (mobileDot) mobileDot.style.display = 'block';
-      }
-
-      body.innerHTML = matches.map(function(m) {
-        if (m.pet_name && m.pet_url) {
-          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
-            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
-          '</div>';
-        }
-        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
-        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-          '<strong style="color:#10214b;">Match found</strong><br>' +
-          '<span>' + note + '</span><br>' +
-          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
-        '</div>';
-      }).join('');
-    })
-    .catch(function() {
-      body.textContent = "Couldn't check for updates right now — try again shortly.";
-    });
-
-  btn.addEventListener('click', function() {
-    var isOpen = panel.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (isOpen) {
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    }
-  });
-  if (mobileBtn) {
-    mobileBtn.addEventListener('click', function() {
-      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
-      panel.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      mobileBtn.setAttribute('aria-expanded', 'true');
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    });
-  }
-  document.addEventListener('click', function(e) {
-    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
-      panel.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-})();
-</script>
-<!-- TASK-7a END -->
 </body>
 </html>

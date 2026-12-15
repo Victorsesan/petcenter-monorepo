@@ -418,6 +418,28 @@ p { color: var(--muted); }
   z-index: 2;
   pointer-events: none;
 }
+/* TASK-7a START — Hero "Matched" badge. Exact copy of the Adopted hero
+   badge shell directly above, gold background to match the card-grid
+   Matched badge in cats.html (and to stay visually distinct from the navy
+   Adopted badge). Driven by the same pet.status field, value 'Matched'. */
+.pc-hero-matched-badge {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  background: #d7bd88;
+  color: var(--navy, #10214b);
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  z-index: 2;
+  pointer-events: none;
+}
+/* TASK-7a END */
 
 .pc-gallery-thumbs {
   display: flex;
@@ -1443,6 +1465,17 @@ body { padding-bottom: 84px; }
   letter-spacing: 0.08em; text-transform: uppercase;
   padding: 4px 12px; border-radius: 0 4px 4px 0;
 }
+/* TASK-7a START — rec-card Matched badge, same shell as the Adopted one
+   directly above, gold background per the same convention used on the
+   card-grid and hero badges. */
+.pc-rec-card__matched-badge {
+  position: absolute; top: 10px; left: 0;
+  background: #d7bd88; color: var(--navy);
+  font-family: 'Sora', sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 0 4px 4px 0;
+}
+/* TASK-7a END */
 .pc-rec-card__body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; }
 .pc-rec-card__name { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
 .pc-rec-card__details { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
@@ -1897,6 +1930,15 @@ body { padding-bottom: 84px; }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
+  /* TASK-7a FIX (self-audit pass): was `2fr 1fr 1fr 1.5fr` — only 4 track
+     values against 5 real grid children (.pc-footer__brand + 4
+     .pc-footer__col: Our Pets, Information, Support, Visit Us). This is
+     the exact recurring bug named in adoption-website-project-summary.md
+     Section 8 ("always verify the column count in the grid CSS matches
+     the number of .pc-footer__col divs in the HTML") — pre-existing, not
+     introduced by this task, but caught and fixed while already editing
+     this file's header/footer area for the notification stub above.
+     Matches Section 2.6's canonical `2fr 1fr 1.2fr 1fr 1.3fr` track list. */
   grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
   gap: 40px;
   padding-bottom: 40px;
@@ -2865,6 +2907,16 @@ body { padding-bottom: 84px; }
                  only ever one hero image on this page, unlike the card
                  grids which rebuild many cards from an array each render. -->
             <div id="heroAdoptedBadge" class="pc-hero-adopted-badge" style="display:none;">ADOPTED</div>
+            <!-- TASK-7a START — Hero matched badge, same static-element
+                 approach as heroAdoptedBadge above. Shown by
+                 showMatchedStatus() when pet.status === 'Matched'. Unlike
+                 Adopted, a Matched pet is only earmarked for the visitor
+                 whose Pet Match Request it fulfilled — it hasn't completed
+                 adoption yet, so this only shows the badge and leaves the
+                 rest of the page (Adopt button, application form) fully
+                 functional rather than retiring the listing. -->
+            <div id="heroMatchedBadge" class="pc-hero-matched-badge" style="display:none;">MATCHED</div>
+            <!-- TASK-7a END -->
             <img id="galleryMain" src="/assets/images/pet-placeholder.jpg" alt="Pet photo" onerror="this.src='/assets/images/pet-placeholder.jpg'">
           </div>
           <div class="pc-gallery-thumbs" id="galleryThumbs"></div>
@@ -3490,6 +3542,12 @@ body { padding-bottom: 84px; }
         
         // Handle adopted status
         if (pet.status === 'Adopted') showAdoptedStatus(category);
+        // TASK-7a START — Handle matched status (independent of Adopted;
+        // a pet can be Matched without yet being Adopted, since matching
+        // just earmarks it for the requester who submitted the Pet Match
+        // Request that led to it — adoption still has to be completed).
+        if (pet.status === 'Matched') showMatchedStatus();
+        // TASK-7a END
       }
       
       // Probe bulk images with HEAD requests — only add ones that actually return 200
@@ -3897,6 +3955,18 @@ body { padding-bottom: 84px; }
     if (morePetsLink && category) morePetsLink.href = '/pets/' + category + '/';
   }
 
+  // TASK-7a START — showMatchedStatus(): deliberately narrower than
+  // showAdoptedStatus() above. A Matched pet has been earmarked for the
+  // visitor whose Pet Match Request it fulfilled, but adoption itself
+  // hasn't completed — so this only reveals the hero badge and leaves the
+  // info panel, Adopt button, and application form exactly as they are for
+  // any other available pet. No page-level "no longer available" treatment.
+  function showMatchedStatus() {
+    var heroBadge = document.getElementById('heroMatchedBadge');
+    if (heroBadge) heroBadge.style.display = 'block';
+  }
+  // TASK-7a END
+
   // "You Might Also Like" similarity scoring — modeled on how e-commerce
   // sites surface "similar products": rank every other pet in the same
   // category by how much they have in common with the one being viewed,
@@ -4023,11 +4093,15 @@ body { padding-bottom: 84px; }
             var fee   = (p.adoption_fee || 0).toLocaleString('en-US');
             var age   = p.age_years ? p.age_years + (p.age_years === 1 ? ' yr' : ' yrs') : '—';
             var badge = p.status === 'Adopted' ? '<div class="pc-rec-card__adopted-badge">ADOPTED</div>' : '';
+            // TASK-7a START — rec-card Matched badge, same pattern as the
+            // Adopted badge directly above.
+            var matchedBadge = p.status === 'Matched' ? '<div class="pc-rec-card__matched-badge">MATCHED</div>' : '';
+            // TASK-7a END
             // TASK-2 START — Posted-on date, rendered only when the pet record has one
             var postedText = formatPostedDate(p.published_date);
             var postedRow = postedText ? '<div class="pc-rec-card__row">' + iPosted + 'Posted ' + postedText + '</div>' : '';
             // TASK-2 END
-            return '<a href="' + url + '" class="pc-rec-card"><div class="pc-rec-card__img-wrap"><img src="' + img + '" alt="' + name + '" class="pc-rec-card__img" loading="lazy">' + badge + '</div><div class="pc-rec-card__body"><div class="pc-rec-card__name">' + name + '</div><div class="pc-rec-card__details"><div class="pc-rec-card__row">' + iBreed + (p.breed || '—') + '</div><div class="pc-rec-card__row">' + iAge   + age + '</div><div class="pc-rec-card__row">' + iSize  + (p.size || '—') + '</div>' + postedRow + '</div><div class="pc-rec-card__fee-row">' + iFee + '<span class="pc-rec-card__fee">' + fee + '</span></div><span class="pc-rec-card__diary">Read ' + name + '\'s diary!</span></div></a>';
+            return '<a href="' + url + '" class="pc-rec-card"><div class="pc-rec-card__img-wrap"><img src="' + img + '" alt="' + name + '" class="pc-rec-card__img" loading="lazy">' + badge + matchedBadge + '</div><div class="pc-rec-card__body"><div class="pc-rec-card__name">' + name + '</div><div class="pc-rec-card__details"><div class="pc-rec-card__row">' + iBreed + (p.breed || '—') + '</div><div class="pc-rec-card__row">' + iAge   + age + '</div><div class="pc-rec-card__row">' + iSize  + (p.size || '—') + '</div>' + postedRow + '</div><div class="pc-rec-card__fee-row">' + iFee + '<span class="pc-rec-card__fee">' + fee + '</span></div><span class="pc-rec-card__diary">Read ' + name + '\'s diary!</span></div></a>';
           }).join('');
           section.style.display = 'block';
         });
@@ -4515,41 +4589,6 @@ function showShareToast(message) {
   waitForVisibleThenStart();
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/plyr/3.8.4/plyr.polyfilled.min.js"></script>
-<script src="/admin/chat-widget.js"></script>
-<script src="/assets/js/accessibility-widget.js" defer></script>
-<script>
-/* ─── Dock chat widget launcher into the bottom bar ───────────────────────────
-   chat-widget.js builds its launcher button and appends it directly to
-   document.body (position: fixed, bottom-right) as soon as it loads. Re-parenting
-   the actual node into .pc-bottom-bar__icons — instead of forking/rebuilding the
-   widget — keeps every listener, the unread badge, and the online/offline dot
-   fully intact; the docking CSS above (.pc-bottom-bar__icons .pcw-launcher-btn)
-   then switches it from fixed to a normal flex item so it can never float free
-   or overflow the page like the old contact-popup iframe did. The short poll
-   below is just a safety net in case this script ever runs before
-   chat-widget.js finishes initializing — normally the launcher is already
-   present on the very first check. */
-(function dockChatLauncher() {
-  var slot = document.querySelector('.pc-bottom-bar__icons');
-  if (!slot) return;
-
-  var tries = 0;
-  var maxTries = 50; // ~5s at 100ms, generous margin for slow script loads
-
-  function tryDock() {
-    var launcher = document.querySelector('.pcw-launcher-btn');
-    if (launcher) {
-      slot.insertBefore(launcher, slot.firstChild);
-      return;
-    }
-    tries++;
-    if (tries < maxTries) setTimeout(tryDock, 100);
-  }
-  tryDock();
-})();
-</script>
-
 <script>
 'use strict';
 
@@ -4763,5 +4802,39 @@ function pcFreshNode(el) {
 })();
 </script>
 <!-- TASK-7a END -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plyr/3.8.4/plyr.polyfilled.min.js"></script>
+<script src="/admin/chat-widget.js"></script>
+<script>
+/* ─── Dock chat widget launcher into the bottom bar ───────────────────────────
+   chat-widget.js builds its launcher button and appends it directly to
+   document.body (position: fixed, bottom-right) as soon as it loads. Re-parenting
+   the actual node into .pc-bottom-bar__icons — instead of forking/rebuilding the
+   widget — keeps every listener, the unread badge, and the online/offline dot
+   fully intact; the docking CSS above (.pc-bottom-bar__icons .pcw-launcher-btn)
+   then switches it from fixed to a normal flex item so it can never float free
+   or overflow the page like the old contact-popup iframe did. The short poll
+   below is just a safety net in case this script ever runs before
+   chat-widget.js finishes initializing — normally the launcher is already
+   present on the very first check. */
+(function dockChatLauncher() {
+  var slot = document.querySelector('.pc-bottom-bar__icons');
+  if (!slot) return;
+
+  var tries = 0;
+  var maxTries = 50; // ~5s at 100ms, generous margin for slow script loads
+
+  function tryDock() {
+    var launcher = document.querySelector('.pcw-launcher-btn');
+    if (launcher) {
+      slot.insertBefore(launcher, slot.firstChild);
+      return;
+    }
+    tries++;
+    if (tries < maxTries) setTimeout(tryDock, 100);
+  }
+  tryDock();
+})();
+</script>
 </body>
 </html>
