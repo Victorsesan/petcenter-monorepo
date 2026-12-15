@@ -58,8 +58,9 @@ If the file is missing, Kilo says so by name — it will never guess what should
 | What happens | Your part | Kilo's part |
 |---|---|---|
 | Safety hook on every commit | Nothing (or one Allow click) | Copies and switches on the checker; verifies it |
+| PHP tools (checking + testing your PHP pages) | Nothing (one Allow click) | Installs PHP itself before checking/testing any PHP work — you will never hear "no PHP tool" from a session again |
 | Free extra tools (memory, thinking, files, git, docs lookup, browser) | Reply one word: **`enable all`** | Writes all settings itself; installs the browser tool; checks each one works |
-| Browser testing of pages | Click **Allow** when prompted | Installs and opens pages, takes screenshots |
+| Browser testing of pages | Click **Allow** when prompted | Installs the browser itself if missing, opens your pages, tests every page change live, and takes screenshots |
 | Merging finished work into your main branch | Nothing — automatic (your standing rule) | Kilo merges to `main` immediately once work is verified complete, so every worker sees live code in `main`; if checks fail it fixes first or reports blocked with the exact error |
 | Any command Kilo wants to run | Click **Allow** (or Deny) | Runs it, shows you the result; if denied, Kilo reports that step as blocked — no silent retries |
 
@@ -90,6 +91,14 @@ sync), and Kilo proves each landing and quotes the merge commit.
   do it and tell you plainly — that honesty is part of the setup.
 - Kilo checks its own code changes before calling anything "done" and shows you the
   check results.
+- **Seeing a session's work visually — no hosting, no localhost:** just ask any
+  session *"show me the page"*. It will test the page live in a real browser
+  (Playwright), save a screenshot you can open from your downloads, and for
+  self-contained pages also publish a copy that you open in your normal browser
+  at `victorsesan.github.io/petcenter-monorepo/previews/<page>.html` (GitHub
+  Pages, refreshed automatically each time work merges to `main`) — so you can
+  see the result and give feedback immediately, with nothing to run or host
+  yourself. Screenshots always work; the web link works for single-file pages.
 - If two chats/sessions work at the same time, each announces which files it is
   working on so they don't overwrite each other.
 

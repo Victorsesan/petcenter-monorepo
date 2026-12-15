@@ -108,14 +108,23 @@ no session can claim it never saw them:
   (debug/TODO/mismatched ids/duplicates/half-edits), fix deviations
   immediately. Full loop again as the final sweep. Tooling:
   `.kilo/skills/session-foundation/scripts/self-audit.sh`, `/self-audit`.
-- **Sweep before done:** live-test, debug again, lint — verify everything in
-  the task completion is handled perfectly and completely, then and only
-  then call it complete.
+- **Sweep before done:** live-test in a real browser with **Playwright (MUST
+  for any UI-facing work** — provision browsers first if missing; screenshot
+  the result), debug again, lint with provisioned PHP (`php -l`) — verify
+  everything in the task completion is handled perfectly and completely, then
+  and only then call it complete.
 
 ## Hard rules (full text: `KILO_WORKING_PROTOCOL.md`)
 
 - Missing required file/spec → BLOCKED naming the exact file; never guess.
 - SKIP (missing toolchain/checker) is unknown, never a pass. Say so.
+- **PHP is mandatory tooling — provision before work, never complaint-stop:**
+  if `php` is absent, install it BEFORE baseline/live-testing (`apt-get update
+  && apt-get install -y php-cli php-mbstring php-xml php-curl php-mysql`, or
+  `.kilo/setup-script.sh`), then re-run detect-stack. On any PHP task, "no
+  php" without running this first is a setup failure by the session, not a
+  blocker. Same for Playwright browsers (`npx -y playwright install chromium`)
+  before UI testing.
 - Never ask for, accept, print, or commit secret values. Env-var
   presence-check only (`test -n "$NAME"`).
 - Never force-push a shared branch without a backup branch.
