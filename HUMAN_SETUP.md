@@ -58,13 +58,17 @@ If the file is missing, Kilo says so by name — it will never guess what should
 | What happens | Your part | Kilo's part |
 |---|---|---|
 | Safety hook on every commit | Nothing (or one Allow click) | Copies and switches on the checker; verifies it |
+| PHP tools (checking + testing your PHP pages) | Nothing (one Allow click) | Installs PHP itself before checking/testing any PHP work — you will never hear "no PHP tool" from a session again |
 | Free extra tools (memory, thinking, files, git, docs lookup, browser) | Reply one word: **`enable all`** | Writes all settings itself; installs the browser tool; checks each one works |
-| Browser testing of pages | Click **Allow** when prompted | Installs and opens pages, takes screenshots |
-| Merging improvements into your main branch | Reply one word: **`merge`** | Opens the pull request, merges it, and confirms it landed on `main` |
+| Browser testing of pages | Click **Allow** when prompted | Installs the browser itself if missing, opens your pages, tests every page change live, and takes screenshots |
+| Merging finished work into your main branch | Nothing — automatic (your standing rule) | Kilo merges to `main` immediately once work is verified complete, so every worker sees live code in `main`; if checks fail it fixes first or reports blocked with the exact error |
 | Any command Kilo wants to run | Click **Allow** (or Deny) | Runs it, shows you the result; if denied, Kilo reports that step as blocked — no silent retries |
 
-**Until you say the word, nothing in Part 2 happens automatically.** Kilo will not
-merge, install, or switch things on without your word. That's by design.
+**Tool switch-ons still wait for your word — merges don't.** Kilo will not
+install or switch tools on without `enable all` / `token set`. But merging
+finished work into `main` now happens automatically the moment checks pass
+(your standing rule, so every worker sees live code in `main` and stays in
+sync), and Kilo proves each landing and quotes the merge commit.
 
 ---
 
@@ -87,6 +91,20 @@ merge, install, or switch things on without your word. That's by design.
   do it and tell you plainly — that honesty is part of the setup.
 - Kilo checks its own code changes before calling anything "done" and shows you the
   check results.
+- **Seeing a session's work visually — no hosting, no localhost:** just ask any
+  session *"show me the page"*. It will test the page live in a real browser
+  (Playwright), save a screenshot you can open from your downloads, and for
+  self-contained pages also publish a copy that you open in your normal browser
+  at `victorsesan.github.io/petcenter-monorepo/previews/<page>.html` (GitHub
+  Pages, refreshed automatically each time work merges to `main`) — so you can
+  see the result and give feedback immediately, with nothing to run or host
+  yourself. Screenshots always work; the web link works for single-file pages.
+  **One-time switch-on (about four clicks, once only):** the preview folder is
+  already published in your repo — turning on the web link is repo
+  *Settings → Pages → Deploy from a branch → Branch `main`, Folder `/docs` →
+  Save*. (Kilo tried to switch this on through GitHub's programming interface
+  three times and GitHub refused its key, so this single setting is yours.)
+  After that one-time step, every future preview link works automatically.
 - If two chats/sessions work at the same time, each announces which files it is
   working on so they don't overwrite each other.
 
@@ -104,7 +122,9 @@ merge, install, or switch things on without your word. That's by design.
 - **"Kilo says the merge/install is blocked."** That usually means one
   thing is missing (your word, your key, or an Allow click). Kilo must tell you
   in plain words exactly which step stopped and what single action unblocks it.
-  Nothing merges or installs "halfway" behind your back.
+  Finished, checked work merges to `main` automatically the moment checks pass
+  (your standing rule) — merges never wait for your word; only switching new
+  tools on does.
 - **"A merge went wrong."** Merges made through pull requests can be undone
   safely (Kilo uses the Undo/`revert` path). Tell Kilo what looks wrong —
   undoing is Kilo's job, not yours.
@@ -130,6 +150,7 @@ merge, install, or switch things on without your word. That's by design.
 - `enable all` → Kilo switches on the free extra tools + browser testing.
 - `token set` → Kilo checks (without seeing it) that your GitHub key is in place,
   then enables GitHub features.
-- `merge` → Kilo merges the finished work into `main` and proves it landed.
+- `merge` → no longer needed: merges to `main` happen automatically the moment
+  work is verified complete; Kilo proves each landing and quotes the merge commit.
 
 That's the whole list. Everything else is Kilo's typing, not yours.
