@@ -115,3 +115,8 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 
 ---
 *Update timestamp + sections at every handoff.*
+
+## Task 3 (Admin-Project-1) Integration — partial (this session)
+- Copied new files: adopt/admin/chat-pin-setup.php, adopt/admin/chat-pin-manage.php (from worker folder; php -l clean both).
+- Verified existing TASK-3 markers present in adopt/admin/chat-start.php (15) and adopt/admin/chat-widget.js (19).
+- BLOCKED: adopt/admin/includes/chat-auth.php has NO TASK-3 block and uses a different API (chatIssueSessionToken etc.) than chat-start.php's issue_token() calls; inserting worker's TASK-3 block verbatim would reference undefined log_audit/issue_token. Full integration of throttle functions requires reconciling the chat-auth.php API with chat-start.php callers — out of scope for this pass; flagged.
