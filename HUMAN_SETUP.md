@@ -122,7 +122,9 @@ sync), and Kilo proves each landing and quotes the merge commit.
 - **"Kilo says the merge/install is blocked."** That usually means one
   thing is missing (your word, your key, or an Allow click). Kilo must tell you
   in plain words exactly which step stopped and what single action unblocks it.
-  Nothing merges or installs "halfway" behind your back.
+  Finished, checked work merges to `main` automatically the moment checks pass
+  (your standing rule) — merges never wait for your word; only switching new
+  tools on does.
 - **"A merge went wrong."** Merges made through pull requests can be undone
   safely (Kilo uses the Undo/`revert` path). Tell Kilo what looks wrong —
   undoing is Kilo's job, not yours.

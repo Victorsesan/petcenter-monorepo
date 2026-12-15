@@ -34,6 +34,13 @@ on demand at Phase 0.
    orientation/baseline is an assertion, not evidence (proven 2026-12-13).**
 3. `board_read` for parallel-session messages and claims.
 4. `git status` + recent log. Dirty tree that isn't yours → stop and coordinate.
+   **Stale-base check:** `git fetch origin main` — if `origin/main`'s AGENTS.md
+   rules differ from your worktree copy, your base is stale: merge
+   `origin/main` into your branch and follow current text (owner's latest
+   instruction + `origin/main` always win over local copies). Never act on
+   superseded policy text (proven 2026-12-15: a stale-base session quoted the
+   retired wait-for-`merge`-word rule). Merge by PR from your branch
+   (`gh pr merge`) — never `git checkout main` to merge by hand.
 5. **Execute** `.kilo/skills/session-foundation/scripts/detect-stack.sh` and
    record its output (tracked counts + toolchains) — reading the script is NOT
    running it (substitution proven 2026-12-13). **If php shows NOT INSTALLED,

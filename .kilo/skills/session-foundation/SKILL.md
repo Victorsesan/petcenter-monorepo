@@ -33,9 +33,13 @@ Bundled resources (relative to this skill folder):
    task-completion doc → `main-report.md` fixes + `report-fix.txt` → new files
    incl. repo-root `Reports New/` → sweep).
 3. `board_read` — look for parallel sessions and file-ownership claims.
-4. `git status` + recent `git log`. If the tree is dirty with changes that are
-   not yours, **stop**: identify the owner via board/context file and coordinate
-   before touching anything. Never overwrite another session's work.
+4. `git status` + recent `git log` (+ `git fetch origin main`). If the tree is
+   dirty with changes that are not yours, **stop**: identify the owner via
+   board/context file and coordinate before touching anything. Never overwrite
+   another session's work. **Stale-base check:** if `origin/main:AGENTS.md`
+   differs from your worktree copy, your base lags — merge `origin/main` into
+   your branch first and follow current text; policy text in a stale local
+   copy is superseded (proven 2026-12-15).
 
 > **Loading ≠ compliance (proven 2026-12-12):** a fresh session had the
 > protocol auto-loaded and the skill offered, yet skipped Phases 0–2 and
