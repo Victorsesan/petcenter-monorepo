@@ -8272,12 +8272,12 @@ async function deleteApplicationsBulk() {
     selectedApplicationCodes.clear();
     updateAppBulkActionBar();
     loadApplications();
-    // TASK-9 START
+    // TASK-9a START
     // BUG FIX (Task 9a): deleting applications changes their status
     // counts too (pending/approved/rejected) — same staleness class of
     // bug as submitApprove()/submitReject() above, so refresh here too.
     loadDashboardStats();
-    // TASK-9 END
+    // TASK-9a END
     PC.toast(`${(json.deleted||[]).length} application(s) deleted`, 'success');
   } catch (e) {
     alert('Bulk delete failed: ' + e.message);
@@ -8494,14 +8494,14 @@ async function submitApprove() {
       window.dlog(`Approve Application: success — code=${code}`, 'ok');
       closeApproveModal();
       loadApplications();
-      // TASK-9 START
+      // TASK-9a START
       // BUG FIX (Task 9a): approving an application changes the
       // pending/approved counts shown in the dashboard stat boxes, but
       // this only ever refreshed the applications list, never the stat
       // boxes themselves — so they went stale until the admin reloaded
       // the whole dashboard. Re-fetch stats here too.
       loadDashboardStats();
-      // TASK-9 END
+      // TASK-9a END
     } else {
       PC.toast(json.message || 'Error', 'error');
       window.dlog('Approve Application: failed — ' + (json.message || 'unknown error'), 'error');
@@ -8545,12 +8545,12 @@ async function submitReject() {
       window.dlog(`Reject Application: success — code=${code}`, 'ok');
       closeRejectModal();
       loadApplications();
-      // TASK-9 START
+      // TASK-9a START
       // BUG FIX (Task 9a): same staleness issue as submitApprove() above
       // — a rejection changes the pending/rejected stat counts, so the
       // stat boxes need a re-fetch too, not just the applications list.
       loadDashboardStats();
-      // TASK-9 END
+      // TASK-9a END
     } else {
       PC.toast(json.message || 'Error', 'error');
       window.dlog('Reject Application: failed — ' + (json.message || 'unknown error'), 'error');
