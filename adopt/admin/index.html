@@ -5526,6 +5526,14 @@ const chatAdmin = {
   threads: { waiting: [], mine: [], others: [], done: [], archived: [] },
   selectedChatIds: new Set(), // for bulk archive/delete/unarchive
   activeThreadId: null,
+  // AP4-TASK-3: full thread row (incl. preferred_chat_language) for the
+  // currently open thread, kept in sync by loadThreadMeta()/adminPollOnce()
+  // below. Without this, preferred_chat_language only ever existed as text
+  // rendered inside buildAdminBanner()'s HTML — unreadable by any other
+  // code, including Task 1a/1b's transcription features, which the Shared
+  // Data Contract requires be able to display/log this value alongside a
+  // transcript.
+  activeThreadMeta: null,
   pollTimer: null,
   lastMsgId: 0,
   lastEventId: 0,
@@ -5819,6 +5827,7 @@ function escapeHtml(str) {
 // ── Thread detail view ───────────────────────────────────────────────────
 async function openThreadDetail(chatId) {
   chatAdmin.activeThreadId = chatId;
+  chatAdmin.activeThreadMeta = null; // AP4-TASK-3: clear stale meta from whatever thread was open before; adminPollOnce() repopulates it for the new chatId
   chatAdmin.lastMsgId = 0;
   chatAdmin.lastEventId = 0;
   // TASK-8 START (8b — reset typing/recording ping state on thread switch)
@@ -5857,6 +5866,28 @@ async function openThreadDetail(chatId) {
   await adminPollOnce(chatId, true);
   startAdminPolling(chatId);
 }
+
+// AP4-TASK-3 START — Chat Language Preference. Mirrors chat-config.php's
+// CHAT_SUPPORTED_LANGUAGES exactly (same keys/native-name values) so the
+// admin dashboard shows agents the same native-name label the customer saw
+// when picking it, rather than an English translation of their choice.
+const AP4_CHAT_LANGUAGES = {
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  de: 'Deutsch',
+  pt: 'Português',
+  it: 'Italiano',
+  'zh-Hans': '中文（简体）',
+  ja: '日本語',
+  ko: '한국어',
+  ar: 'العربية',
+  hi: 'हिन्दी',
+  vi: 'Tiếng Việt',
+  tl: 'Filipino',
+  ru: 'Русский',
+};
+// AP4-TASK-3 END
 
 function buildAdminBanner(chatId, thread) {
   const header = document.createElement('div');
@@ -5901,6 +5932,16 @@ function buildAdminBanner(chatId, thread) {
     </div>
     <div style="font-size:11px;color:#a89c8a;margin-top:4px;">
       Chat ID: ${escapeHtml(chatId)} &middot; Reason: ${escapeHtml(thread.reason || '—')}
+      <!-- AP4-TASK-3 START — displays the customer's selected chat language
+           to agents, native name (never the English name), same &middot;
+           -separated meta-line style as Chat ID / Reason above. Falls back
+           to the language code itself if a customer's stored value somehow
+           isn't in the current supported-languages map (e.g. a language
+           later removed from CHAT_SUPPORTED_LANGUAGES), rather than
+           showing nothing for an agent trying to identify the customer's
+           preference. -->
+      &middot; Language: ${escapeHtml(AP4_CHAT_LANGUAGES[thread.preferred_chat_language] || thread.preferred_chat_language || '—')}
+      <!-- AP4-TASK-3 END -->
     </div>`;
   return header;
 }
@@ -6039,6 +6080,10 @@ async function loadThreadMeta(chatId) {
     const json = await r.json();
     const thread = (json.results || [])[0];
     if (thread) {
+      // AP4-TASK-3: keep the raw thread row (preferred_chat_language
+      // included) available on shared state, not just rendered into the
+      // banner's HTML — see the activeThreadMeta comment above for why.
+      chatAdmin.activeThreadMeta = thread;
       const detail = document.getElementById('chatThreadDetail');
       const banner = detail?.querySelector('.chat-admin-banner');
       if (banner) {
