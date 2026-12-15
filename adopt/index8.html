@@ -154,7 +154,7 @@ p { color: var(--muted); }
 /* ─── Preload Overlay ───────────────────────────────────────────────────────────────────────── */
 /* ─── Preloader ─── */
 #petcenter-preloader {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  position: fixed; top: 0; inset-inline-start: 0; width: 100%; height: 100%;
   background: #10214b; z-index: 9999;
   display: flex; flex-direction: column;
   justify-content: center; align-items: center;
@@ -207,20 +207,20 @@ p { color: var(--muted); }
   animation-name is set separately below (direction-scoped) so the correct
   rightward/leftward-facing keyframe is used depending on walk-right/walk-left.
 */
-#petcenter-preloader.walk-right .paw:nth-child(1) { left: 0px;   top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
-#petcenter-preloader.walk-right .paw:nth-child(2) { left: 32px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
-#petcenter-preloader.walk-right .paw:nth-child(3) { left: 64px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
-#petcenter-preloader.walk-right .paw:nth-child(4) { left: 96px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
-#petcenter-preloader.walk-right .paw:nth-child(5) { left: 128px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
-#petcenter-preloader.walk-right .paw:nth-child(6) { left: 158px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
+#petcenter-preloader.walk-right .paw:nth-child(1) { inset-inline-start: 0px;   top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
+#petcenter-preloader.walk-right .paw:nth-child(2) { inset-inline-start: 32px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
+#petcenter-preloader.walk-right .paw:nth-child(3) { inset-inline-start: 64px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
+#petcenter-preloader.walk-right .paw:nth-child(4) { inset-inline-start: 96px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
+#petcenter-preloader.walk-right .paw:nth-child(5) { inset-inline-start: 128px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
+#petcenter-preloader.walk-right .paw:nth-child(6) { inset-inline-start: 158px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
 
 /* walk-left: identical two-lane shape, mirrored so it stamps right→left */
-#petcenter-preloader.walk-left .paw:nth-child(1) { left: 158px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
-#petcenter-preloader.walk-left .paw:nth-child(2) { left: 128px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
-#petcenter-preloader.walk-left .paw:nth-child(3) { left: 96px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
-#petcenter-preloader.walk-left .paw:nth-child(4) { left: 64px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
-#petcenter-preloader.walk-left .paw:nth-child(5) { left: 32px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
-#petcenter-preloader.walk-left .paw:nth-child(6) { left: 0px;   top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
+#petcenter-preloader.walk-left .paw:nth-child(1) { inset-inline-start: 158px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
+#petcenter-preloader.walk-left .paw:nth-child(2) { inset-inline-start: 128px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
+#petcenter-preloader.walk-left .paw:nth-child(3) { inset-inline-start: 96px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
+#petcenter-preloader.walk-left .paw:nth-child(4) { inset-inline-start: 64px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
+#petcenter-preloader.walk-left .paw:nth-child(5) { inset-inline-start: 32px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
+#petcenter-preloader.walk-left .paw:nth-child(6) { inset-inline-start: 0px;   top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
 
 /*
   Two stamp keyframes per direction (odd = left-foot tilt, even = right-foot tilt).
@@ -272,7 +272,7 @@ p { color: var(--muted); }
 
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -309,7 +309,7 @@ p { color: var(--muted); }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
 .pc-header__nav .has-drop > ul {
-  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  display: none; position: absolute; top: calc(100% + 4px); inset-inline-start: 0;
   background: #10214b; border-radius: 8px; list-style: none;
   min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
   padding: 6px 0; z-index: 100;
@@ -330,7 +330,7 @@ p { color: var(--muted); }
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; left: 0; right: 0;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -482,7 +482,7 @@ p { color: var(--muted); }
 .pc-wn-slide__bg::before {
   content: '';
   position: absolute;
-  top: -30%; right: -8%;
+  top: -30%; inset-inline-end: -8%;
   width: 460px; height: 460px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255,255,255,0.10) 0%, transparent 70%);
@@ -616,15 +616,15 @@ p { color: var(--muted); }
   transition: background 0.2s, transform 0.2s;
 }
 .pc-whatsnew__arrow:hover { background: rgba(0,0,0,0.48); }
-.pc-whatsnew__arrow--prev { left: 20px; }
-.pc-whatsnew__arrow--next { right: 20px; }
+.pc-whatsnew__arrow--prev { inset-inline-start: 20px; }
+.pc-whatsnew__arrow--next { inset-inline-end: 20px; }
 .pc-whatsnew__arrow svg { width: 18px; height: 18px; }
 
 /* Progress-bar segmented dots + play/pause */
 .pc-whatsnew__controls {
   position: absolute;
-  left: 24px;
-  right: 24px;
+  inset-inline-start: 24px;
+  inset-inline-end: 24px;
   bottom: 20px;
   z-index: 5;
   display: flex;
@@ -653,7 +653,7 @@ p { color: var(--muted); }
 .pc-whatsnew__dot::after {
   content: '';
   position: absolute;
-  left: 0; top: 0; bottom: 0;
+  inset-inline-start: 0; top: 0; bottom: 0;
   width: 0%;
   background: #fff;
   transition: width 0.2s linear;
@@ -688,9 +688,9 @@ p { color: var(--muted); }
   .pc-wn-slide__icon-wrap { width: 160px; height: 160px; }
   .pc-wn-slide__icon-wrap svg { width: 72px; height: 72px; }
   .pc-whatsnew__arrow { width: 34px; height: 34px; top: 46%; }
-  .pc-whatsnew__arrow--prev { left: 10px; }
-  .pc-whatsnew__arrow--next { right: 10px; }
-  .pc-whatsnew__controls { bottom: 14px; left: 16px; right: 16px; }
+  .pc-whatsnew__arrow--prev { inset-inline-start: 10px; }
+  .pc-whatsnew__arrow--next { inset-inline-end: 10px; }
+  .pc-whatsnew__controls { bottom: 14px; inset-inline-start: 16px; inset-inline-end: 16px; }
 }
 @media (max-width: 560px) {
   .pc-wn-slide__title { font-size: 1.7rem; }
@@ -755,10 +755,10 @@ p { color: var(--muted); }
 .status-payment-box ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .status-payment-box ul li {
   font-family: 'Sora', sans-serif; font-size: 13px; color: #3d2817;
-  line-height: 1.6; padding-left: 20px; position: relative;
+  line-height: 1.6; padding-inline-start: 20px; position: relative;
 }
 .status-payment-box ul li::before {
-  content: ''; position: absolute; left: 0; top: 7px;
+  content: ''; position: absolute; inset-inline-start: 0; top: 7px;
   width: 8px; height: 8px; background: #ED7624; border-radius: 50%;
 }
 .status-payment-box ul li strong { color: #10214b; }
@@ -796,7 +796,7 @@ p { color: var(--muted); }
 .pc-pets-grid-wrap {
   max-width: 1200px; margin: 0 auto;
   max-height: 780px; overflow-y: auto;
-  padding-right: 4px; scroll-behavior: smooth;
+  padding-inline-end: 4px; scroll-behavior: smooth;
 }
 .pc-pets-grid-wrap::-webkit-scrollbar { width: 5px; }
 .pc-pets-grid-wrap::-webkit-scrollbar-track { background: #f0ebe4; border-radius: 4px; }
@@ -861,7 +861,7 @@ p { color: var(--muted); }
    navy/gold (#10214b bg, #d7bd88 text, border-radius:20px) — replaced with
    the flush-left flag-style strip used everywhere else on the site. */
 .pc-pet-card__adopted-badge {
-  position: absolute; top: 12px; left: 0;
+  position: absolute; top: 12px; inset-inline-start: 0;
   background: #10214b; color: #fff;
   font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase;
@@ -878,7 +878,7 @@ p { color: var(--muted); }
 
 /* ─── MOBILE: pill card style matching screenshot ─── */
 @media (max-width: 560px) {
-  .pc-pets-grid-wrap { max-height: 760px; padding-right: 0; }
+  .pc-pets-grid-wrap { max-height: 760px; padding-inline-end: 0; }
   .pc-pets-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
@@ -912,7 +912,7 @@ p { color: var(--muted); }
      top offset and padding shrink slightly to fit the smaller pill card. */
   .pc-pet-card__adopted-badge {
     font-size: 10px; padding: 5px 12px;
-    top: 10px; left: 0;
+    top: 10px; inset-inline-start: 0;
   }
 }
 
@@ -1042,9 +1042,9 @@ p { color: var(--muted); }
 .pc-testi-card__text { font-family: 'Sora', sans-serif; font-size: 14px; line-height: 1.7; color: #3d2817; }
 /* Admin reply — L-shaped thread, matching Testimonials.html's reply block exactly */
 .pc-testi-card__reply { padding-top: 6px; margin-top: 2px; position: relative; }
-.pc-testi-card__reply-inner { padding-left: 28px; position: relative; }
-.pc-reply-line-v { position: absolute; left: 0; top: -6px; bottom: 12px; width: 2px; background: #e5ddd2; }
-.pc-reply-line-h { position: absolute; left: 0; top: 20px; width: 14px; height: 2px; background: #e5ddd2; }
+.pc-testi-card__reply-inner { padding-inline-start: 28px; position: relative; }
+.pc-reply-line-v { position: absolute; inset-inline-start: 0; top: -6px; bottom: 12px; width: 2px; background: #e5ddd2; }
+.pc-reply-line-h { position: absolute; inset-inline-start: 0; top: 20px; width: 14px; height: 2px; background: #e5ddd2; }
 .pc-testi-card__reply-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
 .pc-testi-card__reply-av { width: 40px; height: 40px; border-radius: 50%; background: #10214b; color: #d7bd88; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; overflow: hidden; }
 .pc-testi-card__reply-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1062,7 +1062,7 @@ p { color: var(--muted); }
 .pc-testi-cta { text-align: center; margin-top: 32px; }
 .pc-testi-cta a { display: inline-flex; align-items: center; gap: 8px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; color: #10214b; text-decoration: none; border-bottom: 2px solid #ED7624; padding-bottom: 2px; transition: color 0.2s; }
 .pc-testi-cta a:hover { color: #ED7624; }
-@media (max-width: 600px) { .pc-testi-card { padding: 22px 18px; } .pc-testi-card__reply-inner { padding-left: 0; } /* TASK-6: selector renamed from .pc-testi-reply to keep targeting the reply block after the BEM class rename above */ }
+@media (max-width: 600px) { .pc-testi-card { padding: 22px 18px; } .pc-testi-card__reply-inner { padding-inline-start: 0; } /* TASK-6: selector renamed from .pc-testi-reply to keep targeting the reply block after the BEM class rename above */ }
 
 
 /* Status result popup overlay (mirrors contact popup pattern) */
@@ -1125,7 +1125,7 @@ p { color: var(--muted); }
   border-bottom: 1px solid rgba(16,33,75,0.08); font-family: 'Sora', sans-serif; font-size: 13px;
 }
 .status-mini-row span:first-child { color: #7a6d5f; }
-.status-mini-row span:last-child { color: #2c2416; font-weight: 600; text-align: right; }
+.status-mini-row span:last-child { color: #2c2416; font-weight: 600; text-align: end; }
 .status-mini-msg { font-family: 'Sora', sans-serif; font-size: 13.5px; color: #3d2817; line-height: 1.6; margin-top: 14px; }
 @media (max-width: 480px) {
   .pc-status-overlay { padding: 0; align-items: flex-end; }
