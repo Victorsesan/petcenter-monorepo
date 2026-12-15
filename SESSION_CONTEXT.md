@@ -5,10 +5,11 @@
 > filesystem but NOT context. Keep it factual and timestamped.
 
 ## Current State
-- **Branch:** `kilo/leafy-hatch-d21` (working tree clean; origin/main HEAD 73a99e7 == local HEAD, not stale — verified via `git fetch origin main` + `git status` clean, 2026-12-15)
-- **Last sync:** 2026-12-15 (this session: Task 2 Admin Dashboard Dark/Light Mode Toggle integration)
+- **Branch:** `kilo/leafy-hatch-d21` (work complete; merged to `origin/main` via merge commit 82dc9d0, pushed `90126e4..82dc9d0`; working tree clean)
+- **Last sync:** 2026-12-15 (Task 2 Admin Dashboard Dark/Light Mode Toggle — DONE, merged to main)
 - **Stack:** PHP (154 tracked files) + JS (40 tracked), no root build system; node v24.22.1, PHP 8.4.28 cli, python3 NOT INSTALLED (`detect-stack.sh` EXECUTED, 2026-12-15)
 - **Baseline (executed, scoped `--all adopt`):** `file checks done: 139 file(s) examined` / `run-checks summary: PASS=139 FAIL=0 SKIP=0` / no pre-existing failures.
+- **Task 2 result:** merged to main. Verified live in Chromium: blocking head script applies root class before stylesheet; Light/Dark/System select + persist to localStorage key `theme`; System follows OS; manual choice overrides OS; `prefers-reduced-motion` disables transition; WCAG AA measured (text 16.73/6.83/5.18:1, borders 3.14/3.83:1). Screenshots in /artifacts/task-admin234/. Report at reports/task-admin234-2.md.
 - **Stack (2026-12-13 session, detect-stack.sh EXECUTED; quote):** tracked files (excluding vendor/, node_modules/): js: 38, php: 144, py: 0, sh: 3; toolchains: node: v24.22.1, php: NOT INSTALLED, python3: NOT INSTALLED; available check commands: `bash .kilo/skills/session-foundation/scripts/run-checks.sh [--all] [files...]`
 - **Active tasks:** Install general Kilo session-foundation environment (skill, protocol, checks, free connector examples)
 - **Blocked:** Task 7 follow-ups (see Next Steps): `adopt/admin/index.html` Task 7a admin changes blocked (Task 6b Fulfilled-modal base absent from repo); PHP lint SKIP for the two .php files (php NOT INSTALLED); browser verification not possible (no Chrome/Chromium in env). Note: `main` was reset to `fa70c66` earlier (2026-12-11); remote backup branch `backup/dec-2026-changes-20261210` + tag `backup-main-pre-revert-20261210` hold the reverted December commits. (Executor: verify with `git log --oneline origin/main -3` before relying on this.)
