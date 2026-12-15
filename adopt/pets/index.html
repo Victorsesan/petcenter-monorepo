@@ -1442,52 +1442,11 @@ function pcFreshNode(el) {
   }, 2500);
 })();
 
-/* ─── Header scroll effect ───────────────────────────────── */
-(function() {
-  var header = document.getElementById('pcHeader');
-  if (!header) return;
-  function update() {
-    if (window.scrollY > 0) header.classList.add('scrolled');
-    else header.classList.remove('scrolled');
-  }
-  window.addEventListener('scroll', update, { passive: true });
-  update();
-})();
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
 
-/* ─── Hamburger / Mobile Menu (canonical — Section 2.4) ─── */
-(function() {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
 
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
 
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  mobileMenu.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
 
 /* ─── SVG Icons ──────────────────────────────────────── */
 var ICONS = {
