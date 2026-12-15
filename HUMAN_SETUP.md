@@ -99,6 +99,12 @@ sync), and Kilo proves each landing and quotes the merge commit.
   Pages, refreshed automatically each time work merges to `main`) — so you can
   see the result and give feedback immediately, with nothing to run or host
   yourself. Screenshots always work; the web link works for single-file pages.
+  **One-time switch-on (about four clicks, once only):** the preview folder is
+  already published in your repo — turning on the web link is repo
+  *Settings → Pages → Deploy from a branch → Branch `main`, Folder `/docs` →
+  Save*. (Kilo tried to switch this on through GitHub's programming interface
+  three times and GitHub refused its key, so this single setting is yours.)
+  After that one-time step, every future preview link works automatically.
 - If two chats/sessions work at the same time, each announces which files it is
   working on so they don't overwrite each other.
 
