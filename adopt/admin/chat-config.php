@@ -72,6 +72,24 @@ define('CHAT_IMAGE_ALLOWED_MIME', ['image/jpeg', 'image/png']); // matches conta
 define('CHAT_IMAGE_ALLOWED_EXT', ['jpg', 'jpeg', 'png']);        // matches contact-config.php UPLOAD_ALLOWED_EXT exactly
 define('CHAT_VIDEO_MAX_BYTES', 50 * 1024 * 1024); // matches existing pet-video ceiling
 
+// ============================================
+// CLOUDFLARE TURNSTILE — REPLACE PLACEHOLDER (TASK-5b)
+// ============================================
+// Required by pet-match-submit.php to verify the Turnstile token submitted
+// by pet-match/index.html's Form Hardening layer (Task 5b). Was previously
+// undefined anywhere in the project, which meant every real Pet Match
+// Request submission failed closed with "Verification failed" in
+// production. Register the adopt.petcenterco.com site at
+// https://dash.cloudflare.com/?to=/:account/turnstile to get a real
+// sitekey/secret pair (Invisible mode), then replace both this value AND
+// the matching data-sitekey="YOUR_TURNSTILE_SITE_KEY" placeholder in
+// pet-match/index.html with the real sitekey. Nothing in this feature will
+// actually verify until both are real. Guarded with defined() so a future
+// environment-provided value cannot collide with this placeholder.
+if (!defined('TURNSTILE_SECRET_KEY')) {
+    define('TURNSTILE_SECRET_KEY', 'REPLACE_WITH_YOUR_TURNSTILE_SECRET_KEY');
+}
+
 define('CHAT_NO_ANSWER_MINUTES', 15);          // "we typically reply within a few hours" threshold
 define('CHAT_STALE_CLAIM_HOURS', 24);          // staleness resurfacing threshold
 define('CHAT_EDIT_DELETE_WINDOW_MINUTES', 0);  // 0 = unlimited, no time restriction on editing/deleting own messages

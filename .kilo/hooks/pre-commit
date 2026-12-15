@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Kilo/session-foundation pre-commit hook (repo-provided copy).
+# Human-side activation (outside sessions): copy to .git/hooks/pre-commit and chmod +x.
+# Runs stack-aware checks on staged files; blocks the commit on failure.
+# Note: checks working-tree content at staged paths — stage after your final edit.
+set -u
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+CHECKER="$ROOT/.kilo/skills/session-foundation/scripts/run-checks.sh"
+[ -f "$CHECKER" ] || exit 0
+# Collect staged, added/copied/modified files (NUL-safe for paths with spaces)
+mapfile -d '' FILES < <(git diff --cached --name-only -z --diff-filter=ACM)
+[ "${#FILES[@]}" -eq 0 ] && exit 0
+echo "pre-commit: running session-foundation checks on ${#FILES[@]} staged file(s)..."
+bash "$CHECKER" "${FILES[@]}"
+STATUS=$?
+if [ "$STATUS" -ne 0 ]; then
+  echo "pre-commit: BLOCKED — fix the failures above (emergency bypass: git commit --no-verify, discouraged)."
+  exit 1
+fi
+echo "pre-commit: checks passed."
+exit 0

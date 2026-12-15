@@ -30,6 +30,20 @@ require_once __DIR__ . '/chat-config.php';
 // exact trigger scenarios (this file fires chatNotifyNewThread() below, at
 // Path 3, the only place a genuinely new thread is created).
 require_once __DIR__ . '/chat-mail.php';
+/* TASK-1 START — session-token base layer
+   chat-start.php is the single point where email+chatID lookup succeeds
+   and a session token gets issued for the resulting thread. Every path
+   below (explicit chatId resume, email-match resume, brand-new thread)
+   now returns a sessionToken the client must send on every subsequent
+   read/write call against that chat_id — see includes/chat-auth.php for
+   why this closes the "email+chatID is a bare lookup, not a secret"
+   vulnerability this task exists to fix. */
+require_once __DIR__ . '/includes/chat-auth.php';
+/* TASK-1 END */
+// INTEGRATOR FIX — needed for chatVerifyPassword() and
+// chatCheckRememberedDevice() in the password-tier gate branch below.
+require_once __DIR__ . '/chat-password.php';
+require_once __DIR__ . '/chat-remember-device.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     chatRespond(['success' => false, 'error' => 'POST required'], 405);
@@ -45,6 +59,22 @@ $email     = trim($input['email'] ?? '');
 $reason    = trim($input['reason'] ?? '');
 $chatId    = trim($input['chatId'] ?? '');
 $petContext = $input['petContext'] ?? null; // { name, petId, thumbUrl, pageUrl } or null, Section 7b
+$pin = trim((string)($input['pin'] ?? ''));
+if ($pin !== '' && !preg_match('/^\d{6}$/', $pin)) chatRespond(['success'=>false,'error'=>'PIN must be exactly 6 digits.']);
+// INTEGRATOR FIX (merge-conflict resolution — CRITICAL SECURITY FIX):
+// this copy's chat_gate_and_issue_token() only ever checked
+// chat_requires_pin($chatId) — a thread with auth_tier='password'
+// (Task 5a's own feature) had NO entry-point gate at all here: it would
+// resume fully, with a valid sessionToken, on bare chatId or email, with
+// zero password check. Confirmed live against the real unmodified file
+// before this fix. Mirrors $pin's parsing above exactly — a thread with
+// no password configured ignores this field entirely, same as $pin.
+$password = (string)($input['password'] ?? '');
+
+$preferredLanguage = trim($input['preferredLanguage'] ?? '');
+if (!chatValidLanguage($preferredLanguage)) {
+    $preferredLanguage = CHAT_DEFAULT_LANGUAGE;
+}
 
 // ── Validation ───────────────────────────────────────────────────────────
 if ($fullName === '' || mb_strlen($fullName) > 255) {
@@ -63,7 +93,64 @@ if (!chatCheckRateLimit('start_ip:' . $ip, 10, 600)) { // 10 attempts / 10 minut
     chatRespond(['success' => false, 'error' => 'Too many attempts. Please wait a few minutes and try again.'], 429);
 }
 
+if ($pin !== '' && !chatCheckRateLimit('pin_ip:' . $ip, 20, 600)) {
+    chatRespond(['success'=>false,'error'=>'Too many PIN attempts from this connection. Please wait a few minutes and try again.'],429);
+}
+// INTEGRATOR FIX — same coarse per-IP throttle, for the password tier's
+// entry-point attempts specifically.
+if ($password !== '' && !chatCheckRateLimit('pw_ip:' . $ip, 20, 600)) {
+    chatRespond(['success'=>false,'error'=>'Too many attempts from this connection. Please wait a few minutes and try again.'],429);
+}
 $db = chatDb();
+
+// INTEGRATOR FIX (merge-conflict resolution — CRITICAL SECURITY FIX):
+// added the entire auth_tier==='password' branch below. Previously this
+// function only ever checked chat_requires_pin($chatId) and fell through
+// straight to issuing a token for anything else — meaning a
+// password-protected thread resumed with ZERO password check. See the
+// $password docblock above for the full context and how this was found.
+function chat_gate_and_issue_token($thread) {
+    global $db;
+    $chatId=$thread['chat_id'];
+    $authRow = chat_get_auth_row($chatId);
+    $tier = $authRow['auth_tier'] ?? 'none';
+
+    if ($tier === 'none') {
+        return ['token'=>issue_token($chatId),'authRequired'=>false];
+    }
+
+    if ($tier === 'password') {
+        global $password;
+        // Remember-device skip: chatCheckRememberedDevice() reads the
+        // pc_chat_remember cookie directly off this very request — a
+        // recognized device skips the prompt entirely, one round trip.
+        if ($password === '' && chatCheckRememberedDevice($db, $chatId)) {
+            return ['token'=>issue_token($chatId),'authRequired'=>false];
+        }
+        if ($password === '') {
+            return ['token'=>null,'authRequired'=>true,'authTier'=>'password'];
+        }
+        $throttle = check_pin_throttle($chatId); // shared throttle, tier-agnostic by design
+        if (!$throttle['allowed']) {
+            chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'password','throttled'=>true,'delaySeconds'=>$throttle['delay_seconds'],'chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Too many attempts. Please wait before trying again.']);
+        }
+        $ok = $authRow['secret_hash'] !== null && chatVerifyPassword($password, $authRow['secret_hash']);
+        if ($ok) {
+            reset_pin_failures($chatId);
+            return ['token'=>issue_token($chatId),'authRequired'=>false];
+        }
+        record_pin_failure($chatId);
+        chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'password','chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Incorrect password. Please try again.']);
+    }
+
+    // $tier === 'pin' from here on — unchanged from this file's existing logic.
+    global $pin;
+    if ($pin==='') return ['token'=>null,'authRequired'=>true,'authTier'=>'pin'];
+    $throttle=check_pin_throttle($chatId);
+    if (!$throttle['allowed']) chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'pin','throttled'=>true,'delaySeconds'=>$throttle['delay_seconds'],'chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Too many attempts. Please wait before trying again.']);
+    if (verify_pin($chatId,$pin)) return ['token'=>issue_token($chatId),'authRequired'=>false];
+    chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'pin','chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Incorrect PIN. Please try again.']);
+}
 
 // ── Path 1: explicit chat ID given ──────────────────────────────────────
 if ($chatId !== '') {
@@ -93,13 +180,32 @@ if ($chatId !== '') {
             }
         }
 
+        /* TASK-1 START — issue a fresh session token on every successful
+           resume (Path 1: explicit chat ID). A fresh token is issued on
+           each resume rather than trying to reuse/return a prior one —
+           simpler, and it means a customer resuming on a new device/browser
+           naturally gets their own valid token without needing to reason
+           about whether an old one is still around. */
+        $gate=chat_gate_and_issue_token($thread);
+        if ($gate['authRequired']) chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>$gate['authTier'] ?? 'pin','chatId'=>$thread['chat_id'],'status'=>$thread['status']]);
+        $sessionToken=$gate['token'];
+        /* TASK-1 END */
+    if ($preferredLanguage !== ($thread['preferred_chat_language'] ?? null)) {
+        $db->prepare("UPDATE chat_threads SET preferred_chat_language = ? WHERE id = ?")
+           ->execute([$preferredLanguage, $thread['id']]);
+    }
+
         chatRespond([
-            'success'  => true,
-            'resumed'  => true,
-            'chatId'   => $thread['chat_id'],
-            'status'   => $thread['status'],
-            'fullName' => $thread['full_name'],
-            'email'    => $thread['email'],
+            'success'      => true,
+            'resumed'      => true,
+            'chatId'       => $thread['chat_id'],
+            'status'       => $thread['status'],
+            'fullName'     => $thread['full_name'],
+            'email'        => $thread['email'],
+            /* TASK-1 START — sessionToken in the response payload */
+            'sessionToken' => $sessionToken,
+            /* TASK-1 END */
+            'preferredLanguage' => $preferredLanguage,
         ]);
     }
 
@@ -135,13 +241,28 @@ if ($existing) {
         }
     }
 
+    /* TASK-1 START — issue a fresh session token on every successful
+       resume (Path 2: email match). Same reasoning as Path 1 above. */
+    $gate=chat_gate_and_issue_token($existing);
+    if ($gate['authRequired']) chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>$gate['authTier'] ?? 'pin','chatId'=>$existing['chat_id'],'status'=>$existing['status']]);
+    $sessionToken=$gate['token'];
+    /* TASK-1 END */
+    if ($preferredLanguage !== ($existing['preferred_chat_language'] ?? null)) {
+        $db->prepare("UPDATE chat_threads SET preferred_chat_language = ? WHERE id = ?")
+           ->execute([$preferredLanguage, $existing['id']]);
+    }
+
     chatRespond([
-        'success'  => true,
-        'resumed'  => true,
-        'chatId'   => $existing['chat_id'],
-        'status'   => $existing['status'],
-        'fullName' => $existing['full_name'],
-        'email'    => $existing['email'],
+        'success'      => true,
+        'resumed'      => true,
+        'chatId'       => $existing['chat_id'],
+        'status'       => $existing['status'],
+        'fullName'     => $existing['full_name'],
+        'email'        => $existing['email'],
+        /* TASK-1 START — sessionToken in the response payload */
+        'sessionToken' => $sessionToken,
+        /* TASK-1 END */
+            'preferredLanguage' => $preferredLanguage,
     ]);
 }
 
@@ -149,8 +270,8 @@ if ($existing) {
 $newChatId = chatGenerateChatId();
 
 $stmt = $db->prepare(
-    "INSERT INTO chat_threads (chat_id, email, full_name, reason, pet_context, status, unread_for_admin)
-     VALUES (?, ?, ?, ?, ?, 'waiting', 0)"
+    "INSERT INTO chat_threads (chat_id, email, full_name, reason, pet_context, status, unread_for_admin, preferred_chat_language)
+     VALUES (?, ?, ?, ?, ?, 'waiting', 0, ?)"
 );
 $stmt->execute([
     $newChatId,
@@ -158,9 +279,12 @@ $stmt->execute([
     $fullName,
     $reason,
     $petContext ? json_encode($petContext) : null,
+    $preferredLanguage,
 ]);
 
 $threadId = $db->lastInsertId();
+
+if ($pin !== '') set_pin($newChatId, $pin);
 
 // Insert the reason-aware automated first response as real thread history
 // (Section 8 — content-aware per reason, not generic).
@@ -203,11 +327,24 @@ chatNotifyNewThread([
     'reason'    => $reason,
 ]);
 
+/* TASK-1 START — issue the very first session token for a brand-new thread.
+   Placed after chatNotifyNewThread() deliberately: notification failure is
+   already non-fatal (wrapped internally in chat-mail.php), and token issuance
+   should happen last, immediately before the response, so nothing after it
+   can fail and leave a token issued for a request that never actually
+   completed. */
+$sessionToken = issue_token($newChatId);
+/* TASK-1 END */
+
 chatRespond([
-    'success'  => true,
-    'resumed'  => false,
-    'chatId'   => $newChatId,
-    'status'   => 'waiting',
-    'fullName' => $fullName,
-    'email'    => $email,
+    'success'      => true,
+    'resumed'      => false,
+    'chatId'       => $newChatId,
+    'status'       => 'waiting',
+    'fullName'     => $fullName,
+    'email'        => $email,
+    /* TASK-1 START — sessionToken in the response payload */
+    'sessionToken' => $sessionToken,
+    /* TASK-1 END */
+            'preferredLanguage' => $preferredLanguage,
 ]);

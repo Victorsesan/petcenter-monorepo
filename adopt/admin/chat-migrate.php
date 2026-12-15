@@ -54,6 +54,16 @@ $migrations = [
     "Widen chat_typing.who ENUM to include recording-ping values (Task 8b)" =>
         "ALTER TABLE chat_typing MODIFY who ENUM('user','admin','user_recording','admin_recording') NOT NULL",
     // BUGFIX-1 END
+
+    // TASK-admin234-1a START — Add transcript column for voice message transcriptions
+    "Add transcript column to chat_messages for voice transcriptions" =>
+        "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS transcript TEXT NULL",
+    // TASK-admin234-1a END
+
+    // TASK-admin234-3 (Task 3) — Add preferred_chat_language column for language preference
+    "Add preferred_chat_language column to chat_threads" =>
+        "ALTER TABLE chat_threads ADD COLUMN IF NOT EXISTS preferred_chat_language VARCHAR(10) NULL",
+    // TASK-admin234-3 END
 ];
 
 foreach ($migrations as $desc => $sql) {

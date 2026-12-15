@@ -137,4 +137,7 @@ chatRespond([
     /* BUGFIX-2 START */
     'botProfile'  => $botPublicInfo,
     /* BUGFIX-2 END */
+    /* TASK-admin234-1a START — Include preferred_chat_language for transcript display */
+    'preferred_chat_language' => $thread['preferred_chat_language'] ?? 'en',
+    /* TASK-admin234-1a END */
 ]);
