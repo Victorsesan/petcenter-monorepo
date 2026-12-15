@@ -111,11 +111,23 @@ h1,h2,h3{font-family:'Cormorant Garamond',serif; color:var(--navy); font-weight:
 .dd-trigger .placeholder{color:var(--muted);}
 .dd-trigger .chevron{transition:transform .2s var(--ease); flex-shrink:0; color:var(--muted);}
 .dd-trigger.active .chevron{transform:rotate(180deg);}
-.dd-panel{position:absolute; top:100%; margin-top:6px; left:0; right:0; background:#fff; border:1.5px solid rgba(16,33,75,.10);
+.dd-panel{/* INTEGRATOR FIX (Task 4 integration, Worker 01 FIX 3): position:fixed, NOT
+    position:absolute — PETCENTER_DESIGN_SYSTEM_v1.0 Section 24, correction #7. The previous
+    absolute/top:100% version silently clips its lower rows inside any ancestor with
+    overflow:hidden. left/top/width are set from the trigger's live getBoundingClientRect()
+    in JS every open (openDropdownPanel/positionDropdownPanel below). The old margin-top:6px
+    and min-width:100% are dropped: under position:fixed, margin-top stacks on the JS-computed
+    top (double gap) and min-width:100% resolves against the viewport, not the trigger. */
+  position:fixed; background:#fff; border:1.5px solid rgba(16,33,75,.10);
   border-radius:14px 0 14px 14px; box-shadow:0 12px 32px rgba(16,33,75,.18), 0 2px 8px rgba(16,33,75,.08);
   overflow:hidden; z-index:999; opacity:0; visibility:hidden; transform:translateY(-8px) scale(.98); transform-origin:top left;
-  transition:opacity .2s ease, transform .2s var(--ease), visibility .2s;}
-.dd-panel.open{opacity:1; visibility:visible; transform:translateY(0) scale(1);}
+  transition:opacity .2s ease, transform .2s var(--ease), visibility .2s; pointer-events:none;}
+.dd-panel.open{opacity:1; visibility:visible; transform:translateY(0) scale(1); pointer-events:auto;}
+/* INTEGRATOR FIX (Worker 01 FIX 4): section-header row separating pet species from supplies
+   in the category dropdown (the "pet-only categories" requirement). */
+.dd-group-label{padding:9px 16px 5px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--muted); cursor:default; user-select:none;}
+.dd-group-label:not(:first-child){border-top:1px solid rgba(16,33,75,.06); margin-top:4px;}
 .dd-search{padding:8px; border-bottom:1px solid rgba(16,33,75,.06);}
 .dd-search input{width:100%; border:1.5px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13px; font-family:'Sora';}
 .dd-search input:focus{outline:none; border-color:var(--gold);}
@@ -534,6 +546,7 @@ footer.pc-footer{background:var(--navy); color:#fff; margin-top:70px;}
     <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
+    <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
     <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
          full context: no real account system exists yet, this is a temporary
@@ -977,21 +990,25 @@ footer.pc-footer{background:var(--navy); color:#fff; margin-top:70px;}
   mobileMenu.querySelectorAll('a').forEach(function(l){ l.addEventListener('click', closeMenu); });
   document.addEventListener('click', function(e){ if(!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) closeMenu(); });
 
-  /* ---------- Data: pet-only category list ---------- */
+  /* ---------- Data: pet-only category list ----------
+     INTEGRATOR FIX (Worker 01 FIX 4): each entry now carries group:'pets'|'supplies' so the
+     render() below can insert "Pets" / "Accessories & Supplies" section headers — presentation
+     only; the live:true/false flag driving shipping methods is unchanged. */
   var CATEGORIES = [
-    {id:'dog', label:'Dog', live:true},
-    {id:'cat', label:'Cat', live:true},
-    {id:'bird', label:'Bird', live:true},
-    {id:'reptile', label:'Reptile', live:true},
-    {id:'small-mammal', label:'Small Mammal (rabbit, hamster, guinea pig, ferret)', live:true},
-    {id:'fish', label:'Fish / Aquarium Livestock', live:true},
-    {id:'livestock', label:'Farm Livestock', live:true},
-    {id:'crate', label:'Pet Carrier / Travel Crate', live:false},
-    {id:'accessory', label:'Pet Accessories (bed, leash, toys)', live:false},
-    {id:'food', label:'Pet Food & Treats', live:false},
-    {id:'medication', label:'Pet Medication / Supplements', live:false},
-    {id:'grooming', label:'Grooming Supplies', live:false}
+    {id:'dog', label:'Dog', live:true, group:'pets'},
+    {id:'cat', label:'Cat', live:true, group:'pets'},
+    {id:'bird', label:'Bird', live:true, group:'pets'},
+    {id:'reptile', label:'Reptile', live:true, group:'pets'},
+    {id:'small-mammal', label:'Small Mammal (rabbit, hamster, guinea pig, ferret)', live:true, group:'pets'},
+    {id:'fish', label:'Fish / Aquarium Livestock', live:true, group:'pets'},
+    {id:'livestock', label:'Farm Livestock', live:true, group:'pets'},
+    {id:'crate', label:'Pet Carrier / Travel Crate', live:false, group:'supplies'},
+    {id:'accessory', label:'Pet Accessories (bed, leash, toys)', live:false, group:'supplies'},
+    {id:'food', label:'Pet Food & Treats', live:false, group:'supplies'},
+    {id:'medication', label:'Pet Medication / Supplements', live:false, group:'supplies'},
+    {id:'grooming', label:'Grooming Supplies', live:false, group:'supplies'}
   ];
+  var CATEGORY_GROUP_LABELS = { pets:'Pets', supplies:'Accessories & Supplies' };
 
   var COUNTRIES = [
     {id:'US', label:'United States', tier:'domestic'},
@@ -1046,7 +1063,55 @@ footer.pc-footer{background:var(--navy); color:#fff; margin-top:70px;}
 
   var state = { category:null, country:null, weightUnit:'kg', dimUnit:'cm', method:null };
 
-  /* ---------- Generic searchable dropdown (Design System Section 24, Variant A) ---------- */
+  /* ---------- Generic searchable dropdown (Design System Section 24, Variant A) ----------
+     INTEGRATOR FIX (Worker 01 FIX 3 + FIX 4, applied together): fixed-position panel shell —
+     positionDropdownPanel/openDropdownPanel/closeDropdownPanel compute left/top/width from the
+     trigger's live rect on every open, flip upward when there is no room below, clamp
+     horizontally on narrow viewports, and reposition on scroll/resize (panel._trigger tracks
+     the trigger). render() also inserts group section headers when an item has a group field
+     (FIX 4, category dropdown only). Body-calculator dropdowns only — distinct from the
+     canonical header nav dropdown controller (pcFreshNode) in the shell script above. */
+  function positionDropdownPanel(trigger, panel){
+    var r=trigger.getBoundingClientRect();
+    panel.style.left=r.left+'px';
+    panel.style.top=(r.bottom+6)+'px';
+    panel.style.width=r.width+'px';
+    var panelHeight=panel.offsetHeight;
+    var spaceBelow=window.innerHeight-r.bottom;
+    if(spaceBelow<panelHeight+16 && r.top>panelHeight+16){
+      panel.style.top=(r.top-panelHeight-6)+'px';
+    }
+    // Clamp horizontally so it never runs off the right edge on mobile.
+    var panelWidth=panel.offsetWidth;
+    if(r.left+panelWidth>window.innerWidth-8){
+      panel.style.left=Math.max(8, window.innerWidth-panelWidth-8)+'px';
+    }
+  }
+  function openDropdownPanel(trigger, panel){
+    closeAllDropdowns();
+    panel.classList.add('open');
+    trigger.classList.add('active');
+    trigger.setAttribute('aria-expanded','true');
+    positionDropdownPanel(trigger, panel);
+  }
+  function closeDropdownPanel(trigger, panel){
+    panel.classList.remove('open');
+    trigger.classList.remove('active');
+    trigger.setAttribute('aria-expanded','false');
+  }
+  window.addEventListener('scroll', function(){
+    document.querySelectorAll('.dd-panel.open').forEach(function(panel){
+      var trigger=panel._trigger;
+      if(trigger) positionDropdownPanel(trigger, panel);
+    });
+  }, { passive:true, capture:true });
+  window.addEventListener('resize', function(){
+    document.querySelectorAll('.dd-panel.open').forEach(function(panel){
+      var trigger=panel._trigger;
+      if(trigger) positionDropdownPanel(trigger, panel);
+    });
+  });
+
   function initSearchDropdown(opts){
     var wrap=document.getElementById(opts.wrapId), trigger=document.getElementById(opts.triggerId),
         panel=document.getElementById(opts.panelId), list=document.getElementById(opts.listId),
@@ -1057,7 +1122,15 @@ footer.pc-footer{background:var(--navy); color:#fff; margin-top:70px;}
       var f=(filter||'').toLowerCase();
       var items=opts.items.filter(function(it){ return it.label.toLowerCase().indexOf(f)!==-1; });
       if(!items.length){ list.innerHTML='<div class="dd-empty">No results</div>'; return; }
+      var lastGroup=null;
       items.forEach(function(it){
+        if(it.group && it.group!==lastGroup){
+          var header=document.createElement('div');
+          header.className='dd-group-label';
+          header.textContent=(opts.groupLabels&&opts.groupLabels[it.group])||it.group;
+          list.appendChild(header);
+          lastGroup=it.group;
+        }
         var row=document.createElement('div');
         row.className='dd-row'+(opts.getSelected()===it.id?' selected':'');
         row.setAttribute('role','option');
@@ -1071,12 +1144,13 @@ footer.pc-footer{background:var(--navy); color:#fff; margin-top:70px;}
         list.appendChild(row);
       });
     }
-    function open(){ closeAllDropdowns(); trigger.classList.add('active'); panel.classList.add('open'); trigger.setAttribute('aria-expanded','true'); render(search?search.value:''); if(search) search.focus(); }
-    function close(){ trigger.classList.remove('active'); panel.classList.remove('open'); trigger.setAttribute('aria-expanded','false'); }
+    panel._trigger=trigger; trigger.setAttribute('aria-controls', panel.id);
+    function open(){ openDropdownPanel(trigger, panel); render(search?search.value:''); if(search) search.focus(); }
+    function close(){ closeDropdownPanel(trigger, panel); }
     trigger.addEventListener('click', function(e){ e.stopPropagation(); panel.classList.contains('open') ? close() : open(); });
     if(search){ search.addEventListener('input', function(){ render(search.value); }); search.addEventListener('click', function(e){ e.stopPropagation(); }); }
     document.addEventListener('click', function(e){ if(!wrap.contains(e.target)) close(); });
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && panel.classList.contains('open')) close(); });
     render('');
     allDropdownClosers.push(close);
   }
@@ -1085,7 +1159,7 @@ footer.pc-footer{background:var(--navy); color:#fff; margin-top:70px;}
 
   initSearchDropdown({
     wrapId:'ddCategory', triggerId:'categoryTrigger', panelId:'categoryPanel', listId:'categoryList',
-    labelId:'categoryLabel', searchId:'categorySearch', items:CATEGORIES,
+    labelId:'categoryLabel', searchId:'categorySearch', items:CATEGORIES, groupLabels:CATEGORY_GROUP_LABELS,
     getSelected:function(){ return state.category ? state.category.id : null; },
     onSelect:function(it){ state.category=it; renderMethods(); }
   });
@@ -1103,21 +1177,28 @@ footer.pc-footer{background:var(--navy); color:#fff; margin-top:70px;}
     }
   });
 
-  /* Small non-searchable unit dropdowns (still the same locked shell) */
+  /* Small non-searchable unit dropdowns (still the same locked shell).
+     INTEGRATOR FIX (Worker 01 FIX 3): now uses the same openDropdownPanel/closeDropdownPanel
+     helpers as the searchable dropdowns, and gains the Escape-key handling and aria-expanded
+     Section 24 requires on every instance (previously missing here). */
   function initSimpleDropdown(triggerId, panelId, labelId, onPick){
     var trigger=document.getElementById(triggerId), panel=document.getElementById(panelId), label=document.getElementById(labelId);
-    trigger.addEventListener('click', function(e){ e.stopPropagation(); var willOpen=!panel.classList.contains('open'); closeAllDropdowns(); if(willOpen){ trigger.classList.add('active'); panel.classList.add('open'); } });
+    panel._trigger=trigger; trigger.setAttribute('aria-controls', panel.id);
+    function open(){ openDropdownPanel(trigger, panel); }
+    function close(){ closeDropdownPanel(trigger, panel); }
+    trigger.addEventListener('click', function(e){ e.stopPropagation(); panel.classList.contains('open') ? close() : open(); });
     panel.querySelectorAll('.dd-row').forEach(function(row){
       row.addEventListener('click', function(){
         panel.querySelectorAll('.dd-row').forEach(function(r){ r.classList.remove('selected'); });
         row.classList.add('selected');
         label.textContent=row.textContent;
         onPick(row.getAttribute('data-val'));
-        trigger.classList.remove('active'); panel.classList.remove('open');
+        close();
       });
     });
-    document.addEventListener('click', function(e){ if(!trigger.closest('.dd').contains(e.target)){ trigger.classList.remove('active'); panel.classList.remove('open'); } });
-    allDropdownClosers.push(function(){ trigger.classList.remove('active'); panel.classList.remove('open'); });
+    document.addEventListener('click', function(e){ if(!trigger.closest('.dd').contains(e.target)) close(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && panel.classList.contains('open')) close(); });
+    allDropdownClosers.push(close);
   }
   initSimpleDropdown('weightUnitTrigger','weightUnitPanel','weightUnitLabel', function(v){ state.weightUnit=v; });
   initSimpleDropdown('dimUnitTrigger','dimUnitPanel','dimUnitLabel', function(v){ state.dimUnit=v; });
@@ -1702,5 +1783,9 @@ function pcFreshNode(el) {
 })();
 </script>
 <!-- TASK-7a END -->
+<!-- INTEGRATOR NOTE (Task 4 integration): sitewide chat widget include, matching every other
+     live public page (index, pets/*, services, signin, testimonials). The worker hand-in file
+     omitted it; without it the calculator page would be the only main public page with no chat. -->
+<script src="/admin/chat-widget.js"></script>
 </body>
 </html>

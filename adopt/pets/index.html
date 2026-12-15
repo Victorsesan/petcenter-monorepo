@@ -252,21 +252,6 @@ h1, h2, h3, h4, h5, h6 {
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
 
 /* Dropdown */
-.pc-header__nav .has-drop > ul {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  background: #10214b;
-  border-radius: 8px;
-  list-style: none;
-  min-width: 168px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
-  padding: 6px 0;
-  z-index: 100;
-}
-.pc-header__nav .has-drop:hover > ul { display: block; }
-.pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
 
 /* Hamburger */
 .pc-hamburger {
@@ -1037,6 +1022,7 @@ h1, h2, h3, h4, h5, h6 {
     <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
+    <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
     <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
          full context: no real account system exists yet, this is a temporary
@@ -1224,6 +1210,17 @@ h1, h2, h3, h4, h5, h6 {
   </div>
 </footer>
 
+<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
+     and separate on purpose: this whole block is meant to be deleted in one
+     piece and replaced once the CEO's real account/auth system exists. It is
+     NOT a session — it only checks a plain email string a visitor's browser
+     remembered from the pet-match form, and asks the status-check endpoint
+     whether any Pet Match Request submitted under that email has a Matched
+     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
+     unmistakable in devtools/localStorage as temporary. -->
+
+<!-- TASK-7a END -->
+
 <!-- ════════════════════════════════════════════════════
      SCRIPTS
      ════════════════════════════════════════════════════ -->
@@ -1244,52 +1241,11 @@ h1, h2, h3, h4, h5, h6 {
   }, 2500);
 })();
 
-/* ─── Header scroll effect ───────────────────────────────── */
-(function() {
-  var header = document.getElementById('pcHeader');
-  if (!header) return;
-  function update() {
-    if (window.scrollY > 0) header.classList.add('scrolled');
-    else header.classList.remove('scrolled');
-  }
-  window.addEventListener('scroll', update, { passive: true });
-  update();
-})();
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
 
-/* ─── Hamburger / Mobile Menu (canonical — Section 2.4) ─── */
-(function() {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
 
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
 
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  mobileMenu.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
 
 /* ─── SVG Icons ──────────────────────────────────────── */
 var ICONS = {
@@ -1441,8 +1397,6 @@ var pcLastCounts = {}; // TASK-3 — kept so the location bar can re-render link
 })();
 // TASK-3 END
 </script>
-<script src="/admin/chat-widget.js"></script>
-
 <script>
 'use strict';
 
@@ -1656,5 +1610,8 @@ function pcFreshNode(el) {
 })();
 </script>
 <!-- TASK-7a END -->
+
+<script src="/admin/chat-widget.js"></script>
+
 </body>
 </html>

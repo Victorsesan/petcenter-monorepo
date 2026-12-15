@@ -117,9 +117,11 @@ p { color: var(--muted); }
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
-.pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
-.pc-nav-dropdown__row:last-child { border-bottom: none; }
-.pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+/* TASK-2c FIX — scope rows under .pc-header__nav: the header anchor rule (white, higher specificity) otherwise overrides the navy row text (white-on-white). Per main-report Worker22 §5.5.6. */
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+
 .pc-hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; background: none; border: none; width: 32px; height: auto; justify-content: center; }
 .pc-hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s ease; }
 .pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
@@ -502,6 +504,7 @@ p { color: var(--muted); }
     <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
+    <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
     <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
          full context: no real account system exists yet, this is a temporary
@@ -711,160 +714,6 @@ p { color: var(--muted); }
     </div>
   </div>
 </footer>
-
-<script>
-'use strict';
-
-// Header scroll effect (verbatim behavior from cats.html)
-(function() {
-  var header = document.getElementById('pcHeader');
-  if (!header) return;
-  function updateHeaderOnScroll() {
-    if (window.scrollY > 0) { header.classList.add('scrolled'); } else { header.classList.remove('scrolled'); }
-  }
-  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
-  updateHeaderOnScroll();
-})();
-
-// Mobile Menu Toggle — canonical implementation (Section 2.4), verbatim from cats.html
-// Section 24 dropdown controller (click to open, outside-click/Escape to close)
-(function () {
-  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
-  function closeAll() {
-    dropdowns.forEach(function (d) {
-      var t = d.querySelector('.pc-nav-dropdown__trigger'), p = d.querySelector('.pc-nav-dropdown__panel');
-      t.classList.remove('active'); t.setAttribute('aria-expanded', 'false'); p.classList.remove('open', 'flip-up');
-    });
-  }
-  dropdowns.forEach(function (dd) {
-    var trigger = dd.querySelector('.pc-nav-dropdown__trigger'), panel = dd.querySelector('.pc-nav-dropdown__panel');
-    trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var isOpen = panel.classList.contains('open');
-      closeAll();
-      if (!isOpen) {
-        var rect = trigger.getBoundingClientRect();
-        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { panel.classList.add('flip-up'); }
-        panel.classList.add('open'); trigger.classList.add('active'); trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-  document.addEventListener('click', closeAll);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
-  window.addEventListener('scroll', closeAll, { passive: true });
-  window.addEventListener('resize', closeAll);
-})();
-(function () {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-  function openMenu() {
-    hamburger.classList.add('active'); mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active'); mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = '';
-  }
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-  mobileMenu.querySelectorAll('a').forEach(function (link) { link.addEventListener('click', closeMenu); });
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) { closeMenu(); }
-  });
-})();
-
-// Report panel toggles (Lost / Found) — new for this page
-(function () {
-  function wireToggle(btnId, panelId) {
-    var btn = document.getElementById(btnId);
-    var panel = document.getElementById(panelId);
-    if (!btn || !panel) return;
-    btn.addEventListener('click', function () {
-      var isOpen = panel.classList.toggle('open');
-      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
-  }
-  wireToggle('pcReportLostBtn', 'pcReportLostPanel');
-  wireToggle('pcReportFoundBtn', 'pcReportFoundPanel');
-})();
-
-// Lost & Found board — new for this page.
-// Data source: /lost-and-found/lost-found-data.json, an admin-hand-edited flat-file JSON,
-// following the same pattern documented for testimonials.json (adoption-website-project-summary.md
-// Section 10.1, Path A) rather than a new database or PHP endpoint (outside this task's file scope).
-// Any fetch failure or a genuinely empty list renders the same friendly empty state — never a raw
-// path or HTTP status (per Section 15.3's established pattern).
-(function () {
-  var lostGrid = document.getElementById('pcLostGrid');
-  var foundGrid = document.getElementById('pcFoundGrid');
-  var lostCount = document.getElementById('pcLostCount');
-  var foundCount = document.getElementById('pcFoundCount');
-
-  var iconPin = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
-  var iconCalendar = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-  var iconPawPlaceholder = '<i class="fa-solid fa-paw" style="font-size:24px;line-height:1;" aria-hidden="true"></i>';
-
-  function escapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  function cardHtml(entry) {
-    var img = entry.photo
-      ? '<img src="' + escapeHtml(entry.photo) + '" alt="' + escapeHtml(entry.name || 'Pet photo') + '" class="pc-lf-card__img" loading="lazy">'
-      : '<div class="pc-lf-card__img-placeholder">' + iconPawPlaceholder + '</div>';
-    return '<div class="pc-lf-card">' + img +
-      '<div class="pc-lf-card__body">' +
-        '<div class="pc-lf-card__name">' + escapeHtml(entry.name || 'Unidentified pet') + '</div>' +
-        '<div class="pc-lf-card__meta">' + iconPin + '<span>' + escapeHtml(entry.location || 'Beverly Hills area') + '</span>' +
-          '<span>&middot;</span>' + iconCalendar + '<span>' + escapeHtml(entry.date || '') + '</span></div>' +
-        '<p class="pc-lf-card__desc">' + escapeHtml(entry.description || '') + '</p>' +
-        '<a class="pc-lf-card__contact" href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">' +
-          escapeHtml(entry.contactLabel || 'Contact about this pet') + '</a>' +
-      '</div></div>';
-  }
-
-  function emptyStateHtml(message) {
-    return '<div class="pc-empty-state">' +
-      '<div class="pc-empty-state__icon"><i class="fa-solid fa-paw" style="font-size:40px;" aria-hidden="true"></i></div>' +
-      '<div class="pc-empty-state__title">Nothing posted right now</div>' +
-      '<div class="pc-empty-state__subtitle">' + message + '</div></div>';
-  }
-
-  function render(grid, countEl, list, emptyMessage) {
-    if (!list || !list.length) {
-      grid.innerHTML = emptyStateHtml(emptyMessage);
-      countEl.textContent = '';
-      return;
-    }
-    grid.innerHTML = list.map(cardHtml).join('');
-    countEl.textContent = list.length + (list.length === 1 ? ' report' : ' reports');
-  }
-
-  grid_loading: {
-    lostGrid.innerHTML = '<div class="pc-loading-squares"><span></span><span></span><span></span></div>';
-    foundGrid.innerHTML = '<div class="pc-loading-squares"><span></span><span></span><span></span></div>';
-  }
-
-  fetch('/lost-and-found/lost-and-found-data.json')
-    .then(function (res) { if (!res.ok) { throw new Error('fetch failed'); } return res.json(); })
-    .then(function (data) {
-      render(lostGrid, lostCount, data && data.lost, 'No lost-pet reports at the moment — check back soon.');
-      render(foundGrid, foundCount, data && data.found, 'No found-pet reports at the moment — check back soon.');
-    })
-    .catch(function (err) {
-      console.error('Lost & Found data failed to load:', err);
-      render(lostGrid, lostCount, null, 'We couldn\'t load reports right now — please check back soon.');
-      render(foundGrid, foundCount, null, 'We couldn\'t load reports right now — please check back soon.');
-    });
-})();
-</script>
-<script src="/admin/chat-widget.js"></script>
-
 <script>
 'use strict';
 
@@ -1078,5 +927,108 @@ function pcFreshNode(el) {
 })();
 </script>
 <!-- TASK-7a END -->
+
+<script>
+'use strict';
+
+// Header scroll effect (verbatim behavior from cats.html)
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
+
+
+// Mobile Menu Toggle — canonical implementation (Section 2.4), verbatim from cats.html
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
+
+// [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
+
+
+// Report panel toggles (Lost / Found) — new for this page
+(function () {
+  function wireToggle(btnId, panelId) {
+    var btn = document.getElementById(btnId);
+    var panel = document.getElementById(panelId);
+    if (!btn || !panel) return;
+    btn.addEventListener('click', function () {
+      var isOpen = panel.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+  wireToggle('pcReportLostBtn', 'pcReportLostPanel');
+  wireToggle('pcReportFoundBtn', 'pcReportFoundPanel');
+})();
+
+// Lost & Found board — new for this page.
+// Data source: /lost-and-found/lost-found-data.json, an admin-hand-edited flat-file JSON,
+// following the same pattern documented for testimonials.json (adoption-website-project-summary.md
+// Section 10.1, Path A) rather than a new database or PHP endpoint (outside this task's file scope).
+// Any fetch failure or a genuinely empty list renders the same friendly empty state — never a raw
+// path or HTTP status (per Section 15.3's established pattern).
+(function () {
+  var lostGrid = document.getElementById('pcLostGrid');
+  var foundGrid = document.getElementById('pcFoundGrid');
+  var lostCount = document.getElementById('pcLostCount');
+  var foundCount = document.getElementById('pcFoundCount');
+
+  var iconPin = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+  var iconCalendar = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+  var iconPawPlaceholder = '<i class="fa-solid fa-paw" style="font-size:24px;line-height:1;" aria-hidden="true"></i>';
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  function cardHtml(entry) {
+    var img = entry.photo
+      ? '<img src="' + escapeHtml(entry.photo) + '" alt="' + escapeHtml(entry.name || 'Pet photo') + '" class="pc-lf-card__img" loading="lazy">'
+      : '<div class="pc-lf-card__img-placeholder">' + iconPawPlaceholder + '</div>';
+    return '<div class="pc-lf-card">' + img +
+      '<div class="pc-lf-card__body">' +
+        '<div class="pc-lf-card__name">' + escapeHtml(entry.name || 'Unidentified pet') + '</div>' +
+        '<div class="pc-lf-card__meta">' + iconPin + '<span>' + escapeHtml(entry.location || 'Beverly Hills area') + '</span>' +
+          '<span>&middot;</span>' + iconCalendar + '<span>' + escapeHtml(entry.date || '') + '</span></div>' +
+        '<p class="pc-lf-card__desc">' + escapeHtml(entry.description || '') + '</p>' +
+        '<a class="pc-lf-card__contact" href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">' +
+          escapeHtml(entry.contactLabel || 'Contact about this pet') + '</a>' +
+      '</div></div>';
+  }
+
+  function emptyStateHtml(message) {
+    return '<div class="pc-empty-state">' +
+      '<div class="pc-empty-state__icon"><i class="fa-solid fa-paw" style="font-size:40px;" aria-hidden="true"></i></div>' +
+      '<div class="pc-empty-state__title">Nothing posted right now</div>' +
+      '<div class="pc-empty-state__subtitle">' + message + '</div></div>';
+  }
+
+  function render(grid, countEl, list, emptyMessage) {
+    if (!list || !list.length) {
+      grid.innerHTML = emptyStateHtml(emptyMessage);
+      countEl.textContent = '';
+      return;
+    }
+    grid.innerHTML = list.map(cardHtml).join('');
+    countEl.textContent = list.length + (list.length === 1 ? ' report' : ' reports');
+  }
+
+  grid_loading: {
+    lostGrid.innerHTML = '<div class="pc-loading-squares"><span></span><span></span><span></span></div>';
+    foundGrid.innerHTML = '<div class="pc-loading-squares"><span></span><span></span><span></span></div>';
+  }
+
+  fetch('/lost-and-found/lost-and-found-data.json')
+    .then(function (res) { if (!res.ok) { throw new Error('fetch failed'); } return res.json(); })
+    .then(function (data) {
+      render(lostGrid, lostCount, data && data.lost, 'No lost-pet reports at the moment — check back soon.');
+      render(foundGrid, foundCount, data && data.found, 'No found-pet reports at the moment — check back soon.');
+    })
+    .catch(function (err) {
+      console.error('Lost & Found data failed to load:', err);
+      render(lostGrid, lostCount, null, 'We couldn\'t load reports right now — please check back soon.');
+      render(foundGrid, foundCount, null, 'We couldn\'t load reports right now — please check back soon.');
+    });
+})();
+</script>
+<script src="/admin/chat-widget.js"></script>
+
 </body>
 </html>

@@ -115,6 +115,36 @@ define('CHAT_AUTO_RESPONSES', [
 define('CHAT_NO_ANSWER_MESSAGE', "Our team typically replies within a few hours. We'll get back to you as soon as we can.");
 
 // ============================================
+// AP4-TASK-3 START — Chat Language Preference
+// Supported language codes for the pre-chat / options-panel language picker.
+// Keys are ISO 639-1 two-letter codes, EXCEPT Chinese, which uses 'zh-Hans'
+// (Simplified) per the Shared Data Contract with the sitewide translation
+// project's preferences.lang codes — plain 'zh' is intentionally not a key.
+// Values are each language's own NATIVE name (never the English name), since
+// the picker must be readable by a speaker of that language, not of English.
+// Editable here without touching any endpoint or front-end logic.
+// ============================================
+define('CHAT_SUPPORTED_LANGUAGES', [
+    'en'      => 'English',
+    'es'      => 'Español',
+    'fr'      => 'Français',
+    'de'      => 'Deutsch',
+    'pt'      => 'Português',
+    'it'      => 'Italiano',
+    'zh-Hans' => '中文（简体）',
+    'ja'      => '日本語',
+    'ko'      => '한국어',
+    'ar'      => 'العربية',
+    'hi'      => 'हिन्दी',
+    'vi'      => 'Tiếng Việt',
+    'tl'      => 'Filipino',
+    'ru'      => 'Русский',
+]);
+
+define('CHAT_DEFAULT_LANGUAGE', 'en');
+// AP4-TASK-3 END
+
+// ============================================
 // BOT PROFILE (v2.0) — lightweight JSON-file config, no DB table.
 // Stores: bot name, photo, and per-reason/per-scenario message templates.
 // Messages may contain the literal placeholder {name} which is substituted
@@ -268,6 +298,14 @@ function chatResolveStagedToken($token) {
 function chatValidReason($reason) {
     return array_key_exists($reason, CHAT_REASONS);
 }
+
+// AP4-TASK-3 START — validates a submitted language code against the
+// supported list; mirrors chatValidReason() above exactly so callers never
+// have to special-case one vs. the other.
+function chatValidLanguage($lang) {
+    return array_key_exists($lang, CHAT_SUPPORTED_LANGUAGES);
+}
+// AP4-TASK-3 END
 
 // ============================================
 // RATE LIMITING — sliding window backed by chat_rate_limits

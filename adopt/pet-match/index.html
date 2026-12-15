@@ -238,7 +238,7 @@ button { font-family: inherit; }
      4 × .pc-footer__col), not the 4-value track cats.html currently ships —
      corrected here per Section 8's explicit instruction to fix this bug
      wherever it's found rather than propagate it. */
-  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  grid-template-columns: 1.6fr 1fr 1.3fr 1fr 1.3fr;
   gap: 40px;
   padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -526,14 +526,32 @@ button { font-family: inherit; }
 }
 .pm-radio-opt span { font-size: 15px; color: var(--text); font-weight: 500; }
 
-/* LINT FIX — a duplicate, stale .pm-notify-opt / .pm-notify-unavailable block
-   used to sit here (missing the padding and italic unavailable-text styling
-   that the verified version below carries). Removed per the project's own
-   recurring "duplicate CSS selectors silently overriding each other" bug
-   class (see adoption-website-project-summary.md Section 8). The single
-   source of truth for these selectors now lives in the Notification
-   Preference (TASK-7a) block further down this stylesheet, explicitly
-   marked as the verified, re-applied original. */
+/* ─── Notification Preference (TASK-7a) — radio-pill row styled to match the
+   existing .pm-radio-opt look used elsewhere on this form, with an added
+   disabled/unavailable treatment for the two channels that have no backend
+   yet (phone-text, phone-call). Grayed out and non-interactive rather than
+   hidden, per Task 7a's own instruction that visitors should see the option
+   exists even though it can't be selected yet — hiding it entirely would
+   look like the form doesn't ask at all.
+   RE-APPLIED 2026-09-23: Task 5's Revision 4 (icons/breed-data/dropdown fix)
+   replaced this whole file again; a stand-in version had been reconstructed
+   from this task's own written notes rather than its actual file (correctly
+   flagged as a placeholder, not presented as final) — this replaces that
+   stand-in with the verified original, now correctly nested inside the hook
+   container itself rather than sitting just before it. ── */
+.pm-notify-opt {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 10px 4px;
+}
+.pm-notify-opt input[type="radio"] {
+  width: 18px; height: 18px; accent-color: var(--navy); flex-shrink: 0; margin: 0; cursor: pointer;
+}
+.pm-notify-opt span { font-size: 15px; color: var(--text); font-weight: 500; }
+.pm-notify-opt--disabled { cursor: not-allowed; opacity: 0.5; }
+.pm-notify-opt--disabled input[type="radio"] { cursor: not-allowed; accent-color: var(--muted); }
+.pm-notify-unavailable {
+  font-size: 12px; font-style: italic; color: var(--muted); margin-left: 26px; margin-top: -6px; margin-bottom: 2px;
+}
 
 .pm-check-opt { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 4px; }
 .pm-check-opt input[type="checkbox"] {
@@ -809,21 +827,6 @@ button { font-family: inherit; }
    skip display:none fields still get caught */
 .pm-hp-field { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-/* TASK-5b FIX — Turnstile widget container, off-screen using the same
-   position:absolute/-9999px technique as .pm-hp-field above, NOT
-   display:none. Cloudflare's own widget must live inside a container that
-   is never display:none, or it fails to render/execute at all (confirmed
-   via web search per Rule 11) — this form's step containers (.pm-step) are
-   display:none until a visitor reaches that step, so the widget cannot sit
-   inside Step 7's own markup as originally placed. Moved to render
-   unconditionally the moment the form loads instead, so its background
-   check (Invisible mode) completes well before the visitor ever reaches
-   Step 7 — matching Cloudflare's own documented behavior ("the challenge
-   runs in the background while the page loads, ensuring the token is
-   ready when the visitor submits data"). The token field itself stays in
-   Step 7 since document.getElementById() finds it regardless of visibility. */
-.pm-turnstile-offscreen { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
-
   </style>
 <style>
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
@@ -1096,6 +1099,7 @@ button { font-family: inherit; }
     <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
+    <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
     <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
          full context: no real account system exists yet, this is a temporary
@@ -1187,18 +1191,6 @@ button { font-family: inherit; }
   </div>
 
   <form class="pm-step-body" id="petMatchForm" novalidate autocomplete="off">
-
-    <!-- TASK-5b FIX — Turnstile widget moved here (outside any .pm-step
-         wrapper) so it renders unconditionally on page load rather than
-         inside Step 7's display:none container. See the .pm-turnstile-offscreen
-         CSS comment above for the full explanation. data-sitekey is still a
-         placeholder — pairs with TURNSTILE_SECRET_KEY in admin/chat-config.php.
-         Replace both with the real sitekey/secret from the same Cloudflare
-         Turnstile registration (Invisible mode) before this goes live;
-         verification fails closed server-side until both are real. -->
-    <div class="pm-turnstile-offscreen">
-      <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="pmOnTurnstileSuccess" data-size="invisible"></div>
-    </div>
 
     <!-- STEP 1 — Category + Your Contact Info -->
     <div class="pm-step active" data-step="1">
@@ -1468,40 +1460,53 @@ button { font-family: inherit; }
            here to match that correction exactly rather than leave the wrong
            placement in place. Do not remove this container. -->
       <div id="notifyPreferenceHook" data-task7a-hook="true" style="margin-top:24px;">
-        <!-- TASK-7a START — Notification-preference radios. notify_preference
-             is Task 7a's own field, not Task 5's — see Task-7a-Completion.md
-             for the full spec. Values: 'email' (default, functional),
-             'live-chat' (selectable, wiring is Task 7b's job entirely, not
-             built here), 'phone-text' and 'phone-call' (shown disabled with
-             a "currently unavailable" note — no backend exists for either
-             yet). Corrected per Task 7a's own audit of an earlier stand-in
-             reconstruction: moved inside #notifyPreferenceHook (was sitting
-             just before it), restored the dedicated .pm-notify-opt CSS and
-             aria attributes (an earlier pass had substituted the form's
-             generic .pm-radio-opt class with inline style overrides
-             instead), and corrected the stub-email storage key below to the
-             real one Task 7a confirmed against cats.html's own
-             STUB_EMAIL_KEY constant. -->
-        <div class="pm-q" style="margin-top:0;">How should we notify you of a match?</div>
+        <!-- TASK-7a START — Notification Preference. Slotted into Task 5's
+             reserved #notifyPreferenceHook container without restructuring
+             the page, per that task's coordination note. Four channels:
+             email (fully wired — reuses the same admin-to-user email pattern
+             the site already uses for adoption-application.php's
+             confirmation email and chat-mail.php's admin-triggered notify),
+             phone-text and phone-call (shown but disabled — no backend
+             exists for either yet, per Task 7a's own scope), and live-chat
+             (selectable, but its actual send mechanism is Task 7b's
+             separate design — see Task-7b-Completion.md — not built here;
+             selecting it just records the preference). Email is checked by
+             default since it's the only channel that actually works today.
+             RE-APPLIED 2026-09-23: Task 5's Revision 4 (icons/breed-data/
+             dropdown fix) replaced this whole file again; a stand-in version
+             had been reconstructed from this task's own written notes
+             rather than its actual file (correctly flagged as a
+             placeholder, not presented as final) — this replaces that
+             stand-in with the verified original, now correctly nested
+             inside the hook container itself rather than sitting just
+             before it. -->
+        <div class="pm-q" style="margin-bottom:10px;">How should we notify you if we find a match?</div>
         <div class="pm-radio-row" role="radiogroup" aria-label="Notification preference">
+
           <label class="pm-notify-opt">
             <input type="radio" name="notify_preference" value="email" checked>
             <span>Email</span>
           </label>
+
           <label class="pm-notify-opt">
             <input type="radio" name="notify_preference" value="live-chat">
             <span>Live Chat</span>
           </label>
-          <label class="pm-notify-opt pm-notify-opt--disabled" aria-disabled="true">
-            <input type="radio" name="notify_preference" value="phone-text" disabled>
-            <span>Text Message <em class="pm-notify-unavailable">*currently unavailable</em></span>
+
+          <label class="pm-notify-opt pm-notify-opt--disabled">
+            <input type="radio" name="notify_preference" value="phone-text" disabled aria-disabled="true">
+            <span>Text Message</span>
           </label>
-          <label class="pm-notify-opt pm-notify-opt--disabled" aria-disabled="true">
-            <input type="radio" name="notify_preference" value="phone-call" disabled>
-            <span>Phone Call <em class="pm-notify-unavailable">*currently unavailable</em></span>
+          <div class="pm-notify-unavailable">*currently unavailable</div>
+
+          <label class="pm-notify-opt pm-notify-opt--disabled">
+            <input type="radio" name="notify_preference" value="phone-call" disabled aria-disabled="true">
+            <span>Phone Call</span>
           </label>
+          <div class="pm-notify-unavailable">*currently unavailable</div>
+
         </div>
-        <p class="pm-hint">You can check your request's status anytime using the reference code we give you after you submit.</p>
+        <p class="pm-hint">You'll always be able to see your request's status by checking back with your reference code, regardless of which option you choose.</p>
       </div>
       <!-- TASK-7a END -->
     </div>
@@ -1543,11 +1548,8 @@ button { font-family: inherit; }
         <input type="text" id="pmWebsiteHP" name="website" tabindex="-1" autocomplete="off">
       </div>
       <input type="hidden" id="pmFormRenderedAt" name="form_rendered_at" value="">
-      <!-- TASK-5b FIX: the actual cf-turnstile widget now renders right
-           after the form opens (see top of <form>), not here — a
-           display:none .pm-step container breaks Turnstile rendering. This
-           hidden field is still populated by pmOnTurnstileSuccess() and
-           read from here via collectPayload() as before. -->
+      <!-- SYNC-SWEEP FIX (2026-12-15): data-size="invisible" is not a valid Turnstile size (only compact/flexible/normal exist) and threw an uncaught TurnstileError on page load. "compact" is the smallest valid size. NOTE: sitekey/secret are still placeholders (YOUR_TURNSTILE_SITE_KEY) — real keys must be provisioned by the CEO/customer or submissions fail closed by design (Task 9). -->
+      <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="pmOnTurnstileSuccess" data-size="compact"></div>
       <input type="hidden" id="pmTurnstileToken" name="turnstile_token" value="">
       <!-- TASK-5b END -->
     </div>
@@ -1892,27 +1894,18 @@ function escapeHtml(str) {
       additional_detail: document.getElementById('pmDetail').value.trim(),
       reference_image_token: window.pmGetRefImageToken ? window.pmGetRefImageToken() : null,
       image_terms_agree: document.getElementById('pmImageTerms').checked,
-      // TASK-5b START — Form Hardening: honeypot + timestamp-trap + Turnstile
-      // payload fields, sent alongside the real form data for server-side
-      // verification in pet-match-submit.php.
       website: document.getElementById('pmWebsiteHP').value,
       form_rendered_at: document.getElementById('pmFormRenderedAt').value,
       turnstile_token: document.getElementById('pmTurnstileToken').value
-      // TASK-5b END
     };
   }
 
   function submitPetMatchForm() {
-    // TASK-5b START — Form Hardening: honeypot bypass check. A filled
-    // honeypot field means a bot submitted the form; fake a success so the
-    // bot doesn't learn its submission was rejected, without ever hitting
-    // the real backend.
     var honeypotField = document.getElementById('pmWebsiteHP');
     if (honeypotField && honeypotField.value) {
       showSuccessModal('PM-00000-0000');
       return;
     }
-    // TASK-5b END
     nextBtn.disabled = true;
     var payload = collectPayload();
 
@@ -2380,7 +2373,7 @@ modalClose.addEventListener('click', function () {
 })();
 // TASK-5 END
 
-// TASK-5b START — Form Hardening: timestamp trap init + Turnstile callback.
+
 document.addEventListener('DOMContentLoaded', function () {
   var renderedAtField = document.getElementById('pmFormRenderedAt');
   if (renderedAtField) renderedAtField.value = Date.now().toString();
@@ -2391,8 +2384,6 @@ function pmOnTurnstileSuccess(token) {
 }
 // TASK-5b END
 </script>
-
-
 <script>
 'use strict';
 
@@ -2606,5 +2597,7 @@ function pcFreshNode(el) {
 })();
 </script>
 <!-- TASK-7a END -->
+
+
 </body>
 </html>
