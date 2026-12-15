@@ -1591,36 +1591,6 @@
     });
   }
 
-// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) START
-var SEGMENT_TO_LANG = { es: 'es', pt: 'pt', fr: 'fr', ar: 'ar', zh: 'zh-Hans' };
-
-function readCookie(name) {
-  try {
-    var match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()\[\]\\\/+^])/g, '\\$1') + '=([^;]*)'));
-    return match ? decodeURIComponent(match[1]) : null;
-  } catch (e) { return null; }
-}
-
-function getUrlLangSegment() {
-  var parts = window.location.pathname.split('/').filter(Boolean);
-  return (parts.length && SEGMENT_TO_LANG.hasOwnProperty(parts[0])) ? parts[0] : '';
-}
-
-function seedLangFromAutoDetect() {
-  if (!readCookie('pc_lang_checked')) return;
-  var seg = getUrlLangSegment();
-  if (!seg) return;
-  try {
-    var raw = localStorage.getItem(PREFS_KEY);
-    var parsed = raw ? JSON.parse(raw) : {};
-    if (parsed.lang !== undefined && parsed.lang !== null) return;
-    var merged = getPreferences();
-    merged.lang = SEGMENT_TO_LANG[seg];
-    localStorage.setItem(PREFS_KEY, JSON.stringify(merged));
-  } catch (e) { /* storage unavailable */ }
-}
-// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) END
-
 function init() {
   injectCSS();
   injectColorFilterDefs();
