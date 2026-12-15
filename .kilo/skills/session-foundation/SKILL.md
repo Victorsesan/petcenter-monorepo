@@ -180,6 +180,10 @@ Environment failure modes (always sweep these — all have happened for real):
    `main` without asking for the owner's word, then verify on `origin/main`
    and quote the merge commit. Never leave finished work stranded on a
    branch. (Failed checks/conflict → fix, or BLOCKED with the exact error.)
+   Means: PR-merge preferred; if gh PR ops are token-refused ("Resource not
+   accessible by personal access token"), do NOT stop — direct-push fallback
+   (`git push origin HEAD:main` after local merge of latest main + re-checks);
+   see protocol What-Ifs ladder.
 3. `board_post` a RESULT/INFO to affected sessions (parent, siblings) including
    evidence: check output summary and `/artifacts/` paths for large evidence.
 4. Final summary separates three buckets: **verified** (command + result),
