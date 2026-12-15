@@ -30,7 +30,7 @@ $apps_base  = __DIR__ . '/../adoptions/applications';
 $total_available = 0;
 $total_adopted   = 0;
 
-// TASK-9 START
+// TASK-9a START
 // BUG FIX (Task 9a): index.json only ever holds a list of pet IDs
 // (see ADMIN_DASHBOARD_PROJECT_SUMMARY.md, File Structure — "index.json
 // (list of dog pet IDs)"), never full pet objects. The old code did
@@ -58,7 +58,7 @@ foreach ($categories as $cat) {
         if ($status === 'Adopted')   $total_adopted++;
     }
 }
-// TASK-9 END
+// TASK-9a END
 
 $pending_count  = 0;
 $approved_count = 0;
@@ -83,7 +83,7 @@ if (is_dir($apps_base)) {
     }
 }
 
-// TASK-9 START
+// TASK-9a START
 // BUG FIX (Task 9a): this endpoint was nesting every field under a
 // 'stats' key ({success, stats: {total_available, ...}}), but
 // admin-dashboard.html's loadDashboardStats() reads the fields flat
@@ -101,5 +101,5 @@ echo json_encode([
     'rejected_applications'  => $rejected_count,
     'adopted_this_month'     => $adopted_month,
 ]);
-// TASK-9 END
+// TASK-9a END
 ?>
