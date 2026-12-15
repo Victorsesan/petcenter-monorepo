@@ -126,3 +126,13 @@
 
 ---
 *Update timestamp + sections at every handoff.*
+
+## Task 4 Sync Sweep — Round 2 (session kilo/humble-owl-cvs, 2026-12-15)
+- **Scope (in):** `adopt/shipping/index.html`, `adopt/services/index.html` (integrator-only edits); read-only sync vs Project 4 Tasks 3/3b/4b, Worker 22 shell, chat-widget, geo-filter.php.
+- **Orientation re-run:** skill + AGENTS + Main-Prompt full + project Tasks 3/3b/4/4b + Task-4-Completion re-read; merged `origin/main` (0654420, Task 2 sweep) cleanly; PHP 8.4 + chromium-headless-shell re-provisioned (wiped by container reset).
+- **Live inventory:** `/shipping/` uniform across 40 pages (132 hrefs); shell `pcFreshNode` consistent (shipping 6, services/cats/index 5); chat-widget include present on shipping+services; geo-filter wired in cats/dogs (6 refs each), `php -l` clean, endpoint `GET ?category=cats&lat=34.05&lng=-118.24&radius=50` → 200 `{"ids":[]}` (no matches in range — valid JSON, Task 3 sibling alive).
+- **Fix 1 (services):** 2 CTAs pointed at retired `/rehome/` (no `adopt/rehome/` page → 404). Changed href only to `/signin/` (sitewide convention: pets/cats TASK-1b + nav Sign Up), with INTEGRATOR SYNC FIX comments. Text/design unchanged.
+- **Fix 2 (shipping a11y):** simple-dropdown triggers lacked initial `aria-expanded` (Design §24 requires on every instance from first paint). Added `setAttribute('aria-expanded','false')` in `initSimpleDropdown` with sync-sweep comment.
+- **Joint-agreement (comment-only, already in live shell):** header Sign Up → `/signup/` has no deployed page; shell already carries comment to use `/signin/` until a real signup page exists — left as-is, no change.
+- **Verification:** full Playwright sweep PASS — all 6 dropdowns open/Escape-close; US Dog 5 options+deposit+US card; sort-by-speed first=Same-Day; CAD currency C$241–C$338; US carrier-crate parcel 2 options no deposit; AU Small Mammal blocking card; DE fallback card; chat widget opens visible/flex, zero pinRow/page errors; mobile menu opens w/ `/shipping/` (27 links); services rehomeLinks=0, signinCtas=2, shipping CTA present; Worker 22 header `__panel.open` visible (probe-verified separately). Inline JS `node --check` OK (3+3 scripts); `run-checks.sh` on touched files PASS=0 FAIL=0 SKIP=2 (no HTML checker — SKIP is unknown, not a pass; browser+node checks are the evidence). Screenshot `/artifacts/task4-shipping/shipping-merged.png`. Internal-link crawl: shipping 0 broken, services 0 broken (excl. JS-template refs).
+- **Claims released** for shipping/services. Merged to `main` immediately per 2026-12-15 rule.

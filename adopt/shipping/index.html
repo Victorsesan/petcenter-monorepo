@@ -1184,6 +1184,7 @@ footer.pc-footer{background:var(--navy); color:#fff; margin-top:70px;}
   function initSimpleDropdown(triggerId, panelId, labelId, onPick){
     var trigger=document.getElementById(triggerId), panel=document.getElementById(panelId), label=document.getElementById(labelId);
     panel._trigger=trigger; trigger.setAttribute('aria-controls', panel.id);
+    trigger.setAttribute('aria-expanded', 'false'); // sync-sweep a11y: Section 24 requires aria-expanded on every instance from first paint (searchable triggers ship it in HTML; simple ones lacked the initial value)
     function open(){ openDropdownPanel(trigger, panel); }
     function close(){ closeDropdownPanel(trigger, panel); }
     trigger.addEventListener('click', function(e){ e.stopPropagation(); panel.classList.contains('open') ? close() : open(); });
