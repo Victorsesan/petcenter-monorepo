@@ -83,6 +83,28 @@ if (!$thread) {
 // the customer side.
 $justClaimed = false;
 if ($thread['status'] === 'waiting') {
+    // TASK-2-EXTRA START — closes a rate-limit bypass found during Task-2
+    // re-verification: this auto-claim-on-reply path performs the exact
+    // same atomic WHERE status='waiting' claim as chat-admin-claim.php, but
+    // had no rate limiting at all — an attacker (or a compromised token)
+    // could rapidly claim many waiting chats simply by replying to each one
+    // instead of using the dedicated claim endpoint, fully bypassing the
+    // limiter Task-2 added specifically to catch "rapid claim" abuse. Reuses
+    // the SAME key namespace ("admin_claim:admin:"/"admin_claim:ip:") as
+    // chat-admin-claim.php on purpose, not a separate counter — the two
+    // claim paths share one quota so switching files doesn't reset it.
+    // Scoped small-fix per the project's own Scope-Lock exception (one
+    // guarded block, no new file, no shared-structure change): only
+    // enforced on the actual claim transition, never on an ordinary reply
+    // to an already-assigned thread.
+    $clientIp = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $adminRateOk = chatCheckRateLimit("admin_claim:admin:$adminId", 20, 300);
+    $ipRateOk    = chatCheckRateLimit("admin_claim:ip:$clientIp", 40, 300);
+    if (!$adminRateOk || !$ipRateOk) {
+        error_log("chat-admin-reply.php auto-claim rate limit exceeded — adminId=$adminId ip=$clientIp");
+        chatRespond(['success' => false, 'error' => 'Too many claim attempts. Please slow down and try again shortly.'], 429);
+    }
+    // TASK-2-EXTRA END
     $stmt = $db->prepare(
         "UPDATE chat_threads SET status = 'active', assigned_admin_id = ? WHERE chat_id = ? AND status = 'waiting'"
     );
