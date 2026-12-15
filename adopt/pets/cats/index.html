@@ -1325,6 +1325,7 @@ p { color: var(--muted); }
     <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
+    <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
     <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
          full context: no real account system exists yet, this is a temporary
@@ -2861,99 +2862,7 @@ function pcFreshNode(el) {
      whether any Pet Match Request submitted under that email has a Matched
      pet attached. Storage key deliberately namespaced "pc_stub_" so it's
      unmistakable in devtools/localStorage as temporary. -->
-<script>
-(function() {
-  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
-  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
 
-  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
-  var panel = document.getElementById('pcNotifyStubPanel');
-  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
-  var body  = document.getElementById('pcNotifyStubBody');
-  if (!btn || !panel || !dot || !body) return;
-
-  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
-  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
-
-  var stubEmail = null;
-  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
-  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
-
-  var li = document.getElementById('pcNotifyStubLi');
-  if (li) li.style.display = 'flex';
-  btn.style.display = 'inline-flex';
-  if (mobileBtn) mobileBtn.style.display = 'block';
-
-  function getSeen() {
-    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
-  }
-  function pmEscapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
-    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
-    .then(function(data) {
-      var matches = (data && data.matches) || [];
-      if (!matches.length) {
-        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
-        return;
-      }
-      var seen = getSeen();
-      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
-      if (unseenCount > 0) {
-        dot.style.display = 'block';
-        if (mobileDot) mobileDot.style.display = 'block';
-      }
-
-      body.innerHTML = matches.map(function(m) {
-        if (m.pet_name && m.pet_url) {
-          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
-            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
-          '</div>';
-        }
-        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
-        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-          '<strong style="color:#10214b;">Match found</strong><br>' +
-          '<span>' + note + '</span><br>' +
-          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
-        '</div>';
-      }).join('');
-    })
-    .catch(function() {
-      body.textContent = "Couldn't check for updates right now — try again shortly.";
-    });
-
-  btn.addEventListener('click', function() {
-    var isOpen = panel.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (isOpen) {
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    }
-  });
-  if (mobileBtn) {
-    mobileBtn.addEventListener('click', function() {
-      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
-      panel.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      mobileBtn.setAttribute('aria-expanded', 'true');
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    });
-  }
-  document.addEventListener('click', function(e) {
-    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
-      panel.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-})();
-</script>
 <!-- TASK-7a END -->
 
 

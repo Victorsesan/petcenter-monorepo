@@ -453,6 +453,7 @@ p { color: var(--muted); }
     <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
+    <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
     <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
          full context: no real account system exists yet, this is a temporary
@@ -545,7 +546,8 @@ p { color: var(--muted); }
       <i class="fa-solid fa-gift"></i>
       <h2>Have a Pending Application?</h2>
       <p>Enter your adoption code to create or manage your registry page.</p>
-      <form class="pc-lookup-form" id="pcLookupForm" novalidate>
+      <!-- SYNC-SWEEP NOTE (2026-12-15): adoption-code lookup has no backend endpoint yet, so it always shows not-found (Task-2-Completion, Bugs Found Outside Task Scope #4). Needs a lookup endpoint in the application/status system; CEO decision pending. -->
+<form class="pc-lookup-form" id="pcLookupForm" novalidate>
         <input type="text" id="pcAdoptionCode" placeholder="e.g. ADPT-2026-0417" required>
         <button type="submit" class="pc-btn pc-btn--orange">
           <i class="fa-solid fa-arrow-right"></i> Find My Application

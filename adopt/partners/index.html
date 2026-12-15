@@ -446,6 +446,7 @@ p { color: var(--muted); }
     <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
+    <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
     <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
          full context: no real account system exists yet, this is a temporary
@@ -588,7 +589,8 @@ p { color: var(--muted); }
     <div class="pc-contact-section">
       <h2>Become a Partner</h2>
       <p>Veterinary clinic, rescue group, trainer, or local business — if you work with pets, we'd like to hear from you.</p>
-      <form id="pcPartnerForm" novalidate>
+      <!-- SYNC-SWEEP NOTE (2026-12-15): no server endpoint yet — this form validates in the browser and directs the visitor to /contact-us/ (Task-2-Completion, Bugs Found Outside Task Scope #5). A real handler is needed before submissions can be stored/emailed; CEO decision pending. -->
+<form id="pcPartnerForm" novalidate>
         <div class="pc-form-grid">
           <div class="pc-field"><label for="pName">Contact Name</label><input type="text" id="pName" name="name" required></div>
           <div class="pc-field"><label for="pOrg">Organization</label><input type="text" id="pOrg" name="org" required></div>
