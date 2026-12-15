@@ -59,6 +59,40 @@
 - `Workers zip files/main-report.md` — consolidated worker reports (owner attachment replaced 2026-12-15, sha256 `9af00611…`, 974,779 B; THE single `main-report.md` in this repo; read its UNIVERSALLY ACCEPTED section first; STOP + `report-fix.txt` before implementing any report)
 - `Reports New/` — owner's new files, recursively unzipped (38 files in 8 per-zip provenance subfolders; replaced in full 2026-12-15 from Reports New2 zip; see its README.md; CHECK HERE before building any new file)
 
+## Task 9 Orientation + Scope Claim (this session, 2026-12-13)
+- **Orientation (Phase 0–2 executed, live outputs quoted):**
+  - `read(AGENTS.md)` — explicit read performed (104 lines).
+  - `read SESSION_CONTEXT.md` (existing), `read Workers zip files/Main-Prompt.txt` (62 lines, full).
+  - `board_read` — only self row observed; no peer messages.
+  - `git status` → "On branch kilo/bubbly-puffin-yiu, working tree clean"; log: b27ca87 merge PR #7, 71f8e55 harden, cc89cf0 docs, de22fa9 merge PR #6.
+  - detect-stack.sh (executed) → tracked: js 38, php 144, py 0, sh 3; node v24.22.1 present; php NOT INSTALLED; python3 NOT INSTALLED; available check command: `bash .kilo/skills/session-foundation/scripts/run-checks.sh [--all] [files...]`.
+  - baseline `run-checks.sh --all adopt` (executed) → "file checks done: 117 file(s) examined", "run-checks summary: PASS=59 FAIL=0 SKIP=58", exit 0-ish; SKIP lines are php-lint (php not installed) — SKIP ≠ pass.
+- **Task restated:** Integrate Task 9 from `WEB-PROJECTS-1-2-TASK-ASSIGNMENTS-v12-1.md` and every issue/mention of Task 9 across the repo (search by project name `WEB-PROJECTS-1-2`). Task 9 is the accessibility widget task; compare it with the accessibility widget doc in Project Management, and read the widget extension docs before/whenever touching widget code.
+- **Scope (in):** Task 9 assignment file, project file `WEB-PROJECTS-1-2`, task 9 completion docs, accessibility widget docs, any files found via search that mention Task 9 / the project; baseline checks already run.
+- **Scope (out):** unrelated projects/tasks beyond Task 9 mentions; main-report.md fixes for other workers (except Task 9's own "Bugs Found Outside Task Scope"); merges/PRs (owner word required).
+- **Claim (in-scope files) (released 2026-12-13):** `adopt/index.html`, `adopt/admin/chat-widget.js`, `adopt/assets/js/accessibility-widget.js`, `adopt/pets/detail/index.html`, `adopt/testimonials/index.html`, `adopt/testimonials3/index.html`, the two duplicate testimonial pages (`adopt/testimonials3/index8.html`, `adopt/testimonials/inde8x.html`), and `SESSION_CONTEXT.md` (this file). Task-folder delivery sources under `Workers zip files/` were treated as read-only (not modified).
+- **Note:** I am the `code` subagent; board row "Task 9 accessibility widget integration" (main, busy) observed.
+
+## Task 9 Integration Record (this session, 2026-12-13)
+Scope restated: integrate Task 9 (WEB-PROJECTS-1-2-TASK-ASSIGNMENTS-v12-1.md) and every mention/issue of Task 9 repo-wide; task folder `Web-project-1-2-task-9` + its accessibility widget compared with the Project-management accessibility widget docs (Task-AccessibilityWidget-Completion-4.md, Task-WidgetPositioning-Completion-2.md) and main-report.md Worker 04 reconciliation.
+Files touched (all under adopt/): adopt/index.html, adopt/admin/chat-widget.js, adopt/assets/js/accessibility-widget.js, adopt/pets/detail/index.html, adopt/testimonials/index.html, adopt/testimonials3/index.html, adopt/testimonials3/index8.html, adopt/testimonials/inde8x.html, plus SESSION_CONTEXT.md.
+Done (verified by command output):
+- All 69 old->new code blocks from `Workers zip files/Web-project-1-2-task-9/Task-9-Completion.md` (8 chat-widget.js blocks, 61 index.html blocks) applied sequentially (each old snippet matched exactly once in the live files; 69/69 applied, 0 failures). Evidence: node apply script reported 69 ok / 0 failed; `node --check adopt/admin/chat-widget.js` exit 0.
+- adopt/assets/js/accessibility-widget.js replaced with the task folder version (byte-identical to `Workers zip files/Web-project-1-2-task-9/assets/js/accessibility-widget.js` before extensions) and extended per main-report 5.2 (double-init guard `window.__pcA11yWidgetLoaded`) and 5.10 (TASK-2 seedLangFromAutoDetect block + init() call).
+- adopt/index.html inline copy re-synced byte-for-byte to the updated widget file (verify-inline2.js: inline block lines == widget file lines + 1 trailing blank; true). External widget script tag added before the inline copy; inline-copy comment replaced with the main-report 5.2 specified comment.
+- adopt/pets/detail/index.html: added `<script src="/assets/js/accessibility-widget.js" defer>` after the chat-widget tag (main-report 5.7).
+- adopt/testimonials/index.html + adopt/testimonials3/index.html (+ their index8.html / inde8x.html duplicates): chat-widget script path fixed to /admin/chat-widget.js (was adopt.petcenterco.com/admin/chat-widget.js) (main-report 5.6, applied to all 4 files).
+- Baseline re-run: PASS=59 FAIL=0 SKIP=58 (php not installed -> SKIP).
+Known open / not done (blocked or out of scope):
+- admin/chat-widget.js still contains ~45 Font Awesome icon usages (fas/far) to convert to inline SVG (main-report 5.3) - not done (no path data source in repo).
+- TASK-9 START/END anchor comments from the doc were not added to live index.html/chat-widget.js (the doc's Code Changes blocks are the spec; marker comments are documentation).
+- Task folder copy Workers zip files/Web-project-1-2-task-9/assets/js/accessibility-widget.js not updated with the guard / TASK-2 block (left as delivered).
+- Chat widget scroll-on-close bug and admin Lavender Mist palette: still open (flagged in task docs; main-report confirms Lavender Mist out of scope).
+Live-test evidence (Playwright browser, static server on http://localhost:8123 serving adopt/):
+- index.html (http://localhost:8123/index.html): page title "Pet Center — Adopt Your New Best Friend"; console errors only network 404s (google fonts, missing blog images/pet.json/lang-redirect.js/i18n-core.js — pre-existing, unrelated to this task); evaluate: a11y trigger #pcA11yTrigger present + visible, widget panel #pcA11yPanel present, window.__pcA11yWidgetLoaded === true (guard set => external script + inline copy did not double-init: a11y trigger count = 1), chat launcher .pcw-launcher-btn count = 1.
+- pets/detail/index.html: evaluate: a11yTrigger true (widget include added works), chatLauncher true.
+- testimonials/index.html: evaluate: chatLauncher true, count 1 (chat-widget path fix works).
+
 ## Next Steps
 - **Done 2026-12-12:** `merge` + `enable all` executed (see Activation). Optional remaining owner actions: (1) in the "Website Integrator" profile UI, switch the Instructions URL branch `kilo/lucid-meteor-pcv` → `main`; (2) to enable the `github` MCP anywhere, ensure env var `GITHUB_TOKEN` is present in that environment (presence-check only, DD7) and remove `"disabled": true` from that server in `.kilo/kilo.json`.
 - Next fresh session on `main`: confirm `session-foundation` skill is listed (the one assumed-not-reproven item in Activation).
