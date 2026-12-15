@@ -57,6 +57,11 @@ Bundled resources (relative to this skill folder):
 1. **Execute** `scripts/detect-stack.sh` (reading the script is NOT running it —
    proven substitution, 2026-12-13). Record the stack and which check commands
    exist, quoting its output counts/toolchains in `SESSION_CONTEXT.md`.
+   **If php = NOT INSTALLED, provision PHP immediately** (`apt-get update &&
+   apt-get install -y php-cli php-mbstring php-xml php-curl php-mysql`, or
+   `../setup-script.sh`) and re-run detect-stack to confirm — PHP lint +
+   `php -S` debugging are mandatory capabilities; php SKIP on PHP work is a
+   setup failure, never an acceptable stop (owner directive 2026-12-15).
    Until Phases 0–3 finish, do not glob/grep/read project, task, or feature
    files — that is starting the task early, however innocent it looks.
 2. Read project conventions before coding: `README`, `CONTRIBUTING`, `AGENTS.md`,
@@ -90,8 +95,15 @@ Bundled resources (relative to this skill folder):
 2. Immediately run checks for touched languages:
    `scripts/run-checks.sh <touched files>` (JS `node --check`, PHP `php -l`,
    Python `py_compile`, `bash -n`, JSON parse — whatever exists).
-3. If a browser tool (e.g. Playwright MCP) is available and the change is
-   UI-facing, load the page and assert/screenshot the result. Iterate.
+3. **UI-facing change → Playwright live-test is MANDATORY** (browser MCP from
+   `.kilo/kilo.json`): serve locally (`php -S` for PHP pages), load the page,
+   assert the expected state, screenshot; iterate on failures. Browser
+   binaries missing ("Chrome not found") → provision first
+   (`npx -y playwright install chromium`), retry; claim "not
+   browser-verified" only after a failed provisioning attempt, quoting the
+   exact error. Give the owner a visual without localhost: screenshot in
+   `/artifacts/`, plus — for self-contained single-file pages — a copy under
+   `docs/previews/` merged to `main` (GitHub Pages URL, see protocol).
 4. Fix → re-run checks → repeat. **"Done" requires check output, not confidence.**
    A check that was skipped (tool missing) must be reported as skipped, never
    reported as passed.
@@ -133,7 +145,9 @@ Environment failure modes (always sweep these — all have happened for real):
   silently or work around the denial.
 - **Missing toolchain / inactive hook.** SKIP ≠ PASS. Hook activation is
   per-workspace (resets wipe `.git/hooks/`) — re-activate + `test -x` when you
-  rely on it; the protocol applies regardless.
+  rely on it; the protocol applies regardless. For `php` specifically:
+  provision first (Phase 1) — a session that stops at "no php tool" without
+  installing has failed setup, not hit a blocker.
 - **Broken registration.** If MCP config breaks `kilo.json`, validate JSON,
   revert to the all-disabled example state; graceful degradation is by design.
 - **Solo board.** With no peer sessions, the committed context-file update is
