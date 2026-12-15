@@ -105,7 +105,7 @@
   3. Task 1 dependency files uploaded from Reports New so Task 2's `.htaccess` redirects don't 404 and `index.html`'s script tags resolve.
 - **Verification:** `node --check adopt/assets/js/accessibility-widget.js` exit 0; `node --check adopt/assets/js/lang-redirect.js` exit 0; `node --check adopt/assets/js/i18n-core.js` exit 0. All 10 resources return HTTP 200 via curl. Playwright headless Chromium: index.html loads, a11y trigger count=1, both script tags present, zero JS page errors, zero script load failures; /es/index.html loads with a11y trigger count=1. Screenshot saved to /artifacts/task2-final-verification.png.
 - **Duplicate cleanup:** Merge with origin/main created duplicate TASK-2 FOLLOWUP function block + duplicate init() in accessibility-widget.js; removed duplicates, kept single module-level implementation.
-- **Merged to main:** `origin/main` at `c4106277685a5984175b0be3831a0a21931c5f24` (direct push, PR token lacked pull-requests-write).
+- **Merged to main:** `origin/main` at `60be2cb17ab5909c1d196a06f115df43c7fde078` (direct push after merging origin/main locally; PR token lacked pull-requests-write, used sanctioned direct push fallback per AGENTS.md/KILO_WORKING_PROTOCOL.md).
 
 ## Forbidden State
 - Editing files claimed by another session without coordinating first.
