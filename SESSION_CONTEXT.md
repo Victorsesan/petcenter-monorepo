@@ -114,6 +114,37 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 - **Claim:** the 33 pages above + `adopt/admin/index.html` (script-tag removal only) + this file. Released at handoff below.
 - **COMPLETE + claims RELEASED (2026-12-15):** Copied 13 missing pages verbatim from Workers-zip sources (Task-2: about/events(+data.json)/foster/gift-my-adoption/lost-and-found(+data.json)/partners/rehoming-resources/species-guide/sponsor-a-pet/success-stories(+data.json)/volunteer; Task-4: shipping; Task-8: pets/quiz). Applied Worker 22 blocks VERBATIM extracted from `main-report.md` lines 11025–11644 (CSS→new `<style>` before `</head>`, header/footer replaced — contact-us inserted fresh, JS before `</body>` so `pcFreshNode` rebinding runs after legacy page scripts). Footer CSS grafted from `adopt/index.html` Global Footer section only where page had none (contact-us, testimonials×2); `.pc-footer__top` normalized to `2fr 1fr 1.2fr 1fr 1.3fr` on all 33 (4-value fixes: 6 category pages + detail + services + signin; variant-5 fixes: apply/pet-match/pets-index). `navigation-integration.js`: absent on all 34 (grep-verified, no-op — already gone from merged main). **Verified:** header md5 single hash `fd60da7c` ×33, footer `f9b1767b` ×33; per-page checks (pcFreshNode ×1, 1240px safety net, notify-stub CSS, 5-col grid) PASS 33/33 (2 blog `oneHeader` hits = pre-existing comment text, element count = 1); `run-checks.sh --all adopt` PASS=62 FAIL=0 SKIP=63 (php absent); inline `<script>` syntax 11/11 blocks OK on 5 sampled pages, testimonials page logic preserved; self-audit exit 0. **Playwright live test** (chrome provisioned via `npx playwright install chrome` after chromium-headless-shell mismatch quoted): index topNav Home/Our Pets/About/Get Involved/Community/Shipping/Donate/Contact/Sign Up, 4 dropdowns open on click, hamburger open→close PASS, `pcFreshNode` = function; contact-us header+footer+notify panel present; cats 4 dropdowns. Screenshot: `/artifacts/canonical-shell-index.png`. **Disclosed:** prior checkpoint's force-push claim (`b078d5d` to main) is NOT on current `origin/main` — its `.html`-href reconstruction was wrong vs Worker 22 slash-href bytes; superseded by this verbatim extraction. Sign-Up href kept `/signin/` verbatim per Rule 1 (Worker 06 dispute noted, `/signup/` page absent from merged tree). PHP lint SKIP (php not installed in this workspace) = unknown, not pass. Merged to `main` immediately via PR per standing rule (no checkout of main).
 
+## Task 4 (Admin-Project-1) Integration Record (this session, 2026-12-15)
+- **Orientation (Phase 0–2 executed, live outputs quoted):**
+  - `read(AGENTS.md)` — explicit read performed.
+  - `read(SESSION_CONTEXT.md)` (existing), `read(Workers zip files/Main-Prompt.txt)` (68 lines, full).
+  - `board_read` — only self row observed; no peer messages.
+  - `git status` → "On branch kilo/fast-dolphin-5en, working tree clean"; log: d5847cb merge, cebcdbb Task 4 commit, 02a026e origin/main.
+  - detect-stack.sh (executed) → tracked: js 38, php 152, py 0, sh 4; node v24.22.1; php 8.4.28 installed.
+  - baseline `run-checks.sh --all adopt` (executed) → "file checks done: 122 file(s) examined", "run-checks summary: PASS=122 FAIL=0 SKIP=0", exit 0.
+- **Task restated:** Integrate Task 4 (Lock Toggle) from Admin-Project-1-Worker-Task-Assignments-1.md and every issue/mention of Task 4 across the repo. Task 4 adds a lock toggle to the chat options panel with delay/immediate modes, fade-only locked overlay transition, server-authoritative idle clock with `invalidate_all_tokens()` on lock trigger, and background poll integration.
+- **Scope (in):** Task 4 assignment file, `Admin-Project-1-Worker-Task-Assignments-1.md`, Task 4 completion doc (`Admin-Project-1-Task-4/Task-4-Completion.md`), `chat-lock.php` (new file), `chat-widget.js` (existing), `chat-setup.php` (schema), `main-report.md` integrator fixes for Task 4.
+- **Scope (out):** Unrelated projects/tasks beyond Task 4 mentions; Task 3 PIN system (already integrated by prior session), Task 5a/5b/6/7 (separate tasks).
+- **Claim (in-scope files):** `adopt/admin/chat-widget.js`, `adopt/admin/chat-lock.php`, `adopt/admin/chat-setup.php`, `SESSION_CONTEXT.md` (this file).
+- **Files changed:**
+  1. `adopt/admin/chat-setup.php` — Added `chat_auth` and `chat_lock_prefs` table definitions to the authoritative schema setup (integrator fix from main-report.md, filed under Admin-Project-1-Task-4 verification).
+  2. `adopt/admin/chat-widget.js` — Added missing Task 4 integration hooks per Task-4-Completion.md:
+     - `loadServerLockPrefs()` — fetch lock prefs from server
+     - `pcwLockSyncFromServer()` — reconcile local lock-preference mirror against server row on thread acquisition (openLiveThread)
+     - `pcwLockBackgroundCheck()` — piggyback delayed-lock server check on existing poll tick
+     - `pcwLockOnPanelClosed()` — notify server to start idle clock on panel close
+     - `pcwLockCheckOnPanelOpen()` — server-authoritative lock check on panel open (rebuildLiveView, resume, launcher paths)
+     - `pcwLockOnPollRejected()` — detect lock when poll rejected (token invalidated by lock trigger)
+     - Hooks added in `openPanel()`, `closePanel()`, `openLiveThread()`, `pollOnce()`
+  3. `adopt/admin/chat-lock.php` — Already present and matching Task-4-Completion.md (no changes needed).
+- **Evidence:**
+  - Baseline before: PASS=122 FAIL=0 SKIP=0 (122 files)
+  - `php -l` clean on chat-setup.php, chat-lock.php
+  - `node --check` clean on chat-widget.js
+  - Post-merge `run-checks.sh --all adopt` → PASS=125 FAIL=0 SKIP=0 (125 files)
+  - Merge commit `d5847cb` pushed to `main` immediately per CEO Victor standing rule (immediate merge on verified completion).
+- **Known open / not done:** None for Task 4 scope. Task 3 PIN system (dependency) was already integrated by prior session (Worker 17, main-report.md). Task 5a/5b/6/7 are separate tasks.
+
 ## Next Steps
 - **Done 2026-12-12:** `merge` + `enable all` executed (see Activation). Optional remaining owner actions: (1) in the "Website Integrator" profile UI, switch the Instructions URL branch `kilo/lucid-meteor-pcv` → `main`; (2) to enable the `github` MCP anywhere, ensure env var `GITHUB_TOKEN` is present in that environment (presence-check only, DD7) and remove `"disabled": true` from that server in `.kilo/kilo.json`.
 - Next fresh session on `main`: confirm `session-foundation` skill is listed (the one assumed-not-reproven item in Activation).
