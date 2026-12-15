@@ -36,7 +36,12 @@ files before steps 1–8 are complete and your claim is written** (a fresh
 session globbed task-assignment files mid-orientation on 2026-12-13; that is
 starting the task early). Use direct read/shell tools for orientation; do not
 burn steps on `session_move`/Code Mode filesystem tricks when already in the
-workspace root. If you catch yourself already working un-oriented:
+workspace root. **Compaction/checkpoint resume counts as a new start:** if
+this chat resumes from a summary, re-run steps 1–8 before touching any task
+file — a checkpoint asserting "orientation done, baseline PASS=…" is an
+assertion, not evidence (proven 2026-12-13: a compacted session credited its
+summary, skipped skill/detect/baseline, read Main-Prompt only near
+completion). If you catch yourself already working un-oriented:
 **stop, orient now, and disclose the deviation in your summary** — do not
 quietly continue (a fresh session did exactly that on 2026-12-12; the
 protocol now names it as a violation, not a vibe).
@@ -83,6 +88,26 @@ no session can claim it never saw them:
   related workers. The integrator makes the final path decision and applies
   it consistently throughout.** A report is not complete till its new files
   are uploaded to the site.
+- **Merge to `main` immediately (STRICT, CEO Victor):** when work is finished,
+  verified complete, and committed, merge/push to `main` at once — **without
+  asking and without waiting for the owner's word**. Every other worker must
+  see finished live code in `main` immediately; that visibility is the key to
+  perfect sync between workers. Failed checks/conflicts → fix first, or stop
+  BLOCKED naming the exact error; never leave finished work stranded unmerged.
+- **Reports New — CHECK BEFORE YOU BUILD (MUST):** whenever a report or task
+  doc mentions a new file, FIRST search repo-root `Reports New/` (and the
+  worker's task folder). If the file exists there, upload/use it exactly —
+  **never build your own version of a file already in `Reports New/`**.
+  Duplicates break sync. Only create a file that genuinely exists nowhere.
+- **Mid-task self-correction loop:** don't wait until the end to check
+  yourself. After every write batch and at ¼/½/¾ of a task: re-read
+  Main-Prompt + the task-doc section being implemented + applicable
+  `main-report.md` fixes (UNIVERSALLY ACCEPTED first + `report-fix.txt`),
+  compare written code line-by-line vs spec (paths/ids/names/values), run
+  checks on touched files, grep changed code for abnormal leftovers
+  (debug/TODO/mismatched ids/duplicates/half-edits), fix deviations
+  immediately. Full loop again as the final sweep. Tooling:
+  `.kilo/skills/session-foundation/scripts/self-audit.sh`, `/self-audit`.
 - **Sweep before done:** live-test, debug again, lint — verify everything in
   the task completion is handled perfectly and completely, then and only
   then call it complete.
@@ -94,8 +119,10 @@ no session can claim it never saw them:
 - Never ask for, accept, print, or commit secret values. Env-var
   presence-check only (`test -n "$NAME"`).
 - Never force-push a shared branch without a backup branch.
-- Merges to `main` and tool enablement wait for the owner's explicit word
-  (`merge` / `enable all`); record "pending owner word" instead of re-asking.
+- **Merges to `main` are IMMEDIATE when verified complete — do not wait for
+  the owner's word** (CEO Victor standing rule, 2026-12-15; supersedes the old
+  wait-for-`merge` gate). Tool enablement (`enable all`) still waits for the
+  owner's word; record "pending owner word" for that only.
 - Done = checks run with output + `SESSION_CONTEXT.md` handoff with claims
   released + summary split verified / assumed / blocked.
 - **Evidence is quoted, not remembered:** inventory/verification answers quote

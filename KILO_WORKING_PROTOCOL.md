@@ -3,9 +3,13 @@
 How every session in this workspace must work, from first action to handoff.
 This document contains only steps the AI performs itself. Owner-side actions are
 limited to three things (corrected ownership, DD6): creating account credentials,
-giving one-word authorizations (`enable all` / `token set` / `merge`), and supplying
-the owner's own files — see `HUMAN_SETUP.md`. Registration, installs, hook
-activation, and PR merges are Kilo-executed once authorized. Secrets are
+giving one-word authorizations (`enable all` / `token set`), and supplying
+the owner's own files — see `HUMAN_SETUP.md`. **Merges to `main` need NO word:
+they are immediate once work is verified complete (CEO Victor standing rule,
+2026-12-15, superseding DD1's wait-for-`merge` gate) so every other session
+sees finished live code in `main` for perfect sync.** Registration, installs,
+hook activation, and PR merges are Kilo-executed (merges immediate; the rest
+once authorized). Secrets are
 presence-checked only (`test -n "$NAME"`), never requested in chat, pasted,
 printed, or committed (DD7).
 
@@ -25,6 +29,9 @@ on demand at Phase 0.
    orders for all project/integration work (core condensed in `AGENTS.md`,
    which is auto-loaded first). Re-read it after any long chat/compaction,
    on switching project/task, and before declaring a task complete.
+   **After a compaction/checkpoint resume, treat it as a new session start:
+   re-run steps 0–7 before any task file; a summary claiming prior
+   orientation/baseline is an assertion, not evidence (proven 2026-12-13).**
 3. `board_read` for parallel-session messages and claims.
 4. `git status` + recent log. Dirty tree that isn't yours → stop and coordinate.
 5. **Execute** `.kilo/skills/session-foundation/scripts/detect-stack.sh` and
@@ -49,6 +56,16 @@ on demand at Phase 0.
 - After each change, run checks for the touched languages
   (`run-checks.sh <files>`: JS syntax, PHP lint, Python compile, shell syntax,
   JSON parse — whatever toolchains exist).
+- **Mid-task self-correction loop (CEO Victor strict rule):** after every
+  write batch and at ¼/½/¾ of a task, stop and re-read `Main-Prompt.txt` + the
+  task-doc section being implemented + applicable `main-report.md` fixes
+  (UNIVERSALLY ACCEPTED first; `report-fix.txt` before any report); compare
+  written code line-by-line vs spec (paths/ids/names/values); run
+  `.kilo/skills/session-foundation/scripts/self-audit.sh` (or `/self-audit`);
+  fix deviations immediately. Repeat as the final sweep before done.
+- **Merge to `main` immediately when verified complete** — do not wait for
+  the owner's word (standing rule, 2026-12-15); other sessions must see
+  finished live code in `main` for perfect sync.
 - UI-facing change + browser tool available → verify in the browser, iterate.
 - Treat SKIP (tool missing) as unknown, never as pass. Say so in your summary.
 
@@ -66,6 +83,7 @@ on demand at Phase 0.
 | Workspace reset wipes uncommitted/untracked files (happened repeatedly) | Commit + push early and often; `/artifacts/kilo-session-foundation/` holds owner copies; if a plan/doc vanishes, recreate it from git history/artifacts and say so — never pretend the loss didn't happen |
 | New session starts from `main` before merge / `.kilo/` absent | Environment is inactive there — state that plainly; work on the branch that carries it until merged |
 | Skill invocation unavailable or skill not listed | Follow this protocol doc directly (it is the same protocol, condensed); report skill absence as assumed-not-verified |
+| Chat resumes from compaction/checkpoint summary mid-task | New-start rules apply in full: re-run steps 0–7 (skill, explicit AGENTS + Main-Prompt re-read, board, git, EXECUTE detect-stack + baseline, claim) before any task file. Never credit orientation/baseline merely asserted by the summary (proven 2026-12-13) |
 | Session read `detect-stack.sh`/`run-checks.sh` instead of RUNNING them, skipped baseline, or globbed task files mid-orientation | Orientation incomplete (all proven 2026-12-13): execute both scripts now with explicit scope, record counts + claim in `SESSION_CONTEXT.md`, disclose the deviation. Reading ≠ running; no task files before claim |
 | Inventory answer copied from `SESSION_CONTEXT.md` history instead of the live session | Invalid evidence: re-answer from the live tool catalog / `/mcps` only, quote output verbatim; anything not observed at start = "not observed" |
 | `SESSION_CONTEXT.md` missing | Create it from `.kilo/skills/session-foundation/templates/SESSION_CONTEXT.template.md`, note branch/stack as far as known |
@@ -75,7 +93,7 @@ on demand at Phase 0.
 | Baseline checks show pre-existing failures | Record them as baseline; don't silently fix or claim them |
 | Token env var absent/invalid/expired, or `gh` auth fails | Presence-check only (DD7). Report blocked-on-auth with exact step; fall back to owner-opened PR with supplied title/body. Trust the execution result over `gh auth status` text alone (status once said invalid while `gh pr create` succeeded) |
 | Owner clicks Deny on a shell prompt | That step is blocked — report what was needed; no silent retries, no workaround that bypasses the denial |
-| Owner never replies `enable all` / `token set` / `merge` | Nothing auto-executes; record "pending owner word" in `SESSION_CONTEXT.md` Next Steps so fresh sessions don't re-ask redundantly. PR simply waits |
+| Merge to `main` blocked (conflict / failed checks) | Standing rule (2026-12-15): merge IMMEDIATELY when verified complete — never wait for the owner's `merge` word. If checks fail or the merge conflicts, fix first; if truly blocked, STOP and report BLOCKED naming the exact error. (`enable all` / `token set` still wait for the owner's word — record "pending owner word" for those only.) |
 | Pre-commit hook inactive in a fresh workspace (resets wipe `.git/hooks/`) | Re-activate: copy `.kilo/hooks/pre-commit` → `.git/hooks/pre-commit` + chmod + `test -x`. Protocol still applies without it |
 | MCP registration breaks `kilo.json` / a server fails to start | Validate JSON via `run-checks.sh`; revert to `mcp.example.json` state (all disabled); protocol works without connectors — graceful degradation by design |
 | UI change but no browser tool available | Disclose "not browser-verified" in summary; never imply coverage |
