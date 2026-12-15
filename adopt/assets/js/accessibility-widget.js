@@ -1591,6 +1591,66 @@
     });
   }
 
+// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) START -- CEO-directed,
+// outside this script's original task scope; documented as such in
+// Task-2-Completion.md rather than folded in silently.
+//
+// Task 2's root .htaccess redirects a genuine first-time visitor straight
+// to their browser-preferred language folder via a real HTTP 302, entirely
+// server-side, before any JS on this page has run. It intentionally never
+// touches localStorage (Apache can't read or write it) -- it only sets a
+// one-year "pc_lang_checked" cookie so the same visitor isn't re-evaluated
+// on every future homepage load. Left alone, that means a visitor who was
+// auto-redirected this way has a `preferences.lang` that was simply never
+// written -- the page still displays correctly (i18n-core.js falls back to
+// the URL's own language segment when no preference is saved), but this
+// widget's own language picker would show "English" regardless, since it
+// reads only `preferences.lang`, not the URL. This closes that gap by
+// seeding `preferences.lang` from the URL once, the first time this script
+// runs for such a visitor.
+//
+// SEGMENT_TO_LANG below is copied verbatim from lang-redirect.js's own
+// map of the same name, not re-derived -- reusing the project's one
+// existing source of truth for "URL segment -> preferences.lang value"
+// rather than inventing a second one that could drift out of sync with it
+// (in particular "zh" -> "zh-Hans", per Task 8's CEO-confirmed decision).
+var SEGMENT_TO_LANG = { es: 'es', pt: 'pt', fr: 'fr', ar: 'ar', zh: 'zh-Hans' };
+
+function readCookie(name) {
+  try {
+    var match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()\[\]\\\/+^])/g, '\\$1') + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+  } catch (e) { return null; }
+}
+
+function getUrlLangSegment() {
+  var parts = window.location.pathname.split('/').filter(Boolean);
+  return (parts.length && SEGMENT_TO_LANG.hasOwnProperty(parts[0])) ? parts[0] : '';
+}
+
+// Gated on `lang` being truly ABSENT from a freshly-read `preferences`
+// object (never saved before, not even as an explicit "en") -- so a
+// visitor who has ever actually made a language choice through this
+// widget, English included, is never silently overridden. This is a
+// one-time seed, not an ongoing sync: once it writes, `parsed.lang` is no
+// longer absent, so this is a no-op on every later run for that visitor,
+// same as how Task 2's own cookie only lets the .htaccess redirect itself
+// fire once.
+function seedLangFromAutoDetect() {
+  if (!readCookie('pc_lang_checked')) return; // Task 2 never evaluated this visitor at all (e.g. local file:// testing, or they landed on a non-homepage page first) -- nothing to sync
+  var seg = getUrlLangSegment();
+  if (!seg) return; // on the English root -- nothing to correct
+  try {
+    var raw = localStorage.getItem(PREFS_KEY);
+    var parsed = raw ? JSON.parse(raw) : {};
+    if (parsed.lang !== undefined && parsed.lang !== null) return;
+    var merged = getPreferences();
+    merged.lang = SEGMENT_TO_LANG[seg];
+    localStorage.setItem(PREFS_KEY, JSON.stringify(merged));
+  } catch (e) { /* storage unavailable -- nothing to seed; the page still renders correctly via i18n-core.js's own URL-segment fallback, this widget's picker just won't reflect it */ }
+}
+// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) END
+
 function init() {
   injectCSS();
   injectColorFilterDefs();
