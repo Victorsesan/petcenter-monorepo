@@ -1903,6 +1903,95 @@
     return await apiPost('chat-lock.php', { action: 'set_preference', principalId: state.chatId, prefs });
   }
 
+  async function loadServerLockPrefs() {
+    if (!state.chatId) return null;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
+      return (json && json.prefs) || null;
+    } catch (err) {
+      dlog('lock prefs load failed: ' + err.message, 'error');
+      return null;
+    }
+  }
+
+  async function pcwLockSyncFromServer() {
+    const serverPrefs = await loadServerLockPrefs();
+    if (!serverPrefs) return;
+    saveLocalLockPrefs(serverPrefs);
+    if (!lockToggleEl || !lockImmediateToggleEl || !lockDelayPanelRef) return;
+    lockToggleEl.classList.toggle('on', serverPrefs.enabled);
+    lockImmediateToggleEl.classList.toggle('on', serverPrefs.mode === 'immediate');
+    pcwSyncLockDelayPanelVisibility();
+    const chipsRow = lockDelayPanelRef.querySelector('.pcw-lock-delay-chips');
+    if (chipsRow) {
+      chipsRow.style.display = serverPrefs.mode === 'immediate' ? 'none' : 'flex';
+      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip, i) => {
+        chip.classList.toggle('selected', LOCK_DELAY_OPTIONS_SECONDS[i] === serverPrefs.delaySeconds && serverPrefs.mode !== 'immediate');
+      });
+    }
+  }
+
+  async function pcwLockBackgroundCheck() {
+    if (state.panelOpen) return;
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || prefs.mode === 'immediate' || !state.chatId) return;
+    try {
+      await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+    } catch (err) {
+      dlog('lock background check failed: ' + err.message, 'error');
+    }
+  }
+
+  function pcwLockOnPanelClosed() {
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || !state.chatId) return;
+    apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
+    if (prefs.mode === 'immediate' || !lockCountdownEl) return;
+    let remaining = prefs.delaySeconds;
+    lockCountdownEl.style.display = 'block';
+    lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
+    if (window._pcwLockCountdownTimer) clearInterval(window._pcwLockCountdownTimer);
+    window._pcwLockCountdownTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(window._pcwLockCountdownTimer);
+        lockCountdownEl.style.display = 'none';
+        return;
+      }
+      lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
+    }, 1000);
+  }
+
+  async function pcwLockCheckOnPanelOpen(chatIdOverride) {
+    const principalId = chatIdOverride || state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || !principalId) return;
+    let locked = false;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId });
+      locked = !!(json && json.locked);
+    } catch (err) {
+      dlog('lock check failed: ' + err.message, 'error');
+    }
+    apiPost('chat-lock.php', { action: 'panel_opened', principalId }).catch(() => {});
+    if (locked) pcwShowLockedOverlay();
+  }
+
+  let lockPollCheckBusy = false;
+  async function pcwLockOnPollRejected() {
+    if (!state.panelOpen || !state.chatId || lockPollCheckBusy) return;
+    if (lockedOverlayEl && lockedOverlayEl.classList.contains('show')) return;
+    if (!loadLocalLockPrefs().enabled) return;
+    lockPollCheckBusy = true;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+      if (json && json.locked) pcwShowLockedOverlay();
+    } catch (err) {
+      dlog('lock poll-reject check failed: ' + err.message, 'error');
+    }
+    lockPollCheckBusy = false;
+  }
+
   // ============================================
   // TASK-4 START — Locked overlay + idle clock + background poll integration
   // ============================================
@@ -2122,6 +2211,7 @@
       // arrived while closed (and was never appended to messagesEl) is
       // actually shown, rather than silently missing.
       rebuildLiveView();
+      pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check, may show the overlay on top of the rebuilt view
       return;
     }
 
@@ -2132,6 +2222,7 @@
     } else if (!state.mode) {
       renderLauncher();
     }
+    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
   }
 
   function rebuildLiveView() {
@@ -2165,6 +2256,7 @@
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
     pcwUnlockBodyScroll();
+    pcwLockOnPanelClosed(); // TASK-4 — tells the server to start its own idle clock
     if (state.mode !== 'live') {
       // No active chat session to keep tabs on — fully stop.
       stopPolling();
@@ -2899,6 +2991,7 @@
        chat-start.php round-trip. */
     if (state.sessionToken) localStorage.setItem(CONFIG.storageKeyToken, state.sessionToken);
     /* TASK-1 END */
+    pcwLockSyncFromServer(); // TASK-4 FIX — reconcile this device's lock-preference mirror against the real per-thread server row now that chatId is known; see that function's own comment for why this was missing
     updateLauncherButtonState();
 
     headerTitleEl.textContent = fullName || 'Live Chat';
@@ -3563,10 +3656,13 @@
       });
       if (json.success) {
         handlePollResult(json);
+      } else {
+        pcwLockOnPollRejected(); // TASK-4 FIX — a rejected poll on an open panel may mean the server just locked this chat (token invalidated)
       }
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
     }
+    pcwLockBackgroundCheck(); // TASK-4 FIX — piggyback the delayed-lock server check on this existing poll tick; see its own comment above for why this is required, not cosmetic
     state.pollInFlight = false;
     scheduleNextPoll();
   }
