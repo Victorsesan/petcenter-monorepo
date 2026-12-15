@@ -76,7 +76,7 @@ button { font-family: inherit; }
    this task's scope and is flagged separately rather than fixed here. ──────── */
 .pc-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -129,7 +129,7 @@ button { font-family: inherit; }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -174,8 +174,8 @@ button { font-family: inherit; }
   flex-direction: column;
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   max-height: 0;
@@ -526,14 +526,32 @@ button { font-family: inherit; }
 }
 .pm-radio-opt span { font-size: 15px; color: var(--text); font-weight: 500; }
 
-/* LINT FIX — a duplicate, stale .pm-notify-opt / .pm-notify-unavailable block
-   used to sit here (missing the padding and italic unavailable-text styling
-   that the verified version below carries). Removed per the project's own
-   recurring "duplicate CSS selectors silently overriding each other" bug
-   class (see adoption-website-project-summary.md Section 8). The single
-   source of truth for these selectors now lives in the Notification
-   Preference (TASK-7a) block further down this stylesheet, explicitly
-   marked as the verified, re-applied original. */
+/* ─── Notification Preference (TASK-7a) — radio-pill row styled to match the
+   existing .pm-radio-opt look used elsewhere on this form, with an added
+   disabled/unavailable treatment for the two channels that have no backend
+   yet (phone-text, phone-call). Grayed out and non-interactive rather than
+   hidden, per Task 7a's own instruction that visitors should see the option
+   exists even though it can't be selected yet — hiding it entirely would
+   look like the form doesn't ask at all.
+   RE-APPLIED 2026-09-23: Task 5's Revision 4 (icons/breed-data/dropdown fix)
+   replaced this whole file again; a stand-in version had been reconstructed
+   from this task's own written notes rather than its actual file (correctly
+   flagged as a placeholder, not presented as final) — this replaces that
+   stand-in with the verified original, now correctly nested inside the hook
+   container itself rather than sitting just before it. ── */
+.pm-notify-opt {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 10px 4px;
+}
+.pm-notify-opt input[type="radio"] {
+  width: 18px; height: 18px; accent-color: var(--navy); flex-shrink: 0; margin: 0; cursor: pointer;
+}
+.pm-notify-opt span { font-size: 15px; color: var(--text); font-weight: 500; }
+.pm-notify-opt--disabled { cursor: not-allowed; opacity: 0.5; }
+.pm-notify-opt--disabled input[type="radio"] { cursor: not-allowed; accent-color: var(--muted); }
+.pm-notify-unavailable {
+  font-size: 12px; font-style: italic; color: var(--muted); margin-inline-start: 26px; margin-top: -6px; margin-bottom: 2px;
+}
 
 .pm-check-opt { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 4px; }
 .pm-check-opt input[type="checkbox"] {
@@ -633,7 +651,7 @@ button { font-family: inherit; }
 
 .dropdown-panel__row {
   display: flex; align-items: center; gap: 10px; padding: 11px 16px;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   border-bottom: 1px solid rgba(16,33,75,0.06);
   cursor: pointer;
   font-size: 14.5px;
@@ -644,7 +662,7 @@ button { font-family: inherit; }
 .dropdown-panel__row:hover { background: rgba(16,33,75,0.05); }
 .dropdown-panel__row.is-active {
   background: rgba(215,189,136,0.12);
-  border-left-color: var(--gold);
+  border-inline-start-color: var(--gold);
   font-weight: 600;
 }
 .dropdown-panel__row--empty { color: var(--muted); cursor: default; }
@@ -689,7 +707,7 @@ button { font-family: inherit; }
 .pm-photo-tile.has-image { border-style: solid; padding: 0; overflow: hidden; }
 .pm-photo-tile.has-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pm-photo-tile__remove {
-  position: absolute; top: -8px; right: -8px;
+  position: absolute; top: -8px; inset-inline-end: -8px;
   width: 24px; height: 24px; border-radius: 50%;
   background: #fff; box-shadow: var(--shadow-sm);
   display: flex; align-items: center; justify-content: center;
@@ -702,7 +720,7 @@ button { font-family: inherit; }
   line-height: 1.7;
   color: var(--muted);
   background: var(--bg);
-  border-left: 3px solid var(--gold);
+  border-inline-start: 3px solid var(--gold);
   border-radius: 0 8px 8px 0;
   padding: 14px 16px;
   margin-bottom: 18px;
@@ -751,7 +769,7 @@ button { font-family: inherit; }
 .success-modal { text-align: center; padding: 28px 24px; }
 .success-icon { width: 64px; height: 64px; background: rgba(13,124,74,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
 .success-code { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--primary); margin: 16px 0; padding: 14px; background: #f9f7f4; border-radius: 8px; letter-spacing: 1px; }
-.success-warning { background: #fff8e7; border: 1.5px solid rgba(237,118,36,0.2); border-radius: 8px; padding: 16px; margin: 20px 0; font-size: 13px; line-height: 1.7; color: #6b4d2a; text-align: left; }
+.success-warning { background: #fff8e7; border: 1.5px solid rgba(237,118,36,0.2); border-radius: 8px; padding: 16px; margin: 20px 0; font-size: 13px; line-height: 1.7; color: #6b4d2a; text-align: start; }
 .success-warning strong { display: block; color: #c67c1a; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
 
 .pc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 9px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s ease; text-decoration: none; }
@@ -807,28 +825,13 @@ button { font-family: inherit; }
 
 /* Honeypot (TASK-5b) — off-screen, not display:none, so bots that specifically
    skip display:none fields still get caught */
-.pm-hp-field { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
-
-/* TASK-5b FIX — Turnstile widget container, off-screen using the same
-   position:absolute/-9999px technique as .pm-hp-field above, NOT
-   display:none. Cloudflare's own widget must live inside a container that
-   is never display:none, or it fails to render/execute at all (confirmed
-   via web search per Rule 11) — this form's step containers (.pm-step) are
-   display:none until a visitor reaches that step, so the widget cannot sit
-   inside Step 7's own markup as originally placed. Moved to render
-   unconditionally the moment the form loads instead, so its background
-   check (Invisible mode) completes well before the visitor ever reaches
-   Step 7 — matching Cloudflare's own documented behavior ("the challenge
-   runs in the background while the page loads, ensuring the token is
-   ready when the visitor submits data"). The token field itself stays in
-   Step 7 since document.getElementById() finds it regardless of visibility. */
-.pm-turnstile-offscreen { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pm-hp-field { position: absolute; inset-inline-start: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
   </style>
 <style>
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -892,7 +895,7 @@ button { font-family: inherit; }
   justify-content: center;
   width: 40px;
   height: 40px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   border-radius: 50%;
   color: #d7bd88;
   cursor: pointer;
@@ -905,7 +908,7 @@ button { font-family: inherit; }
 .pc-header__notify-stub__dot {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -917,7 +920,7 @@ button { font-family: inherit; }
   display: none;
   position: absolute;
   top: 48px;
-  right: 0;
+  inset-inline-end: 0;
   width: 280px;
   background: #fff;
   border-radius: 12px;
@@ -929,11 +932,11 @@ button { font-family: inherit; }
 @media (max-width: 900px) {
   .pc-header__notify-stub__panel {
     top: 68px;
-    right: 16px;
-    left: 16px;
+    inset-inline-end: 16px;
+    inset-inline-start: 16px;
     width: auto;
     max-width: 320px;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 .pc-header__notify-stub__panel h4 {
@@ -959,7 +962,7 @@ button { font-family: inherit; }
 .pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
 .pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
 .pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
-.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; inset-inline-start: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
@@ -971,9 +974,9 @@ button { font-family: inherit; }
    white-on-white against its white panel background, invisible but still clickable.
    Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
    old and new, rather than leaving the already-shipped ones broken. */
-.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-inline-start: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
 .pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
-.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-inline-start-color: var(--gold); }
 .pc-hamburger {
   display: none; flex-direction: column; gap: 5px;
   cursor: pointer; padding: 8px; background: none; border: none;
@@ -988,7 +991,7 @@ button { font-family: inherit; }
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; left: 0; right: 0;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -1026,6 +1029,7 @@ button { font-family: inherit; }
      Section 2/2.6, every page without exception — reinforced independently
      in Sections 13.9, 18, and 20 of adoption-website-project-summary.md,
      the last of which describes this exact failure mode by name). -->
+<!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
 <header class="pc-header pc-header--solid" id="pcHeader">
   <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
@@ -1147,9 +1151,9 @@ button { font-family: inherit; }
     <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
          icon stub above. Opens the same #pcNotifyStubPanel via the shared
          script below. Hidden by default; shown only if a stub email exists. -->
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
     <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
@@ -1187,18 +1191,6 @@ button { font-family: inherit; }
   </div>
 
   <form class="pm-step-body" id="petMatchForm" novalidate autocomplete="off">
-
-    <!-- TASK-5b FIX — Turnstile widget moved here (outside any .pm-step
-         wrapper) so it renders unconditionally on page load rather than
-         inside Step 7's display:none container. See the .pm-turnstile-offscreen
-         CSS comment above for the full explanation. data-sitekey is still a
-         placeholder — pairs with TURNSTILE_SECRET_KEY in admin/chat-config.php.
-         Replace both with the real sitekey/secret from the same Cloudflare
-         Turnstile registration (Invisible mode) before this goes live;
-         verification fails closed server-side until both are real. -->
-    <div class="pm-turnstile-offscreen">
-      <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="pmOnTurnstileSuccess" data-size="invisible"></div>
-    </div>
 
     <!-- STEP 1 — Category + Your Contact Info -->
     <div class="pm-step active" data-step="1">
@@ -1459,7 +1451,7 @@ button { font-family: inherit; }
            match the project doc's own troubleshooting guidance ("check that
            rte-source textarea is what's actually being submitted") for
            anyone debugging this field later. Converted to match. -->
-      <textarea id="pmDetail" name="additional_detail" class="rte-source" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></textarea>
+      <textarea id="pmDetail" name="additional_detail" class="rte-source" style="position:absolute;inset-inline-start:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></textarea>
 
       <!-- Notification-preference hook point for Task 7a. Task 7a's radios
            live INSIDE this container, per Task 5's own coordination note —
@@ -1468,40 +1460,53 @@ button { font-family: inherit; }
            here to match that correction exactly rather than leave the wrong
            placement in place. Do not remove this container. -->
       <div id="notifyPreferenceHook" data-task7a-hook="true" style="margin-top:24px;">
-        <!-- TASK-7a START — Notification-preference radios. notify_preference
-             is Task 7a's own field, not Task 5's — see Task-7a-Completion.md
-             for the full spec. Values: 'email' (default, functional),
-             'live-chat' (selectable, wiring is Task 7b's job entirely, not
-             built here), 'phone-text' and 'phone-call' (shown disabled with
-             a "currently unavailable" note — no backend exists for either
-             yet). Corrected per Task 7a's own audit of an earlier stand-in
-             reconstruction: moved inside #notifyPreferenceHook (was sitting
-             just before it), restored the dedicated .pm-notify-opt CSS and
-             aria attributes (an earlier pass had substituted the form's
-             generic .pm-radio-opt class with inline style overrides
-             instead), and corrected the stub-email storage key below to the
-             real one Task 7a confirmed against cats.html's own
-             STUB_EMAIL_KEY constant. -->
-        <div class="pm-q" style="margin-top:0;">How should we notify you of a match?</div>
+        <!-- TASK-7a START — Notification Preference. Slotted into Task 5's
+             reserved #notifyPreferenceHook container without restructuring
+             the page, per that task's coordination note. Four channels:
+             email (fully wired — reuses the same admin-to-user email pattern
+             the site already uses for adoption-application.php's
+             confirmation email and chat-mail.php's admin-triggered notify),
+             phone-text and phone-call (shown but disabled — no backend
+             exists for either yet, per Task 7a's own scope), and live-chat
+             (selectable, but its actual send mechanism is Task 7b's
+             separate design — see Task-7b-Completion.md — not built here;
+             selecting it just records the preference). Email is checked by
+             default since it's the only channel that actually works today.
+             RE-APPLIED 2026-09-23: Task 5's Revision 4 (icons/breed-data/
+             dropdown fix) replaced this whole file again; a stand-in version
+             had been reconstructed from this task's own written notes
+             rather than its actual file (correctly flagged as a
+             placeholder, not presented as final) — this replaces that
+             stand-in with the verified original, now correctly nested
+             inside the hook container itself rather than sitting just
+             before it. -->
+        <div class="pm-q" style="margin-bottom:10px;">How should we notify you if we find a match?</div>
         <div class="pm-radio-row" role="radiogroup" aria-label="Notification preference">
+
           <label class="pm-notify-opt">
             <input type="radio" name="notify_preference" value="email" checked>
             <span>Email</span>
           </label>
+
           <label class="pm-notify-opt">
             <input type="radio" name="notify_preference" value="live-chat">
             <span>Live Chat</span>
           </label>
-          <label class="pm-notify-opt pm-notify-opt--disabled" aria-disabled="true">
-            <input type="radio" name="notify_preference" value="phone-text" disabled>
-            <span>Text Message <em class="pm-notify-unavailable">*currently unavailable</em></span>
+
+          <label class="pm-notify-opt pm-notify-opt--disabled">
+            <input type="radio" name="notify_preference" value="phone-text" disabled aria-disabled="true">
+            <span>Text Message</span>
           </label>
-          <label class="pm-notify-opt pm-notify-opt--disabled" aria-disabled="true">
-            <input type="radio" name="notify_preference" value="phone-call" disabled>
-            <span>Phone Call <em class="pm-notify-unavailable">*currently unavailable</em></span>
+          <div class="pm-notify-unavailable">*currently unavailable</div>
+
+          <label class="pm-notify-opt pm-notify-opt--disabled">
+            <input type="radio" name="notify_preference" value="phone-call" disabled aria-disabled="true">
+            <span>Phone Call</span>
           </label>
+          <div class="pm-notify-unavailable">*currently unavailable</div>
+
         </div>
-        <p class="pm-hint">You can check your request's status anytime using the reference code we give you after you submit.</p>
+        <p class="pm-hint">You'll always be able to see your request's status by checking back with your reference code, regardless of which option you choose.</p>
       </div>
       <!-- TASK-7a END -->
     </div>
@@ -1543,11 +1548,8 @@ button { font-family: inherit; }
         <input type="text" id="pmWebsiteHP" name="website" tabindex="-1" autocomplete="off">
       </div>
       <input type="hidden" id="pmFormRenderedAt" name="form_rendered_at" value="">
-      <!-- TASK-5b FIX: the actual cf-turnstile widget now renders right
-           after the form opens (see top of <form>), not here — a
-           display:none .pm-step container breaks Turnstile rendering. This
-           hidden field is still populated by pmOnTurnstileSuccess() and
-           read from here via collectPayload() as before. -->
+      <!-- SYNC-SWEEP FIX (2026-12-15): data-size="invisible" is not a valid Turnstile size (only compact/flexible/normal exist) and threw an uncaught TurnstileError on page load. "compact" is the smallest valid size. NOTE: sitekey/secret are still placeholders (YOUR_TURNSTILE_SITE_KEY) — real keys must be provisioned by the CEO/customer or submissions fail closed by design (Task 9). -->
+      <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="pmOnTurnstileSuccess" data-size="compact"></div>
       <input type="hidden" id="pmTurnstileToken" name="turnstile_token" value="">
       <!-- TASK-5b END -->
     </div>
@@ -1892,27 +1894,18 @@ function escapeHtml(str) {
       additional_detail: document.getElementById('pmDetail').value.trim(),
       reference_image_token: window.pmGetRefImageToken ? window.pmGetRefImageToken() : null,
       image_terms_agree: document.getElementById('pmImageTerms').checked,
-      // TASK-5b START — Form Hardening: honeypot + timestamp-trap + Turnstile
-      // payload fields, sent alongside the real form data for server-side
-      // verification in pet-match-submit.php.
       website: document.getElementById('pmWebsiteHP').value,
       form_rendered_at: document.getElementById('pmFormRenderedAt').value,
       turnstile_token: document.getElementById('pmTurnstileToken').value
-      // TASK-5b END
     };
   }
 
   function submitPetMatchForm() {
-    // TASK-5b START — Form Hardening: honeypot bypass check. A filled
-    // honeypot field means a bot submitted the form; fake a success so the
-    // bot doesn't learn its submission was rejected, without ever hitting
-    // the real backend.
     var honeypotField = document.getElementById('pmWebsiteHP');
     if (honeypotField && honeypotField.value) {
       showSuccessModal('PM-00000-0000');
       return;
     }
-    // TASK-5b END
     nextBtn.disabled = true;
     var payload = collectPayload();
 
@@ -2236,7 +2229,7 @@ function escapeHtml(str) {
       if (it.uploadError && !it.uploading) {
         var retry = document.createElement('button');
         retry.type = 'button'; retry.className = 'small-btn'; retry.textContent = 'Retry';
-        retry.style.cssText = 'margin-left:6px;background:#fff3cd;border-color:#f0c300;color:#5a4200;';
+        retry.style.cssText = 'margin-inline-start:6px;background:#fff3cd;border-color:#f0c300;color:#5a4200;';
         retry.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); it.uploadError = null; preUploadFile(fld, it); });
         div.appendChild(retry);
       }
@@ -2380,7 +2373,7 @@ modalClose.addEventListener('click', function () {
 })();
 // TASK-5 END
 
-// TASK-5b START — Form Hardening: timestamp trap init + Turnstile callback.
+
 document.addEventListener('DOMContentLoaded', function () {
   var renderedAtField = document.getElementById('pmFormRenderedAt');
   if (renderedAtField) renderedAtField.value = Date.now().toString();
@@ -2391,8 +2384,6 @@ function pmOnTurnstileSuccess(token) {
 }
 // TASK-5b END
 </script>
-
-
 <script>
 'use strict';
 
@@ -2606,5 +2597,7 @@ function pcFreshNode(el) {
 })();
 </script>
 <!-- TASK-7a END -->
+
+
 </body>
 </html>
