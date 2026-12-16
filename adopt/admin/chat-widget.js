@@ -44,6 +44,66 @@
     contactFormUrl: '/contact-us/contact-us.html', // absolute path — contact-us.html lives at /contact-us/ not site root
   };
 
+  // ============================================
+  // AP4-TASK-3 START — Chat Language Preference
+  // Mirrors chat-config.php's CHAT_SUPPORTED_LANGUAGES exactly (same keys,
+  // same native-name values). Kept as a plain object here rather than
+  // fetched from the server, matching how CHAT_REASONS' labels are already
+  // hardcoded client-side in this file (see the pre-chat reason dropdown) —
+  // one shared editable source of truth per side, not a network round trip
+  // just to render a picker.
+  // ============================================
+  const SUPPORTED_LANGUAGES = {
+    en: 'English',
+    es: 'Español',
+    fr: 'Français',
+    de: 'Deutsch',
+    pt: 'Português',
+    it: 'Italiano',
+    'zh-Hans': '中文（简体）',
+    ja: '日本語',
+    ko: '한국어',
+    ar: 'العربية',
+    hi: 'हिन्दी',
+    vi: 'Tiếng Việt',
+    tl: 'Filipino',
+    ru: 'Русский',
+  };
+  const DEFAULT_LANGUAGE = 'en';
+  const LANGUAGE_STORAGE_KEY = 'pc_chat_preferred_language'; // last explicit customer choice, this browser only
+
+  // Resolves the language to pre-select in the picker, in priority order:
+  //  1. This browser's own last explicit choice (LANGUAGE_STORAGE_KEY) — a
+  //     returning customer's own prior pick always wins over re-detecting.
+  //  2. The sitewide Settings Widget's saved preference, per the Shared Data
+  //     Contract: JSON.parse(localStorage.getItem('preferences')).lang —
+  //     guarded against a missing/malformed key so this never throws.
+  //  3. The browser's own reported language (navigator.language), reduced to
+  //     a supported code — 'zh-Hant'/'zh-TW'/bare 'zh' all resolve to
+  //     'zh-Hans' since Traditional Chinese isn't separately offered.
+  //  4. CHAT_DEFAULT_LANGUAGE (English) if nothing above matched.
+  function resolveDefaultLanguage() {
+    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (stored && SUPPORTED_LANGUAGES[stored]) return stored;
+
+    try {
+      const sitePrefs = JSON.parse(localStorage.getItem('preferences') || '{}');
+      if (sitePrefs && sitePrefs.lang && SUPPORTED_LANGUAGES[sitePrefs.lang]) {
+        return sitePrefs.lang;
+      }
+    } catch (e) {
+      // malformed 'preferences' value — fall through to browser detection
+    }
+
+    const browserLang = (navigator.language || '').toLowerCase();
+    if (browserLang.startsWith('zh')) return 'zh-Hans';
+    const shortCode = browserLang.split('-')[0];
+    if (SUPPORTED_LANGUAGES[shortCode]) return shortCode;
+
+    return DEFAULT_LANGUAGE;
+  }
+  // AP4-TASK-3 END
+
   function dlog(msg, level) {
     if (typeof window.dlog === 'function') {
       window.dlog('Chat widget: ' + msg, level || 'info');
@@ -84,6 +144,7 @@
     },
     draftTimer: null,
     draftKey: null,        // real chatId once a thread exists, else the temp UUID
+    preferredLanguage: null, // AP4-TASK-3 — set once the pre-chat gate resolves/submits it
   };
 
   // ============================================
@@ -147,6 +208,35 @@
     return res.json();
   }
 
+  // TASK-1b START — read-aloud playback (Admin-Project #2 Task 1b).
+  // Uses the browser's native SpeechSynthesis API rather than a cloud TTS
+  // service, per this task's instructions: it's been standard across all
+  // major browsers since 2018, runs fully offline once the page has
+  // loaded, has no character cap, and needs no account or API key — no
+  // cloud fallback is used here since a usable on-device voice is the
+  // common case for the languages this widget deals with. Applies to
+  // whatever text is currently on-screen (a plain message or a
+  // transcript), same function either way.
+  function pcwSpeak(text) {
+    if (!('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel(); // stop any speech already in progress first
+    const utterance = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Small reusable speaker-icon button that reads the given text aloud on
+  // click. Built once per call site rather than shared/cloned, since each
+  // needs its own closure over its own message's text.
+  function buildReadAloudButton(getText) {
+    const btn = el('button', { type: 'button', class: 'pcw-readaloud-btn', title: 'Read aloud' }, [
+      el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+        '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>' }),
+    ]);
+    btn.addEventListener('click', () => pcwSpeak(getText()));
+    return btn;
+  }
+  // TASK-1b END
+
   function initials(name) {
     if (!name) return '?';
     const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -166,7 +256,7 @@
   // ============================================
   const STYLE = `
   .pcw-launcher-btn {
-    position: fixed; bottom: 20px; right: 20px; z-index: 9998;
+    position: fixed; bottom: 20px; inset-inline-end: 20px; z-index: 9998;
     width: 56px; height: 56px; border-radius: 50%;
     background: linear-gradient(135deg, #10214b, #1a2f5c);
     border: 3px solid #d7bd88; color: #fff; cursor: pointer;
@@ -201,14 +291,14 @@
   }
   /* TASK (Widget Positioning) END */
   .pcw-launcher-btn .pcw-badge {
-    position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px;
+    position: absolute; top: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px;
     border-radius: 10px; background: #ED7624; color: #fff; font-size: 11px;
     font-weight: 700; display: none; align-items: center; justify-content: center;
     padding: 0 5px; font-family: 'Sora', system-ui, sans-serif; border: 2px solid #fff;
   }
   .pcw-launcher-btn .pcw-badge.show { display: flex; }
   .pcw-launcher-btn .pcw-active-dot {
-    position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px;
+    position: absolute; bottom: 2px; inset-inline-end: 2px; width: 12px; height: 12px;
     border-radius: 50%; background: #10b981; border: 2px solid #fff; display: none;
   }
   .pcw-launcher-btn .pcw-active-dot.show { display: block; }
@@ -233,7 +323,7 @@
   .pcw-sheet-backdrop.show { opacity: 1; visibility: visible; }
 
   .pcw-options-sheet {
-    position: absolute; left: 0; right: 0; bottom: 0;
+    position: absolute; inset-inline-start: 0; inset-inline-end: 0; bottom: 0;
     background: #121212; border-radius: 16px 16px 0 0; z-index: 10002;
     max-height: 82%; display: flex; flex-direction: column;
     transform: translateY(100%);
@@ -265,7 +355,7 @@
     cursor: pointer; position: relative; flex-shrink: 0; transition: background 0.2s ease;
   }
   .pcw-toggle-switch::after {
-    content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+    content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 20px; height: 20px;
     border-radius: 50%; background: #fff; transition: transform 0.2s ease;
   }
   .pcw-toggle-switch.on { background: #ED7624; }
@@ -276,6 +366,15 @@
     transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
   }
   .pcw-accessibility-panel.open { max-height: 70px; opacity: 1; margin-top: 10px; padding-bottom: 4px; }
+  /* AP4-TASK-3 START — the language re-picker reuses .pcw-accessibility-panel's
+     collapse/expand mechanics (same base class) but needs far more vertical
+     room than the accessibility icon row (a dropdown plus the required
+     notice paragraph). ap4-lang-panel is an ADDITIONAL class alongside
+     .pcw-accessibility-panel, not a replacement, so its own open-state
+     height lives here rather than widening the shared .open rule and
+     affecting the unrelated accessibility panel. */
+  .pcw-accessibility-panel.ap4-lang-panel.open { max-height: 260px; }
+  /* AP4-TASK-3 END */
   /* TASK-3 START — PIN Protection section of the options panel.
      Own self-contained block, own class names, appended after the
      accessibility section per the options-panel section contract — never
@@ -331,7 +430,7 @@
   }
   .pcw-pw-input:focus { outline: none; border-color: #ED7624; }
   .pcw-pw-visibility-btn {
-    position: absolute; right: 6px; background: none; border: none; color: rgba(255,255,255,0.5);
+    position: absolute; inset-inline-end: 6px; background: none; border: none; color: rgba(255,255,255,0.5);
     cursor: pointer; display: flex; padding: 4px;
   }
   .pcw-pw-strength-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 4px; }
@@ -409,7 +508,7 @@
   }
 
   .pcw-panel {
-    position: fixed; bottom: 92px; right: 20px; z-index: 9999;
+    position: fixed; bottom: 92px; inset-inline-end: 20px; z-index: 9999;
     width: 380px; max-width: calc(100vw - 32px); height: 560px; max-height: calc(100vh - 120px);
     background: #fff; border-radius: 16px; box-shadow: 0 16px 48px rgba(16,33,75,0.28);
     display: none; flex-direction: column; overflow: hidden;
@@ -446,15 +545,15 @@
     animation: pcwBlobMorph 1.1s cubic-bezier(0.4,0,0.2,1) forwards;
   }
   .pcw-blob-1 {
-    top: -10%; left: -12%; background: radial-gradient(circle at 35% 35%, #1a2f5c, #10214b);
+    top: -10%; inset-inline-start: -12%; background: radial-gradient(circle at 35% 35%, #1a2f5c, #10214b);
   }
   .pcw-blob-2 {
-    bottom: -14%; right: -10%; width: 50%; padding-top: 50%;
+    bottom: -14%; inset-inline-end: -10%; width: 50%; padding-top: 50%;
     background: radial-gradient(circle at 40% 40%, #e2c99a, #d7bd88);
     animation-delay: 0.08s;
   }
   .pcw-blob-3 {
-    top: 30%; right: 8%; width: 30%; padding-top: 30%;
+    top: 30%; inset-inline-end: 8%; width: 30%; padding-top: 30%;
     background: radial-gradient(circle at 45% 45%, #ff8a3d, #ED7624);
     animation-delay: 0.16s;
   }
@@ -506,7 +605,7 @@
   .pcw-choice-btn {
     display: flex; align-items: center; gap: 12px; padding: 14px 16px;
     border: 1.5px solid rgba(16,33,75,0.12); border-radius: 12px; background: #fdfcfa;
-    cursor: pointer; text-align: left; transition: border-color 0.15s ease, background 0.15s ease;
+    cursor: pointer; text-align: start; transition: border-color 0.15s ease, background 0.15s ease;
     font-family: 'Sora', system-ui, sans-serif;
   }
   .pcw-choice-btn:hover { border-color: #ED7624; background: #fff8f2; }
@@ -597,7 +696,7 @@
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .pcw-jb-link-icon { color: #d7bd88; font-size: 11px; }
-  .pcw-jb-bluecheck { color: #1d9bf0; font-size: 11px; margin-left: 2px; }
+  .pcw-jb-bluecheck { color: #1d9bf0; font-size: 11px; margin-inline-start: 2px; }
   .pcw-jb-position { color: #7a6d5f; font-size: 11px; }
 
   .pcw-msg-row { display: flex; gap: 8px; max-width: 88%; margin-bottom: 2px; }
@@ -649,13 +748,13 @@
   }
   .pcw-audio-bar button { width: 28px; height: 28px; border-radius: 50%; border: none; background: #ED7624; color: #fff; cursor: pointer; flex-shrink: 0; }
   .pcw-audio-bar .pcw-audio-track { flex: 1; height: 4px; background: rgba(0,0,0,0.12); border-radius: 2px; position: relative; }
-  .pcw-audio-bar .pcw-audio-fill { position: absolute; left: 0; top: 0; height: 100%; background: #ED7624; border-radius: 2px; width: 0%; }
+  .pcw-audio-bar .pcw-audio-fill { position: absolute; inset-inline-start: 0; top: 0; height: 100%; background: #ED7624; border-radius: 2px; width: 0%; }
 
   /* TASK-admin234-1a START — Voice message transcription UI */
   .pcw-transcript-btn {
     border: none; background: none; cursor: pointer; font-size: 10px; color: #10214b;
     text-decoration: underline; text-underline-offset: 2px; padding: 2px 0;
-    display: inline-flex; align-items: center; gap: 4px; margin-left: auto;
+    display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto;
   }
   .pcw-transcript-btn:hover { color: #ED7624; }
   .pcw-transcript-btn.transcribed { color: #1d9bf0; }
@@ -693,6 +792,75 @@
   }
   @keyframes pcwSpin { to { transform: rotate(360deg); } }
   /* TASK-admin234-1a END */
+
+  /* TASK-1a START — transcript control CSS (Admin-Project #2 Task 1a).
+     Mirrors the admin dashboard's .cad-transcript-* rules under this
+     widget's own .pcw- namespace. Low-confidence tag uses this project's
+     established warning convention (#fff8e6 bg, #92400e text,
+     #f59e0b left border) for cross-page consistency. */
+  .pcw-transcript-wrap { margin-top: 6px; }
+  .pcw-transcript-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: transparent; border: 1px solid rgba(16,33,75,0.2); color: #10214b;
+    border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .pcw-transcript-btn:hover { background: rgba(16,33,75,0.06); }
+  .pcw-transcript-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .pcw-transcript-box {
+    margin-top: 6px; background: #f4f1ea; border-radius: 8px; padding: 8px 10px;
+    font-size: 12.5px; line-height: 1.5; color: #2c2416; user-select: text;
+  }
+  .pcw-transcript-lang {
+    font-size: 10.5px; color: #7a6d5f; margin-top: 4px; font-style: italic;
+  }
+  /* TASK-1a REVISED (design-system compliance pass) — color/shape/icon
+     corrected against PETCENTER_DESIGN_SYSTEM_v1.0.md, Section 18 (Status
+     & Feedback Systems), now that the doc has been supplied (it was
+     flagged as never-provided in this task's "Bugs Found Outside Task
+     Scope" section — this closes that out). The prior version matched
+     admin-dashboard.html's existing-but-undocumented .pc-alert--warning /
+     .pc-warning-box convention (#fff8e6 background, #92400e text,
+     #f59e0b left-border), which turns out not to be this project's actual
+     documented system. Section 18's real, mandatory Warning convention
+     (the PENDING status-badge color and the WARNING toast color are the
+     same pair): color #f59e0b on a ~10% opacity tint of that same color
+     (rgba(245,158,11,0.1)), pill-shaped (border-radius:999px, matching
+     .status-badge), Sora font — not a solid cream fill with a dark-amber
+     left border, which isn't part of either documented component. Section
+     2's Warning Amber entry also requires an SVG warning icon paired with
+     the text rather than color alone (never a bare color swatch); the
+     icon markup is added at the call site below, using Section 11's own
+     "INFO/ALERT ICON (Warning Box)" SVG via currentColor so it inherits
+     this exact color. Kept visually distinct from the red used for an
+     outright transcription failure below (different functional color,
+     Error Red vs Warning Amber, per Section 2). */
+  .pcw-transcript-lowconf-tag {
+    display: inline-flex; align-items: center; gap: 6px; font-family: 'Sora', sans-serif;
+    font-size: 11px; font-weight: 600; color: #f59e0b; background: rgba(245,158,11,0.1);
+    border-radius: 999px; padding: 4px 10px; margin-top: 6px;
+  }
+  .pcw-transcript-lowconf-tag svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .pcw-transcript-copy {
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
+    background: transparent; border: none; color: #ED7624; font-size: 11px;
+    font-weight: 600; cursor: pointer; padding: 0; font-family: inherit;
+  }
+  .pcw-transcript-copy svg { width: 11px; height: 11px; }
+  .pcw-transcript-error { color: #c0392b; font-style: italic; }
+  /* TASK-1a END */
+
+  /* TASK-1b START — read-aloud button, shared look for both a plain text
+     bubble and a transcript box (Admin-Project #2 Task 1b). */
+  .pcw-readaloud-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%; border: none;
+    background: transparent; color: #7a6d5f; cursor: pointer; padding: 0;
+    flex-shrink: 0; vertical-align: middle;
+  }
+  .pcw-readaloud-btn:hover { background: rgba(0,0,0,0.06); color: #10214b; }
+  .pcw-readaloud-btn svg { width: 13px; height: 13px; }
+  /* TASK-1b END */
 
   .pcw-typing-dots { display: flex; gap: 3px; padding: 9px 13px; align-self: flex-start; }
   .pcw-typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: #a89c8a; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
@@ -775,7 +943,7 @@
   .pcw-msg-fail-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #ef4444; }
   .pcw-retry-btn {
     border: none; background: #ef4444; color: #fff; border-radius: 6px; padding: 3px 8px;
-    font-size: 10.5px; cursor: pointer; display: flex; align-items: center; gap: 4px; margin-left: auto;
+    font-size: 10.5px; cursor: pointer; display: flex; align-items: center; gap: 4px; margin-inline-start: auto;
   }
   .pcw-retry-btn:hover { background: #dc2626; }
 
@@ -825,7 +993,7 @@
     padding: 16px 14px; margin-top: 10px; position: relative;
   }
   .pcw-rating-form-close {
-    position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%;
+    position: absolute; top: 10px; inset-inline-end: 10px; width: 26px; height: 26px; border-radius: 50%;
     border: none; background: #f4f1ea; cursor: pointer; color: #7a6d5f; font-size: 12px;
     display: flex; align-items: center; justify-content: center;
   }
@@ -852,7 +1020,7 @@
     width: 100%; display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px; border: 1.5px solid rgba(16,33,75,0.18); border-radius: 10px;
     background: #fff; cursor: pointer; font-family: 'Sora', system-ui, sans-serif;
-    font-size: 13px; color: #a89c8a; text-align: left; transition: border-color 0.2s ease;
+    font-size: 13px; color: #a89c8a; text-align: start; transition: border-color 0.2s ease;
   }
   .pcw-dropdown-trigger.has-value { color: #10214b; }
   .pcw-dropdown-trigger:hover, .pcw-dropdown-trigger.open { border-color: #ED7624; }
@@ -862,7 +1030,7 @@
   }
   .pcw-dropdown-trigger.open .pcw-dropdown-chevron { transform: rotate(180deg); }
   .pcw-dropdown-list {
-    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 9999;
+    position: absolute; top: calc(100% + 6px); inset-inline-start: 0; inset-inline-end: 0; z-index: 9999;
     background: #1e2d4e; border-radius: 12px;
     box-shadow: 0 8px 32px rgba(16,33,75,0.35); overflow: hidden;
     max-height: 0; opacity: 0; pointer-events: none;
@@ -893,13 +1061,13 @@
 
   @media (max-width: 480px) {
     .pcw-panel {
-      bottom: 14px; right: 14px; left: 14px; width: auto; max-width: calc(100vw - 28px);
+      bottom: 14px; inset-inline-end: 14px; inset-inline-start: 14px; width: auto; max-width: calc(100vw - 28px);
       height: 78vh; height: 78dvh; max-height: calc(100vh - 100px);
       border-radius: 16px;
     }
-    .pcw-launcher-btn { bottom: 16px; right: 16px; }
+    .pcw-launcher-btn { bottom: 16px; inset-inline-end: 16px; }
     /* TASK (Widget Positioning): the panel is already edge-to-edge
-       (left:14px;right:14px) on mobile, so hside only needs to move the
+       (inset-inline-start:14px;inset-inline-end:14px) on mobile, so hside only needs to move the
        launcher button itself -- the panel's own left/right don't need an
        hside variant here. */
     body[data-pcw-hside="left"] .pcw-launcher-btn { left: 16px; right: auto; }
@@ -957,7 +1125,7 @@
   .pcw-locked-overlay .pcw-authgate-msg { color: rgba(255,255,255,0.7); }
   .pcw-locked-overlay .pcw-authgate-msg.error { color: #ef4444; }
   .pcw-locked-overlay .pcw-locked-close {
-    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%;
+    position: absolute; top: 12px; inset-inline-end: 12px; width: 32px; height: 32px; border-radius: 50%;
     border: none; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;
   }
   .pcw-locked-overlay .pcw-unlock-err { font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: #ef4444; }
@@ -1696,11 +1864,128 @@
     });
     // TASK-5A END (Password System Core)
 
+    // AP4-TASK-3 START — Chat Language Preference re-picker.
+    // Own self-contained section (own row + own expandable sub-panel),
+    // appended after Task 4's Lock Toggle section, per the shared
+    // options-panel structural contract: each feature gets its own
+    // heading/anchor block and settings row, appended, never interleaved
+    // with PIN's or Lock's. Nothing above this line in buildOptionsSheet()
+    // was touched or reordered.
+    // This changes an ALREADY-OPEN thread's stored language — it calls
+    // chat-update-language.php, a new small endpoint, since chat-start.php
+    // only ever runs from the pre-chat gate before a thread/session exists.
+    const languageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-language' })),
+      el('div', { class: 'pcw-option-label' }, 'Chat language'),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+    ]);
+    const languagePanel = el('div', { class: 'pcw-accessibility-panel ap4-lang-panel', style: 'flex-direction:column;align-items:stretch;gap:10px;' });
+
+    let optionsSelectedLanguage = state.preferredLanguage || resolveDefaultLanguage();
+    const optLangDropdownWrap = el('div', { class: 'pcw-dropdown' });
+    const optLangDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
+      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[optionsSelectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+    ]);
+    const optLangDropdownList = el('div', { class: 'pcw-dropdown-list' });
+    const langSavedMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#10b981;' }, 'Language updated.');
+    const langErrorMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#ef4444;' }, 'Could not update language. Please try again.');
+
+    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
+      const nativeName = SUPPORTED_LANGUAGES[code];
+      const item = el('div', {
+        class: 'pcw-dropdown-item' + (code === optionsSelectedLanguage ? ' selected' : ''),
+        'data-value': code,
+      }, [
+        el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
+        el('span', { class: 'pcw-dropdown-item-radio' }),
+      ]);
+      item.addEventListener('click', async () => {
+        optionsSelectedLanguage = code;
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
+        optLangDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
+        optLangDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+          i.classList.toggle('selected', i.dataset.value === code);
+        });
+        closeOptLangDropdown();
+        langSavedMsg.style.display = 'none';
+        langErrorMsg.style.display = 'none';
+
+        // Persist immediately to the DB against this thread — language must
+        // survive as a permanent record, not just live in this browser.
+        // apiPost() (see its own TASK-1 comment above) auto-attaches
+        // state.sessionToken to this call — no manual token handling needed
+        // here, same as pinManageCall() above relies on the same mechanism.
+        if (state.chatId) {
+          try {
+            const json = await apiPost('chat-update-language.php', { chatId: state.chatId, preferredLanguage: code });
+            if (json.success) {
+              state.preferredLanguage = code;
+              langSavedMsg.style.display = 'block';
+              dlog('chat language updated to ' + code);
+            } else {
+              langErrorMsg.style.display = 'block';
+              dlog('chat language update failed: ' + (json.error || 'unknown'), 'error');
+            }
+          } catch (e) {
+            langErrorMsg.style.display = 'block';
+            dlog('chat language update network error: ' + e.message, 'error');
+          }
+        } else {
+          // No thread open yet (options panel reachable before pre-chat gate
+          // in some entry points) — nothing to persist to yet; the pre-chat
+          // gate will pick up this same LANGUAGE_STORAGE_KEY value next.
+          langSavedMsg.style.display = 'block';
+        }
+      });
+      optLangDropdownList.appendChild(item);
+    });
+
+    let optLangDropdownOpen = false;
+    function openOptLangDropdown() {
+      optLangDropdownOpen = true;
+      optLangDropdownList.classList.add('open');
+      optLangDropdownTrigger.classList.add('open');
+    }
+    function closeOptLangDropdown() {
+      optLangDropdownOpen = false;
+      optLangDropdownList.classList.remove('open');
+      optLangDropdownTrigger.classList.remove('open');
+    }
+    optLangDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      optLangDropdownOpen ? closeOptLangDropdown() : openOptLangDropdown();
+    });
+    document.addEventListener('click', closeOptLangDropdown);
+
+    optLangDropdownWrap.appendChild(optLangDropdownTrigger);
+    optLangDropdownWrap.appendChild(optLangDropdownList);
+
+    // Notice text — directly under the picker, exact verbatim wording
+    // required by the task, never rewritten or paraphrased.
+    const langNotice = el('div', { class: 'pcw-field-hint' },
+      'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
+      'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
+      'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
+    );
+
+    languagePanel.appendChild(optLangDropdownWrap);
+    languagePanel.appendChild(langSavedMsg);
+    languagePanel.appendChild(langErrorMsg);
+    languagePanel.appendChild(langNotice);
+
+    languageRow.addEventListener('click', () => {
+      const isOpen = languagePanel.classList.toggle('open');
+      languageRow.classList.toggle('open', isOpen);
+    });
+    // AP4-TASK-3 END
+
     const body = el('div', { class: 'pcw-sheet-body' }, [
       soundRow, transcriptRow, accessibilityRow, accessibilityPanel,
       pinRow, pinPanel, // TASK-3 — PIN Protection section
       lockRow, lockDelayPanel, // TASK-4 — Lock Toggle section
       passwordRow, passwordPanel, // TASK-5A — Password Protection section
+      languageRow, languagePanel, // AP4-TASK-3 — Chat Language Preference section
       endSessionRow,
     ]);
 
@@ -1903,14 +2188,114 @@
     return await apiPost('chat-lock.php', { action: 'set_preference', principalId: state.chatId, prefs });
   }
 
+  async function loadServerLockPrefs() {
+    if (!state.chatId) return null;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
+      return (json && json.prefs) || null;
+    } catch (err) {
+      dlog('lock prefs load failed: ' + err.message, 'error');
+      return null;
+    }
+  }
+
+  async function pcwLockSyncFromServer() {
+    const serverPrefs = await loadServerLockPrefs();
+    if (!serverPrefs) return;
+    saveLocalLockPrefs(serverPrefs);
+    if (!lockToggleEl || !lockImmediateToggleEl || !lockDelayPanelRef) return;
+    lockToggleEl.classList.toggle('on', serverPrefs.enabled);
+    lockImmediateToggleEl.classList.toggle('on', serverPrefs.mode === 'immediate');
+    pcwSyncLockDelayPanelVisibility();
+    const chipsRow = lockDelayPanelRef.querySelector('.pcw-lock-delay-chips');
+    if (chipsRow) {
+      chipsRow.style.display = serverPrefs.mode === 'immediate' ? 'none' : 'flex';
+      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip, i) => {
+        chip.classList.toggle('selected', LOCK_DELAY_OPTIONS_SECONDS[i] === serverPrefs.delaySeconds && serverPrefs.mode !== 'immediate');
+      });
+    }
+  }
+
+  async function pcwLockBackgroundCheck() {
+    if (state.panelOpen) return;
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || prefs.mode === 'immediate' || !state.chatId) return;
+    try {
+      await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+    } catch (err) {
+      dlog('lock background check failed: ' + err.message, 'error');
+    }
+  }
+
+  function pcwLockOnPanelClosed() {
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || !state.chatId) return;
+    apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
+    if (prefs.mode === 'immediate' || !lockCountdownEl) return;
+    let remaining = prefs.delaySeconds;
+    lockCountdownEl.style.display = 'block';
+    lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
+    if (window._pcwLockCountdownTimer) clearInterval(window._pcwLockCountdownTimer);
+    window._pcwLockCountdownTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(window._pcwLockCountdownTimer);
+        lockCountdownEl.style.display = 'none';
+        return;
+      }
+      lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
+    }, 1000);
+  }
+
+  async function pcwLockCheckOnPanelOpen(chatIdOverride) {
+    const principalId = chatIdOverride || state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || !principalId) return;
+    let locked = false;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId });
+      locked = !!(json && json.locked);
+    } catch (err) {
+      dlog('lock check failed: ' + err.message, 'error');
+    }
+    /* TASK-4 SYNC FIX — don't fire panel_opened when locked: locking already
+       invalidated every token, so this token-gated call can only 401, and
+       clearing the idle clock is meaningless while the lock stands. When not
+       locked it resets the idle clock for this open session (check_lock has
+       already read panel_closed_at by now — the race the completion doc
+       fixed by sequencing these two calls). */
+    if (!locked) apiPost('chat-lock.php', { action: 'panel_opened', principalId }).catch(() => {});
+    if (locked) pcwShowLockedOverlay(principalId);
+  }
+
+  let lockPollCheckBusy = false;
+  async function pcwLockOnPollRejected() {
+    if (!state.panelOpen || !state.chatId || lockPollCheckBusy) return;
+    if (lockedOverlayEl && lockedOverlayEl.classList.contains('show')) return;
+    if (!loadLocalLockPrefs().enabled) return;
+    lockPollCheckBusy = true;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+      if (json && json.locked) pcwShowLockedOverlay();
+    } catch (err) {
+      dlog('lock poll-reject check failed: ' + err.message, 'error');
+    }
+    lockPollCheckBusy = false;
+  }
+
   // ============================================
   // TASK-4 START — Locked overlay + idle clock + background poll integration
   // ============================================
-  let lockedOverlayEl, lockCheckTimer = null;
-  let lockSuppressedUntil = 0; // timestamp until which we suppress auto-lock checks (e.g. during a manual unlock)
+  let lockedOverlayEl;
 
-  function pcwShowLockedOverlay() {
-    if (lockedOverlayEl) return; // already showing
+  function pcwShowLockedOverlay(principalIdOverride) {
+    if (lockedOverlayEl) return; // already showing (built with this thread's principal — the overlay blocks any in-panel thread switch)
+    /* TASK-4 SYNC FIX — thread the principal through from the check that
+       found the lock. pcwLockCheckOnPanelOpen() may resolve the chatId from
+       localStorage while resumeStoredChat() is still async, so state.chatId
+       can be null here; the old code read state.chatId directly and built a
+       gate (and unlock call) against a null principal on that path. */
+    const lockedPrincipalId = principalIdOverride || state.chatId;
     // Build the overlay DOM (fade-in via CSS class)
     lockedOverlayEl = el('div', { class: 'pcw-locked-overlay' }, [
       el('button', { class: 'pcw-locked-close', type: 'button', title: 'Close (returns to launcher)' }, '\u00d7'),
@@ -1918,12 +2303,35 @@
       el('p', {}, 'Enter your PIN to unlock and continue.'),
       el('div', { class: 'pcw-locked-gate' }, pcwRenderAuthGate({
         tier: 'pin',
-        principalId: state.chatId,
-        onVerifySuccess: (pin) => {
-          pcwDoUnlock(pin);
+        principalId: lockedPrincipalId,
+        /* TASK-4 SYNC FIX — completion-doc design (Task-4 Block 3 + Task-3
+           §B2): the gate verifies against chat-lock.php's `unlock` action,
+           which clears the server `locked` flag and reissues a fresh token
+           (locking invalidated the old one). The previous code passed no
+           `verify`, so the gate first posted the PIN to chat-start.php
+           (issuing a resume token) and only then did pcwDoUnlock() post it
+           AGAIN to chat-lock.php — a double verification whose first leg
+           also dead-ended the button on a wrong PIN (see pcwRenderAuthGate).
+           onVerifySuccess below is pcwUpdateSessionToken(json.sessionToken)
+           from the Task-3 doc, inlined the same way openLiveThread() does. */
+        verify: (pin) => apiPost('chat-lock.php', { action: 'unlock', principalId: lockedPrincipalId, secret: pin }),
+        onVerifySuccess: (pin, json) => {
+          if (json && json.sessionToken) {
+            state.sessionToken = json.sessionToken;
+            localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
+          }
+          pcwHideLockedOverlay(); // fade out — CSS .show transition, Task 4 fade requirement
+          // Reconcile the local lock-pref mirror with the server (token is
+          // fresh now, so the token-gated get_preference will pass).
+          apiPost('chat-lock.php', { action: 'get_preference', principalId: lockedPrincipalId })
+            .then(prefsJson => {
+              if (prefsJson && prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
+              pcwSyncLockDelayPanelVisibility();
+            })
+            .catch(() => {});
         },
         onVerifyFail: (errMsg, throttled, delaySeconds) => {
-          // Show error in the overlay's gate area
+          // Show error in the overlay's gate area (gate button is re-enabled by pcwRenderAuthGate, so retry works)
           const errEl = lockedOverlayEl.querySelector('.pcw-unlock-err');
           if (errEl) errEl.textContent = errMsg;
           if (throttled && delaySeconds) {
@@ -1935,10 +2343,13 @@
       el('div', { class: 'pcw-unlock-err' }),
     ]);
     lockedOverlayEl.querySelector('.pcw-locked-close').addEventListener('click', () => {
-      // Return to launcher — clears the session
-      stopPolling();
-      state.mode = null;
-      renderLauncher();
+      /* TASK-4 SYNC FIX — close the panel (completion-doc behavior). The old
+         handler called stopPolling()+renderLauncher(), but renderLauncher()
+         only clears bodyEl — this overlay is a panelEl child, so it stayed
+         visible on top of the launcher with the panel still open: trapped.
+         closePanel() hides the whole panel; reopening re-runs the lock
+         check and this same overlay (still .show) greets the customer. */
+      closePanel();
     });
     // Mount at the top of the panel (above messages/composer)
     panelEl.insertBefore(lockedOverlayEl, panelEl.firstChild);
@@ -1956,85 +2367,19 @@
     }, 300); // matches CSS transition duration
   }
 
-  async function pcwDoUnlock(pin) {
-    try {
-      const json = await apiPost('chat-lock.php', { action: 'unlock', principalId: state.chatId, secret: pin });
-      if (json.success) {
-        if (json.sessionToken) {
-          // TASK-1/3/4 contract: server reissues a fresh token after unlock
-          state.sessionToken = json.sessionToken;
-          localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
-        }
-        pcwHideLockedOverlay();
-        lockSuppressedUntil = Date.now() + 2000; // brief grace period so a poll tick doesn't immediately re-lock
-        // Refresh the lock preference from server so local mirror is in sync
-        const prefsJson = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
-        if (prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
-        pcwSyncLockDelayPanelVisibility();
-      } else {
-        const errEl = lockedOverlayEl?.querySelector('.pcw-unlock-err');
-        if (errEl) errEl.textContent = json.error || 'Unlock failed. Please try again.';
-      }
-    } catch (err) {
-      const errEl = lockedOverlayEl?.querySelector('.pcw-unlock-err');
-      if (errEl) errEl.textContent = 'Network error. Please try again.';
-      dlog('unlock error: ' + err.message, 'error');
-    }
-  }
+  /* TASK-4 SYNC FIX — pcwDoUnlock() removed: its unlock call + token persist
+     + overlay hide now live in pcwShowLockedOverlay()'s gate `verify` /
+     onVerifySuccess (single chat-lock.php verification; see there). Keeping
+     both paths meant the PIN was verified twice (chat-start.php, then
+     chat-lock.php) for every unlock. */
 
-  async function pcwMaybeShowLockedOverlayOnOpen() {
-    if (!state.chatId) return;
-    // Ask server whether this thread is locked (server re-checks idle time)
-    const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-    if (json.success && json.locked) {
-      pcwShowLockedOverlay();
-    }
-  }
-
-  // Background idle check — runs from the existing poll loop (see pollOnce below)
-  // We don't add a new timer; we hook into the existing poll cadence.
-  function pcwStartLockIdleChecker() {
-    if (lockCheckTimer) return;
-    lockCheckTimer = setInterval(() => {
-      if (!state.chatId || state.mode !== 'live') return;
-      if (Date.now() < lockSuppressedUntil) return;
-      apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId })
-        .then(json => {
-          if (json.success && json.locked && !lockedOverlayEl) {
-            pcwShowLockedOverlay();
-          }
-        })
-        .catch(() => {}); // swallow — non-fatal
-    }, 15000); // every 15s is plenty for an idle-window check
-  }
-
-  function pcwStopLockIdleChecker() {
-    if (lockCheckTimer) { clearInterval(lockCheckTimer); lockCheckTimer = null; }
-  }
-
-  // Hook into panel open/close to notify server of the idle clock
-  const originalOpenLiveThread = openLiveThread;
-  openLiveThread = function(...args) {
-    const result = originalOpenLiveThread.apply(this, args);
-    pcwStartLockIdleChecker();
-    pcwMaybeShowLockedOverlayOnOpen();
-    // Notify server that panel is now open (resets idle clock)
-    if (state.chatId) {
-      apiPost('chat-lock.php', { action: 'panel_opened', principalId: state.chatId }).catch(() => {});
-    }
-    return result;
-  };
-
-  const originalStopPolling = stopPolling;
-  stopPolling = function() {
-    const result = originalStopPolling.apply(this, arguments);
-    pcwStopLockIdleChecker();
-    // Notify server that panel is now closed (starts idle clock)
-    if (state.chatId) {
-      apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
-    }
-    return result;
-  };
+  // INTEGRATOR FIX (Task 4 sync): Removed duplicate wrapper/timer implementation.
+  // The completion-document approach (hooks in openPanel/closePanel/openLiveThread/pollOnce
+  // calling pcwLockCheckOnPanelOpen/pcwLockOnPanelClosed/pcwLockSyncFromServer/
+  // pcwLockBackgroundCheck/pcwLockOnPollRejected) is now the single source of truth.
+  // The previous wrapper (`openLiveThread`/`stopPolling` monkey-patches) and setInterval
+  // timer (`pcwStartLockIdleChecker`) caused duplicate API calls (panel_closed fired twice,
+  // lock checked twice on open, background check ran on both timer AND poll).
   // TASK-4 END — Locked overlay + idle clock + background poll integration
   // TASK-4 END — LOCK TOGGLE (Live Chat Security & Session Overhaul, Task 4)
 
@@ -2122,6 +2467,7 @@
       // arrived while closed (and was never appended to messagesEl) is
       // actually shown, rather than silently missing.
       rebuildLiveView();
+      pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check, may show the overlay on top of the rebuilt view
       return;
     }
 
@@ -2132,6 +2478,7 @@
     } else if (!state.mode) {
       renderLauncher();
     }
+    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
   }
 
   function rebuildLiveView() {
@@ -2165,6 +2512,7 @@
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
     pcwUnlockBodyScroll();
+    pcwLockOnPanelClosed(); // TASK-4 — tells the server to start its own idle clock
     if (state.mode !== 'live') {
       // No active chat session to keep tabs on — fully stop.
       stopPolling();
@@ -2423,6 +2771,89 @@
     const pinField = el('div', { class: 'pcw-field' }, [pinToggle, pinPanel, pinWarning]);
     // TASK-3 END
 
+    // AP4-TASK-3 START — Chat Language Preference dropdown. Exact same
+    // CUSTOM_DROPDOWN_DESIGN_DOCUMENTATION pattern as the reason dropdown
+    // above (hidden input + custom div UI), reused rather than rebuilt, per
+    // the "never recreate a feature from scratch" rule. Pre-selected via
+    // resolveDefaultLanguage() (this browser's last choice -> sitewide
+    // Settings Widget preference -> browser language -> configured default),
+    // but the customer can still open the list and pick a different one.
+    // Placed after PIN's section, before the error message — appended
+    // alongside PIN's block per the shared-file merge instruction, without
+    // touching or reordering anything PIN added above it.
+    let selectedLanguage = resolveDefaultLanguage();
+    const languageInput = el('input', { type: 'hidden', name: 'preferredLanguage', value: selectedLanguage });
+    const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
+    const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
+      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+    ]);
+    const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
+
+    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
+      const nativeName = SUPPORTED_LANGUAGES[code];
+      const item = el('div', {
+        class: 'pcw-dropdown-item' + (code === selectedLanguage ? ' selected' : ''),
+        'data-value': code,
+      }, [
+        el('span', { class: 'pcw-dropdown-item-label' }, nativeName), // native name only — never the English name
+        el('span', { class: 'pcw-dropdown-item-radio' }),
+      ]);
+      item.addEventListener('click', () => {
+        selectedLanguage = code;
+        languageInput.value = code;
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, code); // remember this browser's explicit choice for next time
+        langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
+        langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+          i.classList.toggle('selected', i.dataset.value === code);
+        });
+        closeLangDropdown();
+      });
+      langDropdownList.appendChild(item);
+    });
+
+    let langDropdownOpen = false;
+    function openLangDropdown() {
+      langDropdownOpen = true;
+      langDropdownList.classList.add('open');
+      langDropdownTrigger.classList.add('open');
+    }
+    function closeLangDropdown() {
+      langDropdownOpen = false;
+      langDropdownList.classList.remove('open');
+      langDropdownTrigger.classList.remove('open');
+    }
+    langDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      langDropdownOpen ? closeLangDropdown() : openLangDropdown();
+    });
+    document.addEventListener('click', closeLangDropdown);
+
+    langDropdownWrap.appendChild(languageInput);
+    langDropdownWrap.appendChild(langDropdownTrigger);
+    langDropdownWrap.appendChild(langDropdownList);
+
+    const languageField = el('div', { class: 'pcw-field' }, [
+      el('label', {}, 'Preferred language'),
+      langDropdownWrap,
+      // Directly-under-the-picker, verbatim required text — not to be
+      // reworded, per the task's exact-text directive. The sentence before
+      // it (also not boilerplate — required by the task brief) tells the
+      // customer two specific things: (1) this is changeable later from the
+      // options panel, which is also where PIN Protection (Admin-Project
+      // #1's Task 3) and Lock Toggle (Admin-Project #1's Task 4) live as
+      // their own sections, and (2) a change made there also updates what
+      // the admin side sees — both were explicitly required, not just the
+      // "changeable later" half.
+      el('div', { class: 'pcw-field-hint' },
+        'You can change your language anytime from the chat options panel, and doing so will also update what our team sees on their end. ' +
+        'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
+        'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
+        'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
+      ),
+    ]);
+    // AP4-TASK-3 END
+
     const errorMsg = el('div', { class: 'pcw-error-msg' });
     const submitBtn = el('button', { type: 'submit', class: 'pcw-primary-btn' }, 'Start Chat');
 
@@ -2438,6 +2869,7 @@
     // TASK-3 START — pinField appended to form after chatIdField, before errorMsg
     form.appendChild(pinField);
     // TASK-3 END
+    form.appendChild(languageField); // AP4-TASK-3
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
 
@@ -2491,10 +2923,12 @@
         /* TASK-3 START */
         pin: pinVal,
         /* TASK-3 END */
+        preferredLanguage: selectedLanguage, // AP4-TASK-3 — tracked value, same reasoning as selectedReason above
       };
 
       // Clean up the outside-click listener once form is submitted
       document.removeEventListener('click', closeDropdown);
+      document.removeEventListener('click', closeLangDropdown); // AP4-TASK-3
 
       dlog('submitting pre-chat gate: ' + payload.email);
 
@@ -2516,6 +2950,10 @@
           // path, the one moment the entrance animation should play.
           /* TASK-1 START — pass through the sessionToken chat-start.php's
              response now includes on every success path. */
+          // AP4-TASK-3: keep widget state in sync with whatever the server
+          // actually stored (falls back to what we sent if the server, for
+          // some reason, didn't echo it — never leave this undefined).
+          state.preferredLanguage = json.preferredLanguage || selectedLanguage;
           openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
           /* TASK-1 END */
           // TASK-9 END
@@ -2546,14 +2984,34 @@
     bodyEl.innerHTML = '';
     bodyEl.appendChild(renderBackToLauncher());
 
+    /* TASK-1 START — tier-aware AuthGate (INTEGRATOR FIX, Worker 08 gap
+       adopted in main-report.md UNIVERSALLY ACCEPTED): this used to
+       hardcode tier:'pin' and always resubmit { pin }, so a
+       password-protected thread's password was sent in the pin field,
+       ignored by chat-start.php's password branch, and looped forever.
+       The gate tier now comes from chat-start.php's authTier response
+       field, and the retry resubmits under the matching field name. */
+    /* SYNC NOTE (Task-6 reset): admin/chat-password-reset-request.php is
+       live (temp password by email, timing-padded generic response), but
+       Task 6's completion doc scoped no widget UI for it — there is
+       deliberately no "forgot password" trigger here yet. Wiring one into
+       this AuthGate (placement/copy) needs a product/UX decision, not a
+       silent invention during sync. Endpoint contract when UI lands:
+       POST { chatId, email } -> always the same generic success shape. */
+    const gateTier = (json.authTier === 'password') ? 'password' : 'pin';
     const authGateEl = pcwRenderAuthGate({
-      tier: 'pin',
+      tier: gateTier,
       principalId: json.chatId,
-      onVerifySuccess: (pin) => {
-        // Resubmit the original payload with the PIN included
-        const retryPayload = { ...originalPayload, pin };
-        dlog('AuthGate retry with PIN for: ' + json.chatId);
-        submitPreChatPayload(retryPayload);
+      /* TASK-1 START — thread the full pre-chat payload into the gate so the
+         verify resubmit includes name/email/reason (chat-start.php validates
+         them before reaching the gate). Without it a password/PIN resume
+         from the widget rejects with "A valid name is required." */
+      originalPayload,
+      onVerifySuccess: (secret, json) => {
+        // Gate verified and chat-start already issued a session token — open
+        // the live thread directly from the response (no redundant re-post).
+        dlog('AuthGate verified with ' + gateTier + ' for: ' + json.chatId);
+        openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
       },
       onVerifyFail: (errMsg, throttled, delaySeconds) => {
         // Re-render the pre-chat gate with the error shown, preserving entered fields
@@ -2565,14 +3023,26 @@
 
   // Shared AuthGate renderer — called by renderPreChatAuthGate() above and
   // by Task 4/5a for lock/password overlays. Returns a DOM element.
-  function pcwRenderAuthGate({ tier, principalId, onVerifySuccess, onVerifyFail }) {
+  function pcwRenderAuthGate({ tier, principalId, originalPayload, verify, onVerifySuccess, onVerifyFail }) {
+    /* TASK-4 SYNC FIX — optional `verify(secret)` callback (Task-4-Completion.md
+       Block 3 / Task-3-Completion.md §B2 design: the gate posts to whatever
+       endpoint the caller owns). When supplied, the gate calls it instead of
+       posting to chat-start.php — the locked overlay uses this to unlock via
+       chat-lock.php directly (single PIN verification, clears the server-side
+       `locked` flag, reissues the session token). When omitted (pre-chat
+       resume gate), behavior is exactly the previous chat-start.php path. */
     const wrapper = el('div', { class: 'pcw-authgate' });
     const title = el('h3', { class: 'pcw-authgate-title' }, tier === 'pin' ? 'Enter your PIN' : 'Enter your password');
     const msg = el('div', { class: 'pcw-authgate-msg' });
     const input = el('input', {
       type: 'password',
       inputmode: tier === 'pin' ? 'numeric' : 'text',
-      maxlength: tier === 'pin' ? '6' : '64',
+      /* TASK-1 START — password policy has no upper length limit (Task 5a
+         CEO decision), so 64 would silently truncate longer passwords and
+         make them unverifiable here. 256 keeps this input from ever being
+         the binding constraint. */
+      maxlength: tier === 'pin' ? '6' : '256',
+      /* TASK-1 END */
       placeholder: tier === 'pin' ? '6-digit PIN' : 'Password',
       class: 'pcw-authgate-input',
     });
@@ -2594,16 +3064,51 @@
         return;
       }
       try {
-        const json = await apiPost('chat-start.php', { chatId: principalId, pin: secret });
-        if (json.authRequired) {
-          // Still needs PIN — wrong PIN or throttled
-          onVerifyFail(json.error || 'Incorrect PIN. Please try again.', json.throttled, json.delaySeconds);
+        /* TASK-1 START — send the secret under the field this tier checks
+           (INTEGRATOR FIX, see renderPreChatAuthGate() above): a password
+           sent as `pin` is invisible to chat-start.php's password branch.
+           Merge the full pre-chat payload when available so chat-start's
+           name/email/reason validation passes before the gate runs. */
+        const secretField = tier === 'password' ? 'password' : 'pin';
+        const gateBody = originalPayload
+          ? { ...originalPayload, [secretField]: secret }
+          : { chatId: principalId, [secretField]: secret };
+        const json = typeof verify === 'function' ? await verify(secret) : await apiPost('chat-start.php', gateBody);
+        /* TASK-1 END */
+        /* TASK-4 SYNC FIX — re-enable the submit button + clear `submitted`
+           before every failure callback. Previously neither failure branch
+           reset them: the pre-chat caller survives only because its
+           onVerifyFail re-renders the whole form, but the lock overlay's
+           onVerifyFail merely writes an error line, leaving the gate stuck
+           on "Verifying..." (disabled) after a single wrong PIN — a dead
+           end with no retry possible. Harmless for the pre-chat caller
+           (its re-rendered form is a fresh gate either way). */
+        const resetSubmit = () => {
+          submitted = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = tier === 'pin' ? 'Verify PIN' : 'Verify';
+        };
+        if (typeof verify === 'function') {
+          if (json && json.success) {
+            onVerifySuccess(secret, json);
+          } else {
+            resetSubmit();
+            onVerifyFail((json && json.error) || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json && json.throttled, json && json.delaySeconds);
+          }
+        } else if (json.authRequired) {
+          // Still needs verification — wrong secret or throttled
+          resetSubmit();
+          onVerifyFail(json.error || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json.throttled, json.delaySeconds);
         } else if (json.success) {
-          onVerifySuccess(secret);
+          onVerifySuccess(secret, json);
         } else {
+          resetSubmit();
           onVerifyFail(json.error || 'Verification failed.');
         }
       } catch (err) {
+        submitted = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = tier === 'pin' ? 'Verify PIN' : 'Verify';
         onVerifyFail('Network error. Please try again.');
       }
     }
@@ -2708,6 +3213,72 @@
     let pinWarningAcknowledged = false;
     const pinField = el('div', { class: 'pcw-field' }, [pinToggle, pinPanel, pinWarning]);
 
+    // AP4-TASK-3 START — Chat Language Preference dropdown in the
+    // error/retry pre-chat gate (same dropdown as renderPreChatGate).
+    let selectedLanguage = payload.preferredLanguage || resolveDefaultLanguage();
+    const languageInput = el('input', { type: 'hidden', name: 'preferredLanguage', value: selectedLanguage });
+    const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
+    const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
+      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+    ]);
+    const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
+
+    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
+      const nativeName = SUPPORTED_LANGUAGES[code];
+      const item = el('div', {
+        class: 'pcw-dropdown-item' + (code === selectedLanguage ? ' selected' : ''),
+        'data-value': code,
+      }, [
+        el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
+        el('span', { class: 'pcw-dropdown-item-radio' }),
+      ]);
+      item.addEventListener('click', () => {
+        selectedLanguage = code;
+        languageInput.value = code;
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
+        langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
+        langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+          i.classList.toggle('selected', i.dataset.value === code);
+        });
+        closeLangDropdown();
+      });
+      langDropdownList.appendChild(item);
+    });
+
+    let langDropdownOpen = false;
+    function openLangDropdown() {
+      langDropdownOpen = true;
+      langDropdownList.classList.add('open');
+      langDropdownTrigger.classList.add('open');
+    }
+    function closeLangDropdown() {
+      langDropdownOpen = false;
+      langDropdownList.classList.remove('open');
+      langDropdownTrigger.classList.remove('open');
+    }
+    langDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      langDropdownOpen ? closeLangDropdown() : openLangDropdown();
+    });
+    document.addEventListener('click', closeLangDropdown);
+
+    langDropdownWrap.appendChild(languageInput);
+    langDropdownWrap.appendChild(langDropdownTrigger);
+    langDropdownWrap.appendChild(langDropdownList);
+
+    const languageField = el('div', { class: 'pcw-field' }, [
+      el('label', {}, 'Preferred language'),
+      langDropdownWrap,
+      el('div', { class: 'pcw-field-hint' },
+        'You can change your language anytime from the chat options panel, and doing so will also update what our team sees on their end. ' +
+        'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
+        'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
+        'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
+      ),
+    ]);
+    // AP4-TASK-3 END
+
     const errorMsg = el('div', { class: 'pcw-error-msg' + (errMsg ? ' show' : '') });
     if (errMsg) errorMsg.textContent = errMsg;
     if (throttled && delaySeconds) {
@@ -2723,6 +3294,7 @@
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
     form.appendChild(pinField);
+    form.appendChild(languageField); // AP4-TASK-3
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
 
@@ -2754,8 +3326,10 @@
         reason: selectedReason,
         chatId: fd.get('chatId').trim(),
         pin: pinVal2,
+        preferredLanguage: selectedLanguage, // AP4-TASK-3
       };
       document.removeEventListener('click', closeDropdown);
+      document.removeEventListener('click', closeLangDropdown); // AP4-TASK-3
       dlog('submitting pre-chat gate (retry): ' + retryPayload.email);
       try {
         const json = await apiPost('chat-start.php', retryPayload);
@@ -2764,6 +3338,10 @@
           return;
         }
         if (json.success) {
+          // AP4-TASK-3: keep widget state in sync with whatever the server
+          // actually stored (falls back to what we sent if the server, for
+          // some reason, didn't echo it — never leave this undefined).
+          state.preferredLanguage = json.preferredLanguage || retryPayload.preferredLanguage;
           openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
         } else {
           errorMsg.textContent = json.error || 'Something went wrong. Please try again.';
@@ -2899,6 +3477,7 @@
        chat-start.php round-trip. */
     if (state.sessionToken) localStorage.setItem(CONFIG.storageKeyToken, state.sessionToken);
     /* TASK-1 END */
+    pcwLockSyncFromServer(); // TASK-4 FIX — reconcile this device's lock-preference mirror against the real per-thread server row now that chatId is known; see that function's own comment for why this was missing
     updateLauncherButtonState();
 
     headerTitleEl.textContent = fullName || 'Live Chat';
@@ -3093,7 +3672,7 @@
       const senderRow = el('div', { class: 'pcw-msg-sender' });
       senderRow.appendChild(document.createTextNode(msg.admin_name));
       if (msg.admin_blue_check) {
-        senderRow.appendChild(el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck', style: 'margin-left:4px;font-size:11px;' }));
+        senderRow.appendChild(el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck', style: 'margin-inline-start:4px;font-size:11px;' }));
       }
       col.appendChild(senderRow);
     }
@@ -3103,6 +3682,15 @@
     if (msg.msg_type === 'text') {
       bodyTextEl.textContent = msg.body;
       bubble.appendChild(bodyTextEl);
+      // TASK-1b START — read-aloud only makes sense for messages the
+      // customer is reading, i.e. from the admin/bot side (!isUser) —
+      // there'd be nothing useful in reading the customer's own words
+      // back to them. Also skips empty/deleted bodies implicitly since
+      // pcwSpeak() no-ops on falsy text.
+      if (!isUser && msg.body) {
+        bubble.appendChild(buildReadAloudButton(() => msg.body));
+      }
+      // TASK-1b END
     } else if (msg.msg_type === 'image') {
       const p = msg.media_path ? '/admin/' + msg.media_path : '';
       const img = el('img', { src: p, style: 'max-width:220px;border-radius:8px;display:block;cursor:pointer;' });
@@ -3116,6 +3704,15 @@
       bubble.appendChild(buildAudioBar('/admin/' + msg.media_path, msg));
     }
     col.appendChild(bubble);
+    // TASK-1a START — transcript control only applies to this task's
+    // direction: an admin's own voice message, viewed by the customer.
+    // 'bot' never sends audio (text-only, per v2.1), so admin-only here
+    // is the complete set for this task's scope. Placed after the bubble
+    // so it renders directly beneath the audio player, not above it.
+    if (msg.msg_type === 'audio' && msg.from_type === 'admin') {
+      col.appendChild(buildTranscriptControl(msg));
+    }
+    // TASK-1a END
 
     // ── Meta row: timestamp + persistent "Edited" tag (clickable to reveal
     //    the original pre-edit text). This row fades out and is replaced by
@@ -3478,27 +4075,6 @@
     audioEl.controls = true;
     audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
     wrap.appendChild(audioEl);
-
-    /* TASK-admin234-1a START — Transcript button for voice messages */
-    if (msg && msg.id) {
-      const transcriptBtn = el('button', {
-        type: 'button',
-        class: 'pcw-transcript-btn' + (msg.transcript ? ' transcribed' : ''),
-        'data-message-id': msg.id,
-        'data-media-path': src,
-        'data-has-transcript': msg.transcript ? '1' : '0'
-      }, [
-        el('i', { class: 'fas fa-file-alt' }),
-        ' View Transcript'
-      ]);
-      transcriptBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        handleTranscriptClick(transcriptBtn, msg, state.chatId, state.sessionToken);
-      });
-      wrap.appendChild(transcriptBtn);
-    }
-    /* TASK-admin234-1a END */
-
     return wrap;
   }
 
@@ -3521,6 +4097,132 @@
     ]);
     return chip;
   }
+
+  // TASK-1a START — "View transcript" control for an admin's voice message,
+  // shown to the customer. Fetches (and server-side caches) a text
+  // transcription via chat-transcribe.php. Read-only and self-contained:
+  // per Directive 17, this never translates anything — it just presents
+  // the admin's own English speech as readable, selectable/copyable text,
+  // since a human still has to manually translate it for the customer.
+  function buildTranscriptControl(msg) {
+    const wrap = el('div', { class: 'pcw-transcript-wrap' });
+    const btn = el('button', { type: 'button', class: 'pcw-transcript-btn' }, [
+      el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+        '<path d="M4 6h16M4 12h10M4 18h7"/>' }),
+      document.createTextNode('View transcript'),
+    ]);
+    wrap.appendChild(btn);
+
+    let box = null; // built lazily on first click, then just toggled
+    // TASK-1a REVISED (second verification round, part 2) — handle to the
+    // most recent failure message, so a retry can remove it first. Before
+    // this, every failed attempt appended a fresh error box that nothing
+    // ever removed, so three failed clicks left three stacked error boxes.
+    let errBox = null;
+
+    btn.addEventListener('click', async () => {
+      if (box) {
+        // Already fetched once — just toggle visibility, no re-fetch.
+        const showing = box.style.display !== 'none';
+        box.style.display = showing ? 'none' : '';
+        btn.textContent = '';
+        btn.appendChild(el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+          '<path d="M4 6h16M4 12h10M4 18h7"/>' }));
+        btn.appendChild(document.createTextNode(showing ? 'View transcript' : 'Hide transcript'));
+        return;
+      }
+
+      if (errBox) { errBox.remove(); errBox = null; } // TASK-1a REVISED — clear the previous failure first
+
+      btn.disabled = true;
+      btn.textContent = 'Transcribing...';
+
+      try {
+        const json = await apiPost('chat-transcribe.php', { chatId: state.chatId, messageId: msg.id });
+        btn.disabled = false;
+
+        if (!json.success) {
+          errBox = el('div', { class: 'pcw-transcript-box pcw-transcript-error' },
+            'Could not transcribe this voice message: ' + (json.error || 'unknown error'));
+          wrap.appendChild(errBox);
+          btn.textContent = '';
+          btn.appendChild(document.createTextNode('Try again'));
+          // box stays null on purpose: a failure is never cached client-side, so the next click is a real retry
+          return;
+        }
+
+        box = el('div', { class: 'pcw-transcript-box' });
+        const textEl = el('div', {}, json.transcript);
+        box.appendChild(textEl);
+
+        // TASK-1a REVISED — low-confidence warning, shown only when the
+        // backend actually computed a heuristic (see chat-config.php) and
+        // it came back under 0.5. Absent/null confidence (e.g. no usable
+        // segments) shows nothing here rather than a false "low confidence"
+        // claim — this is "uncertain," not "known to be inaccurate."
+        if (typeof json.confidence === 'number' && json.confidence < 0.5) {
+          // TASK-1a REVISED (design-system compliance pass) — icon added
+          // alongside the matching CSS fix above; see that comment for why.
+          // Section 11's "INFO/ALERT ICON (Warning Box)" SVG, via
+          // currentColor so it inherits the tag's #f59e0b text color.
+          box.appendChild(el('div', { class: 'pcw-transcript-lowconf-tag' }, [
+            el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+              '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' }),
+            document.createTextNode('This transcript may be inaccurate — the audio was hard to make out clearly.'),
+          ]));
+        }
+
+        // TASK-1b START — read-aloud on top of the transcribed text, same
+        // as this task adds to plain text bubbles above. Placed here too
+        // since the task explicitly asks for read-aloud "on top of
+        // whatever text is on-screen (transcribed or eventually
+        // translated)" — a transcript is exactly that.
+        box.appendChild(buildReadAloudButton(() => json.transcript));
+        // TASK-1b END
+
+        if (json.preferredChatLanguage) {
+          box.appendChild(el('div', { class: 'pcw-transcript-lang' },
+            'Your selected chat language: ' + json.preferredChatLanguage));
+        }
+
+        const copyBtn = el('button', { type: 'button', class: 'pcw-transcript-copy' }, [
+          el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+            '<rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>' }),
+          document.createTextNode('Copy'),
+        ]);
+        // TASK-1a REVISED (second verification round) — added .catch(),
+        // matching this project's own existing clipboard-copy pattern
+        // (the debug-log copy button in admin-dashboard.html already pairs
+        // every navigator.clipboard.writeText() with a .catch()). Without
+        // it, a denied clipboard permission or an insecure (non-HTTPS)
+        // context throws an unhandled promise rejection and the button
+        // silently does nothing — the person clicking "Copy" never finds
+        // out it didn't work.
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard.writeText(json.transcript).then(() => {
+            copyBtn.lastChild.textContent = 'Copied';
+            setTimeout(() => { copyBtn.lastChild.textContent = 'Copy'; }, 1500);
+          }).catch(() => {
+            dlog('transcript copy to clipboard failed', 'warn');
+            copyBtn.lastChild.textContent = 'Copy failed';
+            setTimeout(() => { copyBtn.lastChild.textContent = 'Copy'; }, 1500);
+          });
+        });
+        box.appendChild(copyBtn);
+
+        wrap.appendChild(box);
+        btn.textContent = '';
+        btn.appendChild(document.createTextNode('Hide transcript'));
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Try again';
+        dlog('transcript fetch failed: ' + err, 'error');
+      }
+    });
+
+    return wrap;
+  }
+  // TASK-1a END
 
   function formatTime(isoStr) {
     if (!isoStr) return '';
@@ -3563,10 +4265,13 @@
       });
       if (json.success) {
         handlePollResult(json);
+      } else {
+        pcwLockOnPollRejected(); // TASK-4 FIX — a rejected poll on an open panel may mean the server just locked this chat (token invalidated)
       }
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
     }
+    pcwLockBackgroundCheck(); // TASK-4 FIX — piggyback the delayed-lock server check on this existing poll tick; see its own comment above for why this is required, not cosmetic
     state.pollInFlight = false;
     scheduleNextPoll();
   }
@@ -3793,9 +4498,9 @@
     const wrap = el('div', { class: 'pcw-ticket-closed' });
 
     const closedNotice = el('div', { class: 'pcw-ticket-closed-notice' }, [
-      el('i', { class: 'fas fa-circle-check', style: 'color:#10b981;margin-right:7px;' }),
+      el('i', { class: 'fas fa-circle-check', style: 'color:#10b981;margin-inline-end:7px;' }),
       el('strong', {}, 'Ticket Closed'),
-      el('span', { style: 'color:#7a6d5f;font-size:12px;margin-left:6px;' },
+      el('span', { style: 'color:#7a6d5f;font-size:12px;margin-inline-start:6px;' },
         'This conversation has been marked resolved, you can start a new chat below'),
     ]);
     wrap.appendChild(closedNotice);

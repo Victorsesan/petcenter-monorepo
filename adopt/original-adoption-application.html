@@ -28,7 +28,7 @@ html,body{height:100%;margin:0;font-family:Inter,Arial,Helvetica,sans-serif;back
   display:flex;
   flex-direction:column;
   align-items:flex-end;
-  text-align:right;
+  text-align:end;
 }
 
 /* Title + layout */
@@ -75,9 +75,9 @@ textarea{min-height:84px;resize:vertical}
 .staff-box{background:linear-gradient(180deg,#fff,#fffaf6);padding:12px;border-radius:8px;border:1px solid rgba(237,118,36,0.06)}
 
 /* modal preview */
-.modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:9999}
+.modal{position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:9999}
 .modal .box{width:94%;max-width:980px;background:#fff;padding:18px;border-radius:8px;overflow:auto;max-height:90vh}
-.close-x{float:right;background:#f3f4f6;border-radius:6px;padding:6px 8px;border:1px solid #eee;cursor:pointer}
+.close-x{float:inline-end;background:#f3f4f6;border-radius:6px;padding:6px 8px;border:1px solid #eee;cursor:pointer}
 .note{font-size:13px;color:var(--muted);margin-top:8px}
 
 /* bottom notice and footer */
@@ -311,7 +311,7 @@ textarea{min-height:84px;resize:vertical}
                 <div style="display:flex;gap:8px;margin-top:8px">
                   <button type="button" id="clearSig" class="small-btn">Clear</button>
                   <button type="button" id="saveSig" class="small-btn">Save Signature</button>
-                  <div id="sigSavedNote" class="small note" style="margin-left:8px"></div>
+                  <div id="sigSavedNote" class="small note" style="margin-inline-start:8px"></div>
                 </div>
               </div>
             </div>
@@ -588,7 +588,7 @@ $('previewBtn').addEventListener('click', ()=>{
     if (k.endsWith('[]') || !v || !(v.trim ? v.trim() : v)) continue;
     if (!LABELS[k]) continue;
     summary.innerHTML += `
-      <div style="margin:8px 0;padding:10px 12px;background:#f9f9f9;border-left:3px solid #ED7624;border-radius:4px">
+      <div style="margin:8px 0;padding:10px 12px;background:#f9f9f9;border-inline-start:3px solid #ED7624;border-radius:4px">
         <div style="font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px">${LABELS[k]}</div>
         <div style="margin-top:3px;color:#111;font-size:14px">${escapeHtml(v).replace(/\n/g,'<br>')}</div>
       </div>`;
@@ -600,7 +600,7 @@ $('previewBtn').addEventListener('click', ()=>{
     if (!vals || !vals.length) continue;
     const chips = vals.map(v => `<span style="display:inline-block;background:#ED7624;color:#fff;padding:3px 10px;border-radius:20px;font-size:12px;margin:3px 4px 3px 0">${escapeHtml(CHIP_VALUES[v] || v)}</span>`).join('');
     summary.innerHTML += `
-      <div style="margin:8px 0;padding:10px 12px;background:#f9f9f9;border-left:3px solid #ED7624;border-radius:4px">
+      <div style="margin:8px 0;padding:10px 12px;background:#f9f9f9;border-inline-start:3px solid #ED7624;border-radius:4px">
         <div style="font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px">${label}</div>
         <div style="margin-top:6px">${chips}</div>
       </div>`;
@@ -613,9 +613,9 @@ $('previewBtn').addEventListener('click', ()=>{
     if (!fld.arr.length) return;
     const items = fld.arr.map(f => `<li style="font-size:13px;padding:2px 0">${escapeHtml(f.name)}</li>`).join('');
     summary.innerHTML += `
-      <div style="margin:8px 0;padding:10px 12px;background:#f9f9f9;border-left:3px solid #ED7624;border-radius:4px">
+      <div style="margin:8px 0;padding:10px 12px;background:#f9f9f9;border-inline-start:3px solid #ED7624;border-radius:4px">
         <div style="font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px">${FILE_LABELS[k]}</div>
-        <ul style="margin:6px 0 0;padding-left:18px">${items}</ul>
+        <ul style="margin:6px 0 0;padding-inline-start:18px">${items}</ul>
       </div>`;
   });
 

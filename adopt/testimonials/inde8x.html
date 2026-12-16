@@ -46,7 +46,7 @@
     }
     .pc-hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s; }
     .pc-mobile-menu {
-      display: none; position: fixed; top: 68px; left: 0; right: 0;
+      display: none; position: fixed; top: 68px; inset-inline-start: 0; inset-inline-end: 0;
       background: rgba(16,33,75,0.98); z-index: 999;
       padding: 16px 0 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
     }
@@ -101,7 +101,7 @@
     .pc-poweredby-text {
       font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
       color: #10214b; letter-spacing: .02em;
-      margin-right: -6px; /* compensates for transparent padding baked into the logo image itself */
+      margin-inline-end: -6px; /* compensates for transparent padding baked into the logo image itself */
     }
     .pc-poweredby-logo { width: 92px; height: auto; display: block; margin-top: 1px; }
     /* Fallback SVG (only appears if the PNG fails to load) sized to match */
@@ -202,7 +202,7 @@
     .pc-sheet-backdrop.show { opacity: 1; visibility: visible; }
 
     .pc-filter-sheet, .pc-review-sheet {
-      position: fixed; left: 0; right: 0; bottom: 0;
+      position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0;
       background: #121212; border-radius: 18px 18px 0 0;
       z-index: 1500; max-height: 82vh;
       display: flex; flex-direction: column;
@@ -342,17 +342,17 @@
       position: relative;
     }
     .pc-testi-card__reply-inner {
-      padding-left: 28px;
+      padding-inline-start: 28px;
       position: relative;
     }
     /* Vertical stem of the L, running down from the top of the reply block */
     .pc-reply-line-v {
-      position: absolute; left: 0; top: -14px; bottom: 12px;
+      position: absolute; inset-inline-start: 0; top: -14px; bottom: 12px;
       width: 2px; background: #e5ddd2;
     }
     /* Horizontal elbow of the L, turning right into the avatar */
     .pc-reply-line-h {
-      position: absolute; left: 0; top: 20px;
+      position: absolute; inset-inline-start: 0; top: 20px;
       width: 14px; height: 2px; background: #e5ddd2;
     }
     .pc-testi-card__reply-header {
@@ -455,7 +455,7 @@
     .pc-star.active, .pc-star:hover { color: #f59e0b; }
     .pc-star-text { font-family: 'Sora', sans-serif; font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 4px; }
     .pc-star-text.chosen { color: #f59e0b; font-weight: 600; }
-    .pc-char-count { font-family: 'Sora', sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.4); text-align: right; }
+    .pc-char-count { font-family: 'Sora', sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.4); text-align: end; }
     .pc-submit-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       background: #d7bd88; color: #10214b;

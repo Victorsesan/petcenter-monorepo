@@ -346,7 +346,7 @@
     // content below the title bar is one contiguous scroll area.
     + '.pc-a11y-panel__body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 14px;flex:1;min-height:0;}'
     // statement button + dark mode row, now inside the scrollable body
-    + '.pc-a11y-statement-btn{width:100%;margin:8px 0 4px;font-size:11.5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#d7bd88;border-radius:8px;padding:7px 10px;cursor:pointer;text-align:left;flex-shrink:0;}'
+    + '.pc-a11y-statement-btn{width:100%;margin:8px 0 4px;font-size:11.5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#d7bd88;border-radius:8px;padding:7px 10px;cursor:pointer;text-align:start;flex-shrink:0;}'
     + '.pc-a11y-statement-btn:hover{background:rgba(255,255,255,0.14);}'
     + '.pc-a11y-darkmode-row{padding:10px 6px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.08);}'
     // ---- Accordion sections ----
@@ -385,7 +385,7 @@
     + '.pc-a11y-toggle{position:relative;width:38px;height:22px;flex-shrink:0;}'
     + '.pc-a11y-toggle input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}'
     + '.pc-a11y-toggle__track{position:absolute;inset:0;background:rgba(255,255,255,0.2);border-radius:11px;transition:background .2s ease;pointer-events:none;}'
-    + '.pc-a11y-toggle__thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s ease;pointer-events:none;}'
+    + '.pc-a11y-toggle__thumb{position:absolute;top:2px;inset-inline-start:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s ease;pointer-events:none;}'
     + '.pc-a11y-toggle input:checked ~ .pc-a11y-toggle__track{background:#ED7624;}'
     + '.pc-a11y-toggle input:checked ~ .pc-a11y-toggle__thumb{transform:translateX(16px);}'
     // cycle button (contrast/saturation/spacing)
@@ -400,7 +400,7 @@
     + '.pc-a11y-stepper__btn:hover{background:rgba(255,255,255,0.14);}'
     + '.pc-a11y-stepper__value{flex:1;text-align:center;font-size:13px;font-weight:600;}'
     // profile grid
-    + '.pc-a11y-profile-btn{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#f2f2f2;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;margin-bottom:6px;font-family:inherit;}'
+    + '.pc-a11y-profile-btn{width:100%;text-align:start;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#f2f2f2;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;margin-bottom:6px;font-family:inherit;}'
     + '.pc-a11y-profile-btn:last-child{margin-bottom:0;}'
     + '.pc-a11y-profile-btn.active{background:rgba(237,118,36,0.22);border-color:#ED7624;color:#fff;}'
     + '.pc-a11y-profile-summary{width:100%;display:flex;align-items:center;justify-content:space-between;background:rgba(237,118,36,0.18);border:1px solid #ED7624;color:#fff;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;font-family:inherit;}'
@@ -408,7 +408,7 @@
     + '.pc-a11y-profile-btn.active .pc-a11y-profile-btn__check{opacity:1;}'
     // slider
     + '.pc-a11y-slider{width:100%;accent-color:#d7bd88;}'
-    + '.pc-a11y-slider-value{font-size:11px;color:#a39b91;float:right;margin-top:2px;}'
+    + '.pc-a11y-slider-value{font-size:11px;color:#a39b91;float:inline-end;margin-top:2px;}'
     // position choice
     + '.pc-a11y-choice-row{display:flex;gap:8px;}'
     + '.pc-a11y-choice{flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#f2f2f2;border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer;font-family:inherit;}'
@@ -442,7 +442,7 @@
     + '.pc-a11y-statement__body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px;font-size:12.5px;line-height:1.6;color:#e8e4dd;flex:1;min-height:0;}'
     + '.pc-a11y-statement__body h4{font-size:13.5px;color:#d7bd88;margin:14px 0 6px;}'
     + '.pc-a11y-statement__body h4:first-child{margin-top:0;}'
-    + '.pc-a11y-statement__body ul{margin:6px 0 0;padding-left:18px;}'
+    + '.pc-a11y-statement__body ul{margin:6px 0 0;padding-inline-start:18px;}'
     // Mobile: switched from trigger-relative positioning (which is what
     // put part of the panel below the visible viewport with no way to
     // scroll back up to it -- internal scrolling only reveals more of a
@@ -471,9 +471,9 @@
     // rule instead of reusing the bottom/top pattern.
     + '@media (max-width:600px){'
     + '.pc-a11y-panel,.pc-a11y-statement{position:fixed!important;width:auto!important;max-width:none!important;}'
-    + '.pc-a11y-widget[data-vzone="bottom"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"] .pc-a11y-statement{left:16px!important;right:16px!important;bottom:84px!important;top:auto!important;max-height:calc(100vh - 110px)!important;max-height:calc(100dvh - 110px)!important;}'
-    + '.pc-a11y-widget[data-vzone="top"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"] .pc-a11y-statement{left:16px!important;right:16px!important;top:158px!important;bottom:auto!important;max-height:calc(100vh - 184px)!important;max-height:calc(100dvh - 184px)!important;}'
-    + '.pc-a11y-widget[data-vzone="middle"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"] .pc-a11y-statement{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;width:calc(100vw - 48px)!important;max-height:min(70vh,640px)!important;transform:translate(-50%,calc(-50% + 8px))!important;}'
+    + '.pc-a11y-widget[data-vzone="bottom"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"] .pc-a11y-statement{inset-inline-start:16px!important;inset-inline-end:16px!important;bottom:84px!important;top:auto!important;max-height:calc(100vh - 110px)!important;max-height:calc(100dvh - 110px)!important;}'
+    + '.pc-a11y-widget[data-vzone="top"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"] .pc-a11y-statement{inset-inline-start:16px!important;inset-inline-end:16px!important;top:158px!important;bottom:auto!important;max-height:calc(100vh - 184px)!important;max-height:calc(100dvh - 184px)!important;}'
+    + '.pc-a11y-widget[data-vzone="middle"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"] .pc-a11y-statement{inset-inline-start:50%!important;inset-inline-end:auto!important;top:50%!important;bottom:auto!important;width:calc(100vw - 48px)!important;max-height:min(70vh,640px)!important;transform:translate(-50%,calc(-50% + 8px))!important;}'
     + '.pc-a11y-widget[data-vzone="middle"] .pc-a11y-panel.open,.pc-a11y-widget[data-vzone="middle"] .pc-a11y-statement.open{transform:translate(-50%,-50%)!important;}'
     + '}'
     // TASK (Widget Positioning) END
@@ -553,7 +553,7 @@
     // extension, Zoho WorkDrive's Reading Mask, Readabler, and FocusRuler
     // all offer adjustable mask/ruler height as their main customization
     // beyond opacity), not invented from nothing.
-    + '#pcA11yFocusMask{position:fixed;left:0;right:0;height:var(--pc-a11y-focus-height,140px);background:transparent;box-shadow:0 0 0 9999px rgba(0,0,0,var(--pc-a11y-focus-dim,0.3));pointer-events:none;z-index:6050;display:none;}'
+    + '#pcA11yFocusMask{position:fixed;inset-inline-start:0;inset-inline-end:0;height:var(--pc-a11y-focus-height,140px);background:transparent;box-shadow:0 0 0 9999px rgba(0,0,0,var(--pc-a11y-focus-dim,0.3));pointer-events:none;z-index:6050;display:none;}'
     // TASK (Widget Positioning) START: Color Filters pill grid (replaces the
     // old single-select dropdown UI for the same colorVision field) -- see
     // the "Color Filters" reference screenshot: a 2x2 grid of pill buttons
@@ -1591,7 +1591,29 @@
     });
   }
 
-// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) START
+// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) START -- CEO-directed,
+// outside this script's original task scope; documented as such in
+// Task-2-Completion.md rather than folded in silently.
+//
+// Task 2's root .htaccess redirects a genuine first-time visitor straight
+// to their browser-preferred language folder via a real HTTP 302, entirely
+// server-side, before any JS on this page has run. It intentionally never
+// touches localStorage (Apache can't read or write it) -- it only sets a
+// one-year "pc_lang_checked" cookie so the same visitor isn't re-evaluated
+// on every future homepage load. Left alone, that means a visitor who was
+// auto-redirected this way has a `preferences.lang` that was simply never
+// written -- the page still displays correctly (i18n-core.js falls back to
+// the URL's own language segment when no preference is saved), but this
+// widget's own language picker would show "English" regardless, since it
+// reads only `preferences.lang`, not the URL. This closes that gap by
+// seeding `preferences.lang` from the URL once, the first time this script
+// runs for such a visitor.
+//
+// SEGMENT_TO_LANG below is copied verbatim from lang-redirect.js's own
+// map of the same name, not re-derived -- reusing the project's one
+// existing source of truth for "URL segment -> preferences.lang value"
+// rather than inventing a second one that could drift out of sync with it
+// (in particular "zh" -> "zh-Hans", per Task 8's CEO-confirmed decision).
 var SEGMENT_TO_LANG = { es: 'es', pt: 'pt', fr: 'fr', ar: 'ar', zh: 'zh-Hans' };
 
 function readCookie(name) {
@@ -1606,10 +1628,18 @@ function getUrlLangSegment() {
   return (parts.length && SEGMENT_TO_LANG.hasOwnProperty(parts[0])) ? parts[0] : '';
 }
 
+// Gated on `lang` being truly ABSENT from a freshly-read `preferences`
+// object (never saved before, not even as an explicit "en") -- so a
+// visitor who has ever actually made a language choice through this
+// widget, English included, is never silently overridden. This is a
+// one-time seed, not an ongoing sync: once it writes, `parsed.lang` is no
+// longer absent, so this is a no-op on every later run for that visitor,
+// same as how Task 2's own cookie only lets the .htaccess redirect itself
+// fire once.
 function seedLangFromAutoDetect() {
-  if (!readCookie('pc_lang_checked')) return;
+  if (!readCookie('pc_lang_checked')) return; // Task 2 never evaluated this visitor at all (e.g. local file:// testing, or they landed on a non-homepage page first) -- nothing to sync
   var seg = getUrlLangSegment();
-  if (!seg) return;
+  if (!seg) return; // on the English root -- nothing to correct
   try {
     var raw = localStorage.getItem(PREFS_KEY);
     var parsed = raw ? JSON.parse(raw) : {};
@@ -1617,7 +1647,7 @@ function seedLangFromAutoDetect() {
     var merged = getPreferences();
     merged.lang = SEGMENT_TO_LANG[seg];
     localStorage.setItem(PREFS_KEY, JSON.stringify(merged));
-  } catch (e) { /* storage unavailable */ }
+  } catch (e) { /* storage unavailable -- nothing to seed; the page still renders correctly via i18n-core.js's own URL-segment fallback, this widget's picker just won't reflect it */ }
 }
 // TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) END
 
@@ -1632,17 +1662,6 @@ function init() {
   seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
   applyAll(getPreferences());
 }
-  function init() {
-    injectCSS();
-    injectColorFilterDefs();
-    wrapPageContent();
-    buildWidgetHTML();
-    wireAccordion();
-    wireProfiles();
-    wireControls();
-    seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
-    applyAll(getPreferences());
-  }
 
   // Wraps everything already in <body> (before the widget is injected) in
   // one element, so page-level visual effects (filter, zoom, cursor) can

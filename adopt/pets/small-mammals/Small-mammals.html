@@ -171,7 +171,7 @@ p { color: var(--muted); }
 .pc-pet-card__adopted-badge {
   position: absolute;
   top: 12px;
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   color: #fff;
   font-family: 'Sora', sans-serif;
@@ -258,7 +258,7 @@ p { color: var(--muted); }
   border: none;
   cursor: pointer;
   padding: 0;
-  text-align: left;
+  text-align: start;
   transition: color var(--transition);
 }
 .pc-pet-card__diary:hover { color: var(--orange); }
@@ -379,7 +379,7 @@ p { color: var(--muted); }
 .pc-sheet-backdrop.show { opacity: 1; visibility: visible; }
 
 .pc-filter-sheet {
-  position: fixed; left: 0; right: 0; bottom: 0;
+  position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0;
   background: var(--navy); border-radius: 18px 18px 0 0;
   z-index: 6001;
   max-height: 82vh; max-height: 82dvh;
@@ -437,7 +437,7 @@ p { color: var(--muted); }
 .pc-chip-scroll {
   max-height: 168px; /* ~4 rows */
   overflow-y: auto;
-  padding-right: 4px;
+  padding-inline-end: 4px;
 }
 .pc-chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .pc-chip {
@@ -453,7 +453,7 @@ p { color: var(--muted); }
 
 /* Scroll-to-bottom floating hint button */
 .pc-sheet-scroll-hint {
-  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: 14px; inset-inline-start: 50%; transform: translateX(-50%);
   width: 52px; height: 30px; border-radius: 999px;
   background: rgba(16,33,75,0.35);
   border: 1.5px solid var(--gold);
@@ -574,7 +574,7 @@ p { color: var(--muted); }
 /* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
 .pc-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -627,7 +627,7 @@ p { color: var(--muted); }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -672,8 +672,8 @@ p { color: var(--muted); }
   flex-direction: column;
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   max-height: 0;
