@@ -185,6 +185,55 @@ $statements = [
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ",
+
+    /* INTEGRATOR FIX (Admin-Project-1 Task 7 dependency): add the two
+       tables that Task 1's includes/chat-auth.php writes to and Task 7's
+       chatFetchAuditBadges() reads from, so a fresh install gets them
+       in one pass instead of relying on a one-time setup script that
+       must not stay publicly exposed. Column shapes copied verbatim
+       from Workers zip files/Admin-Project-1-Task-1/admin/chat-session-token-setup.php
+       and kept in sync with includes/chat-auth.php's log_audit() and
+       chatFetchAuditBadges() in chat-admin-list.php. */
+    'chat_session_token' => "
+        CREATE TABLE IF NOT EXISTS chat_session_token (
+            id            INT AUTO_INCREMENT PRIMARY KEY,
+            token_hash    CHAR(64) NOT NULL,
+            principal_id  VARCHAR(20) NOT NULL,
+            issued_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            expires_at    TIMESTAMP NOT NULL,
+            INDEX (token_hash),
+            INDEX (principal_id),
+            INDEX (expires_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ",
+
+    'chat_auth_audit_log' => "
+        CREATE TABLE IF NOT EXISTS chat_auth_audit_log (
+            id            INT AUTO_INCREMENT PRIMARY KEY,
+            principal_id  VARCHAR(20) NOT NULL,
+            endpoint      VARCHAR(100) NOT NULL,
+            result        VARCHAR(50) NOT NULL,
+            created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX (principal_id, created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ",
+
+    /* TASK-6: chat_password_resets table — lazy-created by
+       includes/chat-auth.php:ensure_chat_password_resets_table() on first
+       use, but added here so a brand-new install gets it upfront in one
+       pass. Column shapes copied verbatim from that function. */
+    'chat_password_resets' => "
+        CREATE TABLE IF NOT EXISTS chat_password_resets (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            principal_id VARCHAR(64) NOT NULL,
+            requested_at DATETIME NOT NULL,
+            expires_at DATETIME NOT NULL,
+            used_at DATETIME NULL,
+            request_ip VARCHAR(45) NULL,
+            PRIMARY KEY (id),
+            INDEX idx_principal_id (principal_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ",
 ];
 
 echo "Live Chat Widget — Database Setup\n";
