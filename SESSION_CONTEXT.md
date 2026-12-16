@@ -34,6 +34,7 @@
 - none (orientation-hardening released at handoff, 2026-12-13; changes ride PR #7 awaiting owner `merge`)
 - **2026-12-15 merge+shell-normalize session (branch `kilo/crisp-sail-k26`):** claimed = §3 pages failing byte-checks after `origin/main` merge + `Workers zip files/main-report.md` (§5.5.9 note only if needed) + this file. **RELEASED 2026-12-15 at handoff** (merge `2af0dd8` + pet-match/note follow-up committed; PR/direct-land per immediate-merge rule).
 - **Task 7 (WEB-PROJECTS-3-4-5; 2026-12-13 session):** Task 7 = Task 7a (Project 5: Pet-Match Request — Notification Preferences UI & Match Tagging) + Task 7b (Live-Chat Verification Design; design-only, no code). In-scope files claimed: adopt/pet-match/index.html (create), adopt/pets/cats/index.html (modify), adopt/pets/detail/index.html (modify), adopt/admin/update-pet-match-request.php (create), adopt/adoptions/check-pet-match-status.php (create), adopt/admin/index.html (modify — blocked: Task 6b Fulfilled-modal base absent from repo), reports/task-web345-7b.md (create — design content not found in repo), Workers zip files/Pet_Center_Integration_Progress_and_Handoff.md (Task 7a status row). Read-only sources: Workers zip files/Project-5-Task-5/pet-match/index.html, Workers zip files/Project-5-Task-6b/admin/update-pet-match-request.php, Workers zip files/Project-5-Task-7a/adoptions/check-pet-match-status.php, Workers zip files/Project-5-Task-7a/Task-7a-Completion.md, Workers zip files/main-report.md.
+- **Task 5a/5b (Admin-Project-1; current session):** Integrated Password System Core + Per-Device Management into `adopt/admin/`. In-scope files claimed: adopt/admin/chat-password-auth.php (modify — fixed verify throttle wiring), adopt/admin/chat-widget.js (modify — tier-aware AuthGate), adopt/admin/chat-password.php (new), adopt/admin/chat-remember-device.php (new), adopt/admin/chat-remember-device-setup.php (new), adopt/admin/chat-pin-setup.php (new — Task 3 dependency, Task 5 requires chat_auth table), adopt/admin/chat-session-token-setup.php (new — Task 1 dependency, Task 5 requires token tables).
 - **Owner words RECEIVED 2026-12-12:** `set` + `enable all` + `merge` — all executed (see Activation). Honest history: `GITHUB_TOKEN` presence-check FAILED in this cloud shell on 2026-12-12 despite owner's profile env setting (profile env vars did not propagate into that shell at that time), so `github` MCP was initially left `disabled: true`. **Owner then said "enable the github" (2026-12-12) and the switch was flipped** — `disabled` removed in `.kilo/kilo.json`; GitHub MCP tools (26) went live in-session on reload and fail gracefully (unauthenticated rate-limit on read smoke test in this token-less cloud shell — sessions never stop); authenticated use occurs in profile-launched sessions where the owner's env var is injected. Pushes/PRs worked via platform bot credentials throughout regardless (`gh auth status` text said invalid while operations succeeded — trust execution results).
 - **Owner Kilo profile CONFIRMED via OCR 2026-12-12:** "Website Integrator" set as **Default profile** AND **pinned to `victorsesan/petcenter-monorepo`**. Sections: Environment variables, Setup commands, Slash commands, MCP servers, Skills, Instructions, Profile agents, Import config. Pinned profile auto-loads for sessions targeting this repo — works even before PR #2 merges. Per-section setup recorded in distribution plan (profile section).
 - **Pending owner words (step 5c/8 gates):** `enable all` (MCP+Playwright — NOT yet given), `token set` (GITHUB_TOKEN presence-check FAILED 2026-12-12 — env absent), `merge` (PR #2 merge — NOT yet given; Kilo executes via `gh` on that word)
@@ -45,6 +46,42 @@
 - **Pre-existing failures (baseline):** none found in spot-check; full `--all adopt` baseline NOT run (php toolchain absent here — PHP lint would SKIP)
 - **Distribution run 2026-12-12:** spot-check `adopt/admin/chat-widget.js` PASS=1 exit 0; hook activated (`test -x` ✓) and ran live on commit `3410423` (SKIP=2 md files, checks passed); `git merge-tree --write-tree origin/main HEAD` exit 0 (clean); `gh pr create` exit 0 → PR #2 URL above; artifacts exported `/artifacts/kilo-session-foundation/` (5 files incl. plan + HUMAN_SETUP)
 - **Task 7 session checks (2026-12-13):** touched-file check run (`run-checks.sh <touched files>`) → SKIP=8 (no checker for .html/.md; php not installed for the two .php files; FAIL=0); inline `<script>` extraction + `node --check` on `adopt/pet-match/index.html`, `adopt/pets/cats/index.html`, `adopt/pets/detail/index.html` → PASS=3 syntax OK. Baseline `--all adopt` (this session, scoped) → PASS=59 FAIL=0 SKIP=58 (58 PHP skips; php NOT INSTALLED).
+
+### Task 5a/5b Validation (current session)
+- **PHP provisioned:** PHP 8.4.28 CLI installed via apt-get (was NOT INSTALLED at session start)
+- **Baseline `--all adopt`:** PASS=138 FAIL=0 SKIP=0 (clean tree, php now available)
+- **run-checks on Task 5 files:** `adopt/admin/chat-password-auth.php`, `adopt/admin/chat-password.php`, `adopt/admin/chat-remember-device.php`, `adopt/admin/chat-remember-device-setup.php`, `adopt/admin/chat-pin-setup.php`, `adopt/admin/chat-session-token-setup.php`, `adopt/admin/chat-start.php`, `adopt/admin/includes/chat-auth.php`, `adopt/admin/chat-widget.js` → PASS=9 FAIL=0 SKIP=0
+- **Self-audit:** checks passed; `alert()` scan hits in `chat-widget.js` are all pre-existing (none in changed lines)
+- **Live browser test:** Playwright Chromium loaded `http://localhost:8080/index.html` — page title "Pet Center — Adopt Your New Best Friend", chat widget launcher found (1 element), no JS errors from `chat-widget.js`. 404s are pre-existing resource issues (missing images/fonts), unrelated to Task 5 changes. Screenshot saved to `/artifacts/task5-chat-widget-test.png`.
+
+## Task 5a/5b Summary (Admin-Project-1)
+**Task:** Integrate Password System Core (5a) + Per-Device Management (5b) from `Admin-Project-1-Worker-Task-Assignments-1.md` into live `adopt/admin/`.
+
+**What was done:**
+1. **New files copied from worker zip** (`Workers zip files/Admin-Project-1-Task-5a-5b/admin/`):
+   - `adopt/admin/chat-password.php` — password hashing, strength scoring, policy evaluation
+   - `adopt/admin/chat-remember-device.php` — remember-device cookie/token logic
+   - `adopt/admin/chat-remember-device-setup.php` — one-time `chat_remember_device` table creation
+2. **New files copied from dependency zips** (needed by Task 5 at runtime):
+   - `adopt/admin/chat-pin-setup.php` (from Task 3 zip) — creates `chat_auth` table required by Task 5's password storage
+   - `adopt/admin/chat-session-token-setup.php` (from Task 1 zip) — creates `chat_session_token` + `chat_auth_audit_log` tables required by token functions
+3. **Modified files:**
+   - `adopt/admin/chat-password-auth.php` — already present with TASK-5A/TASK-5B anchors; **Fixed `action=verify`**: added `record_pin_failure($principalId)` on wrong password and `reset_pin_failures($principalId)` on correct password, so the shared throttle actually engages (Worker 24's universally accepted fix)
+   - `adopt/admin/chat-widget.js` — already present with TASK-5A/TASK-5B anchors; **Fixed `pcwRenderAuthGate()`**: sends `password` field (not `pin`) when tier is `password`; **Fixed `renderPreChatAuthGate()`**: reads `json.authTier` instead of hardcoded `'pin'`
+4. **Already-present verified:** `adopt/admin/chat-start.php` has Worker 24's universally accepted password-tier gate (`auth_tier === 'password'` branch with `chatVerifyPassword()`, `reset_pin_failures()`, `record_pin_failure()`); `adopt/admin/includes/chat-auth.php` has tier-aware `check_pin_throttle()`, `record_pin_failure()`, `reset_pin_failures()`
+
+**Cross-worker fixes applied (from main-report.md universally accepted + Worker 08/24/19 findings):**
+- Worker 24's `chat-start.php` password-tier branch — universally accepted, already live
+- Worker 24's `chat-password-auth.php` stub removal + real requires — already live
+- Worker 24's `record_pin_failure()`/`reset_pin_failures()` wiring in `action=verify` — **applied in this session**
+- Worker 08's tier-aware `chat-widget.js` AuthGate — **applied in this session** (`pcwRenderAuthGate()` sends `password` for password tier; `renderPreChatAuthGate()` uses `json.authTier`)
+- `chat-pin-setup.php` and `chat-session-token-setup.php` — copied from dependency zips (Task 5 runtime dependencies that were missing)
+
+**Remaining (outside Task 5 scope, flagged):**
+- `chat-password-auth.php` `action=set` lacks `verify_token()` authorization check (Task 1 dependency, pending)
+- New-user (email/phone) password path not built (product decision needed)
+- `chat-session-token-setup.php` / `chat-pin-setup.php` are one-time setup scripts — run once against real DB, then delete
+- `2fa-7-2.html` must NOT be reused/deployed (confirmed — not referenced anywhere)
 
 ## Task 7 Orientation Record (2026-12-13)
 - **Scope (restated):** integrate Task 7 from `Workers zip files/Project management/WEB-PROJECTS-3-4-5-TASK-ASSIGNMENTS-1.md` (Task 7 = Task 7a "Project 5: Pet-Match Request — Notification Preferences UI & Match Tagging" + Task 7b "Live-Chat Verification Design", design-only) and handle every issue or mention of Task 7 in the entire repo.
