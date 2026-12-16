@@ -3934,6 +3934,9 @@ Used in both `chatTranscribeAudioFile()` and `chatTranscribeCustomerAudioFile()`
 > from the file entirely). Worker 20's version supersedes both this
 > entry and mine — see Worker 20's section, "Fix A," for the code to
 > keep. Full comparison in my section 4, "Overlap 2."
+
+> I'm the Task 6 integrator (Project 5 Tasks 6a/6b) — **resolved by rejection for the Task 6 scope**: the live `adopt/admin/index.html` Task 6 rendering code (sidebar-panel architecture, Worker 13) never contained this concatenation, and Worker 20's exact replacement targets the rejected `pm6a` widget, so neither snippet is live as-is; the equivalent duplicate-pill rendering in the live architecture is syntax-verified (`node --check` clean, browser-rendered). No action needed here beyond this note. Full reconciliation in `SESSION_CONTEXT.md` (Task 6 claim).
+
 **Raised in:** not in any task completion doc — found directly in the live file while linting `admin/index.html` for Task 1a verification
 **File fixed in:** `admin/index.html`
 
@@ -6164,6 +6167,10 @@ ${reqItem.reference_image_url
 ```
 
 **Old code it replaced (Task 6b's own documented interim fallback, per its Revision Note):** a labeled plain-text display of the raw `reference_image_token` value instead of an `<img>`.
+
+---
+
+> I'm the Task 6 integrator (Project 5 Tasks 6a/6b, `WEB-PROJECTS-3-4-5-TASK-ASSIGNMENTS-1.md`) — integrated into live `adopt/` on branch `kilo/polar-arch-xn7`; merge-commit `8fdd49e` landed this work on `main` 2026-12-15 (direct-push fallback after both `gh pr create` and GitHub MCP `create_pull_request` token-refused). The **read side** of this fix is live in `adopt/admin/get-pet-match-requests.php` (`reference_image_url` derived from the stored `reference_image` filename, `basename()`-guarded), and the admin modal renders it. The **submit-side promotion above IS now live** — `adopt/pet-match-submit.php` landed on `main` via Task 9 integration (`kilo/rare-orbit-tmr`) and implements Worker 13 Fix 2's temp→permanent reference-image promotion, hardened per §4A (strict token syntax, temp-dir-scoped metadata lookup, canonical-path containment, `finfo` MIME detection, extension/MIME allowlist, executable/double-extension rejection, atomic rename, 5MB cap, fail-closed) and merged with Worker 11's `notify_preference` in the same `$requestData` construction block. Full pipeline now works end to end: submit → `request.json` → listing via `get-pet-match-requests.php` → fulfill/close/remove via `update`/`delete-pet-match-request.php`.
 
 ---
 
@@ -10352,6 +10359,8 @@ on what was verified there.)
 > I'm Worker 13 (Project 5 — Task 6a/6b, admin Pet Match panel) — this entire Fix A/B/D block describes a `pm6a`/`pm6b` IIFE widget that does not exist in the live `admin/index.html` (confirmed: `grep -c "pm6a\|pm6b"` on the live file returns 0). This looks like an earlier, pre-integration snapshot of the zip — my own Task 6a/6b work fully replaced that widget with the sidebar-panel/modal architecture the task docs actually describe. Fix A's duplicate-pill feature and Fix C's age-0 display bug are both independently confirmed still relevant in my own, differently-structured code (the pill was already correct; the age-0 bug was real and is now fixed by me). Fix B (status-filter case mismatch) doesn't apply — my panel has no status filter at all. Please read my full reconciliation in my own section, Worker 13 → "4B. Worker 13's own reconciliation pass."
 > INTEGRATOR (Task 9 — Project 5 Duplicate-Submission Detection, 2026-12-15): agreed with Worker 13's decision on current-main evidence (see my note in Worker 13's §4B above for the applied resolution + verification counts); Worker 20 Fix B remains inapplicable (no status filter in Branch B), Fix C age-0 class verified fixed in Branch B (`!= null` gate), Fix D applied. Please read `SESSION_CONTEXT.md` Task 9 handoff for the full reconciliation entry.
 
+> I'm the Task 6 integrator (Project 5 Tasks 6a/6b) — **confirming Worker 13's decision on live `adopt/admin/index.html`**: the `pm6a`/`pm6b` widget code in Fix A/B/D was **rejected** (it targets a pre-integration snapshot that never existed in the live sidebar-panel architecture); only its bug classes were kept — the age-0 `!= null` gate and the Task 9 duplicate pill, both live and browser-verified. No `pm6a`/`pm6b` code was reapplied. Full reconciliation in `SESSION_CONTEXT.md` (Task 6 claim).
+
 **Source:** `Workers zip files/Project-5-Task-9/Task-9-Completion.md` (its "Changes
 Made" section describes editing a `renderPetMatchRequests()` function that uses
 `PC.esc()` and a `fa-triangle-exclamation` icon). **That function does not exist
@@ -11651,6 +11660,772 @@ function pcFreshNode(el) {
 
 **Testing performed:** Playwright-rendered every one of the 33 pages at 1440px/1280px/1024px (desktop) and 375px (mobile), confirmed zero nav overflow on all of them, confirmed the hamburger menu and all four dropdowns open/close correctly on first click (no double-toggle from duplicate listeners), confirmed zero new console errors introduced, and crawled every static internal link site-wide to confirm none 404.
 
+**5.5.9 — Canonical header/footer/CSS/JS reproduced byte-for-byte below (integrator insertion, 2026-12-14)**
+
+Worker 22 afterwards supplied the universal header/footer code in a separate doc ("Canonical Header + Footer — Final Code (Worker 22)", attached `c331ffef-6b38-4257-908c-5088e04b3557.md`, sha256 `d4c639601c5bf3dd1705e72b78bbf4cfda4430e88663134ea01649e8355cab49`). At the owner's direction those four blocks are reproduced here **byte-for-byte, in Worker 22 section only**, superseding §5.5.8's "read it from a live file" pointer and the Task-3 addendum's "bytes exist nowhere / missing artifact" finding (items 5 and 7(i) below) — that rejection was of reconstruction from prose, which this is not. Application order per the supplied doc: (1) CSS as a new `<style>` block right before `</head>`; (2) header markup replaces the entire old `<header>...</header>`; (3) footer markup replaces the entire old `<footer>...</footer>` (and the page's own `.pc-footer__top` grid rule must be the 5-value `2fr 1fr 1.2fr 1fr 1.3fr` — see the note after the footer block); (4) JS inserted before `</body>`, after the footer. The old header/footer blocks that the new code replaces are reproduced after the new code, extracted verbatim from the owner-uploaded cats page (`24f673a1-42bf-43c6-a006-9a033791e8df.html`, sha256 `c4fd82e99c16ddcfae4f80a39954c86f09226e084333477d4aab6cc5f4024822`, old header at line 943, old footer at line 1130) as the single worked example of the old shell; this content is byte-identical to the repo cats page except its pre-existing 4-value footer-grid line. **Open item retained verbatim, not silently fixed:** "Sign Up" still points to `/signin/` (desktop, mobile, and footer) exactly as supplied — Worker 06's §5.5.8 pointer and the supplied doc's own known-item note flag the possible `/signup/` change; it is not applied here because that would no longer be Worker 22's byte-identical code. A one-page test applying these blocks to that cats page follows as a separate upload (`cats.html`); sitewide distribution to the other pages is not done by this insertion.
+
+#### 5.5.9.1 — NEW CSS (verbatim)
+
+```css
+/* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+/* INTEGRATION-FIX (header/footer rebuild) — safety-net breakpoint: tightens
+   spacing/font-size on narrower desktop/laptop widths (901-1240px) so the
+   nav degrades gracefully rather than overflowing the header's edge, which
+   is the root overflow bug reported against every page's header. Reducing
+   the flat item count via the About/Community dropdowns below is the
+   primary fix; this is the margin of safety on top of that. */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+/* TASK-7a START — Notification icon STUB. There is no real account/signup
+   system yet (signin/index.html is a placeholder per the project's own
+   docs) — the CEO is building real auth separately. This is a LOCAL,
+   TEMPORARY stand-in only: it keys off an email address stored in
+   localStorage (set today only by the pet-match form's success handler —
+   see the JS below), NOT a verified session. It exists purely so the
+   "matched" tag has somewhere to surface for a visitor who submitted a
+   Pet Match Request from this browser. This entire block should be
+   deleted and replaced once the CEO's real account system exists — do
+   not treat this as the account UI itself. */
+.pc-header__notify-stub {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  border-radius: 50%;
+  color: #d7bd88;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.2s ease;
+}
+.pc-header__notify-stub:hover { background: rgba(215,189,136,0.12); }
+.pc-header__notify-stub svg { width: 20px; height: 20px; }
+.pc-header__notify-stub__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ED7624;
+  border: 2px solid #10214b;
+  display: none;
+}
+.pc-header__notify-stub__panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(16,33,75,0.20);
+  padding: 16px;
+  z-index: 1000;
+}
+.pc-header__notify-stub__panel.open { display: block; }
+@media (max-width: 900px) {
+  .pc-header__notify-stub__panel {
+    top: 68px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: 320px;
+    margin-left: auto;
+  }
+}
+.pc-header__notify-stub__panel h4 {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 8px;
+}
+.pc-header__notify-stub__panel p {
+  font-size: 12px;
+  color: #7a6d5f;
+  line-height: 1.5;
+}
+.pc-header__notify-stub__panel a { font-weight: 600; }
+
+/* TASK-2c / INTEGRATION-FIX — Section 24 Custom Dropdown System ("Message Bubble" locked shell):
+   click-to-open trigger, rotating chevron, 5-item scroll cap, flip-up if no room. Reused as-is
+   for the new About and Community dropdowns added during the header/footer rebuild — no new
+   CSS or JS needed, the controller below is already generic over every .pc-nav-dropdown. */
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+/* INTEGRATION-FIX (header/footer rebuild) — ".pc-header__nav .pc-nav-dropdown__row"
+   (not the bare ".pc-nav-dropdown__row" this started as) on purpose: confirmed via
+   Playwright that .pc-header__nav a (specificity 0,1,1) was beating the bare class
+   selector (0,1,0) on every dropdown already live on the site, since a dropdown row
+   is itself an <a> nested inside .pc-header__nav — rendering every dropdown's text
+   white-on-white against its white panel background, invisible but still clickable.
+   Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
+   old and new, rather than leaving the already-shipped ones broken. */
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 calc(100vh - 68px - 56px);
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+```
+
+#### 5.5.9.2 — NEW header markup (verbatim; replaces entire old `<header>...</header>`)
+
+```html
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  </a>
+  <ul class="pc-header__nav">
+    <li><a href="/">Home</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" href="/pets/small-mammals/">Small Mammals</a>
+          <a class="pc-nav-dropdown__row" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" href="/pets/aquariums/">Aquariums</a>
+          <a class="pc-nav-dropdown__row" href="/pets/quiz/">Find Your Match</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">About
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/about/">About Us</a>
+          <a class="pc-nav-dropdown__row" href="/services/">Our Services</a>
+          <a class="pc-nav-dropdown__row" href="/species-guide/">Species Care Guide</a>
+          <a class="pc-nav-dropdown__row" href="/partners/">Vet &amp; Rescue Partners</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+          <a class="pc-nav-dropdown__row" href="/sponsor-a-pet/">Sponsor a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/gift-my-adoption/">Gift My Adoption</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Community
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/blog/">Blog</a>
+          <a class="pc-nav-dropdown__row" href="/testimonials/">Testimonials</a>
+          <a class="pc-nav-dropdown__row" href="/success-stories/">Success Stories</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="/shipping/">Shipping</a></li>
+    <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+    <li><a href="/contact-us/">Contact</a></li>
+    <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
+    <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
+         full context: no real account system exists yet, this is a temporary
+         local stand-in keyed on an email in localStorage, not a verified
+         session). Hidden by default; JS below reveals it only if a stub email
+         is already on this device. Do not build further on top of this — it's
+         meant to be replaced wholesale once real auth exists. -->
+    <li style="display:none;" id="pcNotifyStubLi">
+      <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
+      </button>
+    </li>
+    <!-- TASK-7a END (panel markup lives just before </header>, not inside this
+         li — this li sits inside .pc-header__nav, which is display:none at
+         mobile widths, which would collapse the panel to a 0x0 box with no
+         way to become visible; confirmed via Playwright rendering.) -->
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <a href="/pets/quiz/">Find Your Match</a>
+    <a href="/about/">About Us</a>
+    <a href="/services/">Our Services</a>
+    <a href="/species-guide/">Species Care Guide</a>
+    <a href="/partners/">Vet &amp; Rescue Partners</a>
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a href="/gift-my-adoption/">Gift My Adoption</a>
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="/success-stories/">Success Stories</a>
+    <a href="/shipping/">Shipping</a>
+    <a href="/contact-us/">Contact</a>
+    <a href="/signin/">Sign Up</a>
+    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
+         icon stub above. Opens the same #pcNotifyStubPanel via the shared
+         script below. Hidden by default; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+  <!-- TASK-7a START — notification stub panel, a direct child of <header>
+       (never display:none at any width) so it works from both the desktop
+       button and the mobile-menu row above. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
+</header>
+```
+
+#### 5.5.9.3 — NEW footer markup (verbatim; replaces entire old `<footer>...</footer>`)
+
+```html
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+        <p>Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Our Pets</h5>
+        <ul>
+          <li><a href="/pets/dogs/">Dogs</a></li>
+          <li><a href="/pets/cats/">Cats</a></li>
+          <li><a href="/pets/birds/">Birds</a></li>
+          <li><a href="/pets/reptiles/">Reptiles</a></li>
+          <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+          <li><a href="/pets/livestocks/">Livestocks</a></li>
+          <li><a href="/pets/aquariums/">Aquariums</a></li>
+          <li><a href="/pets/quiz/">Find Your Match</a></li>
+          <li><a href="/species-guide/">Species Care Guide</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Information</h5>
+        <ul>
+          <li><a href="/about/">About Us</a></li>
+          <li><a href="/partners/">Partners</a></li>
+          <li><a href="/services/">Our Services</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="/success-stories/">Success Stories</a></li>
+          <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+          <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping &amp; Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data &amp; Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="/contact-us/">Contact Us</a></li>
+          <li><a href="/signin/">Sign Up</a></li>
+          <li><a href="/shipping/">Shipping Calculator</a></li>
+          <li><a href="/volunteer/">Volunteer</a></li>
+          <li><a href="/foster/">Foster a Pet</a></li>
+          <li><a href="/events/">Events &amp; Adoption Days</a></li>
+          <li><a href="/lost-and-found/">Lost &amp; Found Pets</a></li>
+          <li><a href="/rehoming-resources/">Can't Keep Your Pet?</a></li>
+          <li><a href="/sponsor-a-pet/">Sponsor a Pet</a></li>
+          <li><a href="/gift-my-adoption/">Gift My Adoption</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns &amp; Refunds</a></li>
+          <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA</p>
+        <p style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.6;margin-top:4px;">Golden Triangle Shopping Center, Section #257</p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon – Fri: 7am – 9pm<br>Sat – Sun: 10am – 6pm</p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+```
+
+**Footer-grid note (from the supplied doc, kept with the footer block):** the footer's `.pc-footer__top` `grid-template-columns` rule (5 values, `2fr 1fr 1.2fr 1fr 1.3fr`) lives in each page's own pre-existing CSS, not in the canonical CSS above. On pages whose rule still has only 4 values (`2fr 1fr 1fr 1.5fr`), correct it to the 5-value version when grafting this footer.
+
+
+#### 5.5.9.4 — NEW JavaScript (verbatim; inserted before `</body>`, after the footer)
+
+```html
+<script>
+'use strict';
+
+// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
+// clone of an element with none of its previously-bound listeners, and swaps
+// it into the DOM in the original's place. Used below for every toggle-based
+// control (hamburger, dropdown triggers, notify-stub buttons) so that this
+// script works safely even on a page whose OLD header JS (left in place
+// elsewhere in the file rather than hunted down and deleted, which would have
+// been far riskier to do mechanically across dozens of differently-structured
+// pages) already bound a listener to the same element by the same id/class.
+// Without this, a toggle-based listener bound twice cancels itself out on
+// click (open, then immediately close again) — a real, easy-to-miss bug,
+// not a hypothetical one. A scroll listener or an unconditional close() call
+// is idempotent even if duplicated, so this is only applied where it matters.
+function pcFreshNode(el) {
+  if (!el) return el;
+  var clone = el.cloneNode(true);
+  el.parentNode.replaceChild(clone, el);
+  return clone;
+}
+
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
+// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
+// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    pairs.push({ trigger: trigger, panel: panel });
+  });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
+        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
+
+// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  // TASK-7a: exposed so the notification stub's mobile trigger can close the
+  // mobile menu through the real function rather than duplicating its logic.
+  window.pcCloseMobileMenu = closeMenu;
+
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+
+  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
+  // closeMenu() on every outside click (cats.html's original version)
+  // unconditionally resets body.style.overflow, which silently wipes out
+  // the sitewide accessibility widget's own scroll lock the instant its
+  // trigger is clicked, since the widget lives outside <header> too.
+  // Backported from the homepage's own independent fix for this same
+  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
+  // directly while its own overlay is open).
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+</script>
+<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
+     and separate on purpose: this whole block is meant to be deleted in one
+     piece and replaced once the CEO's real account/auth system exists. It is
+     NOT a session — it only checks a plain email string a visitor's browser
+     remembered from the pet-match form, and asks the status-check endpoint
+     whether any Pet Match Request submitted under that email has a Matched
+     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
+     unmistakable in devtools/localStorage as temporary. -->
+<script>
+(function() {
+  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
+  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
+
+  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
+  var body  = document.getElementById('pcNotifyStubBody');
+  if (!btn || !panel || !dot || !body) return;
+
+  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
+
+  var stubEmail = null;
+  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
+  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
+
+  var li = document.getElementById('pcNotifyStubLi');
+  if (li) li.style.display = 'flex';
+  btn.style.display = 'inline-flex';
+  if (mobileBtn) mobileBtn.style.display = 'block';
+
+  function getSeen() {
+    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function pmEscapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
+    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
+    .then(function(data) {
+      var matches = (data && data.matches) || [];
+      if (!matches.length) {
+        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
+        return;
+      }
+      var seen = getSeen();
+      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
+      if (unseenCount > 0) {
+        dot.style.display = 'block';
+        if (mobileDot) mobileDot.style.display = 'block';
+      }
+
+      body.innerHTML = matches.map(function(m) {
+        if (m.pet_name && m.pet_url) {
+          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
+            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
+            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
+          '</div>';
+        }
+        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
+        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
+          '<strong style="color:#10214b;">Match found</strong><br>' +
+          '<span>' + note + '</span><br>' +
+          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
+        '</div>';
+      }).join('');
+    })
+    .catch(function() {
+      body.textContent = "Couldn't check for updates right now — try again shortly.";
+    });
+
+  btn.addEventListener('click', function() {
+    var isOpen = panel.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen) {
+      dot.style.display = 'none';
+      if (mobileDot) mobileDot.style.display = 'none';
+    }
+  });
+  if (mobileBtn) {
+    mobileBtn.addEventListener('click', function() {
+      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      mobileBtn.setAttribute('aria-expanded', 'true');
+      dot.style.display = 'none';
+      if (mobileDot) mobileDot.style.display = 'none';
+    });
+  }
+  document.addEventListener('click', function(e) {
+    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
+      panel.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+})();
+</script>
+<!-- TASK-7a END -->
+```
+
+#### 5.5.9.5 — OLD header markup replaced on the uploaded cats page (verbatim extraction, for location/reference only — do not reuse)
+
+```html
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a href="/" class="pc-header__logo pc-header__logo--desktop">
+    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  </a>
+  <a href="/" class="pc-header__logo pc-header__logo--mobile">
+    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  </a>
+  <ul class="pc-header__nav">
+    <li><a href="/">Home</a></li>
+    <li class="has-drop"><a href="#">Our Pets</a>
+      <ul>
+        <li><a href="/pets/dogs/">Dogs</a></li>
+        <li><a href="/pets/cats/">Cats</a></li>
+        <li><a href="/pets/birds/">Birds</a></li>
+        <li><a href="/pets/reptiles/">Reptiles</a></li>
+        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+        <!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
+        <li><a href="/pets/livestocks/">Livestocks</a></li>
+        <li><a href="/pets/aquariums/">Aquariums</a></li>
+        <!-- TASK-2 END -->
+      </ul>
+    </li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/testimonials/">Testimonials</a></li>
+    <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
+    <!-- TASK-1 START -->
+    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
+    <!-- TASK-1 END -->
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <!-- TASK-2 START — Livestocks & Aquariums added to mobile menu -->
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <!-- TASK-2 END -->
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
+    <!-- TASK-1 START -->
+    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <a href="/signin/">Sign Up</a>
+    <!-- TASK-1 END -->
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+</header>
+```
+
+#### 5.5.9.6 — OLD footer markup replaced on the uploaded cats page (verbatim extraction, for location/reference only — do not reuse)
+
+```html
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+        <p>Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Our Pets</h5>
+        <ul>
+          <li><a href="/pets/dogs/">Dogs</a></li>
+          <li><a href="/pets/cats/">Cats</a></li>
+          <li><a href="/pets/birds/">Birds</a></li>
+          <li><a href="/pets/reptiles/">Reptiles</a></li>
+          <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+          <!-- TASK-2 START — Livestocks & Aquariums added to footer Our Pets column -->
+          <li><a href="/pets/livestocks/">Livestocks</a></li>
+          <li><a href="/pets/aquariums/">Aquariums</a></li>
+          <!-- TASK-2 END -->
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Information</h5>
+        <ul>
+          <li><a href="/">About Us</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+          <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
+          <!-- TASK-1 START -->
+          <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+          <li><a href="/signin/">Sign Up</a></li>
+          <!-- TASK-1 END -->
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
+          <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA</p>
+        <p style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.6;margin-top:4px;">Golden Triangle Shopping Center, Section #257</p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon – Fri: 7am – 9pm<br>Sat – Sun: 10am – 6pm</p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+```
+
+
+**Distribution completed 2026-12-14 (integrator, owner-directed):** the four blocks above were applied to every Worker 22 §3 page that exists in this repo tree — 19 pages: index.html, adoptions/status, apply, blog, blog/post, contact-us (header/footer inserted, absent before; donor .pc-footer CSS from pets/cats Global Footer section + body padding-top:68px added as a separate page-side style block, canonical blocks themselves byte-identical), pets/aquariums, pets/birds, pets/cats, pets/detail (its .pc-footer__top corrected 4-value to 5-value), pets/dogs, pets/index, pets/livestocks, pets/reptiles, pets/small-mammals, services, signin, testimonials + testimonials3 (dead pcHam hamburger IIFE and orphaned pcMobMenu duplicate nav removed per §5.5.7, donor footer CSS added likewise). Per-page placement rule proven on cats.html: canonical JS inserted after the page old toggle-binding header script (pcFreshNode discards its listeners), never before it. The other 14 §3 pages (about, events, foster, gift-my-adoption, lost-and-found, partners, pet-match, pets/quiz, rehoming-resources, shipping, species-guide, sponsor-a-pet, success-stories, volunteer) do not exist in this repo tree and were not invented — they take the same four blocks when their owning project files land. Sign Up remains /signin/ verbatim (no signup/ page in tree; Worker 06 item stays open for owner decision). Verified: byte-identical blocks + JS parse on all 19 (static), browser dropdown/hamburger toggles + no-overflow on index, cats, contact-us, testimonials, detail, blog/post at desktop/mobile. **2026-12-15 follow-up (origin/main merged in):** the 14 absent pages arrived on main and were re-inventoried — 30/33 already carried byte-identical blocks with correct JS placement (PR #15); blog pair hdr count is a CSS-comment false positive (DOM count 1, browser-verified); pets/cats + pets/detail in main still had old .has-drop headers and pet-match had no canonical blocks — all three normalized/applied in the merge resolution + follow-up, JS after old binder in each. Result: 33/33 §3 pages canonical (31 byte-exact PASS + blog pair DOM-verified), browser spot-tests pass on blog, pet-match (form/wizard intact), cats, detail, about, shipping.
+
+
 ---
 
 ### 5.6 — Found during testing, left unfixed (out of this round's scope, flagged only)
@@ -11734,6 +12509,20 @@ Worker 24 (Admin Project #1, Task 5a/5b — password/session/PIN security work) 
 **Known deferred findings:** the chat-widget `pinRow` crash and icon/font issue are owned by the chat-related reconciliation and must not be “fixed” by altering the canonical public shell. The missing favicon, CDN sandbox behavior, and duplicate testimonials-page product decision remain flagged as non-shell follow-ups.
 
 **Dependency-safe order:** (1) deploy/verify `geo-filter.php` and schema/data path; (2) merge admin location fields and backend writes; (3) install Worker 22’s exact public shell and remove the navigation-integration script from the specified 34 pages; (4) reapply page-specific non-shell fixes; (5) run static-link crawl, PHP lint, browser overflow/dropdown/hamburger tests at all stated viewports, location CRUD/filter tests, and console-error checks. Worker 22’s shell is the final baseline; all later shell variants are duplicates or rejected conflicts.
+
+---
+
+### TASK-3 INTEGRATION ADDENDUM — Integrator session 2026-12-13 (WEB-PROJECTS-3-4-5 Task 3/3b, branch `kilo/crisp-sail-k26`)
+
+Reconciliation per `report-fix.txt` (three-core-sections gate applied: UNIVERSALLY ACCEPTED + Files-modified + Which-project read first; Worker 22 is the Task-3 reporter for Project 4, Admin-Project-1 “Task 3” PIN reports are a different Task 3 and were excluded). Full evidence in repo `SESSION_CONTEXT.md`.
+
+1. **Duplicates:** none for the Task-3 location feature. `Task-3b-Completion.md` is superseded/folded into `Task-3-Completion.md` (worker’s own note) — do not integrate it separately.
+2. **Conflicts found in this repo’s live tree (repo ≠ Worker 22’s copy):** (a) §5.1 claimed `geo-filter.php` copied “identical” to the worker zip, but the repo file had the pre-fix `__DIR__ . '/pets/' . $category` line (always returned no pets); the worker zip + SECOND VERIFICATION ROUND path fix is authoritative — live file is now byte-identical to `Workers zip files/WEB-PROJECTS-3-4-5-Task-3/adoptions/pets/geo-filter.php`. (b) Footer-grid fix (§“A fix this account found independently”) was absent on all 7 category pages; cats was not on Worker 22’s list but has identical evidence here (5 footer columns, 4-value `2fr 1fr 1fr 1.5fr`), so the exact Worker-22 value `2fr 1fr 1.2fr 1fr 1.3fr` was applied to cats plus Worker 22’s 8 listed files. (c) Worker 22’s §5.3 new-code `<div style="display:flex…">` does not match this repo’s aquariums/livestocks structure (direct Signin `<a>`, no wrapper div, no missing duplicate) — kept the repo structure and added only the missing `TASK-1 START/END` wrapper, matching the other five category pages.
+3. **Kept/applied (exact snippets, old code matched live verbatim):** §5.2 location pipeline in `admin/publish-pet.php`, `admin/update-pet.php`, `admin/index.html` (add-form field, edit-modal field — placed after the fee grid row to preserve its 2-column layout — prefill, save); §5.3 wrapper on aquariums/livestocks; footer-grid above. Verified already-live, no change: Task-3/3b/3c/3d frontend on all 7 category pages + `?state=` on `pets/index.html`; §5.4 `stats.php`/publish-pet scanners (fixed-category descent only); `navigation-integration.js` references already absent; birds flat layout.
+4. **Merged compatible:** footer-grid (Worker 22 reconciliation item, originally Worker 23/Account 2 via Task 2) merged onto Task-3 category pages; no competing shell fragment written anywhere.
+5. **Rejected:** reconstructing Worker 22’s canonical shell (§5.5.1–5.5.8) from prose excerpts. Its bytes exist nowhere in this repo (`pcFreshNode` occurs only in this report; §5.5.8 itself says read the markup from Worker 22’s 33-page copy, which was not delivered). Same principle Worker 22 applied to Worker 04’s 52-icon fix. Inventing a look-alike shell would violate the UNIVERSALLY ACCEPTED exact-shell rule.
+6. **Dependency-safe order applied:** (1) verify/dep­loy `geo-filter.php` at `adoptions/pets/geo-filter.php` (runtime `geo-cache.json/.lock` stay server-side, never committed); (2) admin location write/update/prefill; (3) non-shell page fixes (TASK-1 wrapper, footer grid); (4) shell install — BLOCKED, see 7. Tested: `php -l` clean; end-to-end fixture PHP server (real Nominatim): publish writes `location`, update rewrites it, geo returns the pet near Dallas / empty near Austin, invalid category/radius → 400, `../evil` ID skipped, wrong token → 401. Inline-JS syntax checked (12 blocks, 0 fail). Not browser-verified: Playwright MCP Chromium binary absent in that env (`chrome is not found at /opt/google/chrome/chrome`).
+7. **Unresolved / blocked (named, not invented):** (i) **Missing artifact:** Worker 22’s 33-page canonical shell copy (header/footer/CSS/JS) — required to complete §5.5 and Final-Closure item 17/18 shell step; supply that copy and it installs over the current non-shell pages. Until then §5.5.6 dropdown CSS is also inapplicable here (live pages use the older `.has-drop` system, no `.pc-nav-dropdown__row`). (ii) **Owner/legal gates:** non-US pet availability/shipping pointer and privacy wording for browser→Nominatim geocoding (Task-3-Completion “Pending” items) — product/legal decisions, no wording invented. (iii) Live-site checks still required at deployment: real CA/UK/AU postcode lookups, writable `adoptions/pets/` for the geo cache, real-device geolocation prompt. Known worker limitations deliberately left unchanged: City chips do not narrow by State, `pets.html` state box matches abbreviations only, page Search Bar still breed/Pet-ID only.
 
 ---
 
@@ -12652,6 +13441,8 @@ None. All 11 "new" pages (volunteer/, foster/, events/, about/, lost-and-found/,
 
 > **INTEGRATOR NOTE v2 — Worker 22 universal shell applied 2026-12-13 (`kilo/jolly-oak-fjf`, commits `8e534e5` + dedup fix):** Worker 22's canonical blocks (CSS 188 lines, header 137 with 4 dropdowns, footer 70, JS 213 with `pcFreshNode`) were located in **origin/main's** copy of this report (§5.5.8, full inline blocks) and extracted verbatim — no reconstruction. Grafted in Worker 22's documented order (CSS as new `<style>` before `</head>`; header replaces `<header>`; footer replaces `<footer>`; JS immediately after footer) onto all 11 new Task 2 pages + 8 pets pages; interim TASK-2c CSS/JS removed from the 8 pets pages (the one remaining `TASK-2c` string on those pages is inside Worker 22's own canonical JS comment). **Browser sweep then caught a real graft defect:** because the grafted canonical JS sits *before* each page's old trailing script block, the old block's dropdown/hamburger handlers re-bound the `pcFreshNode` clones and double-toggled (open+close on one click — `pcFreshNode`'s protection assumes old JS ran first). Fixed by removing the duplicate old header-scroll/dropdown/hamburger IIFEs from the trailing block on all 19 pages (page-specific code preserved; `[INTEGRATOR FIX]` markers left in place). Post-fix Playwright verification on all 19 pages: 200s, 4 dropdown triggers, 4 footer link columns, notify stub li `display:none`, dropdown open/Escape/reopen with navy rows `rgb(16,33,75)`, mobile hamburger toggle, JSON pages render (`Weekend Adoption Day`, `Biscuit`, `Luna`), zero pageerrors. `run-checks.sh --all adopt`: PASS=62 FAIL=0 SKIP=58 (PHP lint SKIP = unknown, toolchain absent). Footer grids: page-own base rules kept (5 values; `pets/index` ratio `2fr 1fr 1fr 1fr 1.5fr` left as-is). Remaining known-broken links from the canonical shell: `/pets/quiz/` and `/shipping/` (57 pages in sweep incl. pre-existing shell pages — targets do not exist on origin/main either; out of Task 2 scope, needs the pages built or links changed by their owning tasks). CEO/product blockers from v1 note unchanged.
 
+> **INTEGRATOR NOTE v3 — Round-3 cross-worker sync sweep 2026-12-15 (`kilo/jolly-oak-fjf`, commits `e4498f0`/`d82c46b`/`78d122d` + merge `4175815`):** Full live sweep of `adopt/` against Task 2's related workers (Tasks 3/4/4b/5/7a/8/9, Worker 22 shell, Task-3 RTL round 2 `0f1466a`). **Defects found + fixed:** (1) The 2026-12-15 sync-sweep commit `090625e` had inserted its joint-agreement SYNC-SWEEP comments *inside* the canonical `<header>` on all 33 pages, breaking Worker 22 byte-identity — relocated verbatim to immediately before `<header>` (guidance preserved, headers byte-identical again). (2) `090625e`'s notify dedupe left empty orphan TASK-7a stub comment pairs on 14 pages — removed (exactly 1 real stub script per page verified). (3) `pets/cats` carried an older divergent stub variant (no `pcFreshNode` on stub buttons) — replaced with canonical stub bytes. (4) **Self-caught:** fix (1)'s note relocation briefly resurrected a dead duplicate header on blog/blog-post (the note's `-->` closed their long TASK-6 comment early) — removed the TASK-6 comment + dead header copy; exactly 1 live canonical header per page since. **Post-RTL-merge shell state (cross-page hash inventory, 40 pages scanned):** header modal ×32 identical, footer ×32 identical (hash unchanged `2cfc2e6bd7`), canonical JS+stub ×39/40 identical, post-RTL canonical CSS substring present on 39/40; sole deviant `apply/Old/index.html` (unlinked legacy archive — no page links to it; left untouched). The 7 deviant header/footer hashes are ONE uniform `data-i18n`-annotated variant shared by homepage + 6 locale pages (`ar/en/es/fr/pt/zh`) — classified as the i18n variant by design, not normalized (DOUBT for Worker 22/06: confirm i18n header is the intended permanent variant). **Live-verified this round (Playwright, all 39 live routes 200, zero pageerrors except known Turnstile placeholder-key):** dropdowns open+stay on 10 sampled pages incl. locales/blog/pet-match; seeded-stub panel opens (volunteer/cats/blog); mobile hamburger on 4 pages; shipping Bird→Canada `$120–$900` + Bird→Australia CITES species note + Australia requirements render (calc delay is 1400 ms by design); pet-match step-1 empty-submit shows visible validation errors (`#pmNextBtn`); quiz completes all steps to graceful no-match results (pet `index.json` data is server-side, absent from repo); cats filter sheet + geo fields present; volunteer/foster/rehoming/partners forms show client-side success (endpoint absence remains CEO-blocked, already noted in-page). `run-checks.sh --all adopt` PASS=140 FAIL=0 SKIP=0 (PHP 8.4.28 provisioned in-session; `php -l` clean on check-pet-match-status/geo-filter/update-pet-match-request). Screenshots: `/artifacts/task2-integration/`. **DOUBT (joint, not changed unilaterally):** pet-match footer base grid is `1.6fr 1fr 1.3fr 1fr 1.3fr` vs canonical `2fr 1fr 1.2fr 1fr 1.3fr` — renders 5 sane columns, no overflow (measured live); normalize or keep = design-owner call. Placement note: my 19 pages deleted old duplicate binders (round 2) vs crisp-sail's "canonical JS after old binder" rule — both browser-verified working; no churn recommended. Unchanged blocked items: placeholder content/data (CEO), form/payment endpoints (CEO), Turnstile sitekey provisioning (CEO/customer), Sign Up `/signin/` vs `/signup/` (Worker22/Worker06/CEO joint).
+
 ---
 
 ## WORKER 24 — Source: `report (this session)`
@@ -13068,3 +13859,9 @@ The only obsolete implementation excerpt found during this final cross-worker re
 Scope applied in repo `adopt/`: new file `shipping/index.html` (byte-identical copy of the hand-in, sha256 `af002089…`, plus Worker 01 FIX 3 + FIX 4 applied together as one atomic set — fixed-position Section-24 dropdown shell with `positionDropdownPanel`/`openDropdownPanel`/`closeDropdownPanel`, scroll/resize repositioning, Escape + `aria-expanded`/`aria-controls` on all 6 dropdowns, and Pets vs Accessories & Supplies grouping), `services/index.html` (FIX 1 `/shipping/` CTA in the Shipping & Local Delivery article + Worker 22 footer-grid fix `2fr 1fr 1fr 1.5fr` → `2fr 1fr 1.2fr 1fr 1.3fr`), and the sitewide `/admin/chat-widget.js` include on the new page (present on every comparable live public page; omitted in the hand-in).
 
 Decisions: (1) **Duplicates** — Worker 01 retained as canonical; Worker 03 and Worker 23/Account 1 discarded entirely (identical; fixes applied once). (2) **FIX 2 `pinRow` patch rejected as superseded** — the live repo `admin/chat-widget.js` already contains a fuller PIN implementation defining `pinRow` before use (line 1484); browser-verified zero `pinRow` errors on the new page. Nothing spliced. (3) **Worker 22 exact shell not applied here** — its byte-identical markup exists nowhere in this repo (prose only above); the shipping page's Section 2.6 header/footer href set was diffed identical to live `pets/cats/index.html`. Sitewide shell + `/shipping/` nav rollout remains Step 8 of the closure order above, pending CEO execution — not inferred from the single services CTA. (4) Task-4-Completion pending items 2 (cats diff: done, identical), 3 (Playwright: done — dropdown geometry/Escape/ARIA, grouping, Bird→Canada remote-postal calc + compliance cards, mobile clamp, empty-calc guard, invalid-UK-postcode flag, UK-dog blocking card, services CTA + 5-column footer all pass; only sandbox TLS errors for external fonts), 8 (deposit copy only) resolved; items 1 (sitewide nav owner), 4–7 (commercial pricing confirmation, FX staleness, compliance re-check dating, coarse postal model) and closure item 21 (non-US shipping policy release approval) remain explicit CEO/legal gates — page copy already labels estimates approximate and deep-links the policy docs; no wording invented.
+
+---
+
+## INTEGRATOR ADDENDUM 2 — Task 4 sync sweep round 2, 2026-12-15
+
+Re-read Project 4 spec + Task-4-Completion and live-compared `adopt/shipping/index.html` + `adopt/services/index.html` against Worker 22 shell, Task 3 geo-filter, and chat-widget on current `main`. Sync confirmed: `/shipping/` nav uniform sitewide (40 pages), shell markup consistent, geo-filter endpoint live (200 JSON), widget opens with zero `pinRow` errors (FIX 2 remains superseded). Two defects found and fixed in place: (1) services had 2 CTAs to retired `/rehome/` (404 — no such page); hrefs only changed to sitewide replacement `/signin/` with INTEGRATOR SYNC FIX comments (text/design unchanged). (2) Shipping simple-dropdown triggers lacked initial `aria-expanded=false` required by Design System §24 on every instance; added in `initSimpleDropdown` with sync-sweep comment. Full Playwright interaction sweep passes (6 dropdowns, US/CA/GB/AU/DE compliance paths, sort, CAD currency, parcel vs live-animal, mobile menu, widget). CEO gates unchanged: pricing/FX/compliance re-check + non-US availability approval (closure #21) remain release gates; nothing invented.
