@@ -2182,7 +2182,7 @@
   // ============================================
   // TASK-4 START — Locked overlay + idle clock + background poll integration
   // ============================================
-  let lockedOverlayEl, lockCheckTimer = null;
+  let lockedOverlayEl;
   let lockSuppressedUntil = 0; // timestamp until which we suppress auto-lock checks (e.g. during a manual unlock)
 
   function pcwShowLockedOverlay() {
@@ -2258,59 +2258,13 @@
     }
   }
 
-  async function pcwMaybeShowLockedOverlayOnOpen() {
-    if (!state.chatId) return;
-    // Ask server whether this thread is locked (server re-checks idle time)
-    const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-    if (json.success && json.locked) {
-      pcwShowLockedOverlay();
-    }
-  }
-
-  // Background idle check — runs from the existing poll loop (see pollOnce below)
-  // We don't add a new timer; we hook into the existing poll cadence.
-  function pcwStartLockIdleChecker() {
-    if (lockCheckTimer) return;
-    lockCheckTimer = setInterval(() => {
-      if (!state.chatId || state.mode !== 'live') return;
-      if (Date.now() < lockSuppressedUntil) return;
-      apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId })
-        .then(json => {
-          if (json.success && json.locked && !lockedOverlayEl) {
-            pcwShowLockedOverlay();
-          }
-        })
-        .catch(() => {}); // swallow — non-fatal
-    }, 15000); // every 15s is plenty for an idle-window check
-  }
-
-  function pcwStopLockIdleChecker() {
-    if (lockCheckTimer) { clearInterval(lockCheckTimer); lockCheckTimer = null; }
-  }
-
-  // Hook into panel open/close to notify server of the idle clock
-  const originalOpenLiveThread = openLiveThread;
-  openLiveThread = function(...args) {
-    const result = originalOpenLiveThread.apply(this, args);
-    pcwStartLockIdleChecker();
-    pcwMaybeShowLockedOverlayOnOpen();
-    // Notify server that panel is now open (resets idle clock)
-    if (state.chatId) {
-      apiPost('chat-lock.php', { action: 'panel_opened', principalId: state.chatId }).catch(() => {});
-    }
-    return result;
-  };
-
-  const originalStopPolling = stopPolling;
-  stopPolling = function() {
-    const result = originalStopPolling.apply(this, arguments);
-    pcwStopLockIdleChecker();
-    // Notify server that panel is now closed (starts idle clock)
-    if (state.chatId) {
-      apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
-    }
-    return result;
-  };
+  // INTEGRATOR FIX (Task 4 sync): Removed duplicate wrapper/timer implementation.
+  // The completion-document approach (hooks in openPanel/closePanel/openLiveThread/pollOnce
+  // calling pcwLockCheckOnPanelOpen/pcwLockOnPanelClosed/pcwLockSyncFromServer/
+  // pcwLockBackgroundCheck/pcwLockOnPollRejected) is now the single source of truth.
+  // The previous wrapper (`openLiveThread`/`stopPolling` monkey-patches) and setInterval
+  // timer (`pcwStartLockIdleChecker`) caused duplicate API calls (panel_closed fired twice,
+  // lock checked twice on open, background check ran on both timer AND poll).
   // TASK-4 END — Locked overlay + idle clock + background poll integration
   // TASK-4 END — LOCK TOGGLE (Live Chat Security & Session Overhaul, Task 4)
 
