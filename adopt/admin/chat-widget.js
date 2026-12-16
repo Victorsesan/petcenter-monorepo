@@ -2639,7 +2639,7 @@
     bodyEl.appendChild(renderBackToLauncher());
 
     const authGateEl = pcwRenderAuthGate({
-      tier: 'pin',
+      tier: json.authTier ?? 'pin',
       principalId: json.chatId,
       onVerifySuccess: (pin) => {
         // Resubmit the original payload with the PIN included
@@ -2686,10 +2686,17 @@
         return;
       }
       try {
-        const json = await apiPost('chat-start.php', { chatId: principalId, pin: secret });
+        const body = tier === 'password'
+          ? { chatId: principalId, password: secret }
+          : { chatId: principalId, pin: secret };
+        const json = await apiPost('chat-start.php', body);
         if (json.authRequired) {
-          // Still needs PIN — wrong PIN or throttled
-          onVerifyFail(json.error || 'Incorrect PIN. Please try again.', json.throttled, json.delaySeconds);
+          // Wrong secret or throttled — tier-aware error label
+          onVerifyFail(
+            json.error || (tier === 'password' ? 'Incorrect password.' : 'Incorrect PIN. Please try again.'),
+            json.throttled,
+            json.delaySeconds
+          );
         } else if (json.success) {
           onVerifySuccess(secret);
         } else {

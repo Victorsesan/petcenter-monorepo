@@ -212,9 +212,12 @@ switch ($action) {
         $passwordOk = $row && $verifyResult;
 
         if (!$passwordOk) {
+            record_pin_failure($principalId);
             log_audit($principalId, 'chat-password-auth:verify', 'failed');
             chatRespond(['success' => false, 'error' => 'Incorrect password.'], 401);
         }
+
+        reset_pin_failures($principalId);
 
         // Transparently upgrade the stored hash if PHP's default
         // algorithm/cost has moved on since this password was set —
