@@ -172,7 +172,27 @@
 - **Remaining Task 7 items:** Task 7b (Live-Chat Verification Design) is design-only — `reports/task-web345-7b.md` already created in prior session. No code owed. Admin modal `pmFulfillPetId` integration verified complete (field present, JS sends, PHP handles).
 - **Claims released.** Merged to `main` immediately per 2026-12-15 standing rule. Task 7a fully complete.
 
-## Task 4 (Admin-Project-1 Lock Toggle) — Sync + Live-Test Sweep (session kilo/fast-dolphin-5en, 2026-12-16, checkpoint resume)
-- **Orientation re-run (compaction = new start):** skill `session-foundation` invoked; explicit `read(AGENTS.md)`; `read(SESSION_CONTEXT.md)`; `read(Main-Prompt.txt)` full 68 lines. Board: no peer in this session per env context — board tools skipped. `git status`: branch `kilo/fast-dolphin-5en`, HEAD `2115360` == `origin/main` (AGENTS diff empty, no stale base), untracked `task4-options-sheet.png` (prior session screenshot at repo root — to move to /artifacts, not commit). `detect-stack.sh` EXECUTED: `js:40 php:159 py:0 sh:4; node v24.24.0; php PHP 8.4.28; python3 NOT INSTALLED`. Baseline EXECUTED `run-checks.sh --all adopt` → `PASS=144 FAIL=0 SKIP=0` (144 files, no pre-existing failures).
+## Task 4 (Admin-Project-1 Lock Toggle) — Sync + Live-Test Sweep (session kilo/fast-dolphin-5en, 2026-12-16, checkpoint resume) — COMPLETE
+- **Orientation re-run (compaction = new start):** skill `session-foundation` invoked; explicit `read(AGENTS.md)`; `read(SESSION_CONTEXT.md)`; `read(Main-Prompt.txt)` full 68 lines. Board: no peer in this session per env context — board tools skipped. `git status`: branch `kilo/fast-dolphin-5en`, HEAD `2115360` == `origin/main` (AGENTS diff empty, no stale base), untracked `task4-options-sheet.png` (prior session screenshot at repo root — moved to /artifacts, not committed). `detect-stack.sh` EXECUTED: `js:40 php:159 py:0 sh:4; node v24.24.0; php PHP 8.4.28; python3 NOT INSTALLED`. Baseline EXECUTED `run-checks.sh --all adopt` → `PASS=144 FAIL=0 SKIP=0` (144 files, no pre-existing failures).
 - **Scope (in):** `adopt/admin/chat-widget.js`, `adopt/admin/chat-lock.php`, `adopt/admin/chat-setup.php` (Task 4 lock); read/fix-only-if-proven-Task4-blocker `adopt/admin/includes/chat-auth.php`, `adopt/admin/chat-start.php`, `adopt/admin/chat-config.php`, `adopt/admin/chat-pin-manage.php`; `SESSION_CONTEXT.md`; `/artifacts/` screenshots. **Scope (out):** unrelated workers' code unless proven to break Task 4; joint-agreement blocks (comment-only); rebuilding any file present in `Reports New/`.
 - **Claim:** `adopt/admin/chat-widget.js`, `adopt/admin/chat-lock.php`, `adopt/admin/chat-setup.php`, `SESSION_CONTEXT.md` (this session kilo/fast-dolphin-5en).
+- **Defects found and fixed in live `chat-widget.js` vs Task-4-Completion.md + Task-3-Completion.md contracts:**
+  1. `pcwRenderAuthGate` lacked optional `verify` callback — locked overlay double-verified PIN (chat-start.php + chat-lock.php) and dead-ended after one wrong PIN (button stayed disabled). Fixed: optional `verify(secret)` callback; failure branches reset button everywhere; lock overlay uses `verify: pin -> chat-lock.php unlock`.
+  2. Overlay read `state.chatId` directly; during async `resumeStoredChat()` it could be null. Fixed: principal threaded from `pcwLockCheckOnPanelOpen(chatIdOverride)`.
+  3. Overlay close button trapped overlay over launcher (`stopPolling+renderLauncher` left panel open). Fixed: `closePanel()` hides panel; reopen re-runs lock check.
+  4. `panel_opened` fired even when locked (token already invalidated → 401, idle clock cleared meaninglessly). Fixed: sequenced after `check_lock`; skipped when locked.
+- **PHP tier (MariaDB sandbox + real `chat-lock.php`/`chat-auth.php`/`chat-start.php` stubs):**
+  - Lock enable without PIN → `pin_required` (1/1)
+  - Immediate lock on `panel_closed` → `check_lock`=true + `invalidate_all_tokens` revokes token (1/1)
+  - Delayed lock server-recheck after backdating `panel_closed_at` → triggers lock (1/1)
+  - Wrong PIN → `invalid_secret` + throttle (1/1)
+  - Correct PIN → `unlocked` + fresh `sessionToken` + audit trail `unlocked` (1/1)
+- **Browser tier (Playwright headless Chrome, isolated context, routes):**
+  - A. Options toggle no chat → "Start a chat first, then you can lock it." amber notice
+  - B. Locked overlay appears from real `check_lock` (seeded locked principal)
+  - C. Wrong PIN → button re-enabled, error "Incorrect PIN", **0 chat-start calls**
+  - D. Correct PIN → overlay fades, fresh token persisted to localStorage
+  - E. External immediate lock via `panel_closed` while panel open → next poll rejected → overlay reappears
+- **Screenshots:** `/artifacts/task4-options-sheet-v2.png`, `/artifacts/task4-locked-overlay.png`, `/artifacts/task4-overlay-close-reopen.png`, `/artifacts/task4-poll-rejected-overlay.png`.
+- **Checks:** `run-checks.sh --all adopt` PASS=144 FAIL=0 SKIP=0; `php -l` clean on `chat-lock.php`, `chat-setup.php`, `chat-auth.php`, `chat-start.php`, `chat-config.php`; `node --check chat-widget.js` OK; self-audit scan hits = pre-existing widget `alert()` calls only (no debug/TODO/mismatched/duplicates/half-edits in changes).
+- **Merge:** committed `20a64c6`, `origin/main` fast-forwarded, pushed `HEAD:main` immediately per CEO Victor standing rule (2026-12-15). Claims released.
