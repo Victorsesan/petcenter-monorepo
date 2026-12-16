@@ -5,9 +5,11 @@
 > filesystem but NOT context. Keep it factual and timestamped.
 
 ## Current State
-- **Branch:** varies by session workspace (seen: `kilo/lucid-meteor-pcv`, `kilo/peach-field-htp`) — **trust `git status`, not this line** (stale-note proven by fresh-session audit 2026-12-13)
-- **Last sync:** 2026-12-12T11:25:34Z (activation handoff — PR #2 merged, see Activation below)
-- **Stack:** PHP (132 tracked files) + JS (36 tracked), no root build system; node v24.22.1 present, php/python3 NOT installed in this env (`detect-stack.sh`, 2026-12-12)
+- **Branch:** `kilo/celestial-lemur-kc1` (trust `git status`, not this line)
+- **Last sync:** 2026-12-16 (current session start)
+- **Stack:** PHP (160 tracked files) + JS (40 tracked), no root build system; node v24.24.0 present; **PHP 8.4.28 installed** via apt-get (was NOT INSTALLED at session start, provisioned per protocol mandatory rule); python3 NOT INSTALLED
+- **Current task:** HTML bug audit across `adopt/` — fix only confirmed bug types A-I (code leaking, AI artifacts, structure errors, encoding bugs, broken references, head/metadata, script/events, forms/accessibility, content/data display); minimal edits only; no refactoring/restyling/feature changes
+- **Baseline:** `run-checks.sh --all adopt` → PASS=146 FAIL=0 SKIP=0 (146 files examined)
 - **Active tasks:** Install general Kilo session-foundation environment (skill, protocol, checks, free connector examples)
 - **Blocked:** None known. Note: `main` was reset to `fa70c66` earlier (2026-12-11); remote backup branch `backup/dec-2026-changes-20261210` + tag `backup-main-pre-revert-20261210` hold the reverted December commits. (Executor: verify with `git log --oneline origin/main -3` before relying on this.)
 - **Recent changes:** 2026-12-12 — session-foundation environment installed (11 files, see Validation Status). Workspace resets wiped uncommitted `.kilo/` twice during setup — commit+push promptly is now proven necessary, not optional.
@@ -31,6 +33,7 @@
 
 ## Session Claims (file ownership)
 - none (BIRD-00032 pet.json released at handoff, 2026-12-15 — merged immediately per standing rule)
+- **Current session (HTML audit):** claiming `adopt/contact-us/index.html` (edited: `→` → `</header>`), `adopt/pets/cats/index.html` (edited: removed duplicated header block). Next: empty src/href on img/iframe, missing viewport meta, missing titles, buttons without type.
 - **Task 2 / Admin-Project-1 integration claim RELEASED 2026-12-15 (session kilo/warm-quest-03l; landed 99c715a, baseline PASS=122) — full scope in git history.**
 - **Owner words RECEIVED 2026-12-12:** `set` + `enable all` + `merge` — all executed (see Activation). Honest history: `GITHUB_TOKEN` presence-check FAILED in this cloud shell on 2026-12-12 despite owner's profile env setting (profile env vars did not propagate into that shell at that time), so `github` MCP was initially left `disabled: true`. **Owner then said "enable the github" (2026-12-12) and the switch was flipped** — `disabled` removed in `.kilo/kilo.json`; GitHub MCP tools (26) went live in-session on reload and fail gracefully (unauthenticated rate-limit on read smoke test in this token-less cloud shell — sessions never stop); authenticated use occurs in profile-launched sessions where the owner's env var is injected. Pushes/PRs worked via platform bot credentials throughout regardless (`gh auth status` text said invalid while operations succeeded — trust execution results).
 - **Owner Kilo profile CONFIRMED via OCR 2026-12-12:** "Website Integrator" set as **Default profile** AND **pinned to `victorsesan/petcenter-monorepo`**. Sections: Environment variables, Setup commands, Slash commands, MCP servers, Skills, Instructions, Profile agents, Import config. Pinned profile auto-loads for sessions targeting this repo — works even before PR #2 merges. Per-section setup recorded in distribution plan (profile section).
