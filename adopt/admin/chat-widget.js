@@ -2915,14 +2915,27 @@
     bodyEl.innerHTML = '';
     bodyEl.appendChild(renderBackToLauncher());
 
+    /* TASK-1 START — tier-aware AuthGate (INTEGRATOR FIX, Worker 08 gap
+       adopted in main-report.md UNIVERSALLY ACCEPTED): this used to
+       hardcode tier:'pin' and always resubmit { pin }, so a
+       password-protected thread's password was sent in the pin field,
+       ignored by chat-start.php's password branch, and looped forever.
+       The gate tier now comes from chat-start.php's authTier response
+       field, and the retry resubmits under the matching field name. */
+    const gateTier = (json.authTier === 'password') ? 'password' : 'pin';
     const authGateEl = pcwRenderAuthGate({
-      tier: 'pin',
+      tier: gateTier,
       principalId: json.chatId,
-      onVerifySuccess: (pin) => {
-        // Resubmit the original payload with the PIN included
-        const retryPayload = { ...originalPayload, pin };
-        dlog('AuthGate retry with PIN for: ' + json.chatId);
-        submitPreChatPayload(retryPayload);
+      /* TASK-1 START — thread the full pre-chat payload into the gate so the
+         verify resubmit includes name/email/reason (chat-start.php validates
+         them before reaching the gate). Without it a password/PIN resume
+         from the widget rejects with "A valid name is required." */
+      originalPayload,
+      onVerifySuccess: (secret, json) => {
+        // Gate verified and chat-start already issued a session token — open
+        // the live thread directly from the response (no redundant re-post).
+        dlog('AuthGate verified with ' + gateTier + ' for: ' + json.chatId);
+        openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
       },
       onVerifyFail: (errMsg, throttled, delaySeconds) => {
         // Re-render the pre-chat gate with the error shown, preserving entered fields
@@ -2934,14 +2947,19 @@
 
   // Shared AuthGate renderer — called by renderPreChatAuthGate() above and
   // by Task 4/5a for lock/password overlays. Returns a DOM element.
-  function pcwRenderAuthGate({ tier, principalId, onVerifySuccess, onVerifyFail }) {
+  function pcwRenderAuthGate({ tier, principalId, originalPayload, onVerifySuccess, onVerifyFail }) {
     const wrapper = el('div', { class: 'pcw-authgate' });
     const title = el('h3', { class: 'pcw-authgate-title' }, tier === 'pin' ? 'Enter your PIN' : 'Enter your password');
     const msg = el('div', { class: 'pcw-authgate-msg' });
     const input = el('input', {
       type: 'password',
       inputmode: tier === 'pin' ? 'numeric' : 'text',
-      maxlength: tier === 'pin' ? '6' : '64',
+      /* TASK-1 START — password policy has no upper length limit (Task 5a
+         CEO decision), so 64 would silently truncate longer passwords and
+         make them unverifiable here. 256 keeps this input from ever being
+         the binding constraint. */
+      maxlength: tier === 'pin' ? '6' : '256',
+      /* TASK-1 END */
       placeholder: tier === 'pin' ? '6-digit PIN' : 'Password',
       class: 'pcw-authgate-input',
     });
@@ -2963,12 +2981,22 @@
         return;
       }
       try {
-        const json = await apiPost('chat-start.php', { chatId: principalId, pin: secret });
+        /* TASK-1 START — send the secret under the field this tier checks
+           (INTEGRATOR FIX, see renderPreChatAuthGate() above): a password
+           sent as `pin` is invisible to chat-start.php's password branch.
+           Merge the full pre-chat payload when available so chat-start's
+           name/email/reason validation passes before the gate runs. */
+        const secretField = tier === 'password' ? 'password' : 'pin';
+        const gateBody = originalPayload
+          ? { ...originalPayload, [secretField]: secret }
+          : { chatId: principalId, [secretField]: secret };
+        const json = await apiPost('chat-start.php', gateBody);
+        /* TASK-1 END */
         if (json.authRequired) {
-          // Still needs PIN — wrong PIN or throttled
-          onVerifyFail(json.error || 'Incorrect PIN. Please try again.', json.throttled, json.delaySeconds);
+          // Still needs verification — wrong secret or throttled
+          onVerifyFail(json.error || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json.throttled, json.delaySeconds);
         } else if (json.success) {
-          onVerifySuccess(secret);
+          onVerifySuccess(secret, json);
         } else {
           onVerifyFail(json.error || 'Verification failed.');
         }

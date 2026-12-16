@@ -94,6 +94,24 @@ foreach ($chatIds as $chatId) {
     } else { // delete — permanent, cannot be undone
         try {
             $db->beginTransaction();
+            // INTEGRATOR FIX START (Worker 24 Fix 4, main-report.md —
+            // applied verbatim during Task-1 integration because it owns
+            // the chat_auth_audit_log orphan): none of the five
+            // auth-adjacent tables below has any FK to chat_threads, so
+            // the cascade comment below never covered them — permanent
+            // delete orphaned their rows forever. chat_lock_prefs /
+            // chat_password_resets are guarded because those tables are
+            // created lazily by their own features and may not exist.
+            $db->prepare("DELETE FROM chat_auth WHERE principal_id = ?")->execute([$chatId]);
+            $db->prepare("DELETE FROM chat_auth_audit_log WHERE principal_id = ?")->execute([$chatId]);
+            $db->prepare("DELETE FROM chat_remember_device WHERE principal_id = ?")->execute([$chatId]);
+            foreach (['chat_lock_prefs', 'chat_password_resets'] as $lazyTable) {
+                $tableExists = $db->query("SHOW TABLES LIKE " . $db->quote($lazyTable))->fetch();
+                if ($tableExists) {
+                    $db->prepare("DELETE FROM {$lazyTable} WHERE principal_id = ?")->execute([$chatId]);
+                }
+            }
+            // INTEGRATOR FIX END
             // chat_messages and chat_events both have ON DELETE CASCADE on
             // thread_id, so deleting the thread row removes all of its
             // messages and events automatically at the database level.
