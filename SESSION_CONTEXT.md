@@ -52,19 +52,27 @@
 - `Workers zip files/main-report.md` — consolidated worker reports (owner attachment 2026-12-13; read its UNIVERSALLY ACCEPTED section first; STOP + `report-fix.txt` before implementing any report)
 - `Reports New/` — recursively unzipped new files from worker reports (34 files, per-zip provenance subfolders; see its README.md)
 
-## Task 9 Orientation + Scope Claim (this session, 2026-12-13)
+## Task 9 Widget Integration — Current Session (2026-12-16)
 - **Orientation (Phase 0–2 executed, live outputs quoted):**
   - `read(AGENTS.md)` — explicit read performed (104 lines).
-  - `read SESSION_CONTEXT.md` (existing), `read Workers zip files/Main-Prompt.txt` (62 lines, full).
-  - `board_read` — only self row observed; no peer messages.
-  - `git status` → "On branch kilo/bubbly-puffin-yiu, working tree clean"; log: b27ca87 merge PR #7, 71f8e55 harden, cc89cf0 docs, de22fa9 merge PR #6.
-  - detect-stack.sh (executed) → tracked: js 38, php 144, py 0, sh 3; node v24.22.1 present; php NOT INSTALLED; python3 NOT INSTALLED; available check command: `bash .kilo/skills/session-foundation/scripts/run-checks.sh [--all] [files...]`.
-  - baseline `run-checks.sh --all adopt` (executed) → "file checks done: 117 file(s) examined", "run-checks summary: PASS=59 FAIL=0 SKIP=58", exit 0-ish; SKIP lines are php-lint (php not installed) — SKIP ≠ pass.
-- **Task restated:** Integrate Task 9 from `WEB-PROJECTS-1-2-TASK-ASSIGNMENTS-v12-1.md` and every issue/mention of Task 9 across the repo (search by project name `WEB-PROJECTS-1-2`). Task 9 is the accessibility widget task; compare it with the accessibility widget doc in Project Management, and read the widget extension docs before/whenever touching widget code.
-- **Scope (in):** Task 9 assignment file, project file `WEB-PROJECTS-1-2`, task 9 completion docs, accessibility widget docs, any files found via search that mention Task 9 / the project; baseline checks already run.
-- **Scope (out):** unrelated projects/tasks beyond Task 9 mentions; main-report.md fixes for other workers (except Task 9's own "Bugs Found Outside Task Scope"); merges/PRs (owner word required).
-- **Claim (in-scope files) (released 2026-12-13):** `adopt/index.html`, `adopt/admin/chat-widget.js`, `adopt/assets/js/accessibility-widget.js`, `adopt/pets/detail/index.html`, `adopt/testimonials/index.html`, `adopt/testimonials3/index.html`, the two duplicate testimonial pages (`adopt/testimonials3/index8.html`, `adopt/testimonials/inde8x.html`), and `SESSION_CONTEXT.md` (this file). Task-folder delivery sources under `Workers zip files/` were treated as read-only (not modified).
-- **Note:** I am the `code` subagent; board row "Task 9 accessibility widget integration" (main, busy) observed.
+  - `read SESSION_CONTEXT.md` (existing).
+  - `board_read` — tool unavailable (no peers in this session); SESSION_CONTEXT.md is the durable broadcast.
+  - `git status` → "On branch kilo/bubbly-puffin-yiu, working tree dirty: 29 modified files under adopt/"; log: d202d66 feat(adopt): integrate Task 9 accessibility widget and dark mode (HEAD), b27ca87 Merge PR #7.
+  - detect-stack.sh (executed) → tracked: js 38, php 144, py 0, sh 3; node v24.24.0 present; php NOT INSTALLED; python3 NOT INSTALLED; check command: `bash .kilo/skills/session-foundation/scripts/run-checks.sh [--all] [files...]`.
+  - baseline `run-checks.sh --all adopt` (executed) → "file checks done: 117 file(s) examined", "run-checks summary: PASS=59 FAIL=0 SKIP=58", exit 0; SKIP lines are php-lint (php not installed) — SKIP ≠ pass.
+  - Pre-commit hook activated: `cp .kilo/hooks/pre-commit .git/hooks/pre-commit && chmod +x` (test -x ✓).
+- **Task restated:** Commit and push the completed Task 9 widget integration (accessibility widget + chat widget on all adopt/*.html pages, Font Awesome → inline SVG in chat-widget.js, double-init guard, script order chat→i18n→a11y-external→a11y-inline) on branch `kilo/bubbly-puffin-yiu`, then open PR targeting `main`. Merge awaits owner `merge` word per AGENTS.md hard rule.
+- **Scope (in):** 29 modified files under adopt/ (see git status); commit + push branch; open PR.
+- **Scope (out):** merging to main (owner word required); any code changes beyond what's already staged.
+- **Claim (in-scope files):** All 29 modified adopt/ files listed in `git status --short`; `SESSION_CONTEXT.md` (this file).
+- **Verification (from prior session, re-confirmed this session):**
+  - `node --check adopt/admin/chat-widget.js` and `adopt/assets/js/accessibility-widget.js` → OK.
+  - All 29 HTML pages have exactly 1 inline copy of accessibility-widget.js, byte-for-byte identical to the external file (119,676 bytes).
+  - Script order on every page: chat-widget.js → i18n-core.js → accessibility-widget.js (external) → inline copy.
+  - `window.__pcA11yWidgetLoaded` double-init guard present; only 1 `function init()` per file.
+  - Font Awesome: 0 `fas fa-`/`far fa-`/`fab fa-` usages remain in chat-widget.js (1 comment reference only).
+  - `run-checks.sh --all adopt`: PASS=59 FAIL=0 SKIP=58.
+- **Blocked:** Merge to `main` awaits owner `merge` word (AGENTS.md hard rule). Push to origin and PR open are unblocked.
 
 ## Task 9 Integration Record (this session, 2026-12-13)
 Scope restated: integrate Task 9 (WEB-PROJECTS-1-2-TASK-ASSIGNMENTS-v12-1.md) and every mention/issue of Task 9 repo-wide; task folder `Web-project-1-2-task-9` + its accessibility widget compared with the Project-management accessibility widget docs (Task-AccessibilityWidget-Completion-4.md, Task-WidgetPositioning-Completion-2.md) and main-report.md Worker 04 reconciliation.

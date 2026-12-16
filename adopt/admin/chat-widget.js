@@ -87,6 +87,55 @@
   };
 
   // ============================================
+  // COMMON ICON SVGS (inline, no Font Awesome dependency)
+  // ============================================
+  const chevronDownSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+  const bellSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>';
+  const downloadSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+  const universalAccessSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>';
+  const lockSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+  const hourglassSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l6 6"></path><path d="M6 10l6-6"></path><path d="M12 18l6-6"></path><path d="M12 14l6 6"></path></svg>';
+  const boltSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>';
+  const envelopeSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>';
+  const commentsSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+  const arrowLeftSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>';
+  const checkCircleSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+  const timesSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  const fileAltSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>';
+  const spinnerSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pcw-spin"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg>';
+  const copySvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  const checkSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const penSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+  const trashSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
+  const eyeOpenSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+  const eyeClosedSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+  const linkSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>';
+  const imageSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
+  const videoSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>';
+  const microphoneSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></path></svg>';
+  const paperPlaneSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+  const rotateLeftSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>';
+  const triangleExclamationSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+  const rotateRightSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
+  const faceSvgMap = {
+    'face-tired':    '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M17 18a5 5 0 0 0-10 0"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+    'face-frown':    '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M15.5 17a4.5 4.5 0 0 0-7 0"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+    'face-meh':      '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="15" x2="16" y2="15"></line><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+    'face-smile':    '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+    'face-grin-beam':'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line><path d="M7 10c0-1.1.9-2 2-2s2 .9 2 2"></path></svg>',
+  };
+
+  function a11yIconSvg(iconName) {
+    const map = {
+      'fa-text-height': '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M4 8h6"/><path d="M4 16h10"/></svg>',
+      'fa-adjust': '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M6 12h12"/></svg>',
+      'fa-volume-up': '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M17.28 10.2a5 5 0 0 1 0 7.07"/></svg>',
+      'fa-hand-pointer': '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.21 0 4 1.79 4 4s-1.79 4-4 4-4-1.79-4-4 1.79-4 4-4z"/><path d="M9 12h3v6l-4-4z"/></svg>',
+    };
+    return map[iconName] || '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>';
+  };
+
+  // ============================================
   // SMALL UTILITIES
   // ============================================
   function uuid() {
@@ -1012,7 +1061,7 @@
     backdropEl = el('div', { class: 'pcw-backdrop' });
     backdropEl.addEventListener('click', (e) => { if (e.target === backdropEl) closePanel(); });
 
-    const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options' }, el('i', { class: 'fas fa-ellipsis-vertical' }));
+    const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options' }, el('span', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>' }));
     optionsBtn.addEventListener('click', openOptionsSheet);
 
     panelEl = el('div', { class: 'pcw-panel' }, [
@@ -1028,7 +1077,7 @@
     ]);
 
     const closeBtn = panelEl.querySelector('.pcw-header-close');
-    closeBtn.innerHTML = '<i class="fas fa-times"></i>';
+    closeBtn.innerHTML = '<span aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>';
     closeBtn.addEventListener('click', closePanel);
 
     launcherBtn.addEventListener('click', togglePanel);
@@ -1275,11 +1324,13 @@
 
     const inputRow = el('div', { class: 'pcw-pw-input-row' });
     const input = el('input', { type: 'password', class: 'pcw-pw-input', placeholder: 'At least 12 characters', autocomplete: 'new-password' });
-    const visBtn = el('button', { type: 'button', class: 'pcw-pw-visibility-btn', title: 'Show password' }, el('i', { class: 'fas fa-eye' }));
+
+    const eyeClosedSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+    const visBtn = el('button', { type: 'button', class: 'pcw-pw-visibility-btn', title: 'Show password' }, el('span', { 'aria-hidden': 'true', html: eyeOpenSvg }));
     visBtn.addEventListener('click', () => {
       const showing = input.type === 'text';
       input.type = showing ? 'password' : 'text';
-      visBtn.querySelector('i').className = showing ? 'fas fa-eye' : 'fas fa-eye-slash';
+      visBtn.querySelector('span').innerHTML = showing ? eyeOpenSvg : eyeClosedSvg;
     });
     inputRow.appendChild(input);
     inputRow.appendChild(visBtn);
@@ -1384,9 +1435,10 @@
     });
 
     // TASK-5B START (Per-Device Management, additive)
+
     const deviceToggle = el('button', { type: 'button', class: 'pcw-device-list-toggle' }, [
       el('span', {}, 'Manage individual devices'),
-      el('i', { class: 'fas fa-chevron-down' }),
+      el('span', { 'aria-hidden': 'true', class: 'pcw-dropdown-chevron', html: chevronDownSvg }),
     ]);
     const deviceBody = el('div', { class: 'pcw-device-list-body' });
     const deviceEmpty = el('p', { class: 'pcw-device-empty' }, 'No remembered devices.');
@@ -1398,7 +1450,7 @@
     let deviceListLoaded = false;
     deviceToggle.addEventListener('click', () => {
       const isOpen = deviceBody.classList.toggle('open');
-      deviceToggle.querySelector('i').style.transform = isOpen ? 'rotate(180deg)' : '';
+      deviceToggle.querySelector('.pcw-dropdown-chevron').style.transform = isOpen ? 'rotate(180deg)' : '';
       if (isOpen && !deviceListLoaded) loadDeviceList();
     });
 
@@ -1485,22 +1537,27 @@
       localStorage.setItem(SOUND_PREF_KEY, nowOn ? '1' : '0');
     });
 
+
+
+
+
+
     const soundRow = el('div', { class: 'pcw-option-row' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-bell' })),
+      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: bellSvg })),
       el('div', { class: 'pcw-option-label' }, 'Play the sounds'),
       soundToggle,
     ]);
 
     const transcriptRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-download' })),
+      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: downloadSvg })),
       el('div', { class: 'pcw-option-label' }, 'Download transcript'),
     ]);
     transcriptRow.addEventListener('click', downloadTranscript);
 
     const accessibilityRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-universal-access' })),
+      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: universalAccessSvg })),
       el('div', { class: 'pcw-option-label' }, 'Accessibility'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+      el('span', { 'aria-hidden': 'true', class: 'pcw-option-chevron', html: chevronDownSvg }),
     ]);
     const accessibilityPanel = el('div', { class: 'pcw-accessibility-panel' });
 
@@ -1538,7 +1595,7 @@
     A11Y_OPTIONS.forEach(opt => {
       const isOn = !!a11yPrefs[opt.key];
       applyA11yPref(opt, isOn); // apply saved state immediately on build, not just on click
-      const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, el('i', { class: 'fas ' + opt.icon }));
+      const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, el('span', { 'aria-hidden': 'true', html: a11yIconSvg(opt.icon) }));
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const nowOn = !btn.classList.contains('active');
@@ -1560,10 +1617,13 @@
     });
 
     // TASK-3 START — PIN Protection section in options panel
+
+
+
     const pinRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-lock' })),
+      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: lockSvg })),
       el('div', { class: 'pcw-option-label' }, 'PIN Protection'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+      el('span', { 'aria-hidden': 'true', class: 'pcw-option-chevron', html: chevronDownSvg }),
     ]);
     const pinPanel = el('div', { class: 'pcw-pin-panel' });
 
@@ -1657,8 +1717,9 @@
     });
     // TASK-3 END
 
+
     const endSessionRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;' }, el('i', { class: 'fas fa-rotate-left' })),
+      el('div', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;' }, el('span', { 'aria-hidden': 'true', html: rotateLeftSvg })),
       el('div', { class: 'pcw-option-label' }, 'End chat session'),
     ]);
     endSessionRow.addEventListener('click', endChatSession);
@@ -1684,10 +1745,13 @@
     // last, it is not a feature section). Password is the strongest auth
     // tier, so it reads naturally after PIN and Lock. Whoever merges
     // Task 3/4 should confirm or override this.
+
+
+
     const passwordRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-lock' })),
+      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: lockSvg })),
       el('div', { class: 'pcw-option-label' }, 'Password Protection'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+      el('span', { 'aria-hidden': 'true', class: 'pcw-option-chevron', html: chevronDownSvg }),
     ]);
     const passwordPanel = buildPasswordPanel();
     passwordRow.addEventListener('click', () => {
@@ -1823,9 +1887,10 @@
       }
     });
 
+
     return el('div', { class: 'pcw-option-row' }, [
       // Distinct icon: Task 3's PIN row already uses fa-lock right above this row
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-hourglass-half' })),
+      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: hourglassSvg })),
       el('div', {}, [
         el('div', { class: 'pcw-option-label' }, 'Lock this conversation'),
         lockDescEl,
@@ -1842,8 +1907,9 @@
     // exclusive with the delay chips beneath it (task spec: "a separate
     // immediate/aggressive option", not a 0-second entry in the delay list)
     lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch' + (prefs.mode === 'immediate' ? ' on' : '') });
+
     const immediateRow = el('div', { class: 'pcw-option-row', style: 'border-bottom:none;padding:6px 4px;' }, [
-      el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('i', { class: 'fas fa-bolt' })),
+      el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('span', { 'aria-hidden': 'true', html: boltSvg })),
       el('div', {}, [
         el('div', { class: 'pcw-option-label', style: 'font-size:12.5px;' }, 'Lock immediately'),
         el('div', { class: 'pcw-lock-desc' }, 'No delay \u2014 locks the instant the chat is closed.'),
@@ -2206,8 +2272,12 @@
 
     const choices = el('div', { class: 'pcw-launcher-choices' });
 
+
+
+
+
     const emailChoice = el('button', { class: 'pcw-choice-btn', type: 'button' }, [
-      el('div', { class: 'pcw-choice-icon' }, el('i', { class: 'fas fa-envelope' })),
+      el('div', { class: 'pcw-choice-icon' }, el('span', { 'aria-hidden': 'true', html: envelopeSvg })),
       el('div', {}, [
         el('div', { class: 'pcw-choice-title' }, 'Chat by Email'),
         el('div', { class: 'pcw-choice-desc' }, 'Send a message, get a reply by email'),
@@ -2216,7 +2286,7 @@
     emailChoice.addEventListener('click', renderEmailForm);
 
     const liveChoice = el('button', { class: 'pcw-choice-btn', type: 'button' }, [
-      el('div', { class: 'pcw-choice-icon' }, el('i', { class: 'fas fa-comments' })),
+      el('div', { class: 'pcw-choice-icon' }, el('span', { 'aria-hidden': 'true', html: commentsSvg })),
       el('div', {}, [
         el('div', { class: 'pcw-choice-title' }, 'Chat Live'),
         el('div', { class: 'pcw-choice-desc' }, 'Real-time conversation, saved to your chat ID'),
@@ -2231,9 +2301,10 @@
     dlog('launcher rendered');
   }
 
+
   function renderBackToLauncher() {
     const back = el('button', { class: 'pcw-back-link', type: 'button' }, [
-      el('i', { class: 'fas fa-arrow-left' }), ' Back',
+      el('span', { 'aria-hidden': 'true', html: arrowLeftSvg }), ' Back',
     ]);
     back.addEventListener('click', renderLauncher);
     return back;
@@ -2320,9 +2391,10 @@
     let selectedReason = '';
     const reasonInput = el('input', { type: 'hidden', name: 'reason' });
     const dropdownWrap = el('div', { class: 'pcw-dropdown' });
+
     const dropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger' }, [
       el('span', { class: 'pcw-dropdown-label' }, 'Select a reason...'),
-      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+      el('span', { 'aria-hidden': 'true', class: 'pcw-dropdown-chevron', html: chevronDownSvg }),
     ]);
     const dropdownList = el('div', { class: 'pcw-dropdown-list' });
 
@@ -2379,9 +2451,10 @@
     // TASK-3 START — pre-chat PIN section (own field, collapsed by default so
     // the already-packed form isn't overwhelmed; expands to set/confirm a new
     // PIN, or to re-enter an existing one on resume).
+
     const pinToggle = el('div', { class: 'pcw-prechat-pin-toggle' }, [
       el('span', {}, 'Set up or enter a PIN'),
-      el('i', { class: 'fas fa-chevron-down' }),
+      el('span', { 'aria-hidden': 'true', html: chevronDownSvg }),
     ]);
     const pinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: '6-digit PIN', name: 'pcwPin' });
     const pinConfirmInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Confirm PIN', name: 'pcwPinConfirm' });
@@ -2639,12 +2712,13 @@
       el('input', { type: 'tel', name: 'phone', maxlength: '30', placeholder: 'e.g. (555) 123-4567', value: payload.phone || '' }),
     ]);
     // TASK-9 END
+
     let selectedReason = payload.reason || '';
     const reasonInput = el('input', { type: 'hidden', name: 'reason', value: selectedReason });
     const dropdownWrap = el('div', { class: 'pcw-dropdown' });
     const dropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger' + (selectedReason ? ' has-value' : '') }, [
       el('span', { class: 'pcw-dropdown-label' }, selectedReason ? REASONS.find(r => r.value === selectedReason)?.label || 'Select a reason...' : 'Select a reason...'),
-      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+      el('span', { 'aria-hidden': 'true', class: 'pcw-dropdown-chevron', html: chevronDownSvg }),
     ]);
     const dropdownList = el('div', { class: 'pcw-dropdown-list' });
     REASONS.forEach(r => {
@@ -2681,10 +2755,11 @@
     ]);
 
     // Pre-fill PIN fields if they were entered
+
     const pinVal = payload.pin || '';
     const pinToggle = el('div', { class: 'pcw-prechat-pin-toggle' + (pinVal ? ' open' : '') }, [
       el('span', {}, 'Set up or enter a PIN'),
-      el('i', { class: 'fas fa-chevron-down' + (pinVal ? ' open' : '') }),
+      el('span', { 'aria-hidden': 'true', class: (pinVal ? ' open' : ''), html: chevronDownSvg }),
     ]);
     const pinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: '6-digit PIN', name: 'pcwPin', value: pinVal });
     const pinConfirmInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Confirm PIN', name: 'pcwPinConfirm', value: pinVal });
@@ -2910,7 +2985,7 @@
     const existingBackBtn = panelEl.querySelector('.pcw-header-back');
     if (existingBackBtn) existingBackBtn.remove();
     const backBtn = el('button', { class: 'pcw-icon-btn pcw-header-back', type: 'button', title: 'Back to options / Start different chat' });
-    backBtn.innerHTML = '<i class="fas fa-arrow-left"></i>';
+    backBtn.innerHTML = '<span aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></span>';
     backBtn.addEventListener('click', () => {
       // Clear stored session so the launcher shows fresh choices
       if (confirm('Go back to the start? Your current chat will still be saved under your chat ID — you can return to it anytime.')) {
@@ -2976,12 +3051,14 @@
       avatarNode(state.fullName, null, true),
       el('span', {}, state.fullName || 'You'),
     ]);
-    const linkIcon = el('i', { class: 'fas fa-link pcw-jb-link-icon' });
+
+
+    const linkIcon = el('span', { 'aria-hidden': 'true', class: 'pcw-jb-link-icon', html: linkSvg });
     const adminPerson = el('div', { class: 'pcw-jb-person' }, [
       avatarNode(adminName, adminPhoto, false),
       el('span', {}, [
         adminName,
-        blueCheck ? el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck' }) : null,
+        blueCheck ? el('span', { 'aria-hidden': 'true', class: 'pcw-jb-bluecheck', html: checkCircleSvg }) : null,
       ]),
       el('span', { class: 'pcw-jb-position' }, `· ${adminPosition}`),
     ]);
@@ -3093,7 +3170,7 @@
       const senderRow = el('div', { class: 'pcw-msg-sender' });
       senderRow.appendChild(document.createTextNode(msg.admin_name));
       if (msg.admin_blue_check) {
-        senderRow.appendChild(el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck', style: 'margin-left:4px;font-size:11px;' }));
+        senderRow.appendChild(el('span', { 'aria-hidden': 'true', class: 'pcw-jb-bluecheck', style: 'margin-left:4px;font-size:11px;', html: checkCircleSvg }));
       }
       col.appendChild(senderRow);
     }
@@ -3148,13 +3225,16 @@
     col.appendChild(metaRow);
     if (originalRevealEl) col.appendChild(originalRevealEl);
 
+
+
+
     // ── Edit/delete: tap the bubble to fade out the meta row and fade in
     //    edit/delete buttons in its place. Works identically on mobile and
     //    desktop (no time window — can edit/delete anytime, per decision).
     if (isUser && msg.msg_type === 'text' && !msg.deleted_at) {
       const actions = el('div', { class: 'pcw-msg-actions' });
-      const editBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('i', { class: 'fas fa-pen' }), ' Edit']);
-      const deleteBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('i', { class: 'fas fa-trash' }), ' Delete']);
+      const editBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('span', { 'aria-hidden': 'true', html: penSvg }), ' Edit']);
+      const deleteBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('span', { 'aria-hidden': 'true', html: trashSvg }), ' Delete']);
       editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleActionsVisible(false);
@@ -3276,9 +3356,12 @@
       return;
     }
 
+
+
+
     // Otherwise, fetch from server (might have been generated by admin side)
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+    btn.innerHTML = '<span aria-hidden="true">' + spinnerSvg + '</span> Loading...';
 
     try {
       const r = await apiGet('chat-transcript.php', {
@@ -3291,19 +3374,19 @@
         msg.transcript = r.transcript;
         btn.dataset.hasTranscript = '1';
         btn.classList.add('transcribed');
-        btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+        btn.innerHTML = '<span aria-hidden="true">' + fileAltSvg + '</span> View Transcript';
         btn.disabled = false;
         showTranscriptPanel(btn, r.transcript, r.preferred_chat_language || 'en');
       } else if (r.success && !r.transcript) {
         // No transcript yet - generate it client-side using Transformers.js
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transcribing...';
+        btn.innerHTML = '<span aria-hidden="true">' + spinnerSvg + '</span> Transcribing...';
         await generateTranscriptClientSide(btn, msg, mediaPath, chatId, sessionToken);
       } else {
         throw new Error(r.error || 'Failed to load transcript');
       }
     } catch (e) {
       dlog('Transcript load failed: ' + e.message, 'error');
-      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+      btn.innerHTML = '<span aria-hidden="true">' + fileAltSvg + '</span> View Transcript';
       btn.disabled = false;
       alert('Could not load transcript: ' + e.message);
     }
@@ -3312,7 +3395,7 @@
   async function generateTranscriptClientSide(btn, msg, mediaPath, chatId, sessionToken) {
     // Load Transformers.js dynamically
     if (!window.TransformersLoaded) {
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading AI model...';
+      btn.innerHTML = '<span aria-hidden="true">' + spinnerSvg + '</span> Loading AI model...';
       try {
         // Load Transformers.js from CDN - exposes global pipeline()
         const script = document.createElement('script');
@@ -3325,7 +3408,7 @@
           script.onerror = reject;
         });
       } catch (e) {
-        btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+        btn.innerHTML = '<span aria-hidden="true">' + fileAltSvg + '</span> View Transcript';
         btn.disabled = false;
         alert('Failed to load transcription engine. Please try again.');
         return;
@@ -3335,7 +3418,7 @@
     // Use global pipeline function exposed by Transformers.js CDN script
     const pipeline = window.pipeline;
     if (!pipeline) {
-      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+      btn.innerHTML = '<span aria-hidden="true">' + fileAltSvg + '</span> View Transcript';
       btn.disabled = false;
       alert('Transcription engine not available.');
       return;
@@ -3387,7 +3470,7 @@
       msg.transcript = transcript;
       btn.dataset.hasTranscript = '1';
       btn.classList.add('transcribed');
-      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+      btn.innerHTML = '<span aria-hidden="true">' + fileAltSvg + '</span> View Transcript';
       btn.disabled = false;
 
       // Show transcript panel
@@ -3395,11 +3478,12 @@
 
     } catch (e) {
       dlog('Transcription failed: ' + e.message, 'error');
-      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+      btn.innerHTML = '<span aria-hidden="true">' + fileAltSvg + '</span> View Transcript';
       btn.disabled = false;
       alert('Transcription failed: ' + e.message);
     }
   }
+
 
   function showTranscriptPanel(btn, transcript, preferredLanguage) {
     // Remove any existing transcript panel
@@ -3417,10 +3501,10 @@
       <div class="pcw-transcript-panel__text">${escapeHtml(transcript)}</div>
       <div class="pcw-transcript-panel__actions">
         <button type="button" class="pcw-transcript-panel__btn" data-action="copy">
-          <i class="fas fa-copy"></i> Copy
+          <span aria-hidden="true">${copySvg}</span> Copy
         </button>
         <button type="button" class="pcw-transcript-panel__btn secondary" data-action="close">
-          <i class="fas fa-times"></i> Close
+          <span aria-hidden="true">${timesSvg}</span> Close
         </button>
       </div>
     `;
@@ -3430,7 +3514,7 @@
       navigator.clipboard.writeText(transcript).then(() => {
         const copyBtn = panel.querySelector('[data-action="copy"]');
         const originalText = copyBtn.innerHTML;
-        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        copyBtn.innerHTML = '<span aria-hidden="true">' + checkSvg + '</span> Copied!';
         copyBtn.disabled = true;
         setTimeout(() => {
           copyBtn.innerHTML = originalText;
@@ -3488,7 +3572,7 @@
         'data-media-path': src,
         'data-has-transcript': msg.transcript ? '1' : '0'
       }, [
-        el('i', { class: 'fas fa-file-alt' }),
+        el('span', { 'aria-hidden': 'true', html: fileAltSvg }),
         ' View Transcript'
       ]);
       transcriptBtn.addEventListener('click', (e) => {
@@ -3509,15 +3593,18 @@
     // rendering quirks. (Option 3 decision, confirmed in planning.)
     const absPath = mediaPath ? '/admin/' + mediaPath : '#';
     const filename = mediaPath ? mediaPath.split('/').pop() : (type === 'image' ? 'image' : 'video');
+
+
+
     const chip = el('a', {
       href: absPath,
       download: filename,
       class: 'pcw-download-chip',
       target: '_blank',
     }, [
-      el('i', { class: 'fas ' + iconClass }),
+      el('span', { 'aria-hidden': 'true', html: iconClass === 'fa-file-alt' ? fileAltSvg : (iconClass === 'fa-image' ? imageSvg : videoSvg) }),
       el('span', { class: 'pcw-download-name' }, filename),
-      el('i', { class: 'fas fa-download pcw-download-arrow' }),
+      el('span', { 'aria-hidden': 'true', class: 'pcw-download-arrow', html: downloadSvg }),
     ]);
     return chip;
   }
@@ -3750,9 +3837,10 @@
     if (wantsTypingUI) {
       const isRecordingUI = typingEl ? typingEl.classList.contains('pcw-typing-dots--recording') : null;
       if (!typingEl || isRecordingUI !== wantsRecordingUI) {
+    
         const replacement = wantsRecordingUI
           ? el('div', { class: 'pcw-typing-dots pcw-typing-dots--recording' }, [
-              el('i', { class: 'fas fa-microphone' }),
+              el('span', { 'aria-hidden': 'true', html: microphoneSvg }),
               el('span', {}, 'Recording a voice message...'),
             ])
           : el('div', { class: 'pcw-typing-dots' }, [el('span'), el('span'), el('span')]);
@@ -3793,7 +3881,7 @@
     const wrap = el('div', { class: 'pcw-ticket-closed' });
 
     const closedNotice = el('div', { class: 'pcw-ticket-closed-notice' }, [
-      el('i', { class: 'fas fa-circle-check', style: 'color:#10b981;margin-right:7px;' }),
+      el('span', { 'aria-hidden': 'true', style: 'color:#10b981;margin-right:7px;', html: checkCircleSvg }),
       el('strong', {}, 'Ticket Closed'),
       el('span', { style: 'color:#7a6d5f;font-size:12px;margin-left:6px;' },
         'This conversation has been marked resolved, you can start a new chat below'),
@@ -3831,26 +3919,33 @@
     const form = el('div', { class: 'pcw-rating-form' });
 
     const closeBtn = el('button', { type: 'button', class: 'pcw-rating-form-close', title: 'Close' },
-      el('i', { class: 'fas fa-times' }));
+      el('span', { 'aria-hidden': 'true', html: timesSvg }));
     closeBtn.addEventListener('click', () => form.remove());
     form.appendChild(closeBtn);
     form.appendChild(el('div', { class: 'pcw-rating-form-title' }, 'Share your experience'));
 
-    // Face icon ratings using FA6 outline style (far) — matches screenshot 1
-    // FA 6.4.2 is already loaded on the site
+    // Face icon ratings using inline SVG — matches screenshot 1
+    // Inline SVG replaces Font Awesome 6 outline style (far) which only loads on admin/index.html
+    const faceSvgMap = {
+      'face-tired':    '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M17 18a5 5 0 0 0-10 0"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+      'face-frown':    '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M15.5 17a4.5 4.5 0 0 0-7 0"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+      'face-meh':      '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="15" x2="16" y2="15"></line><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+      'face-smile':    '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+      'face-grin-beam':'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line><path d="M7 10c0-1.1.9-2 2-2s2 .9 2 2"></path></svg>',
+    };
     const faces = [
-      { score: 1, icon: 'far fa-face-tired',    label: 'Bad' },
-      { score: 2, icon: 'far fa-face-frown',     label: 'Poor' },
-      { score: 3, icon: 'far fa-face-meh',       label: 'Okay' },
-      { score: 4, icon: 'far fa-face-smile',     label: 'Good' },
-      { score: 5, icon: 'far fa-face-grin-beam', label: 'Perfect' },
+      { score: 1, svgKey: 'face-tired',    label: 'Bad' },
+      { score: 2, svgKey: 'face-frown',     label: 'Poor' },
+      { score: 3, svgKey: 'face-meh',       label: 'Okay' },
+      { score: 4, svgKey: 'face-smile',     label: 'Good' },
+      { score: 5, svgKey: 'face-grin-beam', label: 'Perfect' },
     ];
 
     let selectedRating = 0;
     const faceRow = el('div', { class: 'pcw-rating-faces' });
     const faceBtns = faces.map(f => {
       const btn = el('button', { type: 'button', class: 'pcw-rating-face', 'data-score': f.score });
-      btn.appendChild(el('i', { class: f.icon + ' pcw-face-icon' }));
+      btn.appendChild(el('span', { 'aria-hidden': 'true', class: 'pcw-face-icon', html: faceSvgMap[f.svgKey] }));
       btn.appendChild(el('span', { class: 'pcw-face-label' }, f.label));
       btn.addEventListener('click', () => {
         selectedRating = f.score;
@@ -3896,7 +3991,7 @@
         });
         const json = await res.json();
         if (json.success) {
-          form.innerHTML = '<div style="text-align:center;padding:16px;color:#10b981;"><i class="fas fa-circle-check" style="font-size:28px;display:block;margin-bottom:8px;"></i><strong>Thank you for your feedback!</strong></div>';
+          form.innerHTML = '<div style="text-align:center;padding:16px;color:#10b981;"><span aria-hidden="true" style="font-size:28px;display:block;margin-bottom:8px;">' + checkCircleSvg + '</span><strong>Thank you for your feedback!</strong></div>';
           setTimeout(() => form.remove(), 3000);
           // TASK-8 START (8c — rating-notification persistence bug)
           // Task 8c: a submitted rating genuinely resolves this prompt —
@@ -3983,7 +4078,7 @@
     composerInputEl.addEventListener('input', onComposerInput);
     // Enter adds a newline — only the Send button sends (removed Enter-to-send per user request)
 
-    const imageBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach images (max 10)' }, el('i', { class: 'fas fa-image' }));
+    const imageBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach images (max 10)' }, el('span', { 'aria-hidden': 'true', html: imageSvg }));
     const imageInput = el('input', { type: 'file', accept: 'image/jpeg,image/png', multiple: 'multiple', style: 'display:none' });
     imageInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
@@ -3994,7 +4089,7 @@
     });
     imageBtn.addEventListener('click', () => imageInput.click());
 
-    const videoBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach videos (max 5)' }, el('i', { class: 'fas fa-video' }));
+    const videoBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach videos (max 5)' }, el('span', { 'aria-hidden': 'true', html: videoSvg }));
     const videoInput = el('input', { type: 'file', accept: 'video/*', multiple: 'multiple', style: 'display:none' });
     videoInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
@@ -4005,10 +4100,11 @@
     });
     videoBtn.addEventListener('click', () => videoInput.click());
 
-    micBtnEl = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Record voice message' }, el('i', { class: 'fas fa-microphone' }));
+    micBtnEl = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Record voice message' }, el('span', { 'aria-hidden': 'true', html: microphoneSvg }));
     micBtnEl.addEventListener('click', toggleRecording);
 
-    sendBtnEl = el('button', { type: 'button', class: 'pcw-send-btn', title: 'Send' }, el('i', { class: 'fas fa-paper-plane' }));
+
+    sendBtnEl = el('button', { type: 'button', class: 'pcw-send-btn', title: 'Send' }, el('span', { 'aria-hidden': 'true', html: paperPlaneSvg }));
     sendBtnEl.addEventListener('click', sendComposedMessage);
 
     const row = el('div', { class: 'pcw-composer-row' }, [
@@ -4037,7 +4133,7 @@
   // ── Attach an image or video: stage immediately, show chip, block Send until ready ──
   async function handleAttach(kind, file) {
     const chip = el('div', { class: 'pcw-attach-chip uploading' }, [
-      el('i', { class: kind === 'image' ? 'fas fa-image' : 'fas fa-video' }),
+      el('span', { 'aria-hidden': 'true', html: kind === 'image' ? imageSvg : videoSvg }),
       el('span', {}, file.name.length > 18 ? file.name.slice(0, 15) + '...' : file.name),
       el('span', { class: 'pcw-chip-status' }, 'Uploading...'),
     ]);
@@ -4052,7 +4148,7 @@
       chip.insertBefore(thumb, chip.firstChild);
     }
 
-    const removeBtn = el('button', { type: 'button' }, el('i', { class: 'fas fa-times' }));
+    const removeBtn = el('button', { type: 'button' }, el('span', { 'aria-hidden': 'true', html: timesSvg }));
     chip.appendChild(removeBtn);
     attachRowEl.appendChild(chip);
 
@@ -4292,7 +4388,8 @@
     audioEl.controls = true;
     audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
 
-    const reRecordBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Re-record' }, el('i', { class: 'fas fa-rotate-left' }));
+
+    const reRecordBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Re-record' }, el('span', { 'aria-hidden': 'true', html: rotateLeftSvg }));
     reRecordBtn.addEventListener('click', () => {
       URL.revokeObjectURL(url);
       voicePreviewEl.classList.remove('active');
@@ -4300,7 +4397,7 @@
       recordedBlob = null;
       toggleRecording();
     });
-    const discardBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Discard' }, el('i', { class: 'fas fa-trash' }));
+    const discardBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Discard' }, el('span', { 'aria-hidden': 'true', html: trashSvg }));
     discardBtn.addEventListener('click', () => {
       URL.revokeObjectURL(url);
       voicePreviewEl.classList.remove('active');
@@ -4424,10 +4521,12 @@
     const row = el('div', { class: 'pcw-msg-row user' });
     const bubble = el('div', { class: 'pcw-msg-bubble pcw-msg-failed' });
     bubble.appendChild(el('div', {}, payload.text || '(attachment)'));
+
+
     const failRow = el('div', { class: 'pcw-msg-fail-row' });
-    failRow.appendChild(el('i', { class: 'fas fa-triangle-exclamation' }));
+    failRow.appendChild(el('span', { 'aria-hidden': 'true', html: triangleExclamationSvg }));
     failRow.appendChild(el('span', {}, 'Not sent — ' + errorText));
-    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('i', { class: 'fas fa-rotate-right' }), ' Retry']);
+    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('span', { 'aria-hidden': 'true', html: rotateRightSvg }), ' Retry']);
     retryBtn.addEventListener('click', () => {
       row.remove();
       sendComposedMessage(payload);

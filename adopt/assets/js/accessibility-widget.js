@@ -1632,19 +1632,8 @@ function init() {
   seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
   applyAll(getPreferences());
 }
-  function init() {
-    injectCSS();
-    injectColorFilterDefs();
-    wrapPageContent();
-    buildWidgetHTML();
-    wireAccordion();
-    wireProfiles();
-    wireControls();
-    seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
-    applyAll(getPreferences());
-  }
 
-  // Wraps everything already in <body> (before the widget is injected) in
+// Wraps everything already in <body> (before the widget is injected) in
   // one element, so page-level visual effects (filter, zoom, cursor) can
   // be applied to THAT wrapper instead of <html> or <body>. This was a
   // real bug caught during this build's own Playwright verification: with
