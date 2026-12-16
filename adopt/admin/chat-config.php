@@ -72,6 +72,24 @@ define('CHAT_IMAGE_ALLOWED_MIME', ['image/jpeg', 'image/png']); // matches conta
 define('CHAT_IMAGE_ALLOWED_EXT', ['jpg', 'jpeg', 'png']);        // matches contact-config.php UPLOAD_ALLOWED_EXT exactly
 define('CHAT_VIDEO_MAX_BYTES', 50 * 1024 * 1024); // matches existing pet-video ceiling
 
+// ============================================
+// CLOUDFLARE TURNSTILE — REPLACE PLACEHOLDER (TASK-5b)
+// ============================================
+// Required by pet-match-submit.php to verify the Turnstile token submitted
+// by pet-match/index.html's Form Hardening layer (Task 5b). Was previously
+// undefined anywhere in the project, which meant every real Pet Match
+// Request submission failed closed with "Verification failed" in
+// production. Register the adopt.petcenterco.com site at
+// https://dash.cloudflare.com/?to=/:account/turnstile to get a real
+// sitekey/secret pair (Invisible mode), then replace both this value AND
+// the matching data-sitekey="YOUR_TURNSTILE_SITE_KEY" placeholder in
+// pet-match/index.html with the real sitekey. Nothing in this feature will
+// actually verify until both are real. Guarded with defined() so a future
+// environment-provided value cannot collide with this placeholder.
+if (!defined('TURNSTILE_SECRET_KEY')) {
+    define('TURNSTILE_SECRET_KEY', 'REPLACE_WITH_YOUR_TURNSTILE_SECRET_KEY');
+}
+
 define('CHAT_NO_ANSWER_MINUTES', 15);          // "we typically reply within a few hours" threshold
 define('CHAT_STALE_CLAIM_HOURS', 24);          // staleness resurfacing threshold
 define('CHAT_EDIT_DELETE_WINDOW_MINUTES', 0);  // 0 = unlimited, no time restriction on editing/deleting own messages
@@ -95,6 +113,36 @@ define('CHAT_AUTO_RESPONSES', [
 ]);
 
 define('CHAT_NO_ANSWER_MESSAGE', "Our team typically replies within a few hours. We'll get back to you as soon as we can.");
+
+// ============================================
+// AP4-TASK-3 START — Chat Language Preference
+// Supported language codes for the pre-chat / options-panel language picker.
+// Keys are ISO 639-1 two-letter codes, EXCEPT Chinese, which uses 'zh-Hans'
+// (Simplified) per the Shared Data Contract with the sitewide translation
+// project's preferences.lang codes — plain 'zh' is intentionally not a key.
+// Values are each language's own NATIVE name (never the English name), since
+// the picker must be readable by a speaker of that language, not of English.
+// Editable here without touching any endpoint or front-end logic.
+// ============================================
+define('CHAT_SUPPORTED_LANGUAGES', [
+    'en'      => 'English',
+    'es'      => 'Español',
+    'fr'      => 'Français',
+    'de'      => 'Deutsch',
+    'pt'      => 'Português',
+    'it'      => 'Italiano',
+    'zh-Hans' => '中文（简体）',
+    'ja'      => '日本語',
+    'ko'      => '한국어',
+    'ar'      => 'العربية',
+    'hi'      => 'हिन्दी',
+    'vi'      => 'Tiếng Việt',
+    'tl'      => 'Filipino',
+    'ru'      => 'Русский',
+]);
+
+define('CHAT_DEFAULT_LANGUAGE', 'en');
+// AP4-TASK-3 END
 
 // ============================================
 // BOT PROFILE (v2.0) — lightweight JSON-file config, no DB table.
@@ -250,6 +298,14 @@ function chatResolveStagedToken($token) {
 function chatValidReason($reason) {
     return array_key_exists($reason, CHAT_REASONS);
 }
+
+// AP4-TASK-3 START — validates a submitted language code against the
+// supported list; mirrors chatValidReason() above exactly so callers never
+// have to special-case one vs. the other.
+function chatValidLanguage($lang) {
+    return array_key_exists($lang, CHAT_SUPPORTED_LANGUAGES);
+}
+// AP4-TASK-3 END
 
 // ============================================
 // RATE LIMITING — sliding window backed by chat_rate_limits
