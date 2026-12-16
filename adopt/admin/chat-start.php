@@ -136,8 +136,41 @@ function chat_gate_and_issue_token($thread) {
         }
         $ok = $authRow['secret_hash'] !== null && chatVerifyPassword($password, $authRow['secret_hash']);
         if ($ok) {
+            // SYNC FIX (Task-6 temp-password lifecycle, 2026-12-15): the
+            // reset flow's contract (chat-auth.php) requires the login
+            // endpoint to call consume_temp_password() exactly once after
+            // a successful temp verification, and a temp password must stop
+            // working after its 45-minute expiry even though its hash still
+            // matches. Neither was wired here — temp logins were reusable
+            // forever and never expired. Now: active-pending temp login is
+            // consumed + flagged (tempPasswordJustUsed, for the widget's
+            // future force-change step); expired-unused temp is rejected
+            // like a wrong password (recovery = a fresh reset request,
+            // which chat-password-reset-request.php always allows).
+            // SYNC NOTE (still open, joint design): single-use hashing
+            // rotation + widget force-change UI are not implemented — after
+            // consume, secret_hash is still the temp hash until the user
+            // sets a new password via chat-password-auth.php?action=set,
+            // so a consumed temp can technically log in again until then.
+            // Closing that needs the widget force-change flow + set-action
+            // reset-row cleanup agreed with the Task 5a/6 owners.
+            $tempJustUsed = false;
+            $pending = is_temp_password_pending($chatId);
+            if (!empty($pending['is_temp'])) {
+                consume_temp_password($chatId);
+                $tempJustUsed = true;
+            } else {
+                ensure_chat_password_resets_table();
+                $st = $db->prepare('SELECT expires_at, used_at FROM chat_password_resets WHERE principal_id = ? ORDER BY requested_at DESC LIMIT 1');
+                $st->execute([$chatId]);
+                $latest = $st->fetch();
+                if ($latest && $latest['used_at'] === null && strtotime($latest['expires_at']) < time()) {
+                    record_pin_failure($chatId);
+                    chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'password','chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Incorrect password. Please try again.']);
+                }
+            }
             reset_pin_failures($chatId);
-            return ['token'=>issue_token($chatId),'authRequired'=>false];
+            return ['token'=>issue_token($chatId),'authRequired'=>false,'tempPasswordJustUsed'=>$tempJustUsed];
         }
         record_pin_failure($chatId);
         chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'password','chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Incorrect password. Please try again.']);
@@ -204,6 +237,7 @@ if ($chatId !== '') {
             'email'        => $thread['email'],
             /* TASK-1 START — sessionToken in the response payload */
             'sessionToken' => $sessionToken,
+            'tempPasswordJustUsed' => !empty($gate['tempPasswordJustUsed']),
             /* TASK-1 END */
             'preferredLanguage' => $preferredLanguage,
         ]);
@@ -261,6 +295,7 @@ if ($existing) {
         'email'        => $existing['email'],
         /* TASK-1 START — sessionToken in the response payload */
         'sessionToken' => $sessionToken,
+        'tempPasswordJustUsed' => !empty($gate['tempPasswordJustUsed']),
         /* TASK-1 END */
             'preferredLanguage' => $preferredLanguage,
     ]);

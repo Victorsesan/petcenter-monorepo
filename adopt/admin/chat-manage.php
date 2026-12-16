@@ -104,8 +104,12 @@ foreach ($chatIds as $chatId) {
             // created lazily by their own features and may not exist.
             $db->prepare("DELETE FROM chat_auth WHERE principal_id = ?")->execute([$chatId]);
             $db->prepare("DELETE FROM chat_auth_audit_log WHERE principal_id = ?")->execute([$chatId]);
-            $db->prepare("DELETE FROM chat_remember_device WHERE principal_id = ?")->execute([$chatId]);
-            foreach (['chat_lock_prefs', 'chat_password_resets'] as $lazyTable) {
+            // SYNC FIX (live-test 2026-12-15): chat_remember_device joins the
+            // guarded lazy list below — it is created lazily by
+            // chat-remember-device.php, so on a database where no device was
+            // ever remembered the unguarded DELETE threw, rolled back, and
+            // made EVERY permanent thread delete fail. Guarded identically.
+            foreach (['chat_remember_device', 'chat_lock_prefs', 'chat_password_resets'] as $lazyTable) {
                 $tableExists = $db->query("SHOW TABLES LIKE " . $db->quote($lazyTable))->fetch();
                 if ($tableExists) {
                     $db->prepare("DELETE FROM {$lazyTable} WHERE principal_id = ?")->execute([$chatId]);

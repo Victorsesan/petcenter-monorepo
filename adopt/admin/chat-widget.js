@@ -2922,6 +2922,13 @@
        ignored by chat-start.php's password branch, and looped forever.
        The gate tier now comes from chat-start.php's authTier response
        field, and the retry resubmits under the matching field name. */
+    /* SYNC NOTE (Task-6 reset): admin/chat-password-reset-request.php is
+       live (temp password by email, timing-padded generic response), but
+       Task 6's completion doc scoped no widget UI for it — there is
+       deliberately no "forgot password" trigger here yet. Wiring one into
+       this AuthGate (placement/copy) needs a product/UX decision, not a
+       silent invention during sync. Endpoint contract when UI lands:
+       POST { chatId, email } -> always the same generic success shape. */
     const gateTier = (json.authTier === 'password') ? 'password' : 'pin';
     const authGateEl = pcwRenderAuthGate({
       tier: gateTier,
