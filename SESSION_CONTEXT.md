@@ -72,7 +72,7 @@
   - `window.__pcA11yWidgetLoaded` double-init guard present; only 1 `function init()` per file.
   - Font Awesome: 0 `fas fa-`/`far fa-`/`fab fa-` usages remain in chat-widget.js (1 comment reference only).
   - `run-checks.sh --all adopt`: PASS=59 FAIL=0 SKIP=58.
-- **Blocked:** Merge to `main` awaits owner `merge` word (AGENTS.md hard rule). Push to origin and PR open are unblocked.
+- **Blocked:** (1) Merge to `main` awaits owner `merge` word (AGENTS.md hard rule). (2) PR creation via `gh pr create` failed: "Resource not accessible by personal access token (createPullRequest)" — the PAT lacks `repo`/`public_repo` scope for PR creation. Push to origin succeeded (branch `kilo/bubbly-puffin-yiu` is up at f097e40). Fall back: owner opens PR targeting `main` from branch `kilo/bubbly-puffin-yiu` with title/body supplied below; merge awaits owner `merge` word.
 
 ## Task 9 Integration Record (this session, 2026-12-13)
 Scope restated: integrate Task 9 (WEB-PROJECTS-1-2-TASK-ASSIGNMENTS-v12-1.md) and every mention/issue of Task 9 repo-wide; task folder `Web-project-1-2-task-9` + its accessibility widget compared with the Project-management accessibility widget docs (Task-AccessibilityWidget-Completion-4.md, Task-WidgetPositioning-Completion-2.md) and main-report.md Worker 04 reconciliation.
