@@ -44,6 +44,66 @@
     contactFormUrl: '/contact-us/contact-us.html', // absolute path — contact-us.html lives at /contact-us/ not site root
   };
 
+  // ============================================
+  // AP4-TASK-3 START — Chat Language Preference
+  // Mirrors chat-config.php's CHAT_SUPPORTED_LANGUAGES exactly (same keys,
+  // same native-name values). Kept as a plain object here rather than
+  // fetched from the server, matching how CHAT_REASONS' labels are already
+  // hardcoded client-side in this file (see the pre-chat reason dropdown) —
+  // one shared editable source of truth per side, not a network round trip
+  // just to render a picker.
+  // ============================================
+  const SUPPORTED_LANGUAGES = {
+    en: 'English',
+    es: 'Español',
+    fr: 'Français',
+    de: 'Deutsch',
+    pt: 'Português',
+    it: 'Italiano',
+    'zh-Hans': '中文（简体）',
+    ja: '日本語',
+    ko: '한국어',
+    ar: 'العربية',
+    hi: 'हिन्दी',
+    vi: 'Tiếng Việt',
+    tl: 'Filipino',
+    ru: 'Русский',
+  };
+  const DEFAULT_LANGUAGE = 'en';
+  const LANGUAGE_STORAGE_KEY = 'pc_chat_preferred_language'; // last explicit customer choice, this browser only
+
+  // Resolves the language to pre-select in the picker, in priority order:
+  //  1. This browser's own last explicit choice (LANGUAGE_STORAGE_KEY) — a
+  //     returning customer's own prior pick always wins over re-detecting.
+  //  2. The sitewide Settings Widget's saved preference, per the Shared Data
+  //     Contract: JSON.parse(localStorage.getItem('preferences')).lang —
+  //     guarded against a missing/malformed key so this never throws.
+  //  3. The browser's own reported language (navigator.language), reduced to
+  //     a supported code — 'zh-Hant'/'zh-TW'/bare 'zh' all resolve to
+  //     'zh-Hans' since Traditional Chinese isn't separately offered.
+  //  4. CHAT_DEFAULT_LANGUAGE (English) if nothing above matched.
+  function resolveDefaultLanguage() {
+    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (stored && SUPPORTED_LANGUAGES[stored]) return stored;
+
+    try {
+      const sitePrefs = JSON.parse(localStorage.getItem('preferences') || '{}');
+      if (sitePrefs && sitePrefs.lang && SUPPORTED_LANGUAGES[sitePrefs.lang]) {
+        return sitePrefs.lang;
+      }
+    } catch (e) {
+      // malformed 'preferences' value — fall through to browser detection
+    }
+
+    const browserLang = (navigator.language || '').toLowerCase();
+    if (browserLang.startsWith('zh')) return 'zh-Hans';
+    const shortCode = browserLang.split('-')[0];
+    if (SUPPORTED_LANGUAGES[shortCode]) return shortCode;
+
+    return DEFAULT_LANGUAGE;
+  }
+  // AP4-TASK-3 END
+
   function dlog(msg, level) {
     if (typeof window.dlog === 'function') {
       window.dlog('Chat widget: ' + msg, level || 'info');
@@ -84,6 +144,7 @@
     },
     draftTimer: null,
     draftKey: null,        // real chatId once a thread exists, else the temp UUID
+    preferredLanguage: null, // AP4-TASK-3 — set once the pre-chat gate resolves/submits it
   };
 
   // ============================================
@@ -166,7 +227,7 @@
   // ============================================
   const STYLE = `
   .pcw-launcher-btn {
-    position: fixed; bottom: 20px; right: 20px; z-index: 9998;
+    position: fixed; bottom: 20px; inset-inline-end: 20px; z-index: 9998;
     width: 56px; height: 56px; border-radius: 50%;
     background: linear-gradient(135deg, #10214b, #1a2f5c);
     border: 3px solid #d7bd88; color: #fff; cursor: pointer;
@@ -201,14 +262,14 @@
   }
   /* TASK (Widget Positioning) END */
   .pcw-launcher-btn .pcw-badge {
-    position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px;
+    position: absolute; top: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px;
     border-radius: 10px; background: #ED7624; color: #fff; font-size: 11px;
     font-weight: 700; display: none; align-items: center; justify-content: center;
     padding: 0 5px; font-family: 'Sora', system-ui, sans-serif; border: 2px solid #fff;
   }
   .pcw-launcher-btn .pcw-badge.show { display: flex; }
   .pcw-launcher-btn .pcw-active-dot {
-    position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px;
+    position: absolute; bottom: 2px; inset-inline-end: 2px; width: 12px; height: 12px;
     border-radius: 50%; background: #10b981; border: 2px solid #fff; display: none;
   }
   .pcw-launcher-btn .pcw-active-dot.show { display: block; }
@@ -233,7 +294,7 @@
   .pcw-sheet-backdrop.show { opacity: 1; visibility: visible; }
 
   .pcw-options-sheet {
-    position: absolute; left: 0; right: 0; bottom: 0;
+    position: absolute; inset-inline-start: 0; inset-inline-end: 0; bottom: 0;
     background: #121212; border-radius: 16px 16px 0 0; z-index: 10002;
     max-height: 82%; display: flex; flex-direction: column;
     transform: translateY(100%);
@@ -265,7 +326,7 @@
     cursor: pointer; position: relative; flex-shrink: 0; transition: background 0.2s ease;
   }
   .pcw-toggle-switch::after {
-    content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+    content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 20px; height: 20px;
     border-radius: 50%; background: #fff; transition: transform 0.2s ease;
   }
   .pcw-toggle-switch.on { background: #ED7624; }
@@ -276,6 +337,15 @@
     transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
   }
   .pcw-accessibility-panel.open { max-height: 70px; opacity: 1; margin-top: 10px; padding-bottom: 4px; }
+  /* AP4-TASK-3 START — the language re-picker reuses .pcw-accessibility-panel's
+     collapse/expand mechanics (same base class) but needs far more vertical
+     room than the accessibility icon row (a dropdown plus the required
+     notice paragraph). ap4-lang-panel is an ADDITIONAL class alongside
+     .pcw-accessibility-panel, not a replacement, so its own open-state
+     height lives here rather than widening the shared .open rule and
+     affecting the unrelated accessibility panel. */
+  .pcw-accessibility-panel.ap4-lang-panel.open { max-height: 260px; }
+  /* AP4-TASK-3 END */
   /* TASK-3 START — PIN Protection section of the options panel.
      Own self-contained block, own class names, appended after the
      accessibility section per the options-panel section contract — never
@@ -331,7 +401,7 @@
   }
   .pcw-pw-input:focus { outline: none; border-color: #ED7624; }
   .pcw-pw-visibility-btn {
-    position: absolute; right: 6px; background: none; border: none; color: rgba(255,255,255,0.5);
+    position: absolute; inset-inline-end: 6px; background: none; border: none; color: rgba(255,255,255,0.5);
     cursor: pointer; display: flex; padding: 4px;
   }
   .pcw-pw-strength-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 4px; }
@@ -409,7 +479,7 @@
   }
 
   .pcw-panel {
-    position: fixed; bottom: 92px; right: 20px; z-index: 9999;
+    position: fixed; bottom: 92px; inset-inline-end: 20px; z-index: 9999;
     width: 380px; max-width: calc(100vw - 32px); height: 560px; max-height: calc(100vh - 120px);
     background: #fff; border-radius: 16px; box-shadow: 0 16px 48px rgba(16,33,75,0.28);
     display: none; flex-direction: column; overflow: hidden;
@@ -446,15 +516,15 @@
     animation: pcwBlobMorph 1.1s cubic-bezier(0.4,0,0.2,1) forwards;
   }
   .pcw-blob-1 {
-    top: -10%; left: -12%; background: radial-gradient(circle at 35% 35%, #1a2f5c, #10214b);
+    top: -10%; inset-inline-start: -12%; background: radial-gradient(circle at 35% 35%, #1a2f5c, #10214b);
   }
   .pcw-blob-2 {
-    bottom: -14%; right: -10%; width: 50%; padding-top: 50%;
+    bottom: -14%; inset-inline-end: -10%; width: 50%; padding-top: 50%;
     background: radial-gradient(circle at 40% 40%, #e2c99a, #d7bd88);
     animation-delay: 0.08s;
   }
   .pcw-blob-3 {
-    top: 30%; right: 8%; width: 30%; padding-top: 30%;
+    top: 30%; inset-inline-end: 8%; width: 30%; padding-top: 30%;
     background: radial-gradient(circle at 45% 45%, #ff8a3d, #ED7624);
     animation-delay: 0.16s;
   }
@@ -506,7 +576,7 @@
   .pcw-choice-btn {
     display: flex; align-items: center; gap: 12px; padding: 14px 16px;
     border: 1.5px solid rgba(16,33,75,0.12); border-radius: 12px; background: #fdfcfa;
-    cursor: pointer; text-align: left; transition: border-color 0.15s ease, background 0.15s ease;
+    cursor: pointer; text-align: start; transition: border-color 0.15s ease, background 0.15s ease;
     font-family: 'Sora', system-ui, sans-serif;
   }
   .pcw-choice-btn:hover { border-color: #ED7624; background: #fff8f2; }
@@ -597,7 +667,7 @@
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .pcw-jb-link-icon { color: #d7bd88; font-size: 11px; }
-  .pcw-jb-bluecheck { color: #1d9bf0; font-size: 11px; margin-left: 2px; }
+  .pcw-jb-bluecheck { color: #1d9bf0; font-size: 11px; margin-inline-start: 2px; }
   .pcw-jb-position { color: #7a6d5f; font-size: 11px; }
 
   .pcw-msg-row { display: flex; gap: 8px; max-width: 88%; margin-bottom: 2px; }
@@ -649,13 +719,13 @@
   }
   .pcw-audio-bar button { width: 28px; height: 28px; border-radius: 50%; border: none; background: #ED7624; color: #fff; cursor: pointer; flex-shrink: 0; }
   .pcw-audio-bar .pcw-audio-track { flex: 1; height: 4px; background: rgba(0,0,0,0.12); border-radius: 2px; position: relative; }
-  .pcw-audio-bar .pcw-audio-fill { position: absolute; left: 0; top: 0; height: 100%; background: #ED7624; border-radius: 2px; width: 0%; }
+  .pcw-audio-bar .pcw-audio-fill { position: absolute; inset-inline-start: 0; top: 0; height: 100%; background: #ED7624; border-radius: 2px; width: 0%; }
 
   /* TASK-admin234-1a START — Voice message transcription UI */
   .pcw-transcript-btn {
     border: none; background: none; cursor: pointer; font-size: 10px; color: #10214b;
     text-decoration: underline; text-underline-offset: 2px; padding: 2px 0;
-    display: inline-flex; align-items: center; gap: 4px; margin-left: auto;
+    display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto;
   }
   .pcw-transcript-btn:hover { color: #ED7624; }
   .pcw-transcript-btn.transcribed { color: #1d9bf0; }
@@ -775,7 +845,7 @@
   .pcw-msg-fail-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #ef4444; }
   .pcw-retry-btn {
     border: none; background: #ef4444; color: #fff; border-radius: 6px; padding: 3px 8px;
-    font-size: 10.5px; cursor: pointer; display: flex; align-items: center; gap: 4px; margin-left: auto;
+    font-size: 10.5px; cursor: pointer; display: flex; align-items: center; gap: 4px; margin-inline-start: auto;
   }
   .pcw-retry-btn:hover { background: #dc2626; }
 
@@ -825,7 +895,7 @@
     padding: 16px 14px; margin-top: 10px; position: relative;
   }
   .pcw-rating-form-close {
-    position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%;
+    position: absolute; top: 10px; inset-inline-end: 10px; width: 26px; height: 26px; border-radius: 50%;
     border: none; background: #f4f1ea; cursor: pointer; color: #7a6d5f; font-size: 12px;
     display: flex; align-items: center; justify-content: center;
   }
@@ -852,7 +922,7 @@
     width: 100%; display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px; border: 1.5px solid rgba(16,33,75,0.18); border-radius: 10px;
     background: #fff; cursor: pointer; font-family: 'Sora', system-ui, sans-serif;
-    font-size: 13px; color: #a89c8a; text-align: left; transition: border-color 0.2s ease;
+    font-size: 13px; color: #a89c8a; text-align: start; transition: border-color 0.2s ease;
   }
   .pcw-dropdown-trigger.has-value { color: #10214b; }
   .pcw-dropdown-trigger:hover, .pcw-dropdown-trigger.open { border-color: #ED7624; }
@@ -862,7 +932,7 @@
   }
   .pcw-dropdown-trigger.open .pcw-dropdown-chevron { transform: rotate(180deg); }
   .pcw-dropdown-list {
-    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 9999;
+    position: absolute; top: calc(100% + 6px); inset-inline-start: 0; inset-inline-end: 0; z-index: 9999;
     background: #1e2d4e; border-radius: 12px;
     box-shadow: 0 8px 32px rgba(16,33,75,0.35); overflow: hidden;
     max-height: 0; opacity: 0; pointer-events: none;
@@ -893,13 +963,13 @@
 
   @media (max-width: 480px) {
     .pcw-panel {
-      bottom: 14px; right: 14px; left: 14px; width: auto; max-width: calc(100vw - 28px);
+      bottom: 14px; inset-inline-end: 14px; inset-inline-start: 14px; width: auto; max-width: calc(100vw - 28px);
       height: 78vh; height: 78dvh; max-height: calc(100vh - 100px);
       border-radius: 16px;
     }
-    .pcw-launcher-btn { bottom: 16px; right: 16px; }
+    .pcw-launcher-btn { bottom: 16px; inset-inline-end: 16px; }
     /* TASK (Widget Positioning): the panel is already edge-to-edge
-       (left:14px;right:14px) on mobile, so hside only needs to move the
+       (inset-inline-start:14px;inset-inline-end:14px) on mobile, so hside only needs to move the
        launcher button itself -- the panel's own left/right don't need an
        hside variant here. */
     body[data-pcw-hside="left"] .pcw-launcher-btn { left: 16px; right: auto; }
@@ -957,7 +1027,7 @@
   .pcw-locked-overlay .pcw-authgate-msg { color: rgba(255,255,255,0.7); }
   .pcw-locked-overlay .pcw-authgate-msg.error { color: #ef4444; }
   .pcw-locked-overlay .pcw-locked-close {
-    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%;
+    position: absolute; top: 12px; inset-inline-end: 12px; width: 32px; height: 32px; border-radius: 50%;
     border: none; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;
   }
   .pcw-locked-overlay .pcw-unlock-err { font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: #ef4444; }
@@ -1696,11 +1766,128 @@
     });
     // TASK-5A END (Password System Core)
 
+    // AP4-TASK-3 START — Chat Language Preference re-picker.
+    // Own self-contained section (own row + own expandable sub-panel),
+    // appended after Task 4's Lock Toggle section, per the shared
+    // options-panel structural contract: each feature gets its own
+    // heading/anchor block and settings row, appended, never interleaved
+    // with PIN's or Lock's. Nothing above this line in buildOptionsSheet()
+    // was touched or reordered.
+    // This changes an ALREADY-OPEN thread's stored language — it calls
+    // chat-update-language.php, a new small endpoint, since chat-start.php
+    // only ever runs from the pre-chat gate before a thread/session exists.
+    const languageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-language' })),
+      el('div', { class: 'pcw-option-label' }, 'Chat language'),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+    ]);
+    const languagePanel = el('div', { class: 'pcw-accessibility-panel ap4-lang-panel', style: 'flex-direction:column;align-items:stretch;gap:10px;' });
+
+    let optionsSelectedLanguage = state.preferredLanguage || resolveDefaultLanguage();
+    const optLangDropdownWrap = el('div', { class: 'pcw-dropdown' });
+    const optLangDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
+      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[optionsSelectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+    ]);
+    const optLangDropdownList = el('div', { class: 'pcw-dropdown-list' });
+    const langSavedMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#10b981;' }, 'Language updated.');
+    const langErrorMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#ef4444;' }, 'Could not update language. Please try again.');
+
+    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
+      const nativeName = SUPPORTED_LANGUAGES[code];
+      const item = el('div', {
+        class: 'pcw-dropdown-item' + (code === optionsSelectedLanguage ? ' selected' : ''),
+        'data-value': code,
+      }, [
+        el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
+        el('span', { class: 'pcw-dropdown-item-radio' }),
+      ]);
+      item.addEventListener('click', async () => {
+        optionsSelectedLanguage = code;
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
+        optLangDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
+        optLangDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+          i.classList.toggle('selected', i.dataset.value === code);
+        });
+        closeOptLangDropdown();
+        langSavedMsg.style.display = 'none';
+        langErrorMsg.style.display = 'none';
+
+        // Persist immediately to the DB against this thread — language must
+        // survive as a permanent record, not just live in this browser.
+        // apiPost() (see its own TASK-1 comment above) auto-attaches
+        // state.sessionToken to this call — no manual token handling needed
+        // here, same as pinManageCall() above relies on the same mechanism.
+        if (state.chatId) {
+          try {
+            const json = await apiPost('chat-update-language.php', { chatId: state.chatId, preferredLanguage: code });
+            if (json.success) {
+              state.preferredLanguage = code;
+              langSavedMsg.style.display = 'block';
+              dlog('chat language updated to ' + code);
+            } else {
+              langErrorMsg.style.display = 'block';
+              dlog('chat language update failed: ' + (json.error || 'unknown'), 'error');
+            }
+          } catch (e) {
+            langErrorMsg.style.display = 'block';
+            dlog('chat language update network error: ' + e.message, 'error');
+          }
+        } else {
+          // No thread open yet (options panel reachable before pre-chat gate
+          // in some entry points) — nothing to persist to yet; the pre-chat
+          // gate will pick up this same LANGUAGE_STORAGE_KEY value next.
+          langSavedMsg.style.display = 'block';
+        }
+      });
+      optLangDropdownList.appendChild(item);
+    });
+
+    let optLangDropdownOpen = false;
+    function openOptLangDropdown() {
+      optLangDropdownOpen = true;
+      optLangDropdownList.classList.add('open');
+      optLangDropdownTrigger.classList.add('open');
+    }
+    function closeOptLangDropdown() {
+      optLangDropdownOpen = false;
+      optLangDropdownList.classList.remove('open');
+      optLangDropdownTrigger.classList.remove('open');
+    }
+    optLangDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      optLangDropdownOpen ? closeOptLangDropdown() : openOptLangDropdown();
+    });
+    document.addEventListener('click', closeOptLangDropdown);
+
+    optLangDropdownWrap.appendChild(optLangDropdownTrigger);
+    optLangDropdownWrap.appendChild(optLangDropdownList);
+
+    // Notice text — directly under the picker, exact verbatim wording
+    // required by the task, never rewritten or paraphrased.
+    const langNotice = el('div', { class: 'pcw-field-hint' },
+      'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
+      'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
+      'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
+    );
+
+    languagePanel.appendChild(optLangDropdownWrap);
+    languagePanel.appendChild(langSavedMsg);
+    languagePanel.appendChild(langErrorMsg);
+    languagePanel.appendChild(langNotice);
+
+    languageRow.addEventListener('click', () => {
+      const isOpen = languagePanel.classList.toggle('open');
+      languageRow.classList.toggle('open', isOpen);
+    });
+    // AP4-TASK-3 END
+
     const body = el('div', { class: 'pcw-sheet-body' }, [
       soundRow, transcriptRow, accessibilityRow, accessibilityPanel,
       pinRow, pinPanel, // TASK-3 — PIN Protection section
       lockRow, lockDelayPanel, // TASK-4 — Lock Toggle section
       passwordRow, passwordPanel, // TASK-5A — Password Protection section
+      languageRow, languagePanel, // AP4-TASK-3 — Chat Language Preference section
       endSessionRow,
     ]);
 
@@ -1901,6 +2088,95 @@
   async function persistLockPrefs(prefs) {
     if (!state.chatId) return { success: false, error: 'No active chat.' };
     return await apiPost('chat-lock.php', { action: 'set_preference', principalId: state.chatId, prefs });
+  }
+
+  async function loadServerLockPrefs() {
+    if (!state.chatId) return null;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
+      return (json && json.prefs) || null;
+    } catch (err) {
+      dlog('lock prefs load failed: ' + err.message, 'error');
+      return null;
+    }
+  }
+
+  async function pcwLockSyncFromServer() {
+    const serverPrefs = await loadServerLockPrefs();
+    if (!serverPrefs) return;
+    saveLocalLockPrefs(serverPrefs);
+    if (!lockToggleEl || !lockImmediateToggleEl || !lockDelayPanelRef) return;
+    lockToggleEl.classList.toggle('on', serverPrefs.enabled);
+    lockImmediateToggleEl.classList.toggle('on', serverPrefs.mode === 'immediate');
+    pcwSyncLockDelayPanelVisibility();
+    const chipsRow = lockDelayPanelRef.querySelector('.pcw-lock-delay-chips');
+    if (chipsRow) {
+      chipsRow.style.display = serverPrefs.mode === 'immediate' ? 'none' : 'flex';
+      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip, i) => {
+        chip.classList.toggle('selected', LOCK_DELAY_OPTIONS_SECONDS[i] === serverPrefs.delaySeconds && serverPrefs.mode !== 'immediate');
+      });
+    }
+  }
+
+  async function pcwLockBackgroundCheck() {
+    if (state.panelOpen) return;
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || prefs.mode === 'immediate' || !state.chatId) return;
+    try {
+      await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+    } catch (err) {
+      dlog('lock background check failed: ' + err.message, 'error');
+    }
+  }
+
+  function pcwLockOnPanelClosed() {
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || !state.chatId) return;
+    apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
+    if (prefs.mode === 'immediate' || !lockCountdownEl) return;
+    let remaining = prefs.delaySeconds;
+    lockCountdownEl.style.display = 'block';
+    lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
+    if (window._pcwLockCountdownTimer) clearInterval(window._pcwLockCountdownTimer);
+    window._pcwLockCountdownTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(window._pcwLockCountdownTimer);
+        lockCountdownEl.style.display = 'none';
+        return;
+      }
+      lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
+    }, 1000);
+  }
+
+  async function pcwLockCheckOnPanelOpen(chatIdOverride) {
+    const principalId = chatIdOverride || state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || !principalId) return;
+    let locked = false;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId });
+      locked = !!(json && json.locked);
+    } catch (err) {
+      dlog('lock check failed: ' + err.message, 'error');
+    }
+    apiPost('chat-lock.php', { action: 'panel_opened', principalId }).catch(() => {});
+    if (locked) pcwShowLockedOverlay();
+  }
+
+  let lockPollCheckBusy = false;
+  async function pcwLockOnPollRejected() {
+    if (!state.panelOpen || !state.chatId || lockPollCheckBusy) return;
+    if (lockedOverlayEl && lockedOverlayEl.classList.contains('show')) return;
+    if (!loadLocalLockPrefs().enabled) return;
+    lockPollCheckBusy = true;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+      if (json && json.locked) pcwShowLockedOverlay();
+    } catch (err) {
+      dlog('lock poll-reject check failed: ' + err.message, 'error');
+    }
+    lockPollCheckBusy = false;
   }
 
   // ============================================
@@ -2122,6 +2398,7 @@
       // arrived while closed (and was never appended to messagesEl) is
       // actually shown, rather than silently missing.
       rebuildLiveView();
+      pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check, may show the overlay on top of the rebuilt view
       return;
     }
 
@@ -2132,6 +2409,7 @@
     } else if (!state.mode) {
       renderLauncher();
     }
+    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
   }
 
   function rebuildLiveView() {
@@ -2165,6 +2443,7 @@
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
     pcwUnlockBodyScroll();
+    pcwLockOnPanelClosed(); // TASK-4 — tells the server to start its own idle clock
     if (state.mode !== 'live') {
       // No active chat session to keep tabs on — fully stop.
       stopPolling();
@@ -2423,6 +2702,89 @@
     const pinField = el('div', { class: 'pcw-field' }, [pinToggle, pinPanel, pinWarning]);
     // TASK-3 END
 
+    // AP4-TASK-3 START — Chat Language Preference dropdown. Exact same
+    // CUSTOM_DROPDOWN_DESIGN_DOCUMENTATION pattern as the reason dropdown
+    // above (hidden input + custom div UI), reused rather than rebuilt, per
+    // the "never recreate a feature from scratch" rule. Pre-selected via
+    // resolveDefaultLanguage() (this browser's last choice -> sitewide
+    // Settings Widget preference -> browser language -> configured default),
+    // but the customer can still open the list and pick a different one.
+    // Placed after PIN's section, before the error message — appended
+    // alongside PIN's block per the shared-file merge instruction, without
+    // touching or reordering anything PIN added above it.
+    let selectedLanguage = resolveDefaultLanguage();
+    const languageInput = el('input', { type: 'hidden', name: 'preferredLanguage', value: selectedLanguage });
+    const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
+    const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
+      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+    ]);
+    const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
+
+    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
+      const nativeName = SUPPORTED_LANGUAGES[code];
+      const item = el('div', {
+        class: 'pcw-dropdown-item' + (code === selectedLanguage ? ' selected' : ''),
+        'data-value': code,
+      }, [
+        el('span', { class: 'pcw-dropdown-item-label' }, nativeName), // native name only — never the English name
+        el('span', { class: 'pcw-dropdown-item-radio' }),
+      ]);
+      item.addEventListener('click', () => {
+        selectedLanguage = code;
+        languageInput.value = code;
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, code); // remember this browser's explicit choice for next time
+        langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
+        langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+          i.classList.toggle('selected', i.dataset.value === code);
+        });
+        closeLangDropdown();
+      });
+      langDropdownList.appendChild(item);
+    });
+
+    let langDropdownOpen = false;
+    function openLangDropdown() {
+      langDropdownOpen = true;
+      langDropdownList.classList.add('open');
+      langDropdownTrigger.classList.add('open');
+    }
+    function closeLangDropdown() {
+      langDropdownOpen = false;
+      langDropdownList.classList.remove('open');
+      langDropdownTrigger.classList.remove('open');
+    }
+    langDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      langDropdownOpen ? closeLangDropdown() : openLangDropdown();
+    });
+    document.addEventListener('click', closeLangDropdown);
+
+    langDropdownWrap.appendChild(languageInput);
+    langDropdownWrap.appendChild(langDropdownTrigger);
+    langDropdownWrap.appendChild(langDropdownList);
+
+    const languageField = el('div', { class: 'pcw-field' }, [
+      el('label', {}, 'Preferred language'),
+      langDropdownWrap,
+      // Directly-under-the-picker, verbatim required text — not to be
+      // reworded, per the task's exact-text directive. The sentence before
+      // it (also not boilerplate — required by the task brief) tells the
+      // customer two specific things: (1) this is changeable later from the
+      // options panel, which is also where PIN Protection (Admin-Project
+      // #1's Task 3) and Lock Toggle (Admin-Project #1's Task 4) live as
+      // their own sections, and (2) a change made there also updates what
+      // the admin side sees — both were explicitly required, not just the
+      // "changeable later" half.
+      el('div', { class: 'pcw-field-hint' },
+        'You can change your language anytime from the chat options panel, and doing so will also update what our team sees on their end. ' +
+        'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
+        'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
+        'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
+      ),
+    ]);
+    // AP4-TASK-3 END
+
     const errorMsg = el('div', { class: 'pcw-error-msg' });
     const submitBtn = el('button', { type: 'submit', class: 'pcw-primary-btn' }, 'Start Chat');
 
@@ -2438,6 +2800,7 @@
     // TASK-3 START — pinField appended to form after chatIdField, before errorMsg
     form.appendChild(pinField);
     // TASK-3 END
+    form.appendChild(languageField); // AP4-TASK-3
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
 
@@ -2491,10 +2854,12 @@
         /* TASK-3 START */
         pin: pinVal,
         /* TASK-3 END */
+        preferredLanguage: selectedLanguage, // AP4-TASK-3 — tracked value, same reasoning as selectedReason above
       };
 
       // Clean up the outside-click listener once form is submitted
       document.removeEventListener('click', closeDropdown);
+      document.removeEventListener('click', closeLangDropdown); // AP4-TASK-3
 
       dlog('submitting pre-chat gate: ' + payload.email);
 
@@ -2516,6 +2881,10 @@
           // path, the one moment the entrance animation should play.
           /* TASK-1 START — pass through the sessionToken chat-start.php's
              response now includes on every success path. */
+          // AP4-TASK-3: keep widget state in sync with whatever the server
+          // actually stored (falls back to what we sent if the server, for
+          // some reason, didn't echo it — never leave this undefined).
+          state.preferredLanguage = json.preferredLanguage || selectedLanguage;
           openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
           /* TASK-1 END */
           // TASK-9 END
@@ -2546,14 +2915,27 @@
     bodyEl.innerHTML = '';
     bodyEl.appendChild(renderBackToLauncher());
 
+    /* TASK-1 START — tier-aware AuthGate (INTEGRATOR FIX, Worker 08 gap
+       adopted in main-report.md UNIVERSALLY ACCEPTED): this used to
+       hardcode tier:'pin' and always resubmit { pin }, so a
+       password-protected thread's password was sent in the pin field,
+       ignored by chat-start.php's password branch, and looped forever.
+       The gate tier now comes from chat-start.php's authTier response
+       field, and the retry resubmits under the matching field name. */
+    const gateTier = (json.authTier === 'password') ? 'password' : 'pin';
     const authGateEl = pcwRenderAuthGate({
-      tier: 'pin',
+      tier: gateTier,
       principalId: json.chatId,
-      onVerifySuccess: (pin) => {
-        // Resubmit the original payload with the PIN included
-        const retryPayload = { ...originalPayload, pin };
-        dlog('AuthGate retry with PIN for: ' + json.chatId);
-        submitPreChatPayload(retryPayload);
+      /* TASK-1 START — thread the full pre-chat payload into the gate so the
+         verify resubmit includes name/email/reason (chat-start.php validates
+         them before reaching the gate). Without it a password/PIN resume
+         from the widget rejects with "A valid name is required." */
+      originalPayload,
+      onVerifySuccess: (secret, json) => {
+        // Gate verified and chat-start already issued a session token — open
+        // the live thread directly from the response (no redundant re-post).
+        dlog('AuthGate verified with ' + gateTier + ' for: ' + json.chatId);
+        openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
       },
       onVerifyFail: (errMsg, throttled, delaySeconds) => {
         // Re-render the pre-chat gate with the error shown, preserving entered fields
@@ -2565,14 +2947,19 @@
 
   // Shared AuthGate renderer — called by renderPreChatAuthGate() above and
   // by Task 4/5a for lock/password overlays. Returns a DOM element.
-  function pcwRenderAuthGate({ tier, principalId, onVerifySuccess, onVerifyFail }) {
+  function pcwRenderAuthGate({ tier, principalId, originalPayload, onVerifySuccess, onVerifyFail }) {
     const wrapper = el('div', { class: 'pcw-authgate' });
     const title = el('h3', { class: 'pcw-authgate-title' }, tier === 'pin' ? 'Enter your PIN' : 'Enter your password');
     const msg = el('div', { class: 'pcw-authgate-msg' });
     const input = el('input', {
       type: 'password',
       inputmode: tier === 'pin' ? 'numeric' : 'text',
-      maxlength: tier === 'pin' ? '6' : '64',
+      /* TASK-1 START — password policy has no upper length limit (Task 5a
+         CEO decision), so 64 would silently truncate longer passwords and
+         make them unverifiable here. 256 keeps this input from ever being
+         the binding constraint. */
+      maxlength: tier === 'pin' ? '6' : '256',
+      /* TASK-1 END */
       placeholder: tier === 'pin' ? '6-digit PIN' : 'Password',
       class: 'pcw-authgate-input',
     });
@@ -2594,12 +2981,22 @@
         return;
       }
       try {
-        const json = await apiPost('chat-start.php', { chatId: principalId, pin: secret });
+        /* TASK-1 START — send the secret under the field this tier checks
+           (INTEGRATOR FIX, see renderPreChatAuthGate() above): a password
+           sent as `pin` is invisible to chat-start.php's password branch.
+           Merge the full pre-chat payload when available so chat-start's
+           name/email/reason validation passes before the gate runs. */
+        const secretField = tier === 'password' ? 'password' : 'pin';
+        const gateBody = originalPayload
+          ? { ...originalPayload, [secretField]: secret }
+          : { chatId: principalId, [secretField]: secret };
+        const json = await apiPost('chat-start.php', gateBody);
+        /* TASK-1 END */
         if (json.authRequired) {
-          // Still needs PIN — wrong PIN or throttled
-          onVerifyFail(json.error || 'Incorrect PIN. Please try again.', json.throttled, json.delaySeconds);
+          // Still needs verification — wrong secret or throttled
+          onVerifyFail(json.error || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json.throttled, json.delaySeconds);
         } else if (json.success) {
-          onVerifySuccess(secret);
+          onVerifySuccess(secret, json);
         } else {
           onVerifyFail(json.error || 'Verification failed.');
         }
@@ -2708,6 +3105,72 @@
     let pinWarningAcknowledged = false;
     const pinField = el('div', { class: 'pcw-field' }, [pinToggle, pinPanel, pinWarning]);
 
+    // AP4-TASK-3 START — Chat Language Preference dropdown in the
+    // error/retry pre-chat gate (same dropdown as renderPreChatGate).
+    let selectedLanguage = payload.preferredLanguage || resolveDefaultLanguage();
+    const languageInput = el('input', { type: 'hidden', name: 'preferredLanguage', value: selectedLanguage });
+    const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
+    const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
+      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+    ]);
+    const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
+
+    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
+      const nativeName = SUPPORTED_LANGUAGES[code];
+      const item = el('div', {
+        class: 'pcw-dropdown-item' + (code === selectedLanguage ? ' selected' : ''),
+        'data-value': code,
+      }, [
+        el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
+        el('span', { class: 'pcw-dropdown-item-radio' }),
+      ]);
+      item.addEventListener('click', () => {
+        selectedLanguage = code;
+        languageInput.value = code;
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
+        langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
+        langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
+          i.classList.toggle('selected', i.dataset.value === code);
+        });
+        closeLangDropdown();
+      });
+      langDropdownList.appendChild(item);
+    });
+
+    let langDropdownOpen = false;
+    function openLangDropdown() {
+      langDropdownOpen = true;
+      langDropdownList.classList.add('open');
+      langDropdownTrigger.classList.add('open');
+    }
+    function closeLangDropdown() {
+      langDropdownOpen = false;
+      langDropdownList.classList.remove('open');
+      langDropdownTrigger.classList.remove('open');
+    }
+    langDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      langDropdownOpen ? closeLangDropdown() : openLangDropdown();
+    });
+    document.addEventListener('click', closeLangDropdown);
+
+    langDropdownWrap.appendChild(languageInput);
+    langDropdownWrap.appendChild(langDropdownTrigger);
+    langDropdownWrap.appendChild(langDropdownList);
+
+    const languageField = el('div', { class: 'pcw-field' }, [
+      el('label', {}, 'Preferred language'),
+      langDropdownWrap,
+      el('div', { class: 'pcw-field-hint' },
+        'You can change your language anytime from the chat options panel, and doing so will also update what our team sees on their end. ' +
+        'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
+        'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
+        'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
+      ),
+    ]);
+    // AP4-TASK-3 END
+
     const errorMsg = el('div', { class: 'pcw-error-msg' + (errMsg ? ' show' : '') });
     if (errMsg) errorMsg.textContent = errMsg;
     if (throttled && delaySeconds) {
@@ -2723,6 +3186,7 @@
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
     form.appendChild(pinField);
+    form.appendChild(languageField); // AP4-TASK-3
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
 
@@ -2754,8 +3218,10 @@
         reason: selectedReason,
         chatId: fd.get('chatId').trim(),
         pin: pinVal2,
+        preferredLanguage: selectedLanguage, // AP4-TASK-3
       };
       document.removeEventListener('click', closeDropdown);
+      document.removeEventListener('click', closeLangDropdown); // AP4-TASK-3
       dlog('submitting pre-chat gate (retry): ' + retryPayload.email);
       try {
         const json = await apiPost('chat-start.php', retryPayload);
@@ -2764,6 +3230,10 @@
           return;
         }
         if (json.success) {
+          // AP4-TASK-3: keep widget state in sync with whatever the server
+          // actually stored (falls back to what we sent if the server, for
+          // some reason, didn't echo it — never leave this undefined).
+          state.preferredLanguage = json.preferredLanguage || retryPayload.preferredLanguage;
           openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
         } else {
           errorMsg.textContent = json.error || 'Something went wrong. Please try again.';
@@ -2899,6 +3369,7 @@
        chat-start.php round-trip. */
     if (state.sessionToken) localStorage.setItem(CONFIG.storageKeyToken, state.sessionToken);
     /* TASK-1 END */
+    pcwLockSyncFromServer(); // TASK-4 FIX — reconcile this device's lock-preference mirror against the real per-thread server row now that chatId is known; see that function's own comment for why this was missing
     updateLauncherButtonState();
 
     headerTitleEl.textContent = fullName || 'Live Chat';
@@ -3093,7 +3564,7 @@
       const senderRow = el('div', { class: 'pcw-msg-sender' });
       senderRow.appendChild(document.createTextNode(msg.admin_name));
       if (msg.admin_blue_check) {
-        senderRow.appendChild(el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck', style: 'margin-left:4px;font-size:11px;' }));
+        senderRow.appendChild(el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck', style: 'margin-inline-start:4px;font-size:11px;' }));
       }
       col.appendChild(senderRow);
     }
@@ -3563,10 +4034,13 @@
       });
       if (json.success) {
         handlePollResult(json);
+      } else {
+        pcwLockOnPollRejected(); // TASK-4 FIX — a rejected poll on an open panel may mean the server just locked this chat (token invalidated)
       }
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
     }
+    pcwLockBackgroundCheck(); // TASK-4 FIX — piggyback the delayed-lock server check on this existing poll tick; see its own comment above for why this is required, not cosmetic
     state.pollInFlight = false;
     scheduleNextPoll();
   }
@@ -3793,9 +4267,9 @@
     const wrap = el('div', { class: 'pcw-ticket-closed' });
 
     const closedNotice = el('div', { class: 'pcw-ticket-closed-notice' }, [
-      el('i', { class: 'fas fa-circle-check', style: 'color:#10b981;margin-right:7px;' }),
+      el('i', { class: 'fas fa-circle-check', style: 'color:#10b981;margin-inline-end:7px;' }),
       el('strong', {}, 'Ticket Closed'),
-      el('span', { style: 'color:#7a6d5f;font-size:12px;margin-left:6px;' },
+      el('span', { style: 'color:#7a6d5f;font-size:12px;margin-inline-start:6px;' },
         'This conversation has been marked resolved, you can start a new chat below'),
     ]);
     wrap.appendChild(closedNotice);

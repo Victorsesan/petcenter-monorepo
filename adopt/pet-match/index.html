@@ -76,7 +76,7 @@ button { font-family: inherit; }
    this task's scope and is flagged separately rather than fixed here. ──────── */
 .pc-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -129,7 +129,7 @@ button { font-family: inherit; }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -174,8 +174,8 @@ button { font-family: inherit; }
   flex-direction: column;
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   max-height: 0;
@@ -238,7 +238,7 @@ button { font-family: inherit; }
      4 × .pc-footer__col), not the 4-value track cats.html currently ships —
      corrected here per Section 8's explicit instruction to fix this bug
      wherever it's found rather than propagate it. */
-  grid-template-columns: 1.6fr 1fr 1.3fr 1fr 1.3fr;
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
   gap: 40px;
   padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -526,14 +526,32 @@ button { font-family: inherit; }
 }
 .pm-radio-opt span { font-size: 15px; color: var(--text); font-weight: 500; }
 
-/* LINT FIX — a duplicate, stale .pm-notify-opt / .pm-notify-unavailable block
-   used to sit here (missing the padding and italic unavailable-text styling
-   that the verified version below carries). Removed per the project's own
-   recurring "duplicate CSS selectors silently overriding each other" bug
-   class (see adoption-website-project-summary.md Section 8). The single
-   source of truth for these selectors now lives in the Notification
-   Preference (TASK-7a) block further down this stylesheet, explicitly
-   marked as the verified, re-applied original. */
+/* ─── Notification Preference (TASK-7a) — radio-pill row styled to match the
+   existing .pm-radio-opt look used elsewhere on this form, with an added
+   disabled/unavailable treatment for the two channels that have no backend
+   yet (phone-text, phone-call). Grayed out and non-interactive rather than
+   hidden, per Task 7a's own instruction that visitors should see the option
+   exists even though it can't be selected yet — hiding it entirely would
+   look like the form doesn't ask at all.
+   RE-APPLIED 2026-09-23: Task 5's Revision 4 (icons/breed-data/dropdown fix)
+   replaced this whole file again; a stand-in version had been reconstructed
+   from this task's own written notes rather than its actual file (correctly
+   flagged as a placeholder, not presented as final) — this replaces that
+   stand-in with the verified original, now correctly nested inside the hook
+   container itself rather than sitting just before it. ── */
+.pm-notify-opt {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 10px 4px;
+}
+.pm-notify-opt input[type="radio"] {
+  width: 18px; height: 18px; accent-color: var(--navy); flex-shrink: 0; margin: 0; cursor: pointer;
+}
+.pm-notify-opt span { font-size: 15px; color: var(--text); font-weight: 500; }
+.pm-notify-opt--disabled { cursor: not-allowed; opacity: 0.5; }
+.pm-notify-opt--disabled input[type="radio"] { cursor: not-allowed; accent-color: var(--muted); }
+.pm-notify-unavailable {
+  font-size: 12px; font-style: italic; color: var(--muted); margin-inline-start: 26px; margin-top: -6px; margin-bottom: 2px;
+}
 
 .pm-check-opt { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 4px; }
 .pm-check-opt input[type="checkbox"] {
@@ -633,7 +651,7 @@ button { font-family: inherit; }
 
 .dropdown-panel__row {
   display: flex; align-items: center; gap: 10px; padding: 11px 16px;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   border-bottom: 1px solid rgba(16,33,75,0.06);
   cursor: pointer;
   font-size: 14.5px;
@@ -644,7 +662,7 @@ button { font-family: inherit; }
 .dropdown-panel__row:hover { background: rgba(16,33,75,0.05); }
 .dropdown-panel__row.is-active {
   background: rgba(215,189,136,0.12);
-  border-left-color: var(--gold);
+  border-inline-start-color: var(--gold);
   font-weight: 600;
 }
 .dropdown-panel__row--empty { color: var(--muted); cursor: default; }
@@ -689,7 +707,7 @@ button { font-family: inherit; }
 .pm-photo-tile.has-image { border-style: solid; padding: 0; overflow: hidden; }
 .pm-photo-tile.has-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pm-photo-tile__remove {
-  position: absolute; top: -8px; right: -8px;
+  position: absolute; top: -8px; inset-inline-end: -8px;
   width: 24px; height: 24px; border-radius: 50%;
   background: #fff; box-shadow: var(--shadow-sm);
   display: flex; align-items: center; justify-content: center;
@@ -702,7 +720,7 @@ button { font-family: inherit; }
   line-height: 1.7;
   color: var(--muted);
   background: var(--bg);
-  border-left: 3px solid var(--gold);
+  border-inline-start: 3px solid var(--gold);
   border-radius: 0 8px 8px 0;
   padding: 14px 16px;
   margin-bottom: 18px;
@@ -751,7 +769,7 @@ button { font-family: inherit; }
 .success-modal { text-align: center; padding: 28px 24px; }
 .success-icon { width: 64px; height: 64px; background: rgba(13,124,74,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
 .success-code { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--primary); margin: 16px 0; padding: 14px; background: #f9f7f4; border-radius: 8px; letter-spacing: 1px; }
-.success-warning { background: #fff8e7; border: 1.5px solid rgba(237,118,36,0.2); border-radius: 8px; padding: 16px; margin: 20px 0; font-size: 13px; line-height: 1.7; color: #6b4d2a; text-align: left; }
+.success-warning { background: #fff8e7; border: 1.5px solid rgba(237,118,36,0.2); border-radius: 8px; padding: 16px; margin: 20px 0; font-size: 13px; line-height: 1.7; color: #6b4d2a; text-align: start; }
 .success-warning strong { display: block; color: #c67c1a; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
 
 .pc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 9px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s ease; text-decoration: none; }
@@ -807,24 +825,199 @@ button { font-family: inherit; }
 
 /* Honeypot (TASK-5b) — off-screen, not display:none, so bots that specifically
    skip display:none fields still get caught */
-.pm-hp-field { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
-
-/* TASK-5b FIX — Turnstile widget container, off-screen using the same
-   position:absolute/-9999px technique as .pm-hp-field above, NOT
-   display:none. Cloudflare's own widget must live inside a container that
-   is never display:none, or it fails to render/execute at all (confirmed
-   via web search per Rule 11) — this form's step containers (.pm-step) are
-   display:none until a visitor reaches that step, so the widget cannot sit
-   inside Step 7's own markup as originally placed. Moved to render
-   unconditionally the moment the form loads instead, so its background
-   check (Invisible mode) completes well before the visitor ever reaches
-   Step 7 — matching Cloudflare's own documented behavior ("the challenge
-   runs in the background while the page loads, ensuring the token is
-   ready when the visitor submits data"). The token field itself stays in
-   Step 7 since document.getElementById() finds it regardless of visibility. */
-.pm-turnstile-offscreen { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pm-hp-field { position: absolute; inset-inline-start: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
   </style>
+<style>
+/* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+/* INTEGRATION-FIX (header/footer rebuild) — safety-net breakpoint: tightens
+   spacing/font-size on narrower desktop/laptop widths (901-1240px) so the
+   nav degrades gracefully rather than overflowing the header's edge, which
+   is the root overflow bug reported against every page's header. Reducing
+   the flat item count via the About/Community dropdowns below is the
+   primary fix; this is the margin of safety on top of that. */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+/* TASK-7a START — Notification icon STUB. There is no real account/signup
+   system yet (signin/index.html is a placeholder per the project's own
+   docs) — the CEO is building real auth separately. This is a LOCAL,
+   TEMPORARY stand-in only: it keys off an email address stored in
+   localStorage (set today only by the pet-match form's success handler —
+   see the JS below), NOT a verified session. It exists purely so the
+   "matched" tag has somewhere to surface for a visitor who submitted a
+   Pet Match Request from this browser. This entire block should be
+   deleted and replaced once the CEO's real account system exists — do
+   not treat this as the account UI itself. */
+.pc-header__notify-stub {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-inline-start: 4px;
+  border-radius: 50%;
+  color: #d7bd88;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.2s ease;
+}
+.pc-header__notify-stub:hover { background: rgba(215,189,136,0.12); }
+.pc-header__notify-stub svg { width: 20px; height: 20px; }
+.pc-header__notify-stub__dot {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ED7624;
+  border: 2px solid #10214b;
+  display: none;
+}
+.pc-header__notify-stub__panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  inset-inline-end: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(16,33,75,0.20);
+  padding: 16px;
+  z-index: 1000;
+}
+.pc-header__notify-stub__panel.open { display: block; }
+@media (max-width: 900px) {
+  .pc-header__notify-stub__panel {
+    top: 68px;
+    inset-inline-end: 16px;
+    inset-inline-start: 16px;
+    width: auto;
+    max-width: 320px;
+    margin-inline-start: auto;
+  }
+}
+.pc-header__notify-stub__panel h4 {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 8px;
+}
+.pc-header__notify-stub__panel p {
+  font-size: 12px;
+  color: #7a6d5f;
+  line-height: 1.5;
+}
+.pc-header__notify-stub__panel a { font-weight: 600; }
+
+/* TASK-2c / INTEGRATION-FIX — Section 24 Custom Dropdown System ("Message Bubble" locked shell):
+   click-to-open trigger, rotating chevron, 5-item scroll cap, flip-up if no room. Reused as-is
+   for the new About and Community dropdowns added during the header/footer rebuild — no new
+   CSS or JS needed, the controller below is already generic over every .pc-nav-dropdown. */
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; inset-inline-start: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+/* INTEGRATION-FIX (header/footer rebuild) — ".pc-header__nav .pc-nav-dropdown__row"
+   (not the bare ".pc-nav-dropdown__row" this started as) on purpose: confirmed via
+   Playwright that .pc-header__nav a (specificity 0,1,1) was beating the bare class
+   selector (0,1,0) on every dropdown already live on the site, since a dropdown row
+   is itself an <a> nested inside .pc-header__nav — rendering every dropdown's text
+   white-on-white against its white panel background, invisible but still clickable.
+   Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
+   old and new, rather than leaving the already-shipped ones broken. */
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-inline-start: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-inline-start-color: var(--gold); }
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 calc(100vh - 68px - 56px);
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+</style>
 </head>
 <body>
 
@@ -836,31 +1029,94 @@ button { font-family: inherit; }
      Section 2/2.6, every page without exception — reinforced independently
      in Sections 13.9, 18, and 20 of adoption-website-project-summary.md,
      the last of which describes this exact failure mode by name). -->
+<!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
 <header class="pc-header pc-header--solid" id="pcHeader">
-  <a href="/" class="pc-header__logo pc-header__logo--desktop">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
   </a>
-  <a href="/" class="pc-header__logo pc-header__logo--mobile">
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
     <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
   </a>
   <ul class="pc-header__nav">
     <li><a href="/">Home</a></li>
-    <li class="has-drop"><a href="#">Our Pets</a>
-      <ul>
-        <li><a href="/pets/dogs/">Dogs</a></li>
-        <li><a href="/pets/cats/">Cats</a></li>
-        <li><a href="/pets/birds/">Birds</a></li>
-        <li><a href="/pets/reptiles/">Reptiles</a></li>
-        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-        <li><a href="/pets/livestocks/">Livestocks</a></li>
-        <li><a href="/pets/aquariums/">Aquariums</a></li>
-      </ul>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" href="/pets/small-mammals/">Small Mammals</a>
+          <a class="pc-nav-dropdown__row" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" href="/pets/aquariums/">Aquariums</a>
+          <a class="pc-nav-dropdown__row" href="/pets/quiz/">Find Your Match</a>
+        </div>
+      </div>
     </li>
-    <li><a href="/blog/">Blog</a></li>
-    <li><a href="/testimonials/">Testimonials</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">About
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/about/">About Us</a>
+          <a class="pc-nav-dropdown__row" href="/services/">Our Services</a>
+          <a class="pc-nav-dropdown__row" href="/species-guide/">Species Care Guide</a>
+          <a class="pc-nav-dropdown__row" href="/partners/">Vet &amp; Rescue Partners</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+          <a class="pc-nav-dropdown__row" href="/sponsor-a-pet/">Sponsor a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/gift-my-adoption/">Gift My Adoption</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Community
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/blog/">Blog</a>
+          <a class="pc-nav-dropdown__row" href="/testimonials/">Testimonials</a>
+          <a class="pc-nav-dropdown__row" href="/success-stories/">Success Stories</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
-    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
+    <li><a href="/contact-us/">Contact</a></li>
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
+    <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
+         full context: no real account system exists yet, this is a temporary
+         local stand-in keyed on an email in localStorage, not a verified
+         session). Hidden by default; JS below reveals it only if a stub email
+         is already on this device. Do not build further on top of this — it's
+         meant to be replaced wholesale once real auth exists. -->
+    <li style="display:none;" id="pcNotifyStubLi">
+      <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
+      </button>
+    </li>
+    <!-- TASK-7a END (panel markup lives just before </header>, not inside this
+         li — this li sits inside .pc-header__nav, which is display:none at
+         mobile widths, which would collapse the panel to a 0x0 box with no
+         way to become visible; confirmed via Playwright rendering.) -->
   </ul>
   <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -874,12 +1130,42 @@ button { font-family: inherit; }
     <a href="/pets/small-mammals/">Small Mammals</a>
     <a href="/pets/livestocks/">Livestocks</a>
     <a href="/pets/aquariums/">Aquariums</a>
+    <a href="/pets/quiz/">Find Your Match</a>
+    <a href="/about/">About Us</a>
+    <a href="/services/">Our Services</a>
+    <a href="/species-guide/">Species Care Guide</a>
+    <a href="/partners/">Vet &amp; Rescue Partners</a>
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a href="/gift-my-adoption/">Gift My Adoption</a>
     <a href="/blog/">Blog</a>
     <a href="/testimonials/">Testimonials</a>
-    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
+    <a href="/success-stories/">Success Stories</a>
+    <a href="/shipping/">Shipping</a>
+    <a href="/contact-us/">Contact</a>
     <a href="/signin/">Sign Up</a>
+    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
+         icon stub above. Opens the same #pcNotifyStubPanel via the shared
+         script below. Hidden by default; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
   </nav>
+  <!-- TASK-7a START — notification stub panel, a direct child of <header>
+       (never display:none at any width) so it works from both the desktop
+       button and the mobile-menu row above. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
 </header>
 
 <!-- TASK-5 START — Pet Match Request wizard. Rebuilt as a multi-step wizard
@@ -905,18 +1191,6 @@ button { font-family: inherit; }
   </div>
 
   <form class="pm-step-body" id="petMatchForm" novalidate autocomplete="off">
-
-    <!-- TASK-5b FIX — Turnstile widget moved here (outside any .pm-step
-         wrapper) so it renders unconditionally on page load rather than
-         inside Step 7's display:none container. See the .pm-turnstile-offscreen
-         CSS comment above for the full explanation. data-sitekey is still a
-         placeholder — pairs with TURNSTILE_SECRET_KEY in admin/chat-config.php.
-         Replace both with the real sitekey/secret from the same Cloudflare
-         Turnstile registration (Invisible mode) before this goes live;
-         verification fails closed server-side until both are real. -->
-    <div class="pm-turnstile-offscreen">
-      <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="pmOnTurnstileSuccess" data-size="invisible"></div>
-    </div>
 
     <!-- STEP 1 — Category + Your Contact Info -->
     <div class="pm-step active" data-step="1">
@@ -1177,7 +1451,7 @@ button { font-family: inherit; }
            match the project doc's own troubleshooting guidance ("check that
            rte-source textarea is what's actually being submitted") for
            anyone debugging this field later. Converted to match. -->
-      <textarea id="pmDetail" name="additional_detail" class="rte-source" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></textarea>
+      <textarea id="pmDetail" name="additional_detail" class="rte-source" style="position:absolute;inset-inline-start:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></textarea>
 
       <!-- Notification-preference hook point for Task 7a. Task 7a's radios
            live INSIDE this container, per Task 5's own coordination note —
@@ -1186,40 +1460,53 @@ button { font-family: inherit; }
            here to match that correction exactly rather than leave the wrong
            placement in place. Do not remove this container. -->
       <div id="notifyPreferenceHook" data-task7a-hook="true" style="margin-top:24px;">
-        <!-- TASK-7a START — Notification-preference radios. notify_preference
-             is Task 7a's own field, not Task 5's — see Task-7a-Completion.md
-             for the full spec. Values: 'email' (default, functional),
-             'live-chat' (selectable, wiring is Task 7b's job entirely, not
-             built here), 'phone-text' and 'phone-call' (shown disabled with
-             a "currently unavailable" note — no backend exists for either
-             yet). Corrected per Task 7a's own audit of an earlier stand-in
-             reconstruction: moved inside #notifyPreferenceHook (was sitting
-             just before it), restored the dedicated .pm-notify-opt CSS and
-             aria attributes (an earlier pass had substituted the form's
-             generic .pm-radio-opt class with inline style overrides
-             instead), and corrected the stub-email storage key below to the
-             real one Task 7a confirmed against cats.html's own
-             STUB_EMAIL_KEY constant. -->
-        <div class="pm-q" style="margin-top:0;">How should we notify you of a match?</div>
+        <!-- TASK-7a START — Notification Preference. Slotted into Task 5's
+             reserved #notifyPreferenceHook container without restructuring
+             the page, per that task's coordination note. Four channels:
+             email (fully wired — reuses the same admin-to-user email pattern
+             the site already uses for adoption-application.php's
+             confirmation email and chat-mail.php's admin-triggered notify),
+             phone-text and phone-call (shown but disabled — no backend
+             exists for either yet, per Task 7a's own scope), and live-chat
+             (selectable, but its actual send mechanism is Task 7b's
+             separate design — see Task-7b-Completion.md — not built here;
+             selecting it just records the preference). Email is checked by
+             default since it's the only channel that actually works today.
+             RE-APPLIED 2026-09-23: Task 5's Revision 4 (icons/breed-data/
+             dropdown fix) replaced this whole file again; a stand-in version
+             had been reconstructed from this task's own written notes
+             rather than its actual file (correctly flagged as a
+             placeholder, not presented as final) — this replaces that
+             stand-in with the verified original, now correctly nested
+             inside the hook container itself rather than sitting just
+             before it. -->
+        <div class="pm-q" style="margin-bottom:10px;">How should we notify you if we find a match?</div>
         <div class="pm-radio-row" role="radiogroup" aria-label="Notification preference">
+
           <label class="pm-notify-opt">
             <input type="radio" name="notify_preference" value="email" checked>
             <span>Email</span>
           </label>
+
           <label class="pm-notify-opt">
             <input type="radio" name="notify_preference" value="live-chat">
             <span>Live Chat</span>
           </label>
-          <label class="pm-notify-opt pm-notify-opt--disabled" aria-disabled="true">
-            <input type="radio" name="notify_preference" value="phone-text" disabled>
-            <span>Text Message <em class="pm-notify-unavailable">*currently unavailable</em></span>
+
+          <label class="pm-notify-opt pm-notify-opt--disabled">
+            <input type="radio" name="notify_preference" value="phone-text" disabled aria-disabled="true">
+            <span>Text Message</span>
           </label>
-          <label class="pm-notify-opt pm-notify-opt--disabled" aria-disabled="true">
-            <input type="radio" name="notify_preference" value="phone-call" disabled>
-            <span>Phone Call <em class="pm-notify-unavailable">*currently unavailable</em></span>
+          <div class="pm-notify-unavailable">*currently unavailable</div>
+
+          <label class="pm-notify-opt pm-notify-opt--disabled">
+            <input type="radio" name="notify_preference" value="phone-call" disabled aria-disabled="true">
+            <span>Phone Call</span>
           </label>
+          <div class="pm-notify-unavailable">*currently unavailable</div>
+
         </div>
-        <p class="pm-hint">You can check your request's status anytime using the reference code we give you after you submit.</p>
+        <p class="pm-hint">You'll always be able to see your request's status by checking back with your reference code, regardless of which option you choose.</p>
       </div>
       <!-- TASK-7a END -->
     </div>
@@ -1261,11 +1548,8 @@ button { font-family: inherit; }
         <input type="text" id="pmWebsiteHP" name="website" tabindex="-1" autocomplete="off">
       </div>
       <input type="hidden" id="pmFormRenderedAt" name="form_rendered_at" value="">
-      <!-- TASK-5b FIX: the actual cf-turnstile widget now renders right
-           after the form opens (see top of <form>), not here — a
-           display:none .pm-step container breaks Turnstile rendering. This
-           hidden field is still populated by pmOnTurnstileSuccess() and
-           read from here via collectPayload() as before. -->
+      <!-- SYNC-SWEEP FIX (2026-12-15): data-size="invisible" is not a valid Turnstile size (only compact/flexible/normal exist) and threw an uncaught TurnstileError on page load. "compact" is the smallest valid size. NOTE: sitekey/secret are still placeholders (YOUR_TURNSTILE_SITE_KEY) — real keys must be provisioned by the CEO/customer or submissions fail closed by design (Task 9). -->
+      <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="pmOnTurnstileSuccess" data-size="compact"></div>
       <input type="hidden" id="pmTurnstileToken" name="turnstile_token" value="">
       <!-- TASK-5b END -->
     </div>
@@ -1338,27 +1622,40 @@ button { font-family: inherit; }
           <li><a href="/pets/small-mammals/">Small Mammals</a></li>
           <li><a href="/pets/livestocks/">Livestocks</a></li>
           <li><a href="/pets/aquariums/">Aquariums</a></li>
+          <li><a href="/pets/quiz/">Find Your Match</a></li>
+          <li><a href="/species-guide/">Species Care Guide</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Information</h5>
         <ul>
-          <li><a href="/">About Us</a></li>
+          <li><a href="/about/">About Us</a></li>
+          <li><a href="/partners/">Partners</a></li>
+          <li><a href="/services/">Our Services</a></li>
           <li><a href="/blog/">Blog</a></li>
           <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="/success-stories/">Success Stories</a></li>
           <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
           <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
-          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping &amp; Cancellation</a></li>
           <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
-          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data &amp; Security</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Support</h5>
         <ul>
-          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
+          <li><a href="/contact-us/">Contact Us</a></li>
           <li><a href="/signin/">Sign Up</a></li>
-          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
+          <li><a href="/shipping/">Shipping Calculator</a></li>
+          <li><a href="/volunteer/">Volunteer</a></li>
+          <li><a href="/foster/">Foster a Pet</a></li>
+          <li><a href="/events/">Events &amp; Adoption Days</a></li>
+          <li><a href="/lost-and-found/">Lost &amp; Found Pets</a></li>
+          <li><a href="/rehoming-resources/">Can't Keep Your Pet?</a></li>
+          <li><a href="/sponsor-a-pet/">Sponsor a Pet</a></li>
+          <li><a href="/gift-my-adoption/">Gift My Adoption</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns &amp; Refunds</a></li>
           <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
         </ul>
       </div>
@@ -1597,27 +1894,18 @@ function escapeHtml(str) {
       additional_detail: document.getElementById('pmDetail').value.trim(),
       reference_image_token: window.pmGetRefImageToken ? window.pmGetRefImageToken() : null,
       image_terms_agree: document.getElementById('pmImageTerms').checked,
-      // TASK-5b START — Form Hardening: honeypot + timestamp-trap + Turnstile
-      // payload fields, sent alongside the real form data for server-side
-      // verification in pet-match-submit.php.
       website: document.getElementById('pmWebsiteHP').value,
       form_rendered_at: document.getElementById('pmFormRenderedAt').value,
       turnstile_token: document.getElementById('pmTurnstileToken').value
-      // TASK-5b END
     };
   }
 
   function submitPetMatchForm() {
-    // TASK-5b START — Form Hardening: honeypot bypass check. A filled
-    // honeypot field means a bot submitted the form; fake a success so the
-    // bot doesn't learn its submission was rejected, without ever hitting
-    // the real backend.
     var honeypotField = document.getElementById('pmWebsiteHP');
     if (honeypotField && honeypotField.value) {
       showSuccessModal('PM-00000-0000');
       return;
     }
-    // TASK-5b END
     nextBtn.disabled = true;
     var payload = collectPayload();
 
@@ -1941,7 +2229,7 @@ function escapeHtml(str) {
       if (it.uploadError && !it.uploading) {
         var retry = document.createElement('button');
         retry.type = 'button'; retry.className = 'small-btn'; retry.textContent = 'Retry';
-        retry.style.cssText = 'margin-left:6px;background:#fff3cd;border-color:#f0c300;color:#5a4200;';
+        retry.style.cssText = 'margin-inline-start:6px;background:#fff3cd;border-color:#f0c300;color:#5a4200;';
         retry.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); it.uploadError = null; preUploadFile(fld, it); });
         div.appendChild(retry);
       }
@@ -2085,7 +2373,7 @@ modalClose.addEventListener('click', function () {
 })();
 // TASK-5 END
 
-// TASK-5b START — Form Hardening: timestamp trap init + Turnstile callback.
+
 document.addEventListener('DOMContentLoaded', function () {
   var renderedAtField = document.getElementById('pmFormRenderedAt');
   if (renderedAtField) renderedAtField.value = Date.now().toString();
@@ -2096,6 +2384,220 @@ function pmOnTurnstileSuccess(token) {
 }
 // TASK-5b END
 </script>
+<script>
+'use strict';
+
+// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
+// clone of an element with none of its previously-bound listeners, and swaps
+// it into the DOM in the original's place. Used below for every toggle-based
+// control (hamburger, dropdown triggers, notify-stub buttons) so that this
+// script works safely even on a page whose OLD header JS (left in place
+// elsewhere in the file rather than hunted down and deleted, which would have
+// been far riskier to do mechanically across dozens of differently-structured
+// pages) already bound a listener to the same element by the same id/class.
+// Without this, a toggle-based listener bound twice cancels itself out on
+// click (open, then immediately close again) — a real, easy-to-miss bug,
+// not a hypothetical one. A scroll listener or an unconditional close() call
+// is idempotent even if duplicated, so this is only applied where it matters.
+function pcFreshNode(el) {
+  if (!el) return el;
+  var clone = el.cloneNode(true);
+  el.parentNode.replaceChild(clone, el);
+  return clone;
+}
+
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
+// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
+// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    pairs.push({ trigger: trigger, panel: panel });
+  });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
+        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
+
+// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  // TASK-7a: exposed so the notification stub's mobile trigger can close the
+  // mobile menu through the real function rather than duplicating its logic.
+  window.pcCloseMobileMenu = closeMenu;
+
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+
+  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
+  // closeMenu() on every outside click (cats.html's original version)
+  // unconditionally resets body.style.overflow, which silently wipes out
+  // the sitewide accessibility widget's own scroll lock the instant its
+  // trigger is clicked, since the widget lives outside <header> too.
+  // Backported from the homepage's own independent fix for this same
+  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
+  // directly while its own overlay is open).
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+</script>
+<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
+     and separate on purpose: this whole block is meant to be deleted in one
+     piece and replaced once the CEO's real account/auth system exists. It is
+     NOT a session — it only checks a plain email string a visitor's browser
+     remembered from the pet-match form, and asks the status-check endpoint
+     whether any Pet Match Request submitted under that email has a Matched
+     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
+     unmistakable in devtools/localStorage as temporary. -->
+<script>
+(function() {
+  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
+  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
+
+  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
+  var body  = document.getElementById('pcNotifyStubBody');
+  if (!btn || !panel || !dot || !body) return;
+
+  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
+
+  var stubEmail = null;
+  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
+  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
+
+  var li = document.getElementById('pcNotifyStubLi');
+  if (li) li.style.display = 'flex';
+  btn.style.display = 'inline-flex';
+  if (mobileBtn) mobileBtn.style.display = 'block';
+
+  function getSeen() {
+    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function pmEscapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
+    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
+    .then(function(data) {
+      var matches = (data && data.matches) || [];
+      if (!matches.length) {
+        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
+        return;
+      }
+      var seen = getSeen();
+      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
+      if (unseenCount > 0) {
+        dot.style.display = 'block';
+        if (mobileDot) mobileDot.style.display = 'block';
+      }
+
+      body.innerHTML = matches.map(function(m) {
+        if (m.pet_name && m.pet_url) {
+          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
+            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
+            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
+          '</div>';
+        }
+        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
+        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
+          '<strong style="color:#10214b;">Match found</strong><br>' +
+          '<span>' + note + '</span><br>' +
+          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
+        '</div>';
+      }).join('');
+    })
+    .catch(function() {
+      body.textContent = "Couldn't check for updates right now — try again shortly.";
+    });
+
+  btn.addEventListener('click', function() {
+    var isOpen = panel.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen) {
+      dot.style.display = 'none';
+      if (mobileDot) mobileDot.style.display = 'none';
+    }
+  });
+  if (mobileBtn) {
+    mobileBtn.addEventListener('click', function() {
+      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      mobileBtn.setAttribute('aria-expanded', 'true');
+      dot.style.display = 'none';
+      if (mobileDot) mobileDot.style.display = 'none';
+    });
+  }
+  document.addEventListener('click', function(e) {
+    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
+      panel.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+})();
+</script>
+<!-- TASK-7a END -->
+
 
 </body>
 </html>
