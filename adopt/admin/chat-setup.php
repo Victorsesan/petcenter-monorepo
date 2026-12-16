@@ -214,6 +214,23 @@ $statements = [
             INDEX (principal_id, created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ",
+
+    /* TASK-6: chat_password_resets table — lazy-created by
+       includes/chat-auth.php:ensure_chat_password_resets_table() on first
+       use, but added here so a brand-new install gets it upfront in one
+       pass. Column shapes copied verbatim from that function. */
+    'chat_password_resets' => "
+        CREATE TABLE IF NOT EXISTS chat_password_resets (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            principal_id VARCHAR(64) NOT NULL,
+            requested_at DATETIME NOT NULL,
+            expires_at DATETIME NOT NULL,
+            used_at DATETIME NULL,
+            request_ip VARCHAR(45) NULL,
+            PRIMARY KEY (id),
+            INDEX idx_principal_id (principal_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ",
 ];
 
 echo "Live Chat Widget — Database Setup\n";

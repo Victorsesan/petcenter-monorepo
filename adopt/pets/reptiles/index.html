@@ -176,7 +176,7 @@ p { color: var(--muted); }
 .pc-pet-card__adopted-badge {
   position: absolute;
   top: 12px;
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   color: #fff;
   font-family: 'Sora', sans-serif;
@@ -188,6 +188,30 @@ p { color: var(--muted); }
   border-radius: 0 4px 4px 0;
   box-shadow: 0 2px 8px rgba(0,0,0,0.25);
 }
+
+/* TASK-7a START — "Matched" badge. Exact same flag-strip shell as the
+   Adopted badge above (position/shape/typography all copied verbatim, per
+   the rule to reuse the existing badge implementation rather than build a
+   new one) with only the background color swapped to gold, so a Matched
+   pet is visually distinct from an Adopted one if a visitor ever sees both
+   in the same grid. Driven by pet.status === 'Matched' — the same status
+   field the Adopted badge already reads, just a second value on it. */
+.pc-pet-card__matched-badge {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 0;
+  background: #d7bd88;
+  color: #10214b;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+/* TASK-7a END */
 
 /* Card body */
 .pc-pet-card__body {
@@ -263,7 +287,7 @@ p { color: var(--muted); }
   border: none;
   cursor: pointer;
   padding: 0;
-  text-align: left;
+  text-align: start;
   transition: color var(--transition);
 }
 .pc-pet-card__diary:hover { color: var(--orange); }
@@ -394,7 +418,7 @@ p { color: var(--muted); }
 .pc-sheet-backdrop.show { opacity: 1; visibility: visible; }
 
 .pc-filter-sheet {
-  position: fixed; left: 0; right: 0; bottom: 0;
+  position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0;
   background: var(--navy); border-radius: 18px 18px 0 0;
   z-index: 6001;
   max-height: 82vh; max-height: 82dvh;
@@ -452,7 +476,7 @@ p { color: var(--muted); }
 .pc-chip-scroll {
   max-height: 168px; /* ~4 rows */
   overflow-y: auto;
-  padding-right: 4px;
+  padding-inline-end: 4px;
 }
 .pc-chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .pc-chip {
@@ -510,7 +534,7 @@ p { color: var(--muted); }
 
 /* Scroll-to-bottom floating hint button */
 .pc-sheet-scroll-hint {
-  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: 14px; inset-inline-start: 50%; transform: translateX(-50%);
   width: 52px; height: 30px; border-radius: 999px;
   background: rgba(16,33,75,0.35);
   border: 1.5px solid var(--gold);
@@ -631,7 +655,7 @@ p { color: var(--muted); }
 /* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
 .pc-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -714,8 +738,8 @@ p { color: var(--muted); }
   flex-direction: column;
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   max-height: 0;
@@ -925,7 +949,7 @@ p { color: var(--muted); }
   <style>
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -989,7 +1013,7 @@ p { color: var(--muted); }
   justify-content: center;
   width: 40px;
   height: 40px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   border-radius: 50%;
   color: #d7bd88;
   cursor: pointer;
@@ -1002,7 +1026,7 @@ p { color: var(--muted); }
 .pc-header__notify-stub__dot {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1014,7 +1038,7 @@ p { color: var(--muted); }
   display: none;
   position: absolute;
   top: 48px;
-  right: 0;
+  inset-inline-end: 0;
   width: 280px;
   background: #fff;
   border-radius: 12px;
@@ -1026,11 +1050,11 @@ p { color: var(--muted); }
 @media (max-width: 900px) {
   .pc-header__notify-stub__panel {
     top: 68px;
-    right: 16px;
-    left: 16px;
+    inset-inline-end: 16px;
+    inset-inline-start: 16px;
     width: auto;
     max-width: 320px;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 .pc-header__notify-stub__panel h4 {
@@ -1056,7 +1080,7 @@ p { color: var(--muted); }
 .pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
 .pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
 .pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
-.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; inset-inline-start: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
@@ -1068,9 +1092,9 @@ p { color: var(--muted); }
    white-on-white against its white panel background, invisible but still clickable.
    Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
    old and new, rather than leaving the already-shipped ones broken. */
-.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-inline-start: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
 .pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
-.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-inline-start-color: var(--gold); }
 .pc-hamburger {
   display: none; flex-direction: column; gap: 5px;
   cursor: pointer; padding: 8px; background: none; border: none;
@@ -1085,7 +1109,7 @@ p { color: var(--muted); }
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; left: 0; right: 0;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -1115,6 +1139,7 @@ p { color: var(--muted); }
 </head>
 <body>
 
+<!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
 <header class="pc-header pc-header--solid" id="pcHeader">
   <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
@@ -1236,9 +1261,9 @@ p { color: var(--muted); }
     <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
          icon stub above. Opens the same #pcNotifyStubPanel via the shared
          script below. Hidden by default; shown only if a stub email exists. -->
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
     <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
@@ -1289,9 +1314,9 @@ p { color: var(--muted); }
     <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
          icon stub above. Opens the same #pcNotifyStubPanel via the shared
          script below. Hidden by default; shown only if a stub email exists. -->
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
     <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
@@ -2672,10 +2697,20 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
         ? '<div class="pc-pet-card__adopted-badge">ADOPTED</div>'
         : '';
       
+      // TASK-7a START — "Matched" badge, same pattern as the Adopted badge
+      // directly above (reads the same pet.json status field, just a
+      // second value on it), for a pet that fulfilled a Pet Match Request
+      // per Task 6b's admin action.
+      var matchedBadge = p.status === 'Matched'
+        ? '<div class="pc-pet-card__matched-badge" aria-live="polite">MATCHED</div>'
+        : '';
+      // TASK-7a END
+      
       return '<a href="' + url + '" class="pc-pet-card">' +
         '<div class="pc-pet-card__img-wrap">' +
           '<img src="' + img + '" alt="' + petName + '" class="pc-pet-card__img" loading="lazy">' +
           adoptedBadge +
+          matchedBadge +
         '</div>' +
         '<div class="pc-pet-card__body">' +
           '<h3 class="pc-pet-card__name">' + petName + '</h3>' +
