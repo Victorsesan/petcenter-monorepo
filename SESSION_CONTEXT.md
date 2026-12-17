@@ -131,7 +131,8 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
   6. **Sponsor payments:** No payment processing for sponsorships (SYNC-SWEEP NOTE at sponsor buttons).
   7. **Task-2 placeholder content/business facts:** CEO-supplied data decisions (Task-2-Completion Pending #1–#3).
   8. **Task 7a Recommended Enhancement item 2:** aria-live announcement for "Matched" badge — enhancement, not blocker.
-- **Claim RELEASED:** `adopt/signup/` (new), `adopt/admin/chat-pin-setup.php`, `adopt/assets/i18n/` (6 langs), `adopt/assets/js/i18n-core.js`, `adopt/assets/js/lang-redirect.js`, `adopt/{ar,es,fr,pt,zh}/index.html`, `SESSION_CONTEXT.md`. All changes committed and will be merged to `main` immediately per standing rule.
+- **Claim RELEASED:** `adopt/signup/` (new), `adopt/admin/chat-pin-setup.php`, `adopt/assets/i18n/` (6 langs), `adopt/assets/js/i18n-core.js`, `adopt/assets/js/lang-redirect.js`, `adopt/{ar,es,fr,pt,zh}/index.html`, `SESSION_CONTEXT.md`. All changes committed and merged to `main` immediately per standing rule.
+- **Landed:** PR #19 MERGED immediately, merge commit `6c454c53b6bd0f9528ace406c8263e23a846c64c` verified on `origin/main` (2026-12-17T10:48:32Z). Branch `final-round-rebase` created from latest `origin/main` (e216fa1), cherry-picked final-round commit (320a54b → b4c0d08), language-file conflicts resolved taking Reports New versions with Pet Match/Check Status nav. Checks: PASS=149 FAIL=0 SKIP=0.
 
 ## Forbidden State
 - Editing files claimed by another session without coordinating first.
