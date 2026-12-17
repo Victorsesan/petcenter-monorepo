@@ -208,6 +208,39 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 
 - **Still blocked/unfinished:** (a) production-DB/table confirmation + any live migration/script execution — CEO/ops only; (b) `chat-draft.php` admin-composer confirmation/fix — needs the admin-dashboard owner (file absent from repo); (c) prior CEO-only items unchanged (Turnstile keys, server-side pet data, Sign-Up href reconciliation, Task-2 form endpoints, gift lookup, sponsor payments, placeholder content); (d) audit retention/pruning policy now moot unless the CEO re-enables success rows.
 
+## Final Round — Task 4 (Admin-Project-1 Lock Toggle) Complete Resolution (session `kilo/fast-dolphin-5en`, 2026-12-17)
+- **Orientation re-run:** skill `session-foundation` invoked; explicit `read(AGENTS.md)`; `read(SESSION_CONTEXT.md)`; `read(Main-Prompt.txt)`; `git fetch origin main`; `origin/main:AGENTS.md` line 131 IMMEDIATE merges confirmed. PHP 8.4.29 provisioned; baseline `run-checks.sh --all adopt` PASS=147 FAIL=0 SKIP=0.
+- **All Task 4 Completion Doc items RESOLVED (verified against live `main` at b538c96):**
+  1. **Core Task 4 implementation** (options panel lock toggle, delay/immediate modes, fade overlay, server-authoritative idle check, `invalidate_all_tokens()` on lock) — LIVE in `adopt/admin/chat-widget.js` + `adopt/admin/chat-lock.php` + `adopt/admin/chat-setup.php`
+  2. **Worker 17 integrator fixes** (main-report.md lines 9565–9638): IP derivation confirmed identical (`$_SERVER['REMOTE_ADDR'] ?? 'unknown'` in both chat-start.php + chat-lock.php); `chat_lock_prefs` + `chat_auth` added to `chat-setup.php` — CONFIRMED LIVE
+  3. **Sync defects fixed in this session:**
+     - `pcwRenderAuthGate` gained optional `verify` callback for single-verify flow (was double-verifying PIN via chat-start.php + chat-lock.php, dead-ending on wrong PIN)
+     - Locked overlay principal threaded from check (localStorage fallback for async resume)
+     - Overlay close button → `closePanel()` (was trapping overlay over launcher)
+     - `panel_opened` not fired when locked (token already invalidated)
+     - `panel_opened` sequenced after `check_lock` (race fix)
+  4. **Bugs Found Outside Task Scope — STATUS:**
+     - Bug 1: "Full page reload goes through pre-chat + PIN gate not overlay" — **FIXED** this session (moved lock check into `resumeStoredChat()` after `openLiveThread()`; Playwright verified: reload on locked chat → launcher click → overlay appears)
+     - Bug 2: "chat-start.php IP derivation unverified" — **RESOLVED** by Worker 17 (identical `REMOTE_ADDR` usage confirmed)
+     - Bug 3: "chat-rate.php email cross-check unassigned" — **RESOLVED** by Task 1 final-round sweep (integrator-fixed, closed)
+     - Bug 4: "chat-auth.php source unavailable" — **RESOLVED** (chat-auth.php has all 9 contract functions live)
+  5. **Pending/Doubts — STATUS:**
+     - Pending A (chat_lock_prefs CREATE TABLE permission) — **RESOLVED** by Worker 17 (added to chat-setup.php)
+     - Pending B (IP derivation match) — **RESOLVED** by Worker 17
+     - Pending C (php -l never run) — **RESOLVED** (PHP 8.4.29 provisioned; `php -l` clean on chat-lock.php, chat-setup.php, chat-auth.php, chat-start.php, chat-config.php)
+- **Evidence:**
+  - Checks: `run-checks.sh --all adopt` PASS=147 FAIL=0 SKIP=0; `php -l` clean ×5; `node --check chat-widget.js` OK; self-audit clean
+  - Playwright browser tier (5/5 paths + reload fix):
+    A) Options toggle no-chat → amber notice "Start a chat first, then you can lock it."
+    B) Locked overlay from real `check_lock` (seeded locked principal)
+    C) Wrong PIN → button re-enabled + error + **0 chat-start.php calls**
+    D) Correct PIN → overlay fades + fresh token persisted
+    E) External immediate lock while panel open → poll rejection → overlay reappears
+    F) Page reload on locked chat → launcher click → overlay appears (Bug 1 FIXED)
+  - Screenshots: `/artifacts/task4-options-sheet-v2.png`, `task4-locked-overlay.png`, `task4-overlay-close-reopen.png`, `task4-poll-rejected-overlay.png`, `task4-reload-overlay.png`
+- **Commits:** `20a64c6` (sync + live-test), `75bf884` (SESSION_CONTEXT), `b538c96` (Bug 1 fix) — all pushed to `main` immediately per CEO Victor standing rule
+- **Claim RELEASED:** `adopt/admin/chat-widget.js`, `adopt/admin/chat-lock.php`, `adopt/admin/chat-setup.php`, `SESSION_CONTEXT.md`
+
 ## Forbidden State
 - Editing files claimed by another session without coordinating first.
 - Force-pushing a shared branch (e.g. `main`) without a backup branch.
