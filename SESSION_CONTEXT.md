@@ -136,3 +136,27 @@
 - **Joint-agreement (comment-only, already in live shell):** header Sign Up → `/signup/` has no deployed page; shell already carries comment to use `/signin/` until a real signup page exists — left as-is, no change.
 - **Verification:** full Playwright sweep PASS — all 6 dropdowns open/Escape-close; US Dog 5 options+deposit+US card; sort-by-speed first=Same-Day; CAD currency C$241–C$338; US carrier-crate parcel 2 options no deposit; AU Small Mammal blocking card; DE fallback card; chat widget opens visible/flex, zero pinRow/page errors; mobile menu opens w/ `/shipping/` (27 links); services rehomeLinks=0, signinCtas=2, shipping CTA present; Worker 22 header `__panel.open` visible (probe-verified separately). Inline JS `node --check` OK (3+3 scripts); `run-checks.sh` on touched files PASS=0 FAIL=0 SKIP=2 (no HTML checker — SKIP is unknown, not a pass; browser+node checks are the evidence). Screenshot `/artifacts/task4-shipping/shipping-merged.png`. Internal-link crawl: shipping 0 broken, services 0 broken (excl. JS-template refs).
 - **Claims released** for shipping/services. Merged to `main` immediately per 2026-12-15 rule.
+
+## Task 4 / 4b — Final Round Blockers Resolution (session kilo/leafy-hatch-d21, 2026-12-17)
+- **Re-verified live repo** (main at d886980) against Task-4-Completion.md pending items 1–9 and Project 4 spec Recommended Enhancements.
+- **Status of each pending item:**
+  1. **No page links to calculator** → RESOLVED. 40 pages sitewide link to `/shipping/` (132 hrefs); services CTA present; Worker 22 shell nav includes Shipping.
+  2. **cats.html diff** → RESOLVED. Header/footer diffed against Section 2.6 canonical — identical.
+  3. **Playwright visual diff** → RESOLVED. Full interaction sweep passed (all 6 dropdowns, 5 compliance scenarios, sort/currency, mobile, widget); screenshot `/artifacts/task4-shipping/shipping-merged.png`.
+  4. **Pricing confirmation (commercial)** → **CEO GATE**. Page uses estimate model from published policy starting prices ($120/$220/$450) + researched formula; labeled "estimated ranges" with disclaimer; deep-links policy docs. Only CEO can confirm numbers commercially.
+  5. **FX rates staleness** → **CEO GATE**. Fixed approximate rates (CAD 1.38, GBP 0.75, AUD 1.53) labeled "approximate" in UI and code. No live feed implemented; requires CEO decision on rate source/refresh.
+  6. **Compliance flags re-check (Sept 2026)** → **CEO/LEGAL GATE**. Flags dated "September 2026" with timestamp + "always verify with licensed shipper" disclaimer rendered in UI (line 1537). Re-check requires licensed shipper + legal review.
+  7. **Postal-code model coarse** → **CEO GATE**. Current: US first-digit zone, CA/GB/AU format validation + remote surcharge by prefix, other countries no validation. Address-level pricing not implemented; CEO gate on scope.
+  8. **50% deposit display** → ADVICE ONLY (no code). Page shows deposit line on live-animal results per cancellation policy; checkout flow not in scope.
+  9. **Task 4b zone anchors** → DONE. `TASK-4B ZONE START/END` present in shipping/index.html.
+
+- **Recommended Enhancements (Project 4 spec):** All implemented.
+  - Task 4 #1: Cost as range + disclaimer → DONE (range-disclaimer + result-card pricing).
+  - Task 4 #2: LAX credibility copy → DONE (hero section lines 622-624).
+  - Task 4b #1: Timestamped compliance + disclaimer → DONE (compliance-timestamp line 1537).
+  - Task 4b #2: Structured data file (species × country) → DONE (COMPLIANCE_DATA in JS: SPECIES_FLAGS + COUNTRY_FLAGS objects).
+
+- **No code changes required.** All implementable items complete. Remaining 4 items (4–7) are explicit CEO/legal gates documented in completion doc and main-report Addenda — page already labels estimates approximate, timestamps compliance, deep-links policies; nothing invented.
+
+- **Claims:** None (work already merged to main at d886980). Task 4/4b integration complete on code side.
+
