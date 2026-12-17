@@ -154,7 +154,16 @@ function verify_token($token_string, $principal_id) {
     $db->prepare("UPDATE chat_session_token SET expires_at = ? WHERE id = ?")
        ->execute([date('Y-m-d H:i:s', $newExpiry), $row['id']]);
 
-    log_audit($principal_id, 'verify_token', 'verified');
+    /* No audit row on the success path — pending item 5 of
+       Task-1-Completion.md. Every successful poll used to write one
+       chat_auth_audit_log row (~1,400/hour per open chat, with no
+       pruning). Only failures and state-changing events are logged now:
+       'missing_input'/'invalid_or_expired' below, plus issue/revoke/lock/
+       tier events via log_audit() in this file and the PIN/password
+       tiers. Legacy 'verified' rows may still exist in the table; Task 7's
+       chatFetchAuditBadges() excludes verify_token rows entirely, so they
+       are inert. To restore success logging, re-add the log_audit()
+       call for a 'verify_token'/'verified' result here. */
     return true;
 }
 // TASK-1 END
@@ -185,13 +194,17 @@ function invalidate_all_tokens($principal_id) {
 
 // TASK-1 START — log_audit()
 /**
- * Writes one audit row per verification attempt (called automatically by
- * issue_token()/verify_token()/invalidate_all_tokens() above — no other
- * file needs to call those three events manually), and is also available
- * for any later task to log its own auth-state changes through this same
+ * Writes one audit row per verification failure and per state-changing
+ * auth event (called automatically by issue_token()/
+ * invalidate_all_tokens() and by the PIN/password tier helpers above — no
+ * other file needs to call those events manually). A successful
+ * verify_token() poll deliberately writes no row: polling is
+ * high-frequency and would grow the table without bound (pending item 5
+ * of Task-1-Completion.md). This function is also available for any later
+ * task to log its own auth-state changes through this same
  * function (e.g. Task 3 logging a 'pin_set' result, Task 5a logging a
  * 'password_set' result, Task 4 logging a 'locked' result) so every
- * auth-related event in this project lands in one place.
+ * auth-related state change in this project lands in one place.
  *
  * This is what makes Task 7's admin-facing auth-state badge (none / PIN
  * set / password set / currently locked / verified-this-session) possible
