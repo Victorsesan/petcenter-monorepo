@@ -73,8 +73,13 @@ if (!is_array($pet_data)) {
 }
 
 // ── Scalar text fields — always overwrite (even if empty, to allow clearing) ──
+// TASK-3-INTEGRATION-FIX — 'location' added: this file had no way to set or
+// correct a pet's location after publish, same gap as publish-pet.php (see
+// that file's own TASK-3-INTEGRATION-FIX comment). Needed so the Task 3/3b/3c
+// location filter has a way to backfill location for pets that were published
+// before publish-pet.php wrote it.
 $text_fields = [
-    'name', 'breed', 'species', 'size', 'gender', 'status',
+    'name', 'breed', 'species', 'size', 'gender', 'status', 'location',
     'description_short', 'description_full', 'health_info',
     'compatible_kids', 'compatible_dogs', 'compatible_cats', 'compatible_other_pets',
     'house_trained', 'spayed_neutered', 'vaccinated',
