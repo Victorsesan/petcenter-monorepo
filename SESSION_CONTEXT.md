@@ -133,6 +133,16 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
   8. **Task 7a Recommended Enhancement item 2:** aria-live announcement for "Matched" badge — enhancement, not blocker.
 - **Claim RELEASED:** `adopt/signup/` (new), `adopt/admin/chat-pin-setup.php`, `adopt/assets/i18n/` (6 langs), `adopt/assets/js/i18n-core.js`, `adopt/assets/js/lang-redirect.js`, `adopt/{ar,es,fr,pt,zh}/index.html`, `SESSION_CONTEXT.md`. All changes committed and will be merged to `main` immediately per standing rule.
 
+## Final Round — Task 9 Widget Integration Completion (session `kilo/celestial-lemur-kc1`, 2026-12-17)
+- **Orientation:** skill `session-foundation` invoked; explicit `read(AGENTS.md)`; `read(SESSION_CONTEXT.md)`; `read(Main-Prompt.txt)`; `git fetch origin main`; `origin/main:AGENTS.md` immediate-merge confirmed. Baseline `run-checks.sh --all adopt` PASS=75 FAIL=0 SKIP=74 (PHP skips: no toolchain).
+- **RESOLVED:** `adopt/signup/index.html` was missing full Task 9 widget stack (only had chat-widget.js + external accessibility-widget.js). Added complete widget block matching homepage pattern:
+  - chat-widget.js → i18n-core.js → accessibility-widget.js (external) → inline copy
+  - Inline copy byte-for-byte identical to external file (122,083 bytes)
+  - Script order correct; double-init guard `window.__pcA11yWidgetLoaded` preserved
+- **VERIFIED:** All 52 adopt/*.html pages (excluding admin/, about.html, contact.html, vendor/Old) now have complete widget integration with byte-for-byte identical inline copies, correct script order, and double-init guard.
+- **Checks:** `node --check` on `adopt/admin/chat-widget.js` and `adopt/assets/js/accessibility-widget.js` → OK; `run-checks.sh --all adopt` → PASS=75 FAIL=0 SKIP=74.
+- **Commit:** `6f810bb` pushed to `main` — merged immediately per standing rule.
+
 ## Forbidden State
 - Editing files claimed by another session without coordinating first.
 - Force-pushing a shared branch (e.g. `main`) without a backup branch.
