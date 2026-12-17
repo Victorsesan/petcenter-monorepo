@@ -131,12 +131,6 @@ foreach ($chatIds as $chatId) {
             // chat_lock_prefs, chat_password_resets). Both agree on the
             // pattern — delete inside the same transaction so it either all
             // succeeds or all rolls back.
-            $db->prepare("DELETE FROM chat_auth WHERE principal_id = ?")->execute([$chatId]);
-            $db->prepare("DELETE FROM chat_auth_audit_log WHERE principal_id = ?")->execute([$chatId]);
-            $db->prepare("DELETE FROM chat_remember_device WHERE principal_id = ?")->execute([$chatId]);
-            $db->prepare("DELETE FROM chat_lock_prefs WHERE principal_id = ?")->execute([$chatId]);
-            $db->prepare("DELETE FROM chat_password_resets WHERE principal_id = ?")->execute([$chatId]);
-
             $db->commit();
 
             // Clean up the media folder and any saved review file — these
