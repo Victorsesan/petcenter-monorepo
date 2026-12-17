@@ -2534,11 +2534,11 @@
     // Resume an existing session if one exists (Tier 1 item 22), otherwise show the launcher
     const storedChatId = localStorage.getItem(CONFIG.storageKeyChatId);
     if (storedChatId && state.mode !== 'live') {
-      resumeStoredChat(storedChatId);
+      resumeStoredChat(storedChatId); // TASK-4 FIX: now returns Promise; lock check runs inside after openLiveThread
     } else if (!state.mode) {
       renderLauncher();
+      pcwLockCheckOnPanelOpen(); // TASK-4 — launcher path (no stored chat)
     }
-    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
   }
 
   function rebuildLiveView() {
@@ -3443,7 +3443,7 @@
     // Always fetch from message 0 on resume so the full history loads —
     // using the stored lastMessageId would skip all existing messages and
     // show an empty panel, which is the bug that was reported.
-    apiGet('chat-poll.php', { chatId: storedChatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
+    return apiGet('chat-poll.php', { chatId: storedChatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
       if (json.success) {
         const storedName = localStorage.getItem('pc_chat_name') || '';
         const storedEmail = localStorage.getItem('pc_chat_email') || '';
@@ -3452,6 +3452,12 @@
         // set above, and openLiveThread() only overwrites it when a real
         // one is passed (see that function's own TASK-1 comment).
         openLiveThread(storedChatId, storedName, storedEmail, json.status, false);
+        /* TASK-4 FIX — after openLiveThread() sets state.chatId and
+           pcwLockSyncFromServer() reconciles prefs, run the authoritative
+           lock check so a full page reload on a locked chat goes straight
+           to the overlay instead of the pre-chat gate (Task-4-Completion.md
+           Bugs Found Outside Task Scope #1). */
+        pcwLockCheckOnPanelOpen();
       } else {
         // Stored chat no longer resolves — either genuinely deleted by an
         // admin, or (TASK-1) the stored session token was missing/expired.
