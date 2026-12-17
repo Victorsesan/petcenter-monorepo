@@ -4480,7 +4480,29 @@ function closeStatusPopup() {
     });
   }
 
-// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) START
+// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) START -- CEO-directed,
+// outside this script's original task scope; documented as such in
+// Task-2-Completion.md rather than folded in silently.
+//
+// Task 2's root .htaccess redirects a genuine first-time visitor straight
+// to their browser-preferred language folder via a real HTTP 302, entirely
+// server-side, before any JS on this page has run. It intentionally never
+// touches localStorage (Apache can't read or write it) -- it only sets a
+// one-year "pc_lang_checked" cookie so the same visitor isn't re-evaluated
+// on every future homepage load. Left alone, that means a visitor who was
+// auto-redirected this way has a `preferences.lang` that was simply never
+// written -- the page still displays correctly (i18n-core.js falls back to
+// the URL's own language segment when no preference is saved), but this
+// widget's own language picker would show "English" regardless, since it
+// reads only `preferences.lang`, not the URL. This closes that gap by
+// seeding `preferences.lang` from the URL once, the first time this script
+// runs for such a visitor.
+//
+// SEGMENT_TO_LANG below is copied verbatim from lang-redirect.js's own
+// map of the same name, not re-derived -- reusing the project's one
+// existing source of truth for "URL segment -> preferences.lang value"
+// rather than inventing a second one that could drift out of sync with it
+// (in particular "zh" -> "zh-Hans", per Task 8's CEO-confirmed decision).
 var SEGMENT_TO_LANG = { es: 'es', pt: 'pt', fr: 'fr', ar: 'ar', zh: 'zh-Hans' };
 
 function readCookie(name) {
@@ -4495,10 +4517,18 @@ function getUrlLangSegment() {
   return (parts.length && SEGMENT_TO_LANG.hasOwnProperty(parts[0])) ? parts[0] : '';
 }
 
+// Gated on `lang` being truly ABSENT from a freshly-read `preferences`
+// object (never saved before, not even as an explicit "en") -- so a
+// visitor who has ever actually made a language choice through this
+// widget, English included, is never silently overridden. This is a
+// one-time seed, not an ongoing sync: once it writes, `parsed.lang` is no
+// longer absent, so this is a no-op on every later run for that visitor,
+// same as how Task 2's own cookie only lets the .htaccess redirect itself
+// fire once.
 function seedLangFromAutoDetect() {
-  if (!readCookie('pc_lang_checked')) return;
+  if (!readCookie('pc_lang_checked')) return; // Task 2 never evaluated this visitor at all (e.g. local file:// testing, or they landed on a non-homepage page first) -- nothing to sync
   var seg = getUrlLangSegment();
-  if (!seg) return;
+  if (!seg) return; // on the English root -- nothing to correct
   try {
     var raw = localStorage.getItem(PREFS_KEY);
     var parsed = raw ? JSON.parse(raw) : {};
@@ -4506,7 +4536,7 @@ function seedLangFromAutoDetect() {
     var merged = getPreferences();
     merged.lang = SEGMENT_TO_LANG[seg];
     localStorage.setItem(PREFS_KEY, JSON.stringify(merged));
-  } catch (e) { /* storage unavailable */ }
+  } catch (e) { /* storage unavailable -- nothing to seed; the page still renders correctly via i18n-core.js's own URL-segment fallback, this widget's picker just won't reflect it */ }
 }
 // TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) END
 
@@ -4521,17 +4551,6 @@ function init() {
   seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
   applyAll(getPreferences());
 }
-  function init() {
-    injectCSS();
-    injectColorFilterDefs();
-    wrapPageContent();
-    buildWidgetHTML();
-    wireAccordion();
-    wireProfiles();
-    wireControls();
-    seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
-    applyAll(getPreferences());
-  }
 
   // Wraps everything already in <body> (before the widget is injected) in
   // one element, so page-level visual effects (filter, zoom, cursor) can
@@ -4604,222 +4623,7 @@ function init() {
     init();
   }
 })();
-
 </script>
 
-
-<script>
-'use strict';
-
-// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
-// clone of an element with none of its previously-bound listeners, and swaps
-// it into the DOM in the original's place. Used below for every toggle-based
-// control (hamburger, dropdown triggers, notify-stub buttons) so that this
-// script works safely even on a page whose OLD header JS (left in place
-// elsewhere in the file rather than hunted down and deleted, which would have
-// been far riskier to do mechanically across dozens of differently-structured
-// pages) already bound a listener to the same element by the same id/class.
-// Without this, a toggle-based listener bound twice cancels itself out on
-// click (open, then immediately close again) — a real, easy-to-miss bug,
-// not a hypothetical one. A scroll listener or an unconditional close() call
-// is idempotent even if duplicated, so this is only applied where it matters.
-function pcFreshNode(el) {
-  if (!el) return el;
-  var clone = el.cloneNode(true);
-  el.parentNode.replaceChild(clone, el);
-  return clone;
-}
-
-// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
-(function () {
-  var hdr = document.getElementById('pcHeader');
-  if (!hdr) return;
-  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
-
-// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
-// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
-// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
-(function () {
-  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
-  var pairs = [];
-  dropdowns.forEach(function (dd) {
-    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
-    var panel = dd.querySelector('.pc-nav-dropdown__panel');
-    pairs.push({ trigger: trigger, panel: panel });
-  });
-  function closeAll() {
-    pairs.forEach(function (p) {
-      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
-    });
-  }
-  pairs.forEach(function (p) {
-    p.trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var isOpen = p.panel.classList.contains('open');
-      closeAll();
-      if (!isOpen) {
-        var rect = p.trigger.getBoundingClientRect();
-        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
-        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-  document.addEventListener('click', closeAll);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
-  window.addEventListener('scroll', closeAll, { passive: true });
-  window.addEventListener('resize', closeAll);
-})();
-
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
-(function () {
-  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-  // TASK-7a: exposed so the notification stub's mobile trigger can close the
-  // mobile menu through the real function rather than duplicating its logic.
-  window.pcCloseMobileMenu = closeMenu;
-
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  mobileMenu.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
-  // closeMenu() on every outside click (cats.html's original version)
-  // unconditionally resets body.style.overflow, which silently wipes out
-  // the sitewide accessibility widget's own scroll lock the instant its
-  // trigger is clicked, since the widget lives outside <header> too.
-  // Backported from the homepage's own independent fix for this same
-  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
-  // directly while its own overlay is open).
-  document.addEventListener('click', function (e) {
-    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
-</script>
-<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
-     and separate on purpose: this whole block is meant to be deleted in one
-     piece and replaced once the CEO's real account/auth system exists. It is
-     NOT a session — it only checks a plain email string a visitor's browser
-     remembered from the pet-match form, and asks the status-check endpoint
-     whether any Pet Match Request submitted under that email has a Matched
-     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
-     unmistakable in devtools/localStorage as temporary. -->
-<script>
-(function() {
-  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
-  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
-
-  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
-  var panel = document.getElementById('pcNotifyStubPanel');
-  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
-  var body  = document.getElementById('pcNotifyStubBody');
-  if (!btn || !panel || !dot || !body) return;
-
-  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
-  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
-
-  var stubEmail = null;
-  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
-  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
-
-  var li = document.getElementById('pcNotifyStubLi');
-  if (li) li.style.display = 'flex';
-  btn.style.display = 'inline-flex';
-  if (mobileBtn) mobileBtn.style.display = 'block';
-
-  function getSeen() {
-    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
-  }
-  function pmEscapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
-    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
-    .then(function(data) {
-      var matches = (data && data.matches) || [];
-      if (!matches.length) {
-        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
-        return;
-      }
-      var seen = getSeen();
-      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
-      if (unseenCount > 0) {
-        dot.style.display = 'block';
-        if (mobileDot) mobileDot.style.display = 'block';
-      }
-
-      body.innerHTML = matches.map(function(m) {
-        if (m.pet_name && m.pet_url) {
-          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
-            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
-          '</div>';
-        }
-        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
-        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-          '<strong style="color:#10214b;">Match found</strong><br>' +
-          '<span>' + note + '</span><br>' +
-          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
-        '</div>';
-      }).join('');
-    })
-    .catch(function() {
-      body.textContent = "Couldn't check for updates right now — try again shortly.";
-    });
-
-  btn.addEventListener('click', function() {
-    var isOpen = panel.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (isOpen) {
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    }
-  });
-  if (mobileBtn) {
-    mobileBtn.addEventListener('click', function() {
-      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
-      panel.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      mobileBtn.setAttribute('aria-expanded', 'true');
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    });
-  }
-  document.addEventListener('click', function(e) {
-    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
-      panel.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-})();
-</script>
-<!-- TASK-7a END -->
 </body>
 </html>
