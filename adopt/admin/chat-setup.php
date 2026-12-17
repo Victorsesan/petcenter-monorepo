@@ -234,6 +234,24 @@ $statements = [
             INDEX idx_principal_id (principal_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ",
+
+    /* TASK-5a: chat_remember_device table — previously created only by the
+       standalone one-time chat-remember-device-setup.php, which must not
+       stay publicly exposed; folded in here so the single installer covers
+       every chat table. Column shape copied verbatim from that script. */
+    'chat_remember_device' => "
+        CREATE TABLE IF NOT EXISTS chat_remember_device (
+            id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            principal_id       VARCHAR(191)    NOT NULL,
+            device_fingerprint CHAR(64)        NOT NULL,
+            label              VARCHAR(120)    NOT NULL DEFAULT '',
+            last_used_at       DATETIME        NOT NULL,
+            created_at         DATETIME        NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_principal_device (principal_id, device_fingerprint),
+            KEY idx_principal (principal_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ",
 ];
 
 echo "Live Chat Widget — Database Setup\n";
