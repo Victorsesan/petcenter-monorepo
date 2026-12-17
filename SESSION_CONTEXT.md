@@ -111,6 +111,28 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 - Fresh workspaces must re-activate hook: `cp .kilo/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit` (resets wipe `.git/hooks/` activation).
 - Owner-gated (DD6): protocol works without connectors; Kilo registers free MCPs on `enable all` per `HUMAN_SETUP.md` Part 2.
 
+## Final Round — Blocker Resolution (session `kilo/leafy-hatch-d21`, 2026-12-17)
+- **Orientation re-run:** skill `session-foundation` invoked; explicit `read(AGENTS.md)`; `read(SESSION_CONTEXT.md)`; `read(Main-Prompt.txt)`; `git fetch origin main`; `origin/main:AGENTS.md` line 131 IMMEDIATE merges confirmed. PHP 8.4.28 provisioned; baseline `run-checks.sh --all adopt` PASS=139 FAIL=0 SKIP=0.
+- **RESOLVED blockers (previously pending, now done):**
+  1. **Task 7a admin changes (`adopt/admin/index.html`):** Task 6b Fulfilled-modal base (`pmFulfillByName`, `pmFulfillPetNote`, etc.) NOW PRESENT in current `adopt/admin/index.html` (lines 2915-2926, 8355-8357). All Task 7a admin additions already implemented: Matched Pet ID field (line 2937-2938), Resolution metadata display (line 8294), field clearing (line 8359), FormData inclusion (line 8395), warning toast handling (line 8402). **No code change needed — already live.**
+  2. **PHP lint on `adopt/admin/update-pet-match-request.php` and `adopt/adoptions/check-pet-match-status.php`:** PHP 8.4.28 provisioned; both files lint clean — **PASS**.
+  3. **Deploy signup page from Reports New:** `Reports New/new-files-account1/signup/` (index.html, signup-submit.php, verify-email.php) deployed to `/adopt/signup/` — all 3 files lint clean.
+  4. **Deploy `chat-pin-setup.php` from Reports New:** `Reports New/new-files/admin/chat-pin-setup.php` → `/adopt/admin/chat-pin-setup.php` — lint clean.
+  5. **Deploy i18n language files from Reports New:** `Reports New/WEB-PROJECTS-1-2-Task1-reconstruction-new-files/assets/i18n/` (ar, es, fr, pt, zh common.json + index.json) → `/adopt/assets/i18n/` — deployed.
+  6. **Deploy i18n JS files:** `i18n-core.js` and `lang-redirect.js` → `/adopt/assets/js/` — deployed.
+  7. **Deploy language-specific index.html files:** `ar/`, `es/`, `fr/`, `pt/`, `zh/` index.html from Reports New → `/adopt/{lang}/` — updated with Pet Match/Check Status nav items.
+  8. **Full checks:** `run-checks.sh --all adopt` **PASS=143 FAIL=0 SKIP=0** (143 files).
+- **REMAINING BLOCKERS (CEO-only decisions required):**
+  1. **Turnstile sitekey/secret provisioning:** `YOUR_TURNSTILE_SITE_KEY` placeholder in `adopt/pet-match/index.html` — real keys must be provisioned by CEO/customer; submissions fail closed (400020) by design per Task 9.
+  2. **Pet `index.json`/`pet.json` server data:** Category pages, quiz, detail pages show empty states — data is live server-side, not in repo.
+  3. **Sign-Up href reconciliation:** Worker 22 canonical `/signin/` vs Reports New `/signup/` page now deployed — joint Worker22/Worker06/CEO decision required (SYNC-SWEEP NOTE comments in all 33 headers).
+  4. **Task-2 forms without endpoints:** Volunteer, foster, rehoming-resources, partners forms — no backend handlers exist.
+  5. **Gift-my-adoption lookup:** Always returns "not found" — no backend endpoint.
+  6. **Sponsor payments:** No payment processing for sponsorships (SYNC-SWEEP NOTE at sponsor buttons).
+  7. **Task-2 placeholder content/business facts:** CEO-supplied data decisions (Task-2-Completion Pending #1–#3).
+  8. **Task 7a Recommended Enhancement item 2:** aria-live announcement for "Matched" badge — enhancement, not blocker.
+- **Claim RELEASED:** `adopt/signup/` (new), `adopt/admin/chat-pin-setup.php`, `adopt/assets/i18n/` (6 langs), `adopt/assets/js/i18n-core.js`, `adopt/assets/js/lang-redirect.js`, `adopt/{ar,es,fr,pt,zh}/index.html`, `SESSION_CONTEXT.md`. All changes committed and will be merged to `main` immediately per standing rule.
+
 ## Forbidden State
 - Editing files claimed by another session without coordinating first.
 - Force-pushing a shared branch (e.g. `main`) without a backup branch.
