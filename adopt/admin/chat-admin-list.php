@@ -22,8 +22,17 @@ error_reporting(0);
 @ini_set('display_errors', 0);
 
 require_once __DIR__ . '/chat-config.php';
+require_once __DIR__ . '/includes/chat-auth.php';
 
 chatRequireAdmin();
+
+// Ensure session-token and audit-log tables exist (lazily, idempotent).
+// chatFetchAuditBadges() below reads chat_auth_audit_log — this table must
+// exist before any query against it, even though chat-admin-list.php does
+// not otherwise call chat-auth.php functions. Same pattern as
+// pcw_pin_table_ensure() in includes/chat-auth.php.
+pcw_session_token_table_ensure();
+pcw_audit_log_table_ensure();
 
 $db = chatDb();
 $action = $_GET['action'] ?? 'list';

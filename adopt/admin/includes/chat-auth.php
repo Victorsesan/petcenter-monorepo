@@ -36,11 +36,15 @@
  * records PIN verification outcomes through the shared audit log. It is not a
  * placeholder or always-allowed stub.
  *
- * chat_session_token TABLE — created by the standalone one-time setup
- * script chat-session-token-setup.php (same CREATE TABLE IF NOT EXISTS /
- * delete-after-running pattern as the existing chat-setup.php), not by
- * this file. This file only ever reads/writes rows, exactly like
- * chat-config.php never creates chat_threads itself.
+ * chat_session_token TABLE and chat_auth_audit_log TABLE — lazily ensured
+ * by pcw_session_token_table_ensure() / pcw_audit_log_table_ensure() below,
+ * called from issue_token()/verify_token()/invalidate_all_tokens() and
+ * log_audit() respectively. The standalone one-time setup script
+ * chat-session-token-setup.php (same CREATE TABLE IF NOT EXISTS /
+ * delete-after-running pattern as chat-setup.php) is NOT needed at runtime
+ * once this file is loaded; it must be removed from the public web root
+ * per main-report.md security guidance (one-time setup scripts are security
+ * exposures left reachable indefinitely).
  */
 
 // TASK-1 START — token lifetime constants
@@ -72,6 +76,7 @@ define('CHAT_TOKEN_TTL_ABSOLUTE_SECONDS', 60 * 60 * 24);  // 24 hour hard ceilin
  * valid-until-expiry by design.
  */
 function issue_token($principal_id) {
+    pcw_session_token_table_ensure();
     $db = chatDb();
     $raw = bin2hex(random_bytes(32)); // 64 hex chars — 256 bits of entropy, opaque and unguessable
     $hash = hash('sha256', $raw);     // see "Why SHA-256, not bcrypt/Argon2" note below verify_token()
@@ -120,10 +125,12 @@ function issue_token($principal_id) {
  */
 function verify_token($token_string, $principal_id) {
     if ($token_string === '' || $token_string === null || $principal_id === '' || $principal_id === null) {
+        pcw_audit_log_table_ensure();
         log_audit($principal_id ?: 'unknown', 'verify_token', 'missing_input');
         return false;
     }
 
+    pcw_session_token_table_ensure();
     $db = chatDb();
     $hash = hash('sha256', $token_string);
 
@@ -168,6 +175,7 @@ function verify_token($token_string, $principal_id) {
  * shape, with zero schema deviation to flag.
  */
 function invalidate_all_tokens($principal_id) {
+    pcw_session_token_table_ensure();
     $db = chatDb();
     $db->prepare("DELETE FROM chat_session_token WHERE principal_id = ?")
        ->execute([$principal_id]);
@@ -196,6 +204,7 @@ function invalidate_all_tokens($principal_id) {
  * populated from day one — not something to add later once it's "needed."
  */
 function log_audit($principal_id, $endpoint, $result) {
+    pcw_audit_log_table_ensure();
     $db = chatDb();
     $db->prepare(
         "INSERT INTO chat_auth_audit_log (principal_id, endpoint, result, created_at) VALUES (?, ?, ?, NOW())"
@@ -251,6 +260,30 @@ function pcw_pin_table_ensure(): void {
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         UNIQUE KEY uniq_principal (principal_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function pcw_session_token_table_ensure(): void {
+    $db = chatDb();
+    $db->exec("CREATE TABLE IF NOT EXISTS chat_session_token (
+        id            INT AUTO_INCREMENT PRIMARY KEY,
+        token_hash    CHAR(64) NOT NULL,
+        principal_id  VARCHAR(20) NOT NULL,
+        issued_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        expires_at    TIMESTAMP NOT NULL,
+        INDEX (token_hash),
+        INDEX (principal_id),
+        INDEX (expires_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function pcw_audit_log_table_ensure(): void {
+    $db = chatDb();
+    $db->exec("CREATE TABLE IF NOT EXISTS chat_auth_audit_log (
+        id            INT AUTO_INCREMENT PRIMARY KEY,
+        principal_id  VARCHAR(20) NOT NULL,
+        endpoint      VARCHAR(100) NOT NULL,
+        result        VARCHAR(50) NOT NULL,
+        created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX (principal_id, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function chat_get_auth_row($principal_id) {
