@@ -22,8 +22,17 @@ error_reporting(0);
 @ini_set('display_errors', 0);
 
 require_once __DIR__ . '/chat-config.php';
+require_once __DIR__ . '/includes/chat-auth.php';
 
 chatRequireAdmin();
+
+// Ensure session-token and audit-log tables exist (lazily, idempotent).
+// chatFetchAuditBadges() below reads chat_auth_audit_log — this table must
+// exist before any query against it, even though chat-admin-list.php does
+// not otherwise call chat-auth.php functions. Same pattern as
+// pcw_pin_table_ensure() in includes/chat-auth.php.
+pcw_session_token_table_ensure();
+pcw_audit_log_table_ensure();
 
 $db = chatDb();
 $action = $_GET['action'] ?? 'list';
@@ -110,12 +119,24 @@ function chatFetchAuditBadges($db, array $principalIds) {
 // (most recent tier wins, in case of an upgrade), then 'none'.
 function chatDeriveAuthBadge(array $auditRowsDesc) {
     // Exclude Task 1's high-frequency session-token polling noise —
-    // verify_token() logs a 'verified' row on every successful poll, so
-    // without this filter it would almost always be the literal newest
-    // row for any open chat and could mask a real lock or tier-verified
-    // event that happened earlier but isn't chronologically last.
+    // verify_token() no longer writes a 'verified' row on successful polls
+    // (pending item 5 growth fix; legacy rows may still exist), and
+    // issue_token() writes 'issued' on every resume, so without this filter
+    // either could be the literal newest row for an open chat and mask a
+    // real lock or tier-verified event that happened earlier but isn't
+    // chronologically last.
     $meaningful = array_values(array_filter($auditRowsDesc, function ($row) {
-        return $row['endpoint'] !== 'verify_token';
+        /* INTEGRATOR FIX (Task-1 integration): also exclude 'issue_token'
+           rows. issue_token() logs result 'issued' immediately AFTER the
+           tier check that logged 'tier_verified' (chat-start.php gate:
+           reset_pin_failures() then issue_token()), so 'issued' was
+           always the literal newest meaningful row after any successful
+           resume and permanently masked the verified_session state below
+           (proven live in sandbox audit trail: tier_verified id 52,
+           issued id 53, badge stuck on password_set). Session-token
+           issuance is token lifecycle, not an auth-state change — same
+           exclusion rationale as verify_token above. */
+        return $row['endpoint'] !== 'verify_token' && $row['endpoint'] !== 'issue_token';
     }));
 
     $mostRecent = $meaningful[0] ?? null;

@@ -64,6 +64,9 @@ $statements = [
             original_body TEXT NULL,
             deleted_at    TIMESTAMP NULL,
             transcript    TEXT NULL,
+            transcript_status      ENUM('none','pending','done','failed') NOT NULL DEFAULT 'none',
+            transcript_confidence  DECIMAL(4,3) NULL,
+            transcript_started_at  TIMESTAMP NULL,
             created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (thread_id) REFERENCES chat_threads(id) ON DELETE CASCADE,
             INDEX (thread_id, created_at),
@@ -183,6 +186,18 @@ $statements = [
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ",
 
+    'chat_lock_prefs' => "
+        CREATE TABLE IF NOT EXISTS chat_lock_prefs (
+            principal_id VARCHAR(64) PRIMARY KEY,
+            enabled TINYINT(1) NOT NULL DEFAULT 0,
+            mode ENUM('delay','immediate') NOT NULL DEFAULT 'delay',
+            delay_seconds INT NOT NULL DEFAULT 300,
+            panel_closed_at DATETIME NULL,
+            locked TINYINT(1) NOT NULL DEFAULT 0,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ",
+
     /* INTEGRATOR FIX (Admin-Project-1 Task 1/7 dependency): add the two
        tables that Task 1's includes/chat-auth.php writes to and Task 7's
        chatFetchAuditBadges() reads from, so a fresh install gets them
@@ -219,7 +234,10 @@ $statements = [
        chat_remember_device table that Task 5a's chat-remember-device.php
        and chat-password-auth.php read/write, so a fresh install gets it
        upfront. Column shapes copied verbatim from
-       Workers zip files/Admin-Project-1-Task-5a-5b/admin/chat-remember-device-setup.php. */
+       Workers zip files/Admin-Project-1-Task-5a-5b/admin/chat-remember-device-setup.php.
+       (Previously created only by the standalone one-time
+       chat-remember-device-setup.php, which must not stay publicly exposed;
+       folded in here so the single installer covers every chat table.) */
     'chat_remember_device' => "
         CREATE TABLE IF NOT EXISTS chat_remember_device (
             id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -237,7 +255,9 @@ $statements = [
     /* INTEGRATOR FIX (Admin-Project-1 Task 6 dependency): add the
        chat_password_resets table that Task 6's password reset flow uses.
        Column shapes copied verbatim from includes/chat-auth.php's
-       ensure_chat_password_resets_table() function. */
+       ensure_chat_password_resets_table() function.
+       (Previously lazy-created on first use; folded in here so a
+       brand-new install gets it upfront in one pass.) */
     'chat_password_resets' => "
         CREATE TABLE IF NOT EXISTS chat_password_resets (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,

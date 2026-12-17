@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Create your Pet Center account to list pets for adoption or manage your adoption journey.">
+  <title>Create Account — Pet Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/preload.css">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f9f7f4; padding-top: 68px; }
+    /* ─── Global Header (pc-header) — copied verbatim from cats.html (canonical blueprint, Warning & Instructions rule 13) ─── */
+    .pc-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 24px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+      overflow: visible;
+    }
+    .pc-header.scrolled,
+    .pc-header--solid {
+      background: rgba(16,33,75,0.97);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+    }
+    .pc-header__logo img { height: 44px; width: auto; display: block; }
+    .pc-header__logo--desktop { display: block; }
+    .pc-header__logo--mobile  { display: none; }
+    @media (max-width: 900px) {
+      .pc-header__logo--desktop { display: none; }
+      .pc-header__logo--mobile  { display: block; }
+    }
+    .pc-header__nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+    }
+    .pc-header__nav li { position: relative; }
+    .pc-header__nav a {
+      display: block;
+      padding: 8px 11px;
+      font-family: 'Sora', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      white-space: nowrap;
+    }
+    .pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+    .pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+    .pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+    .pc-header__nav .nav-signup a,
+    .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+    .pc-header__nav .nav-signup a:hover,
+    .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+    .pc-header__nav .has-drop > ul {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      background: #10214b;
+      border-radius: 8px;
+      list-style: none;
+      min-width: 168px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+      padding: 6px 0;
+      z-index: 100;
+    }
+    .pc-header__nav .has-drop:hover > ul { display: block; }
+    .pc-header__nav .has-drop > ul a { padding: 9px 18px; font-size: 13px; border-radius: 0; }
+    .pc-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 8px;
+      background: none;
+      border: none;
+      width: 32px;
+      height: auto;
+      justify-content: center;
+    }
+    .pc-hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+    .pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+    .pc-hamburger.active span:nth-child(2) { opacity: 0; }
+    .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+    .pc-mobile-menu {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: rgba(16,33,75,0.98);
+      z-index: 999;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .pc-mobile-menu.open {
+      max-height: calc(100vh - 68px);
+      overflow-y: auto;
+      opacity: 1;
+      pointer-events: auto;
+      padding: 16px 0 calc(100vh - 68px - 56px);
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pc-mobile-menu a {
+      display: block;
+      padding: 12px 28px;
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.2s ease;
+    }
+    .pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+    .pc-mobile-menu .mobile-donate {
+      margin: 12px 28px 0;
+      display: inline-block;
+      background: #ED7624;
+      color: #fff;
+      padding: 11px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      border-bottom: none;
+    }
+    @media (max-width: 900px) {
+      .pc-header__nav { display: none; }
+      .pc-hamburger { display: flex; }
+    }
+    /* ─── Global Footer — copied verbatim from cats.html (canonical blueprint) ─── */
+    .pc-footer { background: #0b1834; padding: 60px 24px 28px; color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif; }
+    .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
+    .pc-footer__top { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
+    .pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
+    .pc-footer__col h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: #d7bd88; margin-bottom: 16px; }
+    .pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+    .pc-footer__col ul a:hover { color: #d7bd88; }
+    .pc-footer__bottom { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .pc-footer__copy { font-size: 12.5px; }
+    .pc-footer__links { display: flex; gap: 20px; }
+    .pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
+    .pc-footer__links a:hover { color: #d7bd88; }
+    @media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
+    @media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
+
+    /* ─── Auth page layout (signup/signin shared shape) ─── */
+    .auth-page { min-height: calc(100vh - 68px); display: flex; align-items: stretch; justify-content: center; padding: 40px 24px; background: linear-gradient(135deg, #f9f7f4 0%, #f0ebe4 100%); }
+    .auth-shell { display: flex; max-width: 980px; width: 100%; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 48px rgba(16,33,75,0.10); }
+    .auth-aside { background: linear-gradient(135deg, #10214b 0%, #1a2f5c 100%); color: #fff; flex: 0 0 38%; padding: 48px 40px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+    .auth-aside__icon { width: 44px; height: 44px; color: #ED7624; margin-bottom: 18px; }
+    .auth-aside__icon svg { width: 100%; height: 100%; }
+    .auth-aside h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.15; margin-bottom: 14px; }
+    .auth-aside p { font-family: 'Sora', sans-serif; font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.8); max-width: 280px; }
+    .auth-aside__art { margin-top: 36px; opacity: 0.9; }
+    .auth-aside__art svg { width: 100%; max-width: 220px; height: auto; }
+    .auth-main { flex: 1 1 62%; padding: 44px 48px; }
+    .auth-main h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 700; color: #10214b; margin-bottom: 4px; }
+    .auth-main > p.auth-sub { font-family: 'Sora', sans-serif; font-size: 13px; color: #7a6d5f; margin-bottom: 26px; }
+
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; color: #10214b; text-transform: uppercase; letter-spacing: 0.04em; }
+    .field label .opt { color: #7a6d5f; font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; }
+    .field input, .field select {
+      background: #ffffff; border: 1.5px solid rgba(16,33,75,0.12); border-radius: 9px; padding: 11px 14px;
+      font-size: 14px; color: #10214b; font-family: 'Sora', sans-serif; outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); width: 100%;
+    }
+    .field input:focus, .field select:focus { border-color: #d7bd88; background: #fafaf8; box-shadow: 0 0 0 3px rgba(215,189,136,0.15); }
+    .field input::placeholder { color: #7a6d5f; }
+    .field.has-error input, .field.has-error select { border-color: #ef4444; }
+    .field__error { font-family: 'Sora', sans-serif; font-size: 12px; color: #ef4444; display: none; }
+    .field.has-error .field__error { display: block; }
+
+    .upload-row { display: flex; align-items: center; gap: 12px; }
+    .upload-btn {
+      background: #10214b; color: #fff; border: none; border-radius: 8px; padding: 10px 18px;
+      font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .upload-btn:hover { background: #1a2f5c; }
+    .upload-filename { font-family: 'Sora', sans-serif; font-size: 13px; color: #7a6d5f; }
+
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 22px; }
+    .checkbox-row input { margin-top: 2px; width: 16px; height: 16px; accent-color: #10214b; cursor: pointer; }
+    .checkbox-row label { font-family: 'Sora', sans-serif; font-size: 13px; color: #2c2416; line-height: 1.5; }
+    .checkbox-row a { color: #10214b; font-weight: 600; text-decoration: none; }
+    .checkbox-row a:hover { color: #ED7624; }
+
+    .btn-primary-lg {
+      width: 100%; background: #10214b; color: #fff; border: none; border-radius: 10px;
+      height: 52px; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary-lg:hover { background: #1a2f5c; transform: translateY(-1px); }
+    .btn-primary-lg:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .auth-switch { text-align: center; font-family: 'Sora', sans-serif; font-size: 13px; color: #7a6d5f; margin-top: 20px; }
+    .auth-switch a { color: #10214b; font-weight: 700; text-decoration: none; }
+    .auth-switch a:hover { color: #ED7624; }
+
+    .auth-divider { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: #b0a69a; font-family: 'Sora', sans-serif; font-size: 12px; }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: rgba(16,33,75,0.12); }
+
+    .auth-banner { border-radius: 10px; padding: 14px 18px; font-family: 'Sora', sans-serif; font-size: 13.5px; margin-bottom: 22px; display: none; }
+    .auth-banner.show { display: block; }
+    .auth-banner--error { background: #fef2f2; color: #b91c1c; }
+    .auth-banner--success { background: #f0fbf6; color: #0d7c4a; }
+
+    .role-toggle { display: flex; gap: 10px; margin-bottom: 20px; }
+    .role-toggle__option {
+      flex: 1; border: 1.5px solid rgba(16,33,75,0.12); border-radius: 10px; padding: 14px 12px; text-align: center;
+      cursor: pointer; transition: all 0.2s; font-family: 'Sora', sans-serif;
+    }
+    .role-toggle__option svg { width: 22px; height: 22px; color: #10214b; margin-bottom: 6px; }
+    .role-toggle__option span { display: block; font-size: 13px; font-weight: 600; color: #10214b; }
+    .role-toggle__option.active { border-color: #ED7624; background: rgba(237,118,36,0.06); }
+    .role-toggle__option input { display: none; }
+
+    @media (max-width: 860px) {
+      .auth-shell { flex-direction: column; }
+      .auth-aside { flex: none; padding: 32px 28px; }
+      .auth-aside__art { display: none; }
+      .auth-main { padding: 32px 24px; }
+      .field-grid { grid-template-columns: 1fr; }
+    }
+  
+/* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+.pc-header__notify-stub {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  border-radius: 50%;
+  color: #d7bd88;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.2s ease;
+}
+.pc-header__notify-stub:hover { background: rgba(215,189,136,0.12); }
+.pc-header__notify-stub svg { width: 20px; height: 20px; }
+.pc-header__notify-stub__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ED7624;
+  border: 2px solid #10214b;
+  display: none;
+}
+.pc-header__notify-stub__panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(16,33,75,0.20);
+  padding: 16px;
+  z-index: 1000;
+}
+.pc-header__notify-stub__panel.open { display: block; }
+@media (max-width: 900px) {
+  .pc-header__notify-stub__panel {
+    top: 68px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: 320px;
+    margin-left: auto;
+  }
+}
+.pc-header__notify-stub__panel h4 {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 8px;
+}
+.pc-header__notify-stub__panel p {
+  font-size: 12px;
+  color: #7a6d5f;
+  line-height: 1.5;
+}
+.pc-header__notify-stub__panel a { font-weight: 600; }
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 calc(100vh - 68px - 56px);
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header copied verbatim from cats.html (canonical blueprint, Warning & Instructions rule 13) -->
+<header class="pc-header pc-header--solid" id="pcHeader">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  </a>
+  <ul class="pc-header__nav">
+    <li><a href="/">Home</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" href="/pets/small-mammals/">Small Mammals</a>
+          <a class="pc-nav-dropdown__row" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" href="/pets/aquariums/">Aquariums</a>
+          <a class="pc-nav-dropdown__row" href="/pets/quiz/">Find Your Match</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">About
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/about/">About Us</a>
+          <a class="pc-nav-dropdown__row" href="/services/">Our Services</a>
+          <a class="pc-nav-dropdown__row" href="/species-guide/">Species Care Guide</a>
+          <a class="pc-nav-dropdown__row" href="/partners/">Vet &amp; Rescue Partners</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+          <a class="pc-nav-dropdown__row" href="/sponsor-a-pet/">Sponsor a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/gift-my-adoption/">Gift My Adoption</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Community
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/blog/">Blog</a>
+          <a class="pc-nav-dropdown__row" href="/testimonials/">Testimonials</a>
+          <a class="pc-nav-dropdown__row" href="/success-stories/">Success Stories</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="/shipping/">Shipping</a></li>
+    <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+    <li><a href="/contact-us/">Contact</a></li>
+    <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
+    <li style="display:none;" id="pcNotifyStubLi">
+      <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
+      </button>
+    </li>
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <a href="/pets/quiz/">Find Your Match</a>
+    <a href="/about/">About Us</a>
+    <a href="/services/">Our Services</a>
+    <a href="/species-guide/">Species Care Guide</a>
+    <a href="/partners/">Vet &amp; Rescue Partners</a>
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a href="/gift-my-adoption/">Gift My Adoption</a>
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="/success-stories/">Success Stories</a>
+    <a href="/shipping/">Shipping</a>
+    <a href="/contact-us/">Contact</a>
+    <a href="/signin/">Sign Up</a>
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+</header>
+
+<div id="pc-preload" role="status" aria-label="Loading Pet Center">
+  <img class="pc-preload__logo" src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  <div class="pc-preload__paw">
+    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M226.5 92.9c14.3 42.9-.3 86.2-32.6 96.8s-70.1-15.6-84.4-58.5s.3-86.2 32.6-96.8s70.1 15.6 84.4 58.5zM100.4 198.6c18.9 32.4 14.3 70.1-10.2 84.1s-59.7-.9-78.5-33.3S-2.7 179.3 21.8 165.3s59.7 .9 78.5 33.3zM69.2 401.2C121.6 259.9 214.7 224 256 224s134.4 35.9 186.8 177.2c3.6 9.7 5.2 20.1 5.2 30.5v1.6c0 25.8-20.9 46.7-46.7 46.7c-11.5 0-22.9-1.4-34-4.2l-88-22c-15.3-3.8-31.3-3.8-46.6 0l-88 22c-11.1 2.8-22.5 4.2-34 4.2C84.9 480 64 459.1 64 433.3v-1.6c0-10.4 1.6-20.8 5.2-30.5zM421.8 282.7c-24.5-14-29.1-51.7-10.2-84.1s54-47.3 78.5-33.3s29.1 51.7 10.2 84.1s-54 47.3-78.5 33.3zM310.1 189.7c-32.3-10.6-46.9-53.9-32.6-96.8s52.1-69.1 84.4-58.5s46.9 53.9 32.6 96.8s-52.1 69.1-84.4 58.5z"/></svg>
+  </div>
+  <div class="pc-preload__dots"><span class="pc-preload__dot"></span><span class="pc-preload__dot"></span></div>
+</div>
+
+<div class="auth-page">
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <div class="auth-aside__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84 1.18-1.9 1.3-2.8l-3.5-3.5c-.9.12-1.96.59-2.8 1.3z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+      </div>
+      <h1>Create Your Account</h1>
+      <p>Register to list a pet, apply for adoption, and manage everything from one place.</p>
+      <div class="auth-aside__art">
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="70" fill="rgba(255,255,255,0.05)"/>
+          <rect x="60" y="50" width="100" height="80" rx="10" fill="rgba(255,255,255,0.08)"/>
+          <circle cx="110" cy="80" r="18" fill="#d7bd88" opacity="0.8"/>
+          <rect x="82" y="104" width="56" height="10" rx="5" fill="rgba(255,255,255,0.6)"/>
+          <rect x="90" y="120" width="40" height="8" rx="4" fill="#ED7624" opacity="0.8"/>
+        </svg>
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <h2>Create Account</h2>
+      <p class="auth-sub">Please fill all required fields.</p>
+
+      <div class="auth-banner" id="authBanner"></div>
+
+      <form id="signupForm" autocomplete="off" novalidate>
+        <input type="hidden" name="csrf_token" id="csrfTokenField" value="">
+
+        <div class="field full">
+          <label>I am signing up as</label>
+          <div class="role-toggle" id="roleToggle">
+            <label class="role-toggle__option active" data-role="visitor">
+              <input type="radio" name="account_type" value="visitor" checked>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>Adopter / Visitor</span>
+            </label>
+            <label class="role-toggle__option" data-role="merchant">
+              <input type="radio" name="account_type" value="merchant">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l1-5h16l1 5"/><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z"/><path d="M9 14a3 3 0 0 0 6 0"/></svg>
+              <span>Merchant / Rehoming</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field" data-field="first_name">
+            <label>First Name</label>
+            <input type="text" name="first_name" placeholder="First Name" required>
+            <span class="field__error"></span>
+          </div>
+          <div class="field" data-field="last_name">
+            <label>Last Name</label>
+            <input type="text" name="last_name" placeholder="Last Name" required>
+            <span class="field__error"></span>
+          </div>
+
+          <div class="field" data-field="username">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Username" required>
+            <span class="field__error"></span>
+          </div>
+          <div class="field" data-field="email">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="Email Address" required>
+            <span class="field__error"></span>
+          </div>
+
+          <div class="field" data-field="mobile_number">
+            <label>Mobile Number</label>
+            <input type="tel" name="mobile_number" placeholder="Mobile Number" required>
+            <span class="field__error"></span>
+          </div>
+          <div class="field" data-field="country" id="countryField">
+            <label>Country <span class="opt">(required for merchants)</span></label>
+            <input type="text" name="country" placeholder="Country">
+            <span class="field__error"></span>
+          </div>
+
+          <div class="field" data-field="gender">
+            <label>Gender</label>
+            <select name="gender" required>
+              <option value="">Select Gender</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other</option>
+              <option value="prefer_not_to_say">Prefer not to say</option>
+            </select>
+            <span class="field__error"></span>
+          </div>
+          <div class="field" data-field="date_of_birth">
+            <label>Date of Birth</label>
+            <input type="date" name="date_of_birth" required>
+            <span class="field__error"></span>
+          </div>
+
+          <div class="field" data-field="password">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Password" required>
+            <span class="field__error"></span>
+          </div>
+          <div class="field" data-field="confirm_password">
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+            <span class="field__error"></span>
+          </div>
+        </div>
+
+        <div class="field full" data-field="profile_image">
+          <label>Profile Image <span class="opt">(optional)</span></label>
+          <div class="upload-row">
+            <button type="button" class="upload-btn" id="chooseFileBtn">Choose File</button>
+            <span class="upload-filename" id="uploadFilename">No file chosen</span>
+          </div>
+          <input type="file" name="profile_image" id="profileImageInput" accept="image/jpeg,image/png" hidden>
+          <span class="field__error"></span>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" name="agree_terms" id="agreeTerms" required>
+          <label for="agreeTerms">I agree to the <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms &amp; Conditions</a></label>
+        </div>
+
+        <button type="submit" class="btn-primary-lg" id="submitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Register
+        </button>
+      </form>
+
+      <div class="auth-divider">OR</div>
+      <p class="auth-switch">Already have an account? <a href="/signin/">Login Here</a></p>
+    </main>
+  </div>
+</div>
+
+<!-- Footer copied verbatim from cats.html (canonical blueprint, Warning & Instructions rule 13) -->
+<footer class="pc-footer">
+  <div class="pc-footer__inner">
+    <div class="pc-footer__top">
+      <div class="pc-footer__brand">
+        <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+        <p>Every pet deserves a loving home. Browse our available pets and start your adoption journey today.</p>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Our Pets</h5>
+        <ul>
+          <li><a href="/pets/dogs/">Dogs</a></li>
+          <li><a href="/pets/cats/">Cats</a></li>
+          <li><a href="/pets/birds/">Birds</a></li>
+          <li><a href="/pets/reptiles/">Reptiles</a></li>
+          <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Information</h5>
+        <ul>
+          <li><a href="/">About Us</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+          <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping &amp; Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data &amp; Security</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
+          <li><a href="/signup/">Sign Up</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns &amp; Refunds</a></li>
+          <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer__col">
+        <h5>Visit Us</h5>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA</p>
+        <p style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.6;margin-top:4px;">Golden Triangle Shopping Center, Section #257</p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon &#8211; Fri: 7am &#8211; 9pm<br>Sat &#8211; Sun: 10am &#8211; 6pm</p>
+      </div>
+    </div>
+    <div class="pc-footer__bottom">
+      <span class="pc-footer__copy">&copy; 2026 Pet Center. All rights reserved.</span>
+      <div class="pc-footer__links">
+        <a href="https://docs.petcenterco.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://docs.petcenterco.com/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/preload.js"></script>
+
+<script src="/admin/chat-widget.js"></script>
+
+<!-- TASK-1 START — i18n-core.js: applies the language chosen via
+     preferences.lang (localStorage) or the URL's own language folder to
+     every data-i18n / data-i18n-attr element stamped on this page. Loaded
+     deferred, near the end of body, since it only needs to run once the
+     DOM it's translating already exists -- lang-redirect.js above (in
+     <head>) is the one that has to be render-blocking, not this. -->
+<script src="/assets/js/i18n-core.js" defer></script>
+<!-- TASK-1 END -->
+
+<script src="/assets/js/accessibility-widget.js" defer></script>
+<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
+     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
+     request so this page can be opened directly from disk (file://) without
+     a server -- a root-relative src like "/assets/js/..." above can't resolve
+     under file://, so the external script silently fails to load there. This
+     inline copy is NOT a second implementation: keep it identical to
+     assets/js/accessibility-widget.js every time that file changes. The
+     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
+     it safe for both this copy and the external one to run together (the
+     normal, server-hosted case) -- whichever executes first wins and the
+     second becomes a no-op. -->
+
+
+
+
+<script>
+'use strict';
+
+function pcFreshNode(el) {
+  if (!el) return el;
+  var clone = el.cloneNode(true);
+  el.parentNode.replaceChild(clone, el);
+  return clone;
+}
+
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    pairs.push({ trigger: trigger, panel: panel });
+  });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
+        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
+
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  window.pcCloseMobileMenu = closeMenu;
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+</script>
+</body>
+</html>
