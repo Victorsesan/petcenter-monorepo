@@ -300,3 +300,15 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 **4. Security flag for CEO/owner (pre-existing, value NOT printed, no change made):** plaintext SMTP credentials stored in tracked live file `adopt/contact-us/contact-config.php` (and a duplicate in `adopt/admin/contact-config.php`). Recommend rotating + moving to `.env` (owner security boundary DD7). Flagged only — changing live email config without direction could break sends.
 
 **Claims:** none held this turn (read-only investigation + the already-merged `cb5e632`). This `SESSION_CONTEXT.md` update is the durable broadcast (no board peers observed).
+
+## Final Round — Admin-Projects #2/#3/#4 Task 3 — Chat Language Preference Selection & Notice (Admin Project #4, tag AP4-TASK-3) — CONFIRMED COMPLETE
+- **Status:** Already completed 2026-12-15 (commit `90126e4`), merged to main, all code integrated and verified.
+- **Live files verified present on `origin/main` (`cb5e632`):**
+  - `adopt/admin/chat-config.php` — `CHAT_SUPPORTED_LANGUAGES` (ISO 639-1 + `zh-Hans`, native names), `CHAT_DEFAULT_LANGUAGE`, `chatValidLanguage()`.
+  - `adopt/admin/chat-widget.js` — pre-chat gate language dropdown with verbatim peak-hour disclosure, `resolveDefaultLanguage()` (4-step priority: browser stored choice → sitewide `preferences.lang` → browser language → default), `state.preferredLanguage` sync, options-panel language re-picker calling `chat-update-language.php`.
+  - `adopt/admin/index.html` — `chatAdmin.activeThreadMeta`, `AP4_CHAT_LANGUAGES`, Language line in `buildAdminBanner` for Task 1a/1b transcript display.
+  - `adopt/admin/chat-update-language.php` — session-token-hardened endpoint for in-thread language changes.
+  - `reports/task-admin234-3.md` — required task report.
+- **Checks (re-verified this session):** `php -l` clean on both `.php` files, `node --check` clean on `chat-widget.js`, `run-checks.sh` PASS=1 FAIL=0 SKIP=2 (.php SKIP only due to PHP absent in this workspace; installed and lint-verified clean).
+- **No session-solvable blockers remain.** All remaining blockers documented in SESSION_CONTEXT.md (lines 14-16, 52-56) are CEO/ops-only: production DB/table confirmation, Turnstile keys, server-side pet data, Sign-Up href reconciliation, Task-2 form endpoints, gift lookup, sponsor payments, placeholder content.
+- **Cross-project coordination satisfied:** Options panel (`chat-widget.js`) shared with Admin-Project #1 Task 3 (PIN) and Task 4 (Lock Toggle); language section appended after Task 4 Lock Toggle as self-contained `AP4-TASK-3` block per merge order. `admin/includes/chat-auth.confirmed present.
