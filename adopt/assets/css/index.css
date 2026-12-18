@@ -12,7 +12,7 @@
    ════════════════════════════════════ */
 .pc-header {
   position: fixed;
-  top: 0; inset-inline-start: 0; inset-inline-end: 0;
+  top: 0; left: 0; right: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -68,7 +68,7 @@
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  inset-inline-start: 0;
+  left: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -104,7 +104,7 @@
 .pc-mobile-menu {
   display: none;
   position: fixed;
-  top: 68px; inset-inline-start: 0; inset-inline-end: 0;
+  top: 68px; left: 0; right: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   padding: 16px 0 24px;
@@ -260,7 +260,7 @@
 .pc-status-form button:hover { background: #1a2f5c; }
 #statusResult {
   margin-top: 24px;
-  text-align: start;
+  text-align: left;
   display: none;
 }
 .status-card {
@@ -269,9 +269,9 @@
   padding: 24px;
   box-shadow: 0 4px 20px rgba(16,33,75,0.08);
 }
-.status-card.pending  { border-inline-start: 4px solid #d7bd88; }
-.status-card.approved { border-inline-start: 4px solid #0d7c4a; background: #f0fbf6; }
-.status-card.rejected { border-inline-start: 4px solid #c0392b; background: #fef5f5; }
+.status-card.pending  { border-left: 4px solid #d7bd88; }
+.status-card.approved { border-left: 4px solid #0d7c4a; background: #f0fbf6; }
+.status-card.rejected { border-left: 4px solid #c0392b; background: #fef5f5; }
 .status-badge {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 12px; border-radius: 20px;
@@ -315,12 +315,12 @@
 .status-payment-box ul li {
   font-family: 'Sora', sans-serif; font-size: 13px; color: #3d2817;
   line-height: 1.6;
-  padding-inline-start: 20px;
+  padding-left: 20px;
   position: relative;
 }
 .status-payment-box ul li::before {
   content: '';
-  position: absolute; inset-inline-start: 0; top: 7px;
+  position: absolute; left: 0; top: 7px;
   width: 8px; height: 8px;
   background: #ED7624; border-radius: 50%;
 }
@@ -402,7 +402,7 @@
 }
 .pc-pet-card:hover .pc-pet-card__img-wrap img { transform: scale(1.04); }
 .pc-pet-card__adopted-badge {
-  position: absolute; top: 12px; inset-inline-end: 12px;
+  position: absolute; top: 12px; right: 12px;
   background: rgba(16,33,75,0.85);
   color: #d7bd88;
   font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700;
@@ -630,7 +630,7 @@
 .pc-testi-reply {
   margin-top: 16px; padding-top: 16px;
   border-top: 1px solid #f0ebe4;
-  padding-inline-start: 52px;
+  padding-left: 52px;
 }
 .pc-testi-reply-header {
   display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
@@ -691,7 +691,7 @@
 
 @media (max-width: 600px) {
   .pc-testi-card { padding: 22px 18px; }
-  .pc-testi-reply { padding-inline-start: 0; }
+  .pc-testi-reply { padding-left: 0; }
 }
 
 /* ════════════════════════════════════

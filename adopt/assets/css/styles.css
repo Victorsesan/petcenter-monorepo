@@ -154,7 +154,7 @@ p { color: var(--muted); }
 .pc-pet-card__adopted-badge {
   position: absolute;
   top: 12px;
-  inset-inline-start: 12px;
+  left: 12px;
   background: var(--navy);
   color: #fff;
   font-size: 11px;
@@ -293,7 +293,7 @@ p { color: var(--muted); }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a6d5f' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
-  padding-inline-end: 36px;
+  padding-right: 36px;
   outline: none;
   transition: box-shadow var(--transition);
 }
@@ -385,7 +385,7 @@ p { color: var(--muted); }
   width: 260px;
   background: linear-gradient(180deg, var(--navy) 0%, var(--navy-light) 100%);
   position: fixed;
-  inset-inline-start: 0;
+  left: 0;
   top: 0;
   height: 100vh;
   overflow-y: auto;
@@ -412,12 +412,12 @@ p { color: var(--muted); }
   border: none;
   background: none;
   width: 100%;
-  text-align: start;
+  text-align: left;
 }
 .admin-nav__item svg { width: 18px; height: 18px; flex-shrink: 0; }
 .admin-nav__item:hover { color: #fff; background: rgba(255,255,255,0.06); }
-.admin-nav__item.active { color: #fff; background: rgba(237,118,36,0.2); border-inline-end: 3px solid var(--orange); }
-.admin-main { margin-inline-start: 260px; flex: 1; min-height: 100vh; }
+.admin-nav__item.active { color: #fff; background: rgba(237,118,36,0.2); border-right: 3px solid var(--orange); }
+.admin-main { margin-left: 260px; flex: 1; min-height: 100vh; }
 .admin-topbar {
   background: var(--surface);
   padding: 16px 32px;
@@ -450,7 +450,7 @@ p { color: var(--muted); }
 
 /* ─── Table ────────────────────────────────────────────────────────────────────── */
 .pc-table { width: 100%; border-collapse: collapse; }
-.pc-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 12px 16px; background: var(--bg); text-align: start; }
+.pc-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 12px 16px; background: var(--bg); text-align: left; }
 .pc-table td { padding: 16px; border-bottom: 1px solid var(--bg); vertical-align: middle; font-size: 14px; }
 .pc-table tr:last-child td { border-bottom: none; }
 .pc-table tr:hover td { background: var(--orange-light); }
@@ -479,7 +479,7 @@ p { color: var(--muted); }
   box-shadow: var(--shadow-sm);
 }
 .pet-form-card__number { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; color: var(--navy); margin-bottom: 20px; }
-.pet-form-card__delete { position: absolute; top: 16px; inset-inline-end: 16px; background: var(--error-bg); color: var(--error); border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--transition); }
+.pet-form-card__delete { position: absolute; top: 16px; right: 16px; background: var(--error-bg); color: var(--error); border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--transition); }
 .pet-form-card__delete:hover { background: #fca5a5; }
 
 /* ─── File Upload ────────────────────────────────────────────────────────────── */
@@ -501,7 +501,7 @@ p { color: var(--muted); }
 .pc-file-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-top: 12px; }
 .pc-file-preview__item { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-sm); }
 .pc-file-preview__item img { width: 100%; height: 100%; object-fit: cover; }
-.pc-file-preview__remove { position: absolute; top: 4px; inset-inline-end: 4px; background: rgba(0,0,0,0.6); color: #fff; border: none; width: 20px; height: 20px; border-radius: 4px; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+.pc-file-preview__remove { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6); color: #fff; border: none; width: 20px; height: 20px; border-radius: 4px; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; }
 
 /* ─── Pet Detail Page ────────────────────────────────────────────────────────── */
 .pc-pet-detail-hero { display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start; padding: 52px 0; }
@@ -577,7 +577,7 @@ p { color: var(--muted); }
 }
 .pc-warning-box {
   background: #fff8e6;
-  border-inline-start: 4px solid #f59e0b;
+  border-left: 4px solid #f59e0b;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   padding: 16px 20px;
   color: #92400e;
@@ -614,14 +614,14 @@ p { color: var(--muted); }
   .pc-pet-detail-hero { grid-template-columns: 1fr; }
   .pc-pet-detail-gallery { position: static; }
   .admin-sidebar { width: 220px; }
-  .admin-main { margin-inline-start: 220px; }
+  .admin-main { margin-left: 220px; }
 }
 @media (max-width: 768px) {
   .pc-pet-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .pc-grid-4, .pc-grid-3 { grid-template-columns: 1fr 1fr; }
   .admin-sidebar { transform: translateX(-100%); transition: transform var(--transition); }
   .admin-sidebar.open { transform: translateX(0); }
-  .admin-main { margin-inline-start: 0; }
+  .admin-main { margin-left: 0; }
   .admin-content { padding: 20px 16px; }
   .pc-filters { flex-direction: column; }
   .pc-status-box { padding: 28px 20px; }
@@ -678,7 +678,7 @@ p { color: var(--muted); }
   width: 100%;
   height: 100%;
   top: 0;
-  inset-inline-start: 0;
+  left: 0;
   z-index: -1;
 }
 .custom-select-trigger {
@@ -720,8 +720,8 @@ p { color: var(--muted); }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  inset-inline-start: 0;
-  inset-inline-end: 0;
+  left: 0;
+  right: 0;
   background: #fff;
   border: 1.5px solid rgba(215,189,136,.5);
   border-radius: 9px;
@@ -752,7 +752,7 @@ p { color: var(--muted); }
 /* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
 .pc-header {
   position: fixed;
-  top: 0; inset-inline-start: 0; inset-inline-end: 0;
+  top: 0; left: 0; right: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -798,7 +798,7 @@ p { color: var(--muted); }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  inset-inline-start: 0;
+  left: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -822,7 +822,7 @@ p { color: var(--muted); }
 .pc-mobile-menu {
   display: none;
   position: fixed;
-  top: 68px; inset-inline-start: 0; inset-inline-end: 0;
+  top: 68px; left: 0; right: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   padding: 16px 0 24px;

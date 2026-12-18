@@ -91,7 +91,7 @@
 @media (max-width: 480px) {
   .pc-grid-4 { grid-template-columns: 1fr; }
   .pc-testi-card { padding: 22px 18px; }
-  .pc-testi-reply { padding-inline-start: 0; }
+  .pc-testi-reply { padding-left: 0; }
 
   /* Footer */
   .pc-footer__bottom { flex-direction: column; text-align: center; }
