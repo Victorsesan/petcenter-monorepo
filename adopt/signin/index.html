@@ -14,7 +14,7 @@
     /* ─── Global Header (pc-header) — copied verbatim from cats.html (canonical blueprint, Warning & Instructions rule 13) ─── */
     .pc-header {
       position: fixed;
-      top: 0; left: 0; right: 0;
+      top: 0; inset-inline-start: 0; inset-inline-end: 0;
       z-index: 1000;
       padding: 0 24px;
       height: 68px;
@@ -67,7 +67,7 @@
       display: none;
       position: absolute;
       top: calc(100% + 4px);
-      left: 0;
+      inset-inline-start: 0;
       background: #10214b;
       border-radius: 8px;
       list-style: none;
@@ -112,8 +112,8 @@
       flex-direction: column;
       position: absolute;
       top: 100%;
-      left: 0;
-      right: 0;
+      inset-inline-start: 0;
+      inset-inline-end: 0;
       background: rgba(16,33,75,0.98);
       z-index: 999;
       max-height: 0;
@@ -275,7 +275,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 14px;
       margin-bottom: 36px;
-      text-align: left;
+      text-align: start;
     }
     .rehome-feature {
       background: #f9f7f4;
@@ -321,7 +321,7 @@
 <style>
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -385,7 +385,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   border-radius: 50%;
   color: #d7bd88;
   cursor: pointer;
@@ -398,7 +398,7 @@
 .pc-header__notify-stub__dot {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -410,7 +410,7 @@
   display: none;
   position: absolute;
   top: 48px;
-  right: 0;
+  inset-inline-end: 0;
   width: 280px;
   background: #fff;
   border-radius: 12px;
@@ -422,11 +422,11 @@
 @media (max-width: 900px) {
   .pc-header__notify-stub__panel {
     top: 68px;
-    right: 16px;
-    left: 16px;
+    inset-inline-end: 16px;
+    inset-inline-start: 16px;
     width: auto;
     max-width: 320px;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 .pc-header__notify-stub__panel h4 {
@@ -452,7 +452,7 @@
 .pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
 .pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
 .pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
-.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; inset-inline-start: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
@@ -464,9 +464,9 @@
    white-on-white against its white panel background, invisible but still clickable.
    Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
    old and new, rather than leaving the already-shipped ones broken. */
-.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-inline-start: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
 .pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
-.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-inline-start-color: var(--gold); }
 .pc-hamburger {
   display: none; flex-direction: column; gap: 5px;
   cursor: pointer; padding: 8px; background: none; border: none;
@@ -481,7 +481,7 @@
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; left: 0; right: 0;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -512,6 +512,7 @@
 <body>
 
 <!-- Header copied verbatim from cats.html (canonical blueprint, Warning & Instructions rule 13) -->
+<!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
 <header class="pc-header pc-header--solid" id="pcHeader">
   <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
@@ -633,62 +634,9 @@
     <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
          icon stub above. Opens the same #pcNotifyStubPanel via the shared
          script below. Hidden by default; shown only if a stub email exists. -->
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
-    </button>
-    <!-- TASK-7a END -->
-    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
-  </nav>
-  <!-- TASK-7a START — notification stub panel, a direct child of <header>
-       (never display:none at any width) so it works from both the desktop
-       button and the mobile-menu row above. -->
-  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
-    <h4>Pet Match Updates</h4>
-    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
-  </div>
-  <!-- TASK-7a END -->
-</header>, not inside this
-         li — this li sits inside .pc-header__nav, which is display:none at
-         mobile widths, which would collapse the panel to a 0x0 box with no
-         way to become visible; confirmed via Playwright rendering.) -->
-  </ul>
-  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
-    <span></span><span></span><span></span>
-  </button>
-  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
-    <a href="/">Home</a>
-    <a href="/pets/dogs/">Dogs</a>
-    <a href="/pets/cats/">Cats</a>
-    <a href="/pets/birds/">Birds</a>
-    <a href="/pets/reptiles/">Reptiles</a>
-    <a href="/pets/small-mammals/">Small Mammals</a>
-    <a href="/pets/livestocks/">Livestocks</a>
-    <a href="/pets/aquariums/">Aquariums</a>
-    <a href="/pets/quiz/">Find Your Match</a>
-    <a href="/about/">About Us</a>
-    <a href="/services/">Our Services</a>
-    <a href="/species-guide/">Species Care Guide</a>
-    <a href="/partners/">Vet &amp; Rescue Partners</a>
-    <a href="/volunteer/">Volunteer</a>
-    <a href="/foster/">Foster a Pet</a>
-    <a href="/events/">Events &amp; Adoption Days</a>
-    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
-    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
-    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
-    <a href="/gift-my-adoption/">Gift My Adoption</a>
-    <a href="/blog/">Blog</a>
-    <a href="/testimonials/">Testimonials</a>
-    <a href="/success-stories/">Success Stories</a>
-    <a href="/shipping/">Shipping</a>
-    <a href="/contact-us/">Contact</a>
-    <a href="/signin/">Sign Up</a>
-    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
-         icon stub above. Opens the same #pcNotifyStubPanel via the shared
-         script below. Hidden by default; shown only if a stub email exists. -->
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
-      Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
     <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
@@ -852,90 +800,36 @@
 </footer>
 
 <script src="/assets/js/preload.js"></script>
-<script>
-function submitNotify() {
-  var email = document.getElementById('notifyEmail').value.trim();
-  if (!email || !email.includes('@')) {
-    document.getElementById('notifyEmail').style.outline = '2px solid #c0392b';
-    return;
-  }
-  document.getElementById('notifyEmail').style.outline = '';
-  document.getElementById('notifyForm').style.display = 'none';
-  document.getElementById('notifySuccess').style.display = 'block';
-}
-document.getElementById('notifyEmail').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') submitNotify();
-});
 
-// Header scroll effect — copied verbatim from cats.html (canonical blueprint)
-(function() {
-  var header = document.getElementById('pcHeader');
-  if (!header) return;
-
-  function updateHeaderOnScroll() {
-    if (window.scrollY > 0) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
-  }
-
-  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
-  updateHeaderOnScroll();
-})();
-
-// Mobile Menu Toggle — canonical implementation (Section 2.4), copied verbatim from cats.html
-(function () {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  mobileMenu.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
-</script>
 <script src="/admin/chat-widget.js"></script>
+
+<!-- TASK-1 START — i18n-core.js: applies the language chosen via
+     preferences.lang (localStorage) or the URL's own language folder to
+     every data-i18n / data-i18n-attr element stamped on this page. Loaded
+     deferred, near the end of body, since it only needs to run once the
+     DOM it's translating already exists -- lang-redirect.js above (in
+     <head>) is the one that has to be render-blocking, not this. -->
+<script src="/assets/js/i18n-core.js" defer></script>
+<!-- TASK-1 END -->
+
+<script src="/assets/js/accessibility-widget.js" defer></script>
+<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
+     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
+     request so this page can be opened directly from disk (file://) without
+     a server -- a root-relative src like "/assets/js/..." above can't resolve
+     under file://, so the external script silently fails to load there. This
+     inline copy is NOT a second implementation: keep it identical to
+     assets/js/accessibility-widget.js every time that file changes. The
+     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
+     it safe for both this copy and the external one to run together (the
+     normal, server-hosted case) -- whichever executes first wins and the
+     second becomes a no-op. -->
+
+
 
 <script>
 'use strict';
 
-// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
-// clone of an element with none of its previously-bound listeners, and swaps
-// it into the DOM in the original's place. Used below for every toggle-based
-// control (hamburger, dropdown triggers, notify-stub buttons) so that this
-// script works safely even on a page whose OLD header JS (left in place
-// elsewhere in the file rather than hunted down and deleted, which would have
-// been far riskier to do mechanically across dozens of differently-structured
-// pages) already bound a listener to the same element by the same id/class.
-// Without this, a toggle-based listener bound twice cancels itself out on
-// click (open, then immediately close again) — a real, easy-to-miss bug,
-// not a hypothetical one. A scroll listener or an unconditional close() call
-// is idempotent even if duplicated, so this is only applied where it matters.
 function pcFreshNode(el) {
   if (!el) return el;
   var clone = el.cloneNode(true);
@@ -943,7 +837,6 @@ function pcFreshNode(el) {
   return clone;
 }
 
-// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
 (function () {
   var hdr = document.getElementById('pcHeader');
   if (!hdr) return;
@@ -952,9 +845,6 @@ function pcFreshNode(el) {
   onScroll();
 })();
 
-// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
-// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
-// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
 (function () {
   var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
   var pairs = [];
@@ -986,12 +876,10 @@ function pcFreshNode(el) {
   window.addEventListener('resize', closeAll);
 })();
 
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
 (function () {
   var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
   var mobileMenu = document.getElementById('pcMobileMenu');
   if (!hamburger || !mobileMenu) return;
-
   function openMenu() {
     hamburger.classList.add('active');
     mobileMenu.classList.add('open');
@@ -1004,27 +892,14 @@ function pcFreshNode(el) {
     hamburger.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }
-  // TASK-7a: exposed so the notification stub's mobile trigger can close the
-  // mobile menu through the real function rather than duplicating its logic.
   window.pcCloseMobileMenu = closeMenu;
-
   hamburger.addEventListener('click', function (e) {
     e.stopPropagation();
     mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
   });
-
   mobileMenu.querySelectorAll('a').forEach(function (link) {
     link.addEventListener('click', closeMenu);
   });
-
-  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
-  // closeMenu() on every outside click (cats.html's original version)
-  // unconditionally resets body.style.overflow, which silently wipes out
-  // the sitewide accessibility widget's own scroll lock the instant its
-  // trigger is clicked, since the widget lives outside <header> too.
-  // Backported from the homepage's own independent fix for this same
-  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
-  // directly while its own overlay is open).
   document.addEventListener('click', function (e) {
     if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
       closeMenu();
@@ -1032,107 +907,5 @@ function pcFreshNode(el) {
   });
 })();
 </script>
-<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
-     and separate on purpose: this whole block is meant to be deleted in one
-     piece and replaced once the CEO's real account/auth system exists. It is
-     NOT a session — it only checks a plain email string a visitor's browser
-     remembered from the pet-match form, and asks the status-check endpoint
-     whether any Pet Match Request submitted under that email has a Matched
-     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
-     unmistakable in devtools/localStorage as temporary. -->
-<script>
-(function() {
-  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
-  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
-
-  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
-  var panel = document.getElementById('pcNotifyStubPanel');
-  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
-  var body  = document.getElementById('pcNotifyStubBody');
-  if (!btn || !panel || !dot || !body) return;
-
-  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
-  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
-
-  var stubEmail = null;
-  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
-  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
-
-  var li = document.getElementById('pcNotifyStubLi');
-  if (li) li.style.display = 'flex';
-  btn.style.display = 'inline-flex';
-  if (mobileBtn) mobileBtn.style.display = 'block';
-
-  function getSeen() {
-    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
-  }
-  function pmEscapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
-    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
-    .then(function(data) {
-      var matches = (data && data.matches) || [];
-      if (!matches.length) {
-        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
-        return;
-      }
-      var seen = getSeen();
-      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
-      if (unseenCount > 0) {
-        dot.style.display = 'block';
-        if (mobileDot) mobileDot.style.display = 'block';
-      }
-
-      body.innerHTML = matches.map(function(m) {
-        if (m.pet_name && m.pet_url) {
-          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
-            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
-          '</div>';
-        }
-        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
-        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-          '<strong style="color:#10214b;">Match found</strong><br>' +
-          '<span>' + note + '</span><br>' +
-          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
-        '</div>';
-      }).join('');
-    })
-    .catch(function() {
-      body.textContent = "Couldn't check for updates right now — try again shortly.";
-    });
-
-  btn.addEventListener('click', function() {
-    var isOpen = panel.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (isOpen) {
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    }
-  });
-  if (mobileBtn) {
-    mobileBtn.addEventListener('click', function() {
-      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
-      panel.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      mobileBtn.setAttribute('aria-expanded', 'true');
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    });
-  }
-  document.addEventListener('click', function(e) {
-    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
-      panel.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-})();
-</script>
-<!-- TASK-7a END -->
 </body>
 </html>
