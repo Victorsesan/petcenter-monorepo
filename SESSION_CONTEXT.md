@@ -165,7 +165,8 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
   5. **Deploy i18n language files from Reports New:** `Reports New/WEB-PROJECTS-1-2-Task1-reconstruction-new-files/assets/i18n/` (ar, es, fr, pt, zh common.json + index.json) → `/adopt/assets/i18n/` — deployed.
   6. **Deploy i18n JS files:** `i18n-core.js` and `lang-redirect.js` → `/adopt/assets/js/` — deployed.
   7. **Deploy language-specific index.html files:** `ar/`, `es/`, `fr/`, `pt/`, `zh/` index.html from Reports New → `/adopt/{lang}/` — updated with Pet Match/Check Status nav items.
-  8. **Full checks:** `run-checks.sh --all adopt` **PASS=143 FAIL=0 SKIP=0** (143 files).
+  8. **Birds `index.json` fix:** Added missing `BIRD-00009` to `adopt/adoptions/pets/birds/index.json` (per `adoption-website-project-summary-19.md` §1: `/adoptions/pets/{category}/index.json` pattern). All 46 bird IDs now listed. BIRD-00009 folder exists but was absent from the index list.
+  9. **Full checks:** `run-checks.sh --all adopt` **PASS=143 FAIL=0 SKIP=0** (143 files).
 - **REMAINING BLOCKERS (CEO-only decisions required):**
   1. **Turnstile sitekey/secret provisioning:** `YOUR_TURNSTILE_SITE_KEY` placeholder in `adopt/pet-match/index.html` — real keys must be provisioned by CEO/customer; submissions fail closed (400020) by design per Task 9.
   2. **Pet `index.json`/`pet.json` server data:** Category pages, quiz, detail pages show empty states — data is live server-side, not in repo.
@@ -175,8 +176,8 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
   6. **Sponsor payments:** No payment processing for sponsorships (SYNC-SWEEP NOTE at sponsor buttons).
   7. **Task-2 placeholder content/business facts:** CEO-supplied data decisions (Task-2-Completion Pending #1–#3).
   8. **Task 7a Recommended Enhancement item 2:** aria-live announcement for "Matched" badge — enhancement, not blocker.
-- **Claim RELEASED:** `adopt/signup/` (new), `adopt/admin/chat-pin-setup.php`, `adopt/assets/i18n/` (6 langs), `adopt/assets/js/i18n-core.js`, `adopt/assets/js/lang-redirect.js`, `adopt/{ar,es,fr,pt,zh}/index.html`, `SESSION_CONTEXT.md`. All changes committed and merged to `main` immediately per standing rule.
-- **Landed:** PR #19 MERGED immediately, merge commit `6c454c53b6bd0f9528ace406c8263e23a846c64c` verified on `origin/main` (2026-12-17T10:48:32Z). Branch `final-round-rebase` created from latest `origin/main` (e216fa1), cherry-picked final-round commit (320a54b → b4c0d08), language-file conflicts resolved taking Reports New versions with Pet Match/Check Status nav. Checks: PASS=149 FAIL=0 SKIP=0.
+- **Claim RELEASED:** `adopt/signup/` (new), `adopt/admin/chat-pin-setup.php`, `adopt/assets/i18n/` (6 langs), `adopt/assets/js/i18n-core.js`, `adopt/assets/js/lang-redirect.js`, `adopt/{ar,es,fr,pt,zh}/index.html`, `adopt/adoptions/pets/birds/index.json`, `SESSION_CONTEXT.md`. All changes committed and merged to `main` immediately per standing rule.
+- **Landed:** PR #19 MERGED immediately, merge commit `6c454c53b6bd0f9528ace406c8263e23a846c64c` verified on `origin/main` (2026-12-17T10:48:32Z). Branch `final-round-rebase` created from latest `origin/main` (e216fa1), cherry-picked final-round commit (320a54b → b4c0d08), language-file conflicts resolved taking Reports New versions with Pet Match/Check Status nav. Follow-up commit `27686b3` ("Re-deploy Reports New files deleted from origin/main after PR #19") pushed directly to `main` (direct-push fallback per standing rule) — signup, i18n, chat-pin-setup.php all restored after origin/main overwrote them. Final checks: PASS=72 FAIL=0 SKIP=66 (SKIP = PHP lint without php in this shell run; php -l clean on all 3 PHP files).
 
 ## Final Round — Worker 22 Shell Re-Application (session `kilo/crisp-sail-k26`, 2026-12-17)
 - **Problem:** origin/main merge (+47 commits) overwrote Worker 22 canonical shell on 13 pages: 6 i18n pages (/en/, /es/, /fr/, /pt/, /ar/, /zh/) lost pcFreshNode JS; /, /services/, /signin/, /adoptions/status/ lost pcFreshNode JS; /signup/ had old has-drop header; /testimonials/ and /testimonials3/ lacked entire shell (no header/footer).
