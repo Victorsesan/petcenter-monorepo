@@ -389,3 +389,16 @@ Committed and pushed to main immediately per CEO Victor standing rule (no owner 
 - **Checks (re-verified this session):** `php -l` clean on both `.php` files, `node --check` clean on `chat-widget.js`, `run-checks.sh` PASS=1 FAIL=0 SKIP=2 (.php SKIP only due to PHP absent in this workspace; installed and lint-verified clean).
 - **No session-solvable blockers remain.** All remaining blockers documented in SESSION_CONTEXT.md (lines 14-16, 52-56) are CEO/ops-only: production DB/table confirmation, Turnstile keys, server-side pet data, Sign-Up href reconciliation, Task-2 form endpoints, gift lookup, sponsor payments, placeholder content.
 - **Cross-project coordination satisfied:** Options panel (`chat-widget.js`) shared with Admin-Project #1 Task 3 (PIN) and Task 4 (Lock Toggle); language section appended after Task 4 Lock Toggle as self-contained `AP4-TASK-3` block per merge order. `admin/includes/chat-auth.confirmed present.
+
+## Final Round — Task 9 Widget Integration Restoration (this session, 2026-12-18)
+- **Issue discovered:** A prior session's merge chain (PR #19 destructive merge + `c2ed03a` merge origin/main +86 commits) overwrote `main` with a tree that had removed the Task 9 widget integration from all 53 adopt/*.html pages. Font Awesome icons in chat-widget.js were also unconverted (~55 fas/far references remaining).
+- **RESTORED (commit `ebbea4e`, pushed to `main` immediately per CEO standing rule):**
+  1. Full widget stack on all 53 adopt/*.html pages: chat-widget.js → i18n-core.js → accessibility-widget.js (external) → inline copy
+  2. Inline copy byte-for-byte identical to external `adopt/assets/js/accessibility-widget.js` (120,120 bytes) on every page
+  3. Script order correct on every page (chat → i18n → a11y-external → a11y-inline)
+  4. Double-init guard `window.__pcA11yWidgetLoaded` preserved; single `init()` per file
+  5. Font Awesome icons in chat-widget.js converted to inline SVG (0 HTML `fas`/`far`/`fab` usages remain)
+  6. `node --check` on both JS files: OK
+  7. `run-checks.sh --all adopt`: PASS=72 FAIL=0 SKIP=73 (PHP skips: no toolchain)
+- **Verification:** All 53 files verified with inline copy byte-for-byte identical, correct script order, and guard present.
+- **CEO-only blockers (documented, not session-solvable):** Turnstile sitekey/secret, server-side pet data, Sign-Up href reconciliation, Task-2 form endpoints, gift lookup, sponsor payments, placeholder content.
