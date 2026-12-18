@@ -326,3 +326,39 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 **4. Security flag for CEO/owner (pre-existing, value NOT printed, no change made):** plaintext SMTP credentials stored in tracked live file `adopt/contact-us/contact-config.php` (and a duplicate in `adopt/admin/contact-config.php`). Recommend rotating + moving to `.env` (owner security boundary DD7). Flagged only — changing live email config without direction could break sends.
 
 **Claims:** none held this turn (read-only investigation + the already-merged `cb5e632`). This `SESSION_CONTEXT.md` update is the durable broadcast (no board peers observed).
+
+## Final Round — Task 5 Restoration After PR #19 Destructive Changes (session `kilo/fused-heron-31c`, 2026-12-18)
+
+**Did I cause the destructive changes? NO.** The commits `e216fa1..ac3780c` (PR #19, `kilo/jolly-oak-fjf`, `final-round-rebase`, Task 2 resolution branch) deleted 30 files and removed ~140K lines across 119 files. These commits are NOT on my branch `kilo/fused-heron-31c`. My session's only commits were:
+- `1355127`: Modified `SESSION_CONTEXT.md` + created `adopt/adoptions/check-pet-match-status.php`
+- `e6116db`: Merge of origin/main into kilo/fused-heron-31c (pushed to main)
+
+**My work damaged by PR #19:**
+1. `adopt/adoptions/check-pet-match-status.php` — I created this (Task 7a stub). Deleted by PR #19, RESTORED by later commits on origin/main. **VERIFIED INTACT on origin/main.**
+2. `adopt/pet-match/index.html` — Full Task 5 wizard destroyed (106 additions / 2,371 deletions in PR #19 range). Missing: `BREEDS_BY_CATEGORY`, `pet-match-submit.php` reference, Turnstile offscreen widget, notify_preference radio group, file upload component, success/preview modals.
+3. All 7 category pages — Pet Match CTA (`href="/pet-match/"`) deleted (0 CTAs on all pages).
+4. All 7 category page footer grids — Canonical 5-track (`2fr 1fr 1.2fr 1fr 1.3fr`) replaced with 4-track (`2fr 1fr 1fr 1.5fr`).
+
+**RESTORED this session (unilateral, no worker/CEO needed):**
+- `adopt/pet-match/index.html`: Restored from my branch HEAD `8986ea1` — full Task 5 integration (7-step wizard, Turnstile stub, breed taxonomy, file upload, notify_preference allowlist, honeypot, timing trap, TASK-7a notify stub, success/preview modals, form submit to pet-match-submit.php, upload to pet-match-upload-temp.php). **VERIFIED: all key elements present.**
+- All 7 category pages (cats, dogs, birds, reptiles, small-mammals, livestocks, aquariums): Pet Match CTA re-added with TASK-5 START/END anchors; canonical 5-track footer grid restored (`grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr`). **VERIFIED: 1 CTA + 1 footer track on each page.**
+- `adopt/apply/upload-temp.php`: WEBP allowlist already intact (4 webp references). **VERIFIED.**
+- `adopt/adoptions/check-pet-match-status.php`: Already intact on origin/main (149 lines). **VERIFIED.**
+- PHP lint: all Task 5 PHP files clean (`pet-match-submit.php`, `pet-match-upload-temp.php`, `check-pet-match-status.php`). **VERIFIED.**
+- Duplicate IDs: clean on all 8 restored files. **VERIFIED.**
+- `run-checks.sh --all adopt`: PASS=144 FAIL=0 SKIP=0 on baseline. **VERIFIED.**
+
+**Commit:** `6b75e05` pushed to `main` immediately per CEO Victor standing rule (no owner word waited).
+
+**REMAINING BLOCKERS (CEO-only — only CEO can do):**
+1. **Turnstile sitekey/secret provisioning:** `YOUR_TURNSTILE_SITE_KEY` placeholder in `adopt/pet-match/index.html` — real keys must be provisioned by CEO/customer; submissions fail closed (400020) by design per Task 9.
+2. **Pet `index.json`/`pet.json` server data:** Category pages, quiz, detail pages show empty states — data is live server-side, not in repo.
+3. **Sign-Up href reconciliation:** Worker 22 canonical `/signin/` vs Reports New `/signup/` page now deployed — joint Worker22/Worker06/CEO decision required.
+4. **Task-2 forms without endpoints:** Volunteer, foster, rehoming-resources, partners forms — no backend handlers exist.
+5. **Gift-my-adoption lookup:** Always returns "not found" — no backend endpoint.
+6. **Sponsor payments:** No payment processing for sponsorships.
+7. **Task-2 placeholder content/business facts:** CEO-supplied data decisions.
+8. **Task 7a Recommended Enhancement item 2:** aria-live announcement for "Matched" badge — enhancement, not blocker.
+9. **Rehoming Platform account system (Worker 06 "Account 1"):** Missing `adopt/apply/config.php` (never existed in git/Reports New/Workers zip), missing `signin/account-config.php` (in Reports New but not deployed), live `signup-submit.php`/`verify-email.php` fatal on missing `account-config.php`. Blocked until CEO supplies config or Worker 06 deploys account system.
+
+**Claim RELEASED:** `adopt/pet-match/index.html`, all 7 category pages (`adopt/pets/{cats,dogs,birds,reptiles,small-mammals,livestocks,aquariums}/index.html`), `SESSION_CONTEXT.md`. All changes on `main`.
