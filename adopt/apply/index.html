@@ -51,7 +51,7 @@
     /* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
     .pc-header {
       position: fixed;
-      top: 0; left: 0; right: 0;
+      top: 0; inset-inline-start: 0; inset-inline-end: 0;
       z-index: 1000;
       padding: 0 24px;
       height: 68px;
@@ -104,7 +104,7 @@
       display: none;
       position: absolute;
       top: calc(100% + 4px);
-      left: 0;
+      inset-inline-start: 0;
       background: #10214b;
       border-radius: 8px;
       list-style: none;
@@ -149,8 +149,8 @@
       flex-direction: column;
       position: absolute;
       top: 100%;
-      left: 0;
-      right: 0;
+      inset-inline-start: 0;
+      inset-inline-end: 0;
       background: rgba(16,33,75,0.98);
       z-index: 999;
       max-height: 0;
@@ -455,10 +455,10 @@
       content: '';
       width: 8px;
       height: 8px;
-      border-right: 2px solid #10214b;
+      border-inline-end: 2px solid #10214b;
       border-bottom: 2px solid #10214b;
       transform: rotate(45deg) translateY(-2px);
-      margin-left: 8px;
+      margin-inline-start: 8px;
       transition: transform 0.2s ease;
     }
 
@@ -469,8 +469,8 @@
     .custom-select-options {
       position: absolute;
       top: 100%;
-      left: 0;
-      right: 0;
+      inset-inline-start: 0;
+      inset-inline-end: 0;
       display: none;
       list-style: none;
       margin: 4px 0 0 0;
@@ -514,7 +514,7 @@
       content: '✓ ';
       color: #ED7624;
       font-weight: 700;
-      margin-right: 4px;
+      margin-inline-end: 4px;
     }
 
     /* ─── Pet Prefill Box ───────────────────────────────────────────────── */
@@ -623,7 +623,7 @@
     .pet-slide-remove {
       position: absolute;
       top: -10px;
-      right: -10px;
+      inset-inline-end: -10px;
       z-index: 10;
       width: 26px;
       height: 26px;
@@ -705,7 +705,7 @@
       display: none;
       position: absolute;
       bottom: calc(100% + 8px);
-      left: 50%;
+      inset-inline-start: 50%;
       transform: translateX(-50%);
       background: #10214b;
       color: #fff;
@@ -724,7 +724,7 @@
       content: '';
       position: absolute;
       top: 100%;
-      left: 50%;
+      inset-inline-start: 50%;
       transform: translateX(-50%);
       border: 7px solid transparent;
       border-top-color: #10214b;
@@ -798,7 +798,7 @@
       border: 1px solid var(--border);
       padding: 10px;
       font-size: 13px;
-      text-align: left;
+      text-align: start;
     }
 
     .pets-table th {
@@ -1042,7 +1042,7 @@
     }
 
     .agree-section ol {
-      margin-left: 20px;
+      margin-inline-start: 20px;
       color: var(--text);
       font-size: 13.5px;
       line-height: 1.7;
@@ -1135,8 +1135,8 @@
     .review-value--rich ul:last-child,
     .review-value--rich ol:last-child,
     .review-value--rich blockquote:last-child { margin-bottom: 0; }
-    .review-value--rich ul, .review-value--rich ol { padding-left: 22px; }
-    .review-value--rich blockquote { margin-left: 0; padding-left: 12px; border-left: 3px solid var(--border); color: var(--muted); }
+    .review-value--rich ul, .review-value--rich ol { padding-inline-start: 22px; }
+    .review-value--rich blockquote { margin-inline-start: 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--border); color: var(--muted); }
     /* TASK-7b END */
 
     /* ─── Action Buttons ───────────────────────────────────────────── */
@@ -1204,8 +1204,8 @@
     .sticky-review-buttons {
       position: fixed;
       bottom: 0;
-      left: 0;
-      right: 0;
+      inset-inline-start: 0;
+      inset-inline-end: 0;
       background: linear-gradient(to top, var(--white) 80%, rgba(255,255,255,0.95) 100%);
       border-top: 1px solid var(--border);
       padding: 16px 24px 24px;
@@ -1270,7 +1270,7 @@
     #debugToggle {
       position: fixed;
       bottom: 92px;
-      right: 14px;
+      inset-inline-end: 14px;
       z-index: 2000;
       width: 44px;
       height: 44px;
@@ -1287,7 +1287,7 @@
     }
     #debugPanel {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
+      bottom: 0; inset-inline-start: 0; inset-inline-end: 0;
       max-height: 60vh;
       background: #0d1117;
       color: #d1d5da;
@@ -1317,7 +1317,7 @@
       border-radius: 5px;
       padding: 4px 9px;
       font-size: 11px;
-      margin-left: 6px;
+      margin-inline-start: 6px;
       cursor: pointer;
     }
     #debugLog {
@@ -1336,7 +1336,7 @@
     #debugLog .log-ok    { color: #56d364; }
     #debugLog .log-warn  { color: #e3b341; }
     #debugLog .log-error { color: #f85149; font-weight: 700; }
-    #debugLog .log-time  { color: #6e7681; margin-right: 6px; }
+    #debugLog .log-time  { color: #6e7681; margin-inline-end: 6px; }
 
     /* ─── Status Messages ──────────────────────────────────────────── */
     .status-msg {
@@ -1509,7 +1509,7 @@
       font-size: 13.5px;
       line-height: 1.7;
       color: #6b4d2a;
-      text-align: left;
+      text-align: start;
     }
 
     .success-warning strong {
@@ -2244,7 +2244,7 @@
                 <div class="sig-controls">
                   <button type="button" class="sig-btn" id="clearSig">Clear</button>
                   <button type="button" class="sig-btn" id="saveSig">Save Signature</button>
-                  <div id="sigSavedNote" style="margin-left:8px;font-size:13px;color:var(--muted);align-self:center;"></div>
+                  <div id="sigSavedNote" style="margin-inline-start:8px;font-size:13px;color:var(--muted);align-self:center;"></div>
                 </div>
               </div>
             </div>
@@ -2346,7 +2346,7 @@
     <p style="font-size: 13px; color: var(--muted); margin: 16px 0;">Save this code to track your application status</p>
     
     <div class="success-warning">
-      <strong><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c67c1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Important: Check Your Status in 1–2 Hours</strong>
+      <strong><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c67c1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-inline-end:6px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Important: Check Your Status in 1–2 Hours</strong>
       Other adopters may apply for the same pet at the same time. Applying doesn't guarantee ownership. Only being approved and completing your adoption process secures your new pet. Use your code above to regularly check your application status and finalize your adoption in time if approved.
     </div>
     
@@ -2363,7 +2363,7 @@
       <div id="modalTopTitle" style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--orange);margin:0;"></div>
       <div class="modal-top__actions">
         <button type="button" class="btn btn--primary" id="modalDownloadPdfBtn" style="padding:7px 14px;font-size:13px;display:none;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download PDF
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download PDF
         </button>
         <button class="modal-close" id="modalClose">Close</button>
       </div>
@@ -3416,7 +3416,7 @@
         retry.type = 'button';
         retry.className = 'small-btn';
         retry.style.cssText = 'background:#fff3cd;border-color:#f0c300;color:#5a4200;';
-        retry.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:3px;"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>Retry';
+        retry.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-inline-end:3px;"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>Retry';
         retry.addEventListener('click', e => {
           e.preventDefault();
           e.stopPropagation();

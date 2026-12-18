@@ -50,13 +50,13 @@
 }
 .pc-article-body p { margin-bottom: 20px; }
 .pc-article-body ul, .pc-article-body ol {
-  padding-left: 24px; margin-bottom: 20px;
+  padding-inline-start: 24px; margin-bottom: 20px;
 }
 .pc-article-body li { margin-bottom: 8px; }
 .pc-article-body strong { color: #10214b; }
 .pc-article-callout {
   background: linear-gradient(135deg, rgba(16,33,75,0.05), rgba(16,33,75,0.02));
-  border-left: 4px solid #d7bd88;
+  border-inline-start: 4px solid #d7bd88;
   border-radius: 0 12px 12px 0;
   padding: 24px 28px; margin: 32px 0;
 }

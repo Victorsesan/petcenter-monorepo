@@ -76,7 +76,7 @@ button { font-family: inherit; }
    this task's scope and is flagged separately rather than fixed here. ──────── */
 .pc-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -129,7 +129,7 @@ button { font-family: inherit; }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -174,8 +174,8 @@ button { font-family: inherit; }
   flex-direction: column;
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   max-height: 0;
@@ -633,7 +633,7 @@ button { font-family: inherit; }
 
 .dropdown-panel__row {
   display: flex; align-items: center; gap: 10px; padding: 11px 16px;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   border-bottom: 1px solid rgba(16,33,75,0.06);
   cursor: pointer;
   font-size: 14.5px;
@@ -644,7 +644,7 @@ button { font-family: inherit; }
 .dropdown-panel__row:hover { background: rgba(16,33,75,0.05); }
 .dropdown-panel__row.is-active {
   background: rgba(215,189,136,0.12);
-  border-left-color: var(--gold);
+  border-inline-start-color: var(--gold);
   font-weight: 600;
 }
 .dropdown-panel__row--empty { color: var(--muted); cursor: default; }
@@ -689,7 +689,7 @@ button { font-family: inherit; }
 .pm-photo-tile.has-image { border-style: solid; padding: 0; overflow: hidden; }
 .pm-photo-tile.has-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pm-photo-tile__remove {
-  position: absolute; top: -8px; right: -8px;
+  position: absolute; top: -8px; inset-inline-end: -8px;
   width: 24px; height: 24px; border-radius: 50%;
   background: #fff; box-shadow: var(--shadow-sm);
   display: flex; align-items: center; justify-content: center;
@@ -702,7 +702,7 @@ button { font-family: inherit; }
   line-height: 1.7;
   color: var(--muted);
   background: var(--bg);
-  border-left: 3px solid var(--gold);
+  border-inline-start: 3px solid var(--gold);
   border-radius: 0 8px 8px 0;
   padding: 14px 16px;
   margin-bottom: 18px;
@@ -751,7 +751,7 @@ button { font-family: inherit; }
 .success-modal { text-align: center; padding: 28px 24px; }
 .success-icon { width: 64px; height: 64px; background: rgba(13,124,74,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
 .success-code { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--primary); margin: 16px 0; padding: 14px; background: #f9f7f4; border-radius: 8px; letter-spacing: 1px; }
-.success-warning { background: #fff8e7; border: 1.5px solid rgba(237,118,36,0.2); border-radius: 8px; padding: 16px; margin: 20px 0; font-size: 13px; line-height: 1.7; color: #6b4d2a; text-align: left; }
+.success-warning { background: #fff8e7; border: 1.5px solid rgba(237,118,36,0.2); border-radius: 8px; padding: 16px; margin: 20px 0; font-size: 13px; line-height: 1.7; color: #6b4d2a; text-align: start; }
 .success-warning strong { display: block; color: #c67c1a; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
 
 .pc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 9px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s ease; text-decoration: none; }
@@ -807,7 +807,7 @@ button { font-family: inherit; }
 
 /* Honeypot (TASK-5b) — off-screen, not display:none, so bots that specifically
    skip display:none fields still get caught */
-.pm-hp-field { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pm-hp-field { position: absolute; inset-inline-start: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* TASK-5b FIX — Turnstile widget container, off-screen using the same
    position:absolute/-9999px technique as .pm-hp-field above, NOT
@@ -822,7 +822,7 @@ button { font-family: inherit; }
    runs in the background while the page loads, ensuring the token is
    ready when the visitor submits data"). The token field itself stays in
    Step 7 since document.getElementById() finds it regardless of visibility. */
-.pm-turnstile-offscreen { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pm-turnstile-offscreen { position: absolute; inset-inline-start: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
   </style>
 </head>
@@ -1177,7 +1177,7 @@ button { font-family: inherit; }
            match the project doc's own troubleshooting guidance ("check that
            rte-source textarea is what's actually being submitted") for
            anyone debugging this field later. Converted to match. -->
-      <textarea id="pmDetail" name="additional_detail" class="rte-source" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></textarea>
+      <textarea id="pmDetail" name="additional_detail" class="rte-source" style="position:absolute;inset-inline-start:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></textarea>
 
       <!-- Notification-preference hook point for Task 7a. Task 7a's radios
            live INSIDE this container, per Task 5's own coordination note —
@@ -1941,7 +1941,7 @@ function escapeHtml(str) {
       if (it.uploadError && !it.uploading) {
         var retry = document.createElement('button');
         retry.type = 'button'; retry.className = 'small-btn'; retry.textContent = 'Retry';
-        retry.style.cssText = 'margin-left:6px;background:#fff3cd;border-color:#f0c300;color:#5a4200;';
+        retry.style.cssText = 'margin-inline-start:6px;background:#fff3cd;border-color:#f0c300;color:#5a4200;';
         retry.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); it.uploadError = null; preUploadFile(fld, it); });
         div.appendChild(retry);
       }
