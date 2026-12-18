@@ -80,6 +80,14 @@ switch ($action) {
             chatRespond(['success' => false, 'error' => 'chatId and password are required.'], 400);
         }
 
+        // TASK-5A START — require valid session token for password set/change
+        // Anyone who knows a chatId must not be able to set/replace that chat's
+        // password without proving an active session (Task 1's session-token
+        // contract). The widget sends sessionToken via apiPost() on every call
+        // once a session exists.
+        chatRequireSessionToken($principalId, $input['sessionToken'] ?? '');
+        // TASK-5A END
+
         // Policy check: 12-char minimum + breach-list rejection (CEO
         // decision — see chat-password.php's chatEvaluatePassword()).
         $evaluation = chatEvaluatePassword($newPassword);
@@ -257,6 +265,11 @@ switch ($action) {
         if ($principalId === '') {
             chatRespond(['success' => false, 'error' => 'chatId is required.'], 400);
         }
+        // TASK-5A START — require valid session token for revokeAllDevices
+        // Revoking all remembered devices is a trust-boundary change that must
+        // not be open to anyone who knows a chatId.
+        chatRequireSessionToken($principalId, $input['sessionToken'] ?? '');
+        // TASK-5A END
         $db = chatDb();
         chatRevokeAllRememberedDevices($db, $principalId);
 
@@ -277,6 +290,10 @@ switch ($action) {
         if ($principalId === '') {
             chatRespond(['success' => false, 'error' => 'chatId is required.'], 400);
         }
+        // TASK-5A START — require valid session token for listDevices
+        // Device list is private to the chat's owner.
+        chatRequireSessionToken($principalId, $input['sessionToken'] ?? '');
+        // TASK-5A END
         $db = chatDb();
         $devices = chatListRememberedDevices($db, $principalId);
         chatRespond(['success' => true, 'devices' => $devices]);
@@ -292,6 +309,11 @@ switch ($action) {
         if ($principalId === '' || $deviceId === '') {
             chatRespond(['success' => false, 'error' => 'chatId and deviceId are required.'], 400);
         }
+        // TASK-5A START — require valid session token for revokeDevice
+        // Per-device revoke is a trust-boundary change that must not be open
+        // to anyone who knows a chatId.
+        chatRequireSessionToken($principalId, $input['sessionToken'] ?? '');
+        // TASK-5A END
         $db = chatDb();
         $removed = chatRevokeOneRememberedDevice($db, $principalId, $deviceId);
         if (!$removed) {
