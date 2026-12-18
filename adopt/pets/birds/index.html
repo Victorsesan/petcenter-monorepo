@@ -936,40 +936,247 @@ p { color: var(--muted); }
 
 
 
-  </style>
+  
+/* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+.pc-header__notify-stub {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  border-radius: 50%;
+  color: #d7bd88;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.2s ease;
+}
+.pc-header__notify-stub:hover { background: rgba(215,189,136,0.12); }
+.pc-header__notify-stub svg { width: 20px; height: 20px; }
+.pc-header__notify-stub__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ED7624;
+  border: 2px solid #10214b;
+  display: none;
+}
+.pc-header__notify-stub__panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(16,33,75,0.20);
+  padding: 16px;
+  z-index: 1000;
+}
+.pc-header__notify-stub__panel.open { display: block; }
+@media (max-width: 900px) {
+  .pc-header__notify-stub__panel {
+    top: 68px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: 320px;
+    margin-left: auto;
+  }
+}
+.pc-header__notify-stub__panel h4 {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 8px;
+}
+.pc-header__notify-stub__panel p {
+  font-size: 12px;
+  color: #7a6d5f;
+  line-height: 1.5;
+}
+.pc-header__notify-stub__panel a { font-weight: 600; }
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 calc(100vh - 68px - 56px);
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+</style>
   </head>
 <body>
 
 <header class="pc-header pc-header--solid" id="pcHeader">
-  <a href="/" class="pc-header__logo pc-header__logo--desktop">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
   </a>
-  <a href="/" class="pc-header__logo pc-header__logo--mobile">
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
     <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
   </a>
   <ul class="pc-header__nav">
     <li><a href="/">Home</a></li>
-    <li class="has-drop"><a href="#">Our Pets</a>
-      <ul>
-        <li><a href="/pets/dogs/">Dogs</a></li>
-        <li><a href="/pets/cats/">Cats</a></li>
-        <li><a href="/pets/birds/">Birds</a></li>
-        <li><a href="/pets/reptiles/">Reptiles</a></li>
-        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-        <!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
-        <li><a href="/pets/livestocks/">Livestocks</a></li>
-        <li><a href="/pets/aquariums/">Aquariums</a></li>
-        <!-- TASK-2 END -->
-      </ul>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" href="/pets/small-mammals/">Small Mammals</a>
+          <a class="pc-nav-dropdown__row" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" href="/pets/aquariums/">Aquariums</a>
+          <a class="pc-nav-dropdown__row" href="/pets/quiz/">Find Your Match</a>
+        </div>
+      </div>
     </li>
-    <li><a href="/blog/">Blog</a></li>
-    <li><a href="/testimonials/">Testimonials</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">About
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/about/">About Us</a>
+          <a class="pc-nav-dropdown__row" href="/services/">Our Services</a>
+          <a class="pc-nav-dropdown__row" href="/species-guide/">Species Care Guide</a>
+          <a class="pc-nav-dropdown__row" href="/partners/">Vet &amp; Rescue Partners</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+          <a class="pc-nav-dropdown__row" href="/sponsor-a-pet/">Sponsor a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/gift-my-adoption/">Gift My Adoption</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Community
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/blog/">Blog</a>
+          <a class="pc-nav-dropdown__row" href="/testimonials/">Testimonials</a>
+          <a class="pc-nav-dropdown__row" href="/success-stories/">Success Stories</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
-    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
-    <!-- TASK-1 START -->
-    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <li><a href="/contact-us/">Contact</a></li>
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
-    <!-- TASK-1 END -->
+    <li style="display:none;" id="pcNotifyStubLi">
+      <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
+      </button>
+    </li>
   </ul>
   <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -981,19 +1188,36 @@ p { color: var(--muted); }
     <a href="/pets/birds/">Birds</a>
     <a href="/pets/reptiles/">Reptiles</a>
     <a href="/pets/small-mammals/">Small Mammals</a>
-    <!-- TASK-2 START — Livestocks & Aquariums added to mobile menu -->
     <a href="/pets/livestocks/">Livestocks</a>
     <a href="/pets/aquariums/">Aquariums</a>
-    <!-- TASK-2 END -->
+    <a href="/pets/quiz/">Find Your Match</a>
+    <a href="/about/">About Us</a>
+    <a href="/services/">Our Services</a>
+    <a href="/species-guide/">Species Care Guide</a>
+    <a href="/partners/">Vet &amp; Rescue Partners</a>
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a href="/gift-my-adoption/">Gift My Adoption</a>
     <a href="/blog/">Blog</a>
     <a href="/testimonials/">Testimonials</a>
-    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
-    <!-- TASK-1 START -->
-    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <a href="/success-stories/">Success Stories</a>
+    <a href="/shipping/">Shipping</a>
+    <a href="/contact-us/">Contact</a>
     <a href="/signin/">Sign Up</a>
-    <!-- TASK-1 END -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
   </nav>
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
 </header>
 
 <section class="pc-cat-banner">
@@ -1191,1069 +1415,7 @@ p { color: var(--muted); }
 </footer>
 
 
-<script>
-'use strict';
 
-// Header scroll effect
-(function() {
-  var header = document.getElementById('pcHeader');
-  if (!header) return;
-  
-  function updateHeaderOnScroll() {
-    if (window.scrollY > 0) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
-  }
-  
-  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
-  updateHeaderOnScroll();
-})();
-
-// Mobile Menu Toggle — canonical implementation (Section 2.4)
-(function () {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  mobileMenu.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Scroll lock (shared body-scroll-lock helpers for the filter sheet)
-// ═══════════════════════════════════════════════════════════════════════════
-var _pcScrollLockY = 0;
-var _pcScrollLockCount = 0;
-function pcLockBodyScroll() {
-  _pcScrollLockCount++;
-  if (_pcScrollLockCount > 1) return;
-  _pcScrollLockY = window.scrollY || window.pageYOffset || 0;
-  document.body.style.position = 'fixed';
-  document.body.style.top = (-_pcScrollLockY) + 'px';
-  document.body.style.left = '0';
-  document.body.style.right = '0';
-  document.body.style.width = '100%';
-}
-function pcUnlockBodyScroll() {
-  _pcScrollLockCount = Math.max(0, _pcScrollLockCount - 1);
-  if (_pcScrollLockCount > 0) return;
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.left = '';
-  document.body.style.right = '';
-  document.body.style.width = '';
-  window.scrollTo(0, _pcScrollLockY);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Drag-to-close for the filter sheet
-// ═══════════════════════════════════════════════════════════════════════════
-function pcEnableDragToClose(sheetEl, handleEl, onClose) {
-  var startY = 0, currentY = 0, dragging = false, sheetHeight = 0;
-  function pointerDown(e) {
-    // Don't start a drag if the gesture began on an interactive control
-    // inside the drag zone (e.g. the close button) — let it act as a tap.
-    if (e.target.closest && e.target.closest('button, a, input, select')) return;
-    dragging = true;
-    startY = (e.touches ? e.touches[0].clientY : e.clientY);
-    currentY = startY;
-    sheetHeight = sheetEl.offsetHeight || 1;
-    sheetEl.style.transition = 'none';
-  }
-  function pointerMove(e) {
-    if (!dragging) return;
-    currentY = (e.touches ? e.touches[0].clientY : e.clientY);
-    var delta = Math.max(0, currentY - startY);
-    sheetEl.style.transform = 'translateY(' + delta + 'px)';
-  }
-  function pointerUp() {
-    if (!dragging) return;
-    dragging = false;
-    sheetEl.style.transition = '';
-    var delta = Math.max(0, currentY - startY);
-    if (delta > sheetHeight * 0.25) {
-      sheetEl.style.transform = '';
-      onClose();
-    } else {
-      sheetEl.style.transform = '';
-    }
-  }
-  // Drag-to-close is only ever initiated from the handle/header — never from
-  // the scrollable body. This is intentional: starting the drag from inside
-  // the body would hijack normal scroll gestures (any downward scroll flick
-  // would be read as "pull down to close").
-  if (handleEl) {
-    handleEl.addEventListener('touchstart', pointerDown, { passive: true });
-    handleEl.addEventListener('mousedown', pointerDown);
-  }
-  document.addEventListener('touchmove', pointerMove, { passive: true });
-  document.addEventListener('mousemove', pointerMove);
-  document.addEventListener('touchend', pointerUp);
-  document.addEventListener('mouseup', pointerUp);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Filter Bottom Sheet: wiring, chip selection (draft state), Clear/Apply,
-// smart chip-row wrapping, and the scroll-hint button.
-// ═══════════════════════════════════════════════════════════════════════════
-document.addEventListener('DOMContentLoaded', function() {
-  var triggerBtn = document.getElementById('pcFilterBtn');
-  var sheet = document.getElementById('pcFilterSheet');
-  var backdrop = document.getElementById('pcFilterBackdrop');
-  var closeBtn = document.getElementById('pcFilterSheetClose');
-  var sheetBody = document.getElementById('pcSheetBody');
-  var clearBtn = document.getElementById('pcSheetClear');
-  var applyBtn = document.getElementById('pcSheetApply');
-  var scrollHint = document.getElementById('pcSheetScrollHint');
-  if (!triggerBtn || !sheet) return;
-
-  // Draft state: target hidden-select id -> selected value
-  var draft = {};
-
-  function seedDraftFromChips() {
-    draft = {};
-    sheet.querySelectorAll('.pc-chip-row').forEach(function(row) {
-      var target = row.getAttribute('data-target');
-      var selected = row.querySelector('.pc-chip.selected');
-      draft[target] = selected ? selected.getAttribute('data-value') : '';
-    });
-  }
-
-  function renderChipSelection() {
-    sheet.querySelectorAll('.pc-chip-row').forEach(function(row) {
-      var target = row.getAttribute('data-target');
-      var val = draft[target] || '';
-      row.querySelectorAll('.pc-chip').forEach(function(chip) {
-        chip.classList.toggle('selected', chip.getAttribute('data-value') === val);
-      });
-    });
-  }
-
-  // Click handling for all chip rows (event delegation, works for dynamically
-  // added breed chips too)
-  sheetBody.addEventListener('click', function(e) {
-    var chip = e.target.closest('.pc-chip');
-    if (!chip) return;
-    var row = chip.closest('.pc-chip-row');
-    if (!row) return;
-    var target = row.getAttribute('data-target');
-    draft[target] = chip.getAttribute('data-value');
-    renderChipSelection();
-    // TASK-3b START — refresh the postal-code hint whenever the country chip changes
-    if (row.id === 'pcCountryChipRow') pcUpdatePostalHint(chip.getAttribute('data-value'));
-    // TASK-3b END
-  });
-
-  // TASK-3b START — Country selector: postal-format hints + a country default
-  // guessed from the visitor's browser locale (no IP lookup, no account —
-  // per this task's Recommended Enhancement #2), USA if nothing usable comes back.
-  var pcPostalHints = {
-    us: 'Format: ZIP code, e.g. 90210',
-    ca: 'Format: postal code, e.g. A1A 1A1',
-    gb: 'Format: postcode, e.g. SW1A 1AA',
-    au: 'Format: postcode, e.g. 2000'
-  };
-  function pcUpdatePostalHint(countryCode) {
-    var hintEl = document.getElementById('pcPostalHint');
-    if (hintEl) hintEl.textContent = pcPostalHints[countryCode] || pcPostalHints.us;
-    // TASK-3d — the input's own placeholder now follows the country too. A city/town name is
-    // offered first everywhere because OpenStreetMap postcode coverage varies by country.
-    var inputEl = document.getElementById('pcNearMeInput');
-    var placeholders = {
-      us: 'City, State or ZIP code',
-      ca: 'City, Province or postal code',
-      gb: 'Town or postcode',
-      au: 'Suburb, State or postcode'
-    };
-    if (inputEl) inputEl.placeholder = placeholders[countryCode] || placeholders.us;
-  }
-  (function pcSetDefaultCountry() {
-    var lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-    var guess = 'us';
-    if (lang.indexOf('en-ca') === 0 || lang.indexOf('fr-ca') === 0) guess = 'ca';
-    else if (lang.indexOf('en-gb') === 0) guess = 'gb';
-    else if (lang.indexOf('en-au') === 0) guess = 'au';
-    var countrySelect = document.getElementById('filterCountry');
-    var countryRow = document.getElementById('pcCountryChipRow');
-    if (countrySelect) countrySelect.value = guess;
-    if (countryRow) {
-      countryRow.querySelectorAll('.pc-chip').forEach(function(c) {
-        c.classList.toggle('selected', c.getAttribute('data-value') === guess);
-      });
-    }
-    pcUpdatePostalHint(guess);
-  })();
-  // TASK-3b END
-
-  // TASK-3b START — "Use my location": browser geolocation hands back
-  // coordinates directly, so this skips Nominatim geocoding entirely and
-  // works the same regardless of which country chip is selected.
-  // TASK-3d START — Apply used to detect "Use my location" by comparing the input's text to
-  // the literal string 'Current location', so a visitor typing those words (or any future
-  // wording change) would break it. An explicit flag replaces that: it is set by the
-  // geolocation success handler and dropped the moment the visitor types in the field.
-  window.pcUsingGeolocation = false;
-  var pcNearMeInputForFlag = document.getElementById('pcNearMeInput');
-  if (pcNearMeInputForFlag) {
-    pcNearMeInputForFlag.addEventListener('input', function() {
-      window.pcUsingGeolocation = false;
-      document.getElementById('filterNearMeLat').value = '';
-      document.getElementById('filterNearMeLng').value = '';
-    });
-  }
-  // TASK-3d END
-  var pcUseMyLocationBtn = document.getElementById('pcUseMyLocationBtn');
-  if (pcUseMyLocationBtn) {
-    pcUseMyLocationBtn.addEventListener('click', function() {
-      var statusEl = document.getElementById('pcNearMeStatus');
-      var nearMeInputEl = document.getElementById('pcNearMeInput');
-      if (!navigator.geolocation) {
-        if (statusEl) statusEl.textContent = "Location services aren't available in this browser.";
-        return;
-      }
-      if (statusEl) statusEl.textContent = 'Finding your location…';
-      navigator.geolocation.getCurrentPosition(function(pos) {
-        document.getElementById('filterNearMeLat').value = pos.coords.latitude;
-        document.getElementById('filterNearMeLng').value = pos.coords.longitude;
-        if (nearMeInputEl) nearMeInputEl.value = 'Current location'; // TASK-3d — display label only; the flag below is what Apply checks
-        window.pcUsingGeolocation = true;
-        draft['filterNearMeLat'] = String(pos.coords.latitude);
-        draft['filterNearMeLng'] = String(pos.coords.longitude);
-        // A "near me" search needs a radius to actually filter by — default
-        // to 25mi if the visitor hasn't already picked one.
-        var radiusRow = document.getElementById('pcRadiusChipRow');
-        var currentRadius = radiusRow && radiusRow.querySelector('.pc-chip.selected');
-        if (radiusRow && (!currentRadius || currentRadius.getAttribute('data-value') === '')) {
-          var twentyFive = radiusRow.querySelector('[data-value="25"]');
-          if (twentyFive) {
-            radiusRow.querySelectorAll('.pc-chip').forEach(function(c) { c.classList.remove('selected'); });
-            twentyFive.classList.add('selected');
-            draft['filterRadius'] = '25';
-          }
-        }
-        if (statusEl) statusEl.textContent = 'Got it — hit Apply to see pets near you.';
-      }, function() {
-        if (statusEl) statusEl.textContent = "Couldn't get your location — try typing it instead.";
-      });
-    });
-  }
-  // TASK-3b END
-
-  function openSheet() {
-    seedDraftFromChips();
-    // Sync draft with whatever the hidden selects currently hold (in case
-    // Apply was hit before, or search/other logic changed them)
-    Object.keys(draft).forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) draft[id] = el.value;
-    });
-    renderChipSelection();
-    sheet.classList.add('open');
-    backdrop.classList.add('show');
-    triggerBtn.classList.add('active');
-    triggerBtn.setAttribute('aria-expanded', 'true');
-    pcLockBodyScroll();
-    if (window.pcLayoutAllChipRows) window.pcLayoutAllChipRows();
-    setTimeout(updateScrollHint, 350);
-  }
-  function closeSheet() {
-    sheet.classList.remove('open');
-    backdrop.classList.remove('show');
-    triggerBtn.classList.remove('active');
-    triggerBtn.setAttribute('aria-expanded', 'false');
-    pcUnlockBodyScroll();
-  }
-
-  triggerBtn.addEventListener('click', openSheet);
-  closeBtn.addEventListener('click', closeSheet);
-  backdrop.addEventListener('click', function(e){ if (e.target === backdrop) closeSheet(); });
-  pcEnableDragToClose(sheet, document.getElementById('pcSheetDragZone'), closeSheet);
-
-  clearBtn.addEventListener('click', function() {
-    // Reset draft to defaults (first chip in each row is always the "any/all" default)
-    sheet.querySelectorAll('.pc-chip-row').forEach(function(row) {
-      var target = row.getAttribute('data-target');
-      var firstChip = row.querySelector('.pc-chip');
-      draft[target] = firstChip ? firstChip.getAttribute('data-value') : '';
-    });
-    renderChipSelection();
-    // TASK-3 START — Near Me text/coordinates aren't chip-driven, so Clear
-    // needs to reset them explicitly alongside the chip rows above.
-    var nearMeInput = document.getElementById('pcNearMeInput');
-    if (nearMeInput) nearMeInput.value = '';
-    var statusEl = document.getElementById('pcNearMeStatus');
-    if (statusEl) statusEl.textContent = '';
-    document.getElementById('filterNearMeLat').value = '';
-    document.getElementById('filterNearMeLng').value = '';
-    // TASK-3b START — reset country back to USA and refresh the postal hint to match
-    var countrySelectEl = document.getElementById('filterCountry');
-    if (countrySelectEl) countrySelectEl.value = 'us';
-    var countryRowEl = document.getElementById('pcCountryChipRow');
-    if (countryRowEl) {
-      countryRowEl.querySelectorAll('.pc-chip').forEach(function(c) {
-        c.classList.toggle('selected', c.getAttribute('data-value') === 'us');
-      });
-    }
-    pcUpdatePostalHint('us');
-    // TASK-3b END
-    // TASK-3c START — clear the server radius search result so Clear actually clears it
-    if (window.pcClearServerRadiusSearch) window.pcClearServerRadiusSearch();
-    // TASK-3c END
-    window.pcUsingGeolocation = false; // TASK-3d
-    // TASK-3 END
-    // Sheet stays open (spec requirement)
-  });
-
-  applyBtn.addEventListener('click', function() {
-    Object.keys(draft).forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) el.value = draft[id];
-    });
-
-    // TASK-3 START — A radius value with no resolved "near me" text has nothing
-    // to measure distance from, so it's geocoded here on Apply (not as-you-type)
-    // to respect Nominatim's rate limit. State/City chips apply immediately since
-    // they're plain string matches needing no network round-trip.
-    var radiusVal = document.getElementById('filterRadius')?.value || '';
-    var nearMeInput = document.getElementById('pcNearMeInput');
-    var nearMeText = nearMeInput ? nearMeInput.value.trim() : '';
-    var countryVal = document.getElementById('filterCountry')?.value || 'us'; // TASK-3b
-
-    // TASK-3d START — second verification round rewrite of the distance branch of Apply:
-    //  1. Every Apply starts with NO active distance search. Before, an ID list from an
-    //     earlier search survived, so changing only the radius (with the location field
-    //     emptied) silently re-used the old list while claiming the new radius.
-    //  2. Results/errors are reported in the visible notice above the grid. They used to be
-    //     written to the in-sheet status line AFTER closeSheet(), i.e. never seen.
-    //  3. "Use my location" is detected with window.pcUsingGeolocation, not by comparing the
-    //     field's text to the literal 'Current location'.
-    //  4. A failed or missing endpoint is reported instead of showing "no pets match".
-    pcClearServerRadiusSearch();
-    pcSetLocationNotice('');
-    closeSheet();
-
-    var latNow = document.getElementById('filterNearMeLat')?.value;
-    var lngNow = document.getElementById('filterNearMeLng')?.value;
-    var usingGeo = window.pcUsingGeolocation === true && !!latNow && !!lngNow;
-    var render = function() { if (window.pcApplyAndRender) window.pcApplyAndRender(); };
-
-    if (radiusVal && (usingGeo || nearMeText)) {
-      if (window.pcShowSearchLoading) window.pcShowSearchLoading();
-      var coordsPromise = usingGeo
-        ? Promise.resolve({ lat: latNow, lng: lngNow })
-        : pcGeocodeLocation(nearMeText, countryVal);
-      coordsPromise.then(function(coords) {
-        if (!coords) {
-          pcSetLocationNotice("Couldn't find that location. Try a city and state or province; postal codes aren't recognised everywhere. Showing all pets.");
-          document.getElementById('filterRadius').value = '';
-          render();
-          return;
-        }
-        document.getElementById('filterNearMeLat').value = coords.lat;
-        document.getElementById('filterNearMeLng').value = coords.lng;
-        return pcRunServerRadiusSearch(coords.lat, coords.lng, radiusVal).then(function(result) {
-          if (result.stale) return; // a newer search owns the screen now
-          if (!result.ok) {
-            pcSetLocationNotice('Distance search is unavailable right now. Showing all pets.');
-            document.getElementById('filterRadius').value = '';
-          } else {
-            var where = usingGeo ? 'your location' : nearMeText;
-            var note = 'Showing pets within ' + radiusVal + ' miles of ' + where + '.';
-            if (result.pending > 0) note += ' Some pet locations are still being looked up, so this list may be incomplete. Try again in a moment.';
-            pcSetLocationNotice(note, true);
-          }
-          render();
-        });
-      });
-    } else {
-      if (radiusVal) {
-        pcSetLocationNotice('Enter a city or postal code (or tap the location button) to search by distance.');
-        document.getElementById('filterRadius').value = '';
-      }
-      render();
-    }
-    // TASK-3d END
-    // TASK-3 END
-  });
-
-  // ─── Scroll-hint button: fixed-center, glows, fades while scrolling,
-  //     disappears entirely once scrolled to the bottom ───────────────────
-  var hintHideTimer = null;
-  function updateScrollHint() {
-    if (!scrollHint) return;
-    var atBottom = sheetBody.scrollHeight - sheetBody.scrollTop - sheetBody.clientHeight < 4;
-    var scrollable = sheetBody.scrollHeight > sheetBody.clientHeight + 4;
-    scrollHint.style.display = (scrollable && !atBottom) ? 'flex' : 'none';
-  }
-  sheetBody.addEventListener('scroll', function() {
-    updateScrollHint();
-    scrollHint.classList.add('fade');
-    clearTimeout(hintHideTimer);
-    hintHideTimer = setTimeout(function() {
-      scrollHint.classList.remove('fade');
-      updateScrollHint();
-    }, 220);
-  });
-  if (scrollHint) {
-    scrollHint.addEventListener('click', function() {
-      sheetBody.scrollTo({ top: sheetBody.scrollHeight, behavior: 'smooth' });
-    });
-  }
-  window.pcUpdateScrollHint = updateScrollHint;
-});
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Smart chip-row wrapping: caps rows at 3-per-line by default, but drops to
-// 2-per-line automatically when the combined text length of 3 chips would
-// overflow the available width. Runs on load and on resize.
-// ═══════════════════════════════════════════════════════════════════════════
-(function() {
-  function layoutChipRow(row) {
-    var chips = Array.prototype.slice.call(row.querySelectorAll('.pc-chip'));
-    if (!chips.length) return;
-    // Reset any previous forced basis so we can re-measure from natural width
-    chips.forEach(function(c) { c.style.flexBasis = ''; c.style.maxWidth = ''; });
-
-    var rowWidth = row.clientWidth;
-    if (!rowWidth) return;
-    var gap = 10;
-
-    // Group chips into lines: try to fit as many as possible per line,
-    // capped at 3, based on each chip's natural (measured) width.
-    var i = 0;
-    while (i < chips.length) {
-      var lineChips = [chips[i]];
-      var lineWidth = chips[i].offsetWidth;
-      var j = i + 1;
-      while (j < chips.length && lineChips.length < 3) {
-        var candidateWidth = lineWidth + gap + chips[j].offsetWidth;
-        if (candidateWidth <= rowWidth) {
-          lineChips.push(chips[j]);
-          lineWidth = candidateWidth;
-          j++;
-        } else {
-          break;
-        }
-      }
-      // Force a line break after the last chip in this group by giving it
-      // a flex-basis of 100% minus nothing needed — instead we insert a
-      // zero-width break using CSS 'flex-basis: 100%' on the NEXT chip's
-      // predecessor via a break marker.
-      if (j < chips.length) {
-        chips[j - 1].dataset.pcBreakAfter = '1';
-      }
-      i = j;
-    }
-
-    // Apply line breaks using an inserted flex line-break technique:
-    // a chip marked breakAfter gets a following zero-size break element.
-    row.querySelectorAll('.pc-row-break').forEach(function(b) { b.remove(); });
-    chips.forEach(function(chip) {
-      if (chip.dataset.pcBreakAfter) {
-        var brk = document.createElement('span');
-        brk.className = 'pc-row-break';
-        brk.style.cssText = 'flex-basis:100%; width:0; height:0; margin:0; padding:0;';
-        chip.after(brk);
-        delete chip.dataset.pcBreakAfter;
-      }
-    });
-  }
-
-  function layoutAllChipRows() {
-    document.querySelectorAll('.pc-chip-row').forEach(layoutChipRow);
-  }
-
-  window.pcLayoutAllChipRows = layoutAllChipRows;
-  window.addEventListener('resize', function() {
-    clearTimeout(window._pcChipResizeTimer);
-    window._pcChipResizeTimer = setTimeout(layoutAllChipRows, 150);
-  });
-  document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(layoutAllChipRows, 50);
-  });
-})();
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Search bar: live, debounced, case-insensitive, sign-insensitive (pet ID
-// dashes optional), searches breed or pet ID only.
-// ═══════════════════════════════════════════════════════════════════════════
-(function() {
-  var input = document.getElementById('pcSearchInput');
-  var clearBtn = document.getElementById('pcSearchClear');
-  if (!input) return;
-  var debounceTimer = null;
-  var DEBOUNCE_MS = 450;
-
-  function normalize(str) {
-    return (str || '').toLowerCase().replace(/-/g, '').trim();
-  }
-
-  input.addEventListener('input', function() {
-    clearBtn.classList.toggle('show', input.value.length > 0);
-    clearTimeout(debounceTimer);
-    var value = input.value.trim();
-    if (window.pcShowSearchLoading) window.pcShowSearchLoading();
-    debounceTimer = setTimeout(function() {
-      if (window.pcApplySearch) window.pcApplySearch(value);
-    }, DEBOUNCE_MS);
-  });
-
-  clearBtn.addEventListener('click', function() {
-    input.value = '';
-    clearBtn.classList.remove('show');
-    clearTimeout(debounceTimer);
-    if (window.pcApplySearch) window.pcApplySearch('');
-    input.focus();
-  });
-
-  window.pcNormalizeSearch = normalize;
-})();
-
-// TASK-3 START — Location filter helpers: geocoding + distance math.
-// Free, no-API-key geocoding via OpenStreetMap Nominatim (usage policy caps
-// requests at ~1/sec, so calls are chained through a single shared queue
-// rather than fired in parallel). Results are cached in memory for this page
-// load only — a persistent shared cache is a Task 3b enhancement, not needed
-// here since a single visitor rarely repeats the same search.
-var pcGeocodeCache = {};
-var pcGeocodeQueue = Promise.resolve();
-var pcLastGeocodeAt = 0; // TASK-3d — timestamp of the last Nominatim call, so a lone search isn't delayed a full second for nothing
-
-function pcGeocodeLocation(query, countryCode) {
-  var trimmed = (query || '').trim();
-  if (!trimmed) return Promise.resolve(null);
-  var key = trimmed.toLowerCase() + '|' + (countryCode || 'us'); // TASK-3b — cache key now includes country so the same text in two countries doesn't collide
-  if (Object.prototype.hasOwnProperty.call(pcGeocodeCache, key)) {
-    return Promise.resolve(pcGeocodeCache[key]);
-  }
-  pcGeocodeQueue = pcGeocodeQueue.then(function() {
-    return new Promise(function(resolve) {
-      setTimeout(function() {
-        pcLastGeocodeAt = Date.now(); // TASK-3d
-        // TASK-3b — countrycodes now driven by the selected country (us/ca/gb/au)
-        // instead of being hardcoded to "us", covering all 4 confirmed target
-        // markets through this same single Nominatim integration.
-        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=' + (countryCode || 'us') + '&q=' + encodeURIComponent(query))
-          .then(function(r) { return r.ok ? r.json() : []; })
-          .then(function(results) {
-            var coords = (results && results[0])
-              ? { lat: parseFloat(results[0].lat), lng: parseFloat(results[0].lon) }
-              : null;
-            pcGeocodeCache[key] = coords;
-            resolve(coords);
-          })
-          .catch(function() {
-            pcGeocodeCache[key] = null;
-            resolve(null);
-          });
-      }, Math.max(0, 1100 - (Date.now() - pcLastGeocodeAt))); // TASK-3d — still never closer than ~1.1s apart (Nominatim's 1 req/sec policy), but no wait when the last call was long ago
-    });
-  });
-  return pcGeocodeQueue;
-}
-
-// TASK-3c START — Server-side Haversine: the Great-circle distance math and
-// the per-pet geocoding both moved to geo-filter.php (persisted cache, one
-// copy shared by every visitor, instead of Task 3's in-memory client cache).
-// pcHaversineMiles was removed from here since nothing client-side computes
-// distance anymore — see geo-filter.php for the same formula, server-side.
-// TASK-3c END
-
-// pet.json stores location as free text, e.g. "Los Angeles, CA"
-function pcParseLocation(loc) {
-  if (!loc) return { city: '', state: '' };
-  var text = String(loc).trim();
-  var parts = text.split(',');
-  var city = (parts[0] || '').trim();
-  var state = (parts[1] || '').trim();
-  // TASK-3d START — pet.location is free text typed by an admin. Tolerate a missing comma
-  // ("Los Angeles CA") by peeling a trailing 2-letter code off as the state, and upper-case
-  // short codes so "ca" / "Ca" / "CA" never become three separate State chips.
-  if (!state) {
-    var m = text.match(/^(.*\S)\s+([A-Za-z]{2})$/);
-    if (m) { city = m[1].trim(); state = m[2]; }
-  }
-  if (state.length <= 3) state = state.toUpperCase();
-  // TASK-3d END
-  return { city: city, state: state };
-}
-
-// TASK-3c START — Calls geo-filter.php with the visitor's resolved
-// coordinates + chosen radius; the server geocodes every pet in this
-// category (using its own persisted cache) and returns just the IDs within
-// range, nearest-first. Replaces Task 3b's pcGeocodeAllPetLocations(), which
-// did this same work in the browser with a cache that reset every page load.
-var pcRadiusMatchIds = null; // null = no server radius search active; array = active, filter to these IDs only
-// TASK-3d START — second verification round hardening of the search helper:
-//  - newest-search-wins token, so a slow earlier request can never overwrite a later one
-//  - real failure handling: a missing/erroring endpoint no longer looks like "zero pets nearby"
-//  - coordinates rounded to 2 decimals (~0.7 mi) before they go into the URL, because query
-//    strings end up in server access logs and a visitor's exact position doesn't belong there;
-//    the smallest radius offered is 25 mi, so nothing is lost
-var pcRadiusSearchSeq = 0;
-function pcRunServerRadiusSearch(lat, lng, radiusMiles) {
-  var mySeq = ++pcRadiusSearchSeq;
-  var catalog = document.querySelector('[data-category]');
-  var category = (catalog && catalog.getAttribute('data-category')) || 'cats';
-  var url = '/adoptions/pets/geo-filter.php?category=' + encodeURIComponent(category) +
-    '&lat=' + encodeURIComponent(Number(lat).toFixed(2)) + '&lng=' + encodeURIComponent(Number(lng).toFixed(2)) +
-    '&radius=' + encodeURIComponent(radiusMiles);
-  return fetch(url)
-    .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function(data) {
-      if (mySeq !== pcRadiusSearchSeq) return { ok: false, stale: true };
-      if (!data || !Array.isArray(data.ids)) throw new Error('Unexpected response');
-      pcRadiusMatchIds = data.ids;
-      return { ok: true, pending: Number(data.pending) || 0 };
-    })
-    .catch(function() {
-      if (mySeq === pcRadiusSearchSeq) pcRadiusMatchIds = null;
-      return { ok: false, stale: mySeq !== pcRadiusSearchSeq };
-    });
-}
-function pcClearServerRadiusSearch() { pcRadiusSearchSeq++; pcRadiusMatchIds = null; }
-
-// Visible notice above the grid (the sheet is already closed when results arrive)
-function pcSetLocationNotice(msg, withClear) {
-  var el = document.getElementById('pcLocationNotice');
-  if (!el) return;
-  el.textContent = '';
-  if (!msg) { el.hidden = true; return; }
-  var span = document.createElement('span');
-  span.textContent = msg;
-  el.appendChild(span);
-  if (withClear) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'pc-location-notice__clear';
-    b.textContent = 'Clear';
-    b.addEventListener('click', pcClearDistanceFilter);
-    el.appendChild(b);
-  }
-  el.hidden = false;
-}
-// Clears only the distance search (not the other filters) and re-renders
-function pcClearDistanceFilter() {
-  pcClearServerRadiusSearch();
-  var r = document.getElementById('filterRadius'); if (r) r.value = '';
-  var la = document.getElementById('filterNearMeLat'); if (la) la.value = '';
-  var ln = document.getElementById('filterNearMeLng'); if (ln) ln.value = '';
-  var inp = document.getElementById('pcNearMeInput'); if (inp) inp.value = '';
-  window.pcUsingGeolocation = false;
-  pcSetLocationNotice('');
-  if (window.pcApplyAndRender) window.pcApplyAndRender();
-}
-// TASK-3d END
-window.pcRunServerRadiusSearch = pcRunServerRadiusSearch;
-window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
-// TASK-3c END
-// TASK-3 END
-
-// Pet Loading and Filtering
-(function() {
-  var catalog = document.querySelector('[data-category]');
-  var category = (catalog && catalog.getAttribute('data-category')) || 'birds';
-  var petGrid = document.querySelector('.pc-pet-grid');
-  if(!petGrid) return;
-  
-  var allPets = [];
-  
-  var PC_NO_PETS_HTML =
-    '<div class="pc-empty-state">' +
-      // TASK-1 START
-      // TASK 1c (correction): this empty-state paw icon was missed in the first pass -- a hand-drawn circle+path
-      // construction, not caught by a text search for the word "paw" since its class is "pc-empty-state__icon"
-      // with no "paw" substring anywhere nearby. Replaced with the same verified, sourced Font Awesome "paw" solid
-      // icon used elsewhere in this fix (fill instead of stroke-outline, matching the icon's native solid design).
-      '<svg class="pc-empty-state__icon" viewBox="0 0 576 512" width="52" height="52" fill="currentColor">' +
-        // Verified Font Awesome solid "kiwi-bird" icon, sourced to match this category (replaces the
-        // generic paw icon previously used identically across all 7 category pages' empty states).
-        '<path d="M575.81 217.98C572.64 157.41 518.28 112 457.63 112h-9.37c-52.82 0-104.25-16.25-147.74-46.24-41.99-28.96-96.04-41.62-153.21-28.7C129.3 41.12-.08 78.24 0 224c.04 70.95 38.68 132.8 95.99 166.01V464c0 8.84 7.16 16 16 16h16c8.84 0 16-7.16 16-16v-54.26c15.36 3.96 31.4 6.26 48 6.26 5.44 0 10.68-.73 16-1.18V464c0 8.84 7.16 16 16 16h16c8.84 0 16-7.16 16-16v-59.43c14.24-5.06 27.88-11.39 40.34-19.51C342.07 355.25 393.86 336 448.46 336c25.48 0 16.01-.31 23.05-.78l74.41 136.44c2.86 5.23 8.3 8.34 14.05 8.34 1.31 0 2.64-.16 3.95-.5 7.09-1.8 12.05-8.19 12.05-15.5 0 0 .14-240.24-.16-246.02zM463.97 248c-13.25 0-24-10.75-24-24 0-13.26 10.75-24 24-24s24 10.74 24 24c0 13.25-10.75 24-24 24zm80 153.25-39.86-73.08c15.12-5.83 28.73-14.6 39.86-25.98v99.06z"/>' +
-      '</svg>' +
-      // TASK-1 END
-      '<div class="pc-empty-state__title">All our pets here have found their homes</div>' +
-      '<div class="pc-empty-state__subtitle">Please check back soon — new arrivals are added often.</div>' +
-    '</div>';
-
-  function loadPets() {
-    return fetch('/adoptions/pets/' + category + '/index.json')
-      .then(function(r) {
-        if (!r.ok) {
-          throw new Error('index.json HTTP ' + r.status);
-        }
-        return r.json();
-      })
-      .then(function(data) {
-        if(!data || !data.pets || !data.pets.length) {
-          petGrid.innerHTML = PC_NO_PETS_HTML;
-          return [];
-        }
-        
-        return Promise.all(data.pets.map(function(petId) {
-          return fetch('/adoptions/pets/' + category + '/' + petId + '/pet.json')
-            .then(function(r) {
-              if (!r.ok) throw new Error('Failed to fetch pet: ' + petId);
-              return r.json();
-            })
-            .catch(function(err) {
-              console.warn('Error loading pet ' + petId + ':', err);
-              return null;
-            });
-        }));
-      })
-      .then(function(pets) {
-        allPets = pets.filter(function(p) { return p; });
-        if (allPets.length === 0) {
-          petGrid.innerHTML = PC_NO_PETS_HTML;
-          return [];
-        }
-        populateFilters();
-        // TASK-3 START — Pick up "?state=XX" carried over from pets.html's
-        // location bar and pre-select it, case-insensitively, against whatever
-        // states populateFilters() just found in this category's own pets.
-        var pcStateParam = new URLSearchParams(window.location.search).get('state');
-        if (pcStateParam) {
-          var stateSelectEl = document.getElementById('filterState');
-          var match = stateSelectEl && Array.prototype.find.call(stateSelectEl.options, function(o) {
-            return o.value && o.value.toLowerCase() === pcStateParam.trim().toLowerCase();
-          });
-          if (match) stateSelectEl.value = match.value;
-        }
-        // TASK-3 END
-        applyAndRender();
-        updatePetCount();
-        return allPets;
-      })
-      .catch(function(err) {
-        // Full detail stays server-side (console) only — the visible message
-        // must never expose the internal folder path or raw HTTP status,
-        // both of which reveal server structure to anyone who hits this state.
-        console.error('Error loading pets for category "' + category + '":', err);
-        petGrid.innerHTML = PC_NO_PETS_HTML;
-      });
-  }
-  
-  function populateFilters() {
-    var breedSelect = document.getElementById('filterBreed');
-    if (allPets.length === 0) {
-      if (breedSelect) breedSelect.disabled = true;
-      return;
-    }
-
-    // Dynamically extract breeds from all loaded pets
-    var breeds = allPets
-      .map(function(p) { return p.breed; })
-      .filter(function(b) { return b && b.trim(); });
-
-    // Deduplicate and sort
-    breeds = [...new Set(breeds)].sort(function(a, b) {
-      return a.localeCompare(b);
-    });
-
-    // Keep the hidden <select> in sync (applyAndRender reads its .value)
-    if (breedSelect) {
-      var existingOpts = breedSelect.querySelectorAll('option:not([value=""])');
-      existingOpts.forEach(function(opt) { opt.remove(); });
-      breeds.forEach(function(breed) {
-        var option = document.createElement('option');
-        option.value = breed;
-        option.textContent = breed;
-        breedSelect.appendChild(option);
-      });
-    }
-
-    // Build breed chips inside the filter sheet
-    var breedChipRow = document.getElementById('pcBreedChipRow');
-    if (breedChipRow) {
-      // Keep the "All Breeds" default chip, remove any previously added breed chips
-      breedChipRow.querySelectorAll('.pc-chip:not([data-value=""])').forEach(function(c) { c.remove(); });
-      breeds.forEach(function(breed) {
-        var chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'pc-chip';
-        chip.setAttribute('data-value', breed);
-        chip.textContent = breed;
-        breedChipRow.appendChild(chip);
-      });
-      if (window.pcLayoutAllChipRows) window.pcLayoutAllChipRows();
-    }
-
-    // TASK-3 START — Location filter: dynamically extract distinct states/cities
-    // from pet.location ("City, State"), same dedupe-and-sort pattern as Breed above.
-    var states = [], cities = [];
-    allPets.forEach(function(p) {
-      var loc = pcParseLocation(p.location);
-      // TASK-3d — case-insensitive de-dupe so differently-capitalised spellings share one chip
-      if (loc.state && !states.some(function(s) { return s.toLowerCase() === loc.state.toLowerCase(); })) states.push(loc.state);
-      if (loc.city && !cities.some(function(c) { return c.toLowerCase() === loc.city.toLowerCase(); })) cities.push(loc.city);
-    });
-    states.sort(function(a, b) { return a.localeCompare(b); });
-    cities.sort(function(a, b) { return a.localeCompare(b); });
-
-    function pcSyncSelectOptions(select, values) {
-      if (!select) return;
-      select.querySelectorAll('option:not([value=""])').forEach(function(o) { o.remove(); });
-      values.forEach(function(v) {
-        var o = document.createElement('option');
-        o.value = v; o.textContent = v;
-        select.appendChild(o);
-      });
-    }
-    function pcSyncChipRow(rowId, values) {
-      var row = document.getElementById(rowId);
-      if (!row) return;
-      row.querySelectorAll('.pc-chip:not([data-value=""])').forEach(function(c) { c.remove(); });
-      values.forEach(function(v) {
-        var chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'pc-chip';
-        chip.setAttribute('data-value', v);
-        chip.textContent = v;
-        row.appendChild(chip);
-      });
-    }
-    pcSyncSelectOptions(document.getElementById('filterState'), states);
-    pcSyncSelectOptions(document.getElementById('filterCity'), cities);
-    pcSyncChipRow('pcStateChipRow', states);
-    pcSyncChipRow('pcCityChipRow', cities);
-    if (window.pcLayoutAllChipRows) window.pcLayoutAllChipRows();
-    // TASK-3 END
-  }
-  
-  var searchTerm = '';
-
-  function applyAndRender() {
-    var breed      = document.getElementById('filterBreed')?.value || '';
-    var size       = document.getElementById('filterSize')?.value || '';
-    var fee        = document.getElementById('filterFee')?.value || '';
-    var age        = document.getElementById('filterAge')?.value || '';
-    var sort       = document.getElementById('sortBy')?.value || 'name';
-    var compatible = document.getElementById('filterCompatible')?.value || '';
-    var normSearch = window.pcNormalizeSearch ? window.pcNormalizeSearch(searchTerm) : searchTerm.toLowerCase();
-    // TASK-3 START — Location filter state
-    var pcState  = document.getElementById('filterState')?.value || '';
-    var pcCity   = document.getElementById('filterCity')?.value || '';
-    var pcRadius = document.getElementById('filterRadius')?.value || '';
-    // TASK-3c — pcRadiusActive now reflects whether the server-side radius
-    // search actually returned a result set (pcRadiusMatchIds is an array),
-    // not whether coordinates merely exist — replaces Task 3's client-Haversine check.
-    var pcRadiusActive = !!(pcRadius && Array.isArray(pcRadiusMatchIds));
-    // TASK-3 END
-
-    var filtered = allPets.filter(function(p) {
-      if (breed && p.breed !== breed) return false;
-      if (size && p.size !== size) return false;
-      // TASK-3 START — Location filter: radius search (when a "near me" location
-      // has been resolved) takes priority over the plain State/City chips.
-      if (pcRadiusActive) {
-        // TASK-3c — matching against the ID list geo-filter.php already computed server-side
-        var petIdentifier = p.id || p.pet_id;
-        if (pcRadiusMatchIds.indexOf(petIdentifier) === -1) return false;
-      } else if (pcState || pcCity) {
-        var petLoc = pcParseLocation(p.location);
-        if (pcState && petLoc.state.toLowerCase() !== pcState.toLowerCase()) return false; // TASK-3d — case-insensitive
-        if (pcCity && petLoc.city.toLowerCase() !== pcCity.toLowerCase()) return false;
-      }
-      // TASK-3 END
-      if (normSearch) {
-        var breedNorm = (p.breed || '').toLowerCase();
-        var idNorm = (p.pet_id || '').toLowerCase().replace(/-/g, '');
-        var matchesBreed = breedNorm.indexOf(normSearch) !== -1;
-        var matchesId = idNorm.indexOf(normSearch) !== -1;
-        if (!matchesBreed && !matchesId) return false;
-      }
-      if (age) {
-        var petAge = p.age_years || 0;
-        if (age === '0-1' && petAge >= 1) return false;
-        if (age === '1-3' && (petAge < 1 || petAge > 3)) return false;
-        if (age === '3-6' && (petAge < 3 || petAge > 6)) return false;
-        if (age === '6+' && petAge < 6) return false;
-      }
-      if (fee) {
-        var petFee = p.adoption_fee || 0;
-        if (fee === '0-100' && petFee > 100) return false;
-        if (fee === '100-500' && (petFee < 100 || petFee > 500)) return false;
-        if (fee === '500-1000' && (petFee < 500 || petFee > 1000)) return false;
-        if (fee === '1000+' && petFee < 1000) return false;
-      }
-      if (compatible) {
-        // Untamed: no to ALL compatibility fields
-        if (compatible === 'untamed') {
-          if (p.compatible_kids === 'yes' || p.compatible_dogs === 'yes' ||
-              p.compatible_cats === 'yes' || p.compatible_other_pets === 'yes') return false;
-        } else if (compatible === 'kids')       { if (p.compatible_kids !== 'yes')       return false; }
-        else if (compatible === 'dogs')         { if (p.compatible_dogs !== 'yes')       return false; }
-        else if (compatible === 'cats')         { if (p.compatible_cats !== 'yes')       return false; }
-        else if (compatible === 'other_pets')   { if (p.compatible_other_pets !== 'yes') return false; }
-      }
-      return true;
-    });
-    
-    // TASK-3d START — "Nearest First": geo-filter.php already returns IDs nearest-first, so
-    // ordering by position in that list reuses the server's Haversine result. Without an
-    // active distance search there is nothing to be near, so it falls back to Name A-Z.
-    if (sort === 'distance' && !pcRadiusActive) sort = 'name';
-    window.pcRadiusEmptyHint = pcRadiusActive
-      ? 'No pets found within that distance. Try a larger radius, or clear the distance filter.'
-      : '';
-    if (sort === 'distance') {
-      filtered.sort(function(a, b) {
-        return pcRadiusMatchIds.indexOf(a.id || a.pet_id) - pcRadiusMatchIds.indexOf(b.id || b.pet_id);
-      });
-    } else
-    // TASK-3d END
-    if (sort === 'name') {
-      filtered.sort(function(a, b) { return (a.name || '').localeCompare(b.name || ''); });
-    } else if (sort === 'age') {
-      filtered.sort(function(a, b) { return (a.age_years || 0) - (b.age_years || 0); });
-    } else if (sort === 'fee_asc') {
-      filtered.sort(function(a, b) { return (a.adoption_fee || 0) - (b.adoption_fee || 0); });
-    } else if (sort === 'fee_desc') {
-      filtered.sort(function(a, b) { return (b.adoption_fee || 0) - (a.adoption_fee || 0); });
-    }
-    
-    renderPets(filtered);
-  }
-  window.pcApplyAndRender = applyAndRender;
-  
-  function renderPets(pets) {
-    if(!pets.length) {
-      petGrid.innerHTML = '<div class="pc-empty-state"><svg class="pc-empty-state__icon" viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="8" x2="14" y2="14"/><line x1="14" y1="8" x2="8" y2="14"/></svg><h3>No pets match your filters</h3><p>' + (window.pcRadiusEmptyHint || 'Try adjusting your search criteria.') + '</p></div>'; // TASK-3d — distance-specific hint when a radius search is active
-      petGrid.style.gridColumn = '1 / -1';
-      return;
-    }
-    
-    // SVG icons for card details
-    // TASK-2 START — Posted-on date icon + formatter
-    var iconPosted = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-    function formatPostedDate(dateStr) {
-      if (!dateStr) return null;
-      var d = new Date(String(dateStr).replace(' ', 'T'));
-      if (isNaN(d.getTime())) return null;
-      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-    }
-    // TASK-2 END
-    var iconBreed  = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
-    var iconAge    = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
-    var iconSize   = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
-    var iconFee    = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
-    
-    var html = pets.map(function(p) {
-      var img = p.single_image_url || '/assets/images/pet-placeholder.jpg';
-      var fee = (p.adoption_fee || 0).toLocaleString('en-US');
-      var url = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id) + '&category=' + encodeURIComponent(p.category || category);
-      var petName = p.name || 'Unknown';
-      var breed = p.breed || 'Mixed';
-      var age = p.age_years ? p.age_years + (p.age_years === 1 ? ' year' : ' years') : '—';
-      var size = p.size || '—';
-      // TASK-2 START — Posted-on date, rendered only when the pet record has one
-      var postedText = formatPostedDate(p.published_date);
-      var postedHTML = postedText ? '<div class="pc-pet-card__posted">' + iconPosted + '<span>Posted ' + postedText + '</span></div>' : '';
-      // TASK-2 END
-      
-      // Adopted badge — "ADOPTED" strip style
-      var adoptedBadge = p.status === 'Adopted'
-        ? '<div class="pc-pet-card__adopted-badge">ADOPTED</div>'
-        : '';
-      
-      return '<a href="' + url + '" class="pc-pet-card">' +
-        '<div class="pc-pet-card__img-wrap">' +
-          '<img src="' + img + '" alt="' + petName + '" class="pc-pet-card__img" loading="lazy">' +
-          adoptedBadge +
-        '</div>' +
-        '<div class="pc-pet-card__body">' +
-          '<h3 class="pc-pet-card__name">' + petName + '</h3>' +
-          '<div class="pc-pet-card__details">' +
-            '<div class="pc-pet-card__detail-row">' + iconBreed + '<span class="pc-pet-card__detail-val">' + breed + '</span></div>' +
-            '<div class="pc-pet-card__detail-row">' + iconAge   + '<span class="pc-pet-card__detail-val">' + age   + '</span></div>' +
-            '<div class="pc-pet-card__detail-row">' + iconSize  + '<span class="pc-pet-card__detail-val">' + size  + '</span></div>' +
-          '</div>' +
-          '<div class="pc-pet-card__fee-row">' +
-            iconFee +
-            '<span class="pc-pet-card__fee">' + fee + '</span>' +
-          '</div>' +
-          // TASK-2 START — Posted-on date, rendered only when the pet record has one
-          postedHTML +
-          // TASK-2 END
-          '<span class="pc-pet-card__diary">Read ' + petName + '\'s diary!</span>' +
-        '</div>' +
-      '</a>';
-    }).join('');
-    
-    petGrid.innerHTML = html;
-  }
-  
-  function updatePetCount() {
-    var countEl = document.getElementById('petCount');
-    if (countEl) {
-      countEl.textContent = allPets.length;
-    }
-    
-    // Update category title and count text based on loaded category
-    var categoryTitle = document.getElementById('categoryTitle');
-    var categoryCountText = document.getElementById('categoryCount');
-    if (categoryTitle && categoryCountText) {
-      var titleText = category.charAt(0).toUpperCase() + category.slice(1);
-      if (category === 'small-mammals') {
-        titleText = 'Small Mammals';
-      }
-      categoryTitle.textContent = 'Adoptable ' + titleText;
-      categoryCountText.textContent = category === 'small-mammals' ? 'small mammals' : category;
-    }
-  }
-  
-  // Event listeners for filters
-  // (The hidden <select> elements are pure state holders written to by the
-  // filter sheet's Apply button, which calls applyAndRender() directly —
-  // see window.pcApplyAndRender below. No 'change' events are dispatched on
-  // these selects, so no listener is needed here.)
-
-  // Hooked by the search bar IIFE: shows a debounce-loading state, then
-  // re-runs the filter/search/sort pipeline once the debounce fires.
-  window.pcShowSearchLoading = function() {
-    if (!allPets.length) return;
-    petGrid.innerHTML = '<div class="pc-loading-squares"><span></span><span></span><span></span></div>';
-  };
-  window.pcApplySearch = function(term) {
-    searchTerm = term || '';
-    applyAndRender();
-  };
-  // TASK-3 START
-  window.pcGetAllPets = function() { return allPets; };
-  // TASK-3 END
-
-  // Load pets on page load
-  loadPets();
-})();
-</script>
 
 <!-- ═══ Filter Bottom Sheet — start ═══ -->
 <div class="pc-sheet-backdrop" id="pcFilterBackdrop"></div>
@@ -2428,5 +1590,86 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
 </div>
 <!-- ═══ Filter Bottom Sheet — end ═══ -->
 <script src="/admin/chat-widget.js"></script>
+
+<script>
+'use strict';
+
+function pcFreshNode(el) {
+  if (!el) return el;
+  var clone = el.cloneNode(true);
+  el.parentNode.replaceChild(clone, el);
+  return clone;
+}
+
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    pairs.push({ trigger: trigger, panel: panel });
+  });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
+        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
+
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  window.pcCloseMobileMenu = closeMenu;
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+</script>
 </body>
 </html>

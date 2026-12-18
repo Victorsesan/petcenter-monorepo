@@ -1213,6 +1213,166 @@ p { color: var(--muted); }
 @view-transition {
   navigation: auto;
 }
+
+/* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+.pc-header__notify-stub {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  border-radius: 50%;
+  color: #d7bd88;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.2s ease;
+}
+.pc-header__notify-stub:hover { background: rgba(215,189,136,0.12); }
+.pc-header__notify-stub svg { width: 20px; height: 20px; }
+.pc-header__notify-stub__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ED7624;
+  border: 2px solid #10214b;
+  display: none;
+}
+.pc-header__notify-stub__panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(16,33,75,0.20);
+  padding: 16px;
+  z-index: 1000;
+}
+.pc-header__notify-stub__panel.open { display: block; }
+@media (max-width: 900px) {
+  .pc-header__notify-stub__panel {
+    top: 68px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: 320px;
+    margin-left: auto;
+  }
+}
+.pc-header__notify-stub__panel h4 {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 8px;
+}
+.pc-header__notify-stub__panel p {
+  font-size: 12px;
+  color: #7a6d5f;
+  line-height: 1.5;
+}
+.pc-header__notify-stub__panel a { font-weight: 600; }
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 calc(100vh - 68px - 56px);
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
 </style>
 <!-- TASK-9 END -->
 </head>
@@ -1352,65 +1512,123 @@ p { color: var(--muted); }
 </script>
 <!-- STICKY HEADER -->
 <header class="pc-header pc-header--solid" id="pcHeader">
-<a class="pc-header__logo pc-header__logo--desktop" href="/">
-<img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
-</a>
-<a class="pc-header__logo pc-header__logo--mobile" href="/">
-<img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
-</a>
-<ul class="pc-header__nav">
-<li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
-<li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
-<ul>
-<li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
-<li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
-<li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
-<li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
-<li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
-<!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
-<li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
-<li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
-<!-- TASK-2 END -->
-</ul>
-</li>
-<li><a data-i18n="common.pcHeader.10" href="/blog/">Blog</a></li>
-<li><a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
-<a href="/pet-match/">Pet Match</a>
-<a href="/adoptions/status/">Check Status</a></li>
-<li><a href="/pet-match/">Pet Match</a></li>
-<li><a href="/adoptions/status/">Check Status</a></li>
-<li class="nav-donate"><a data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
-<li><a data-i18n="common.pcHeader.13" href="https://docs.petcenterco.com/contact-us" rel="noopener" target="_blank">Contact</a></li>
-<!-- TASK-1 START -->
-<!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
-<li class="nav-signup"><a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a></li>
-<!-- TASK-1 END -->
-</ul>
-<button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
-<span></span><span></span><span></span>
-</button>
-<nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
-<a data-i18n="common.pcHeader.1" href="/">Home</a>
-<a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
-<a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
-<a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
-<a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
-<a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
-<!-- TASK-2 START — Livestocks & Aquariums added to mobile menu -->
-<a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
-<a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
-<!-- TASK-2 END -->
-<a data-i18n="common.pcHeader.10" href="/blog/">Blog</a>
-<a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
-<a href="/pet-match/">Pet Match</a>
-<a href="/adoptions/status/">Check Status</a>
-<a data-i18n="common.pcHeader.13" href="https://docs.petcenterco.com/contact-us" rel="noopener" target="_blank">Contact</a>
-<!-- TASK-1 START -->
-<!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
-<a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a>
-<!-- TASK-1 END -->
-<a class="mobile-donate" data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
-</nav>
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  </a>
+  <ul class="pc-header__nav">
+    <li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-i18n="common.pcHeader.2">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.15" href="/pets/quiz/">Find Your Match</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-i18n="common.pcHeader.16">About
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.17" href="/about/">About Us</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.18" href="/services/">Our Services</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.19" href="/species-guide/">Species Care Guide</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.20" href="/partners/">Vet &amp; Rescue Partners</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-i18n="common.pcHeader.21">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.22" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.23" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.24" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.25" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.26" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.27" href="/sponsor-a-pet/">Sponsor a Pet</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.28" href="/gift-my-adoption/">Gift My Adoption</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-i18n="common.pcHeader.29">Community
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.10" href="/blog/">Blog</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.30" href="/success-stories/">Success Stories</a>
+        </div>
+      </div>
+    </li>
+    <li><a data-i18n="common.pcHeader.31" href="/shipping/">Shipping</a></li>
+    <li class="nav-donate"><a data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+    <li><a data-i18n="common.pcHeader.13" href="/contact-us/">Contact</a></li>
+    <li class="nav-signup"><a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a></li>
+    <li style="display:none;" id="pcNotifyStubLi">
+      <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
+      </button>
+    </li>
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a data-i18n="common.pcHeader.1" href="/">Home</a>
+    <a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+    <a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+    <a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+    <a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+    <a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+    <a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+    <a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+    <a data-i18n="common.pcHeader.15" href="/pets/quiz/">Find Your Match</a>
+    <a data-i18n="common.pcHeader.17" href="/about/">About Us</a>
+    <a data-i18n="common.pcHeader.18" href="/services/">Our Services</a>
+    <a data-i18n="common.pcHeader.19" href="/species-guide/">Species Care Guide</a>
+    <a data-i18n="common.pcHeader.20" href="/partners/">Vet &amp; Rescue Partners</a>
+    <a data-i18n="common.pcHeader.22" href="/volunteer/">Volunteer</a>
+    <a data-i18n="common.pcHeader.23" href="/foster/">Foster a Pet</a>
+    <a data-i18n="common.pcHeader.24" href="/events/">Events &amp; Adoption Days</a>
+    <a data-i18n="common.pcHeader.25" href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a data-i18n="common.pcHeader.26" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a data-i18n="common.pcHeader.27" href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a data-i18n="common.pcHeader.28" href="/gift-my-adoption/">Gift My Adoption</a>
+    <a data-i18n="common.pcHeader.10" href="/blog/">Blog</a>
+    <a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
+    <a data-i18n="common.pcHeader.30" href="/success-stories/">Success Stories</a>
+    <a data-i18n="common.pcHeader.31" href="/shipping/">Shipping</a>
+    <a data-i18n="common.pcHeader.13" href="/contact-us/">Contact</a>
+    <a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a>
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
 </header>
 <!-- HERO SECTION -->
 <section class="pc-hero" id="home">
@@ -1878,563 +2096,7 @@ p { color: var(--muted); }
 </div>
 </div>
 </footer>
-<script>
-'use strict';
 
-// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
-(function () {
-  var hdr = document.getElementById('pcHeader');
-  if (!hdr) return;
-  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
-
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
-// Brought to exact parity with cats.html's canonical implementation
-// (Section 2.4) -- this file was missing both the CSS
-// (overscroll-behavior:contain / -webkit-overflow-scrolling:touch, fixed
-// separately above) and the body-scroll lock below, which together are
-// what stop a touch-scroll gesture inside the open mobile menu from
-// leaking through to scroll the page behind it. Reported as a live bug
-// against the accessibility widget's own panel, but this page's own
-// mobile nav had the identical, pre-existing gap -- fixed here too, not
-// just in the widget.
-(function () {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  var links = mobileMenu.querySelectorAll('a');
-  links.forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', function (e) {
-    // Only acts if the menu is actually open -- previously called
-    // closeMenu() (which unconditionally resets body.style.overflow) on
-    // EVERY click anywhere outside <header>, open or not. That's what was
-    // silently wiping out the accessibility widget's own scroll lock the
-    // instant its trigger was clicked, since the widget lives outside
-    // <header> too -- found via a MutationObserver on body's style
-    // attribute during the scroll-fix testing, not assumed.
-    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
-
-// ─── Status checker ────────────────────────────────────────────────────────────────────────────
-function checkAdoptionStatus() {
-  var input = document.getElementById('statusInput');
-  if (!input) return;
-  var code = input.value.trim().toUpperCase();
-  if (!code) return;
-  if (!code.match(/^AD-\d{5}-\d{4}$/)) {
-    openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#c0392b;">Please enter a valid adoption code (e.g.\u00a0AD-47293-2026).</p>', false);
-    return;
-  }
-
-  openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#7a6d5f;">Checking status&hellip;</p>', false);
-
-  // Read the static application.json file directly — no backend API needed.
-  fetch('/adoptions/applications/' + encodeURIComponent(code) + '/application.json', { cache: 'no-store' })
-    .then(function (r) {
-      if (!r.ok) throw new Error('not-found');
-      return r.json();
-    })
-    .then(function (d) {
-      renderStatusPopup(d, code);
-    })
-    .catch(function () {
-      openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#c0392b;">Code not found. Please check and try again.</p>', false);
-    });
-}
-
-function renderStatusPopup(d, code) {
-  var status = (d.status || 'PENDING').toUpperCase();
-  var petImg = d.pet_image_url || '/assets/images/pet-placeholder.jpg';
-  var html = '';
-
-  html += '<div class="status-mini-pet">' +
-            '<img src="' + petImg + '" alt="' + (d.pet_name || 'Pet') + '">' +
-            '<div><h4>' + (d.pet_name || 'Pet') + '</h4>' +
-            '<p>' + (d.applicant_name || '') + '</p></div>' +
-          '</div>';
-
-  if (status === 'APPROVED') {
-    html += '<span class="status-mini-badge" style="background:rgba(13,124,74,0.12);color:#0d7c4a;">Approved</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<div class="status-mini-row"><span>Pet</span><span>' + (d.pet_name || '\u2014') + '</span></div>';
-    html += '<p class="status-mini-msg"><strong style="color:#0d7c4a;">Congratulations!</strong> Your application has been approved. Visit the full status dashboard below to see your flexible payment options and checkout link.</p>';
-  } else if (status === 'REJECTED') {
-    html += '<span class="status-mini-badge" style="background:rgba(192,57,43,0.1);color:#c0392b;">Not Approved</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<p class="status-mini-msg">Unfortunately your application was not approved at this time. View the dashboard for the full reason, or use our contact button if you have questions.</p>';
-  } else {
-    html += '<span class="status-mini-badge" style="background:rgba(215,189,136,0.2);color:#8a6d2f;">Pending</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<div class="status-mini-row"><span>Applied</span><span>' + (d.applied_at || '\u2014') + '</span></div>';
-    html += '<p class="status-mini-msg">Your application is under review. Check back in 1&#8211;2 hours.</p>';
-  }
-
-  openStatusPopup(html, true, code);
-}
-
-function openStatusPopup(innerHtml, showFooter, code) {
-  var overlay = document.getElementById('statusOverlay');
-  var body    = document.getElementById('statusPopupBody');
-  var footer  = document.getElementById('statusPopupFooter');
-  var link    = document.getElementById('statusDashboardLink');
-  if (!overlay || !body) return;
-
-  body.innerHTML = innerHtml;
-  if (showFooter && code) {
-    link.href = '/adoptions/status/?code=' + encodeURIComponent(code);
-    footer.style.display = 'block';
-  } else {
-    footer.style.display = 'none';
-  }
-
-  overlay.style.display = 'flex';
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () { overlay.classList.add('open'); });
-  });
-  document.body.style.overflow = 'hidden';
-}
-
-function closeStatusPopup() {
-  var overlay = document.getElementById('statusOverlay');
-  if (!overlay) return;
-  overlay.classList.remove('open');
-  document.body.style.overflow = '';
-  setTimeout(function () { overlay.style.display = 'none'; }, 300);
-}
-
-(function () {
-  var overlay  = document.getElementById('statusOverlay');
-  var closeBtn = document.getElementById('statusPopupClose');
-  if (!overlay) return;
-  if (closeBtn) closeBtn.addEventListener('click', closeStatusPopup);
-  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeStatusPopup(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && overlay.classList.contains('open')) closeStatusPopup();
-  });
-  var input = document.getElementById('statusInput');
-  if (input) {
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') checkAdoptionStatus();
-    });
-  }
-})();
-
-// ─── Most Recent Pets ──────────────────────────────────────────────────────────────────────────
-(function () {
-  var container = document.getElementById('recentPetsCarousel');
-  if (!container) return;
-  // TASK-2 START — Livestocks & Aquariums added so their pets can appear in the recent-pets carousel
-  var CATEGORIES = ['dogs', 'cats', 'birds', 'reptiles', 'small-mammals', 'livestocks', 'aquariums'];
-  // TASK-2 END
-  var allPets = [], completed = 0;
-
-  CATEGORIES.forEach(function (category) {
-    fetch('/adoptions/pets/' + category + '/index.json')
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (data) {
-        var ids = (data.pets || []).slice(-2);
-        if (!ids.length) { done(); return; }
-        var loaded = 0;
-        ids.forEach(function (id) {
-          fetch('/adoptions/pets/' + category + '/' + id + '/pet.json')
-            .then(function (r) { return r.json(); })
-            .then(function (pet) { pet.category = category; allPets.push(pet); })
-            .catch(function () {})
-            .finally(function () { if (++loaded === ids.length) done(); });
-        });
-      })
-      .catch(function () { done(); });
-  });
-
-  function done() {
-    if (++completed < CATEGORIES.length) return;
-    var sorted = allPets.sort(function (a, b) {
-      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-    }).slice(0, 10);
-    renderPets(sorted);
-  }
-
-  var INFO_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-  // TASK-1 START
-  // TASK 1c: PAW_ICO replaced with a verified, sourced Font Awesome 6 "paw" solid icon (single path, up-facing by default,
-  // CC BY 4.0/MIT licensed — https://fontawesome.com/icons/paw) instead of the previous hand-drawn circle+path
-  // construction, per Task 1's explicit instruction to source a clean icon online rather than hand-draw/reconstruct SVG data
-  var PAW_ICO  = '<svg width="13" height="13" viewBox="0 0 512 512" fill="currentColor"><path d="M226.5 92.9c14.3 42.9-.3 86.2-32.6 96.8s-70.1-15.6-84.4-58.5s.3-86.2 32.6-96.8s70.1 15.6 84.4 58.5zM100.4 198.6c18.9 32.4 14.3 70.1-10.2 84.1s-59.7-.9-78.5-33.3S-2.7 179.3 21.8 165.3s59.7 .9 78.5 33.3zM69.2 401.2C121.6 259.9 214.7 224 256 224s134.4 35.9 186.8 177.2c3.6 9.7 5.2 20.1 5.2 30.5v1.6c0 25.8-20.9 46.7-46.7 46.7c-11.5 0-22.9-1.4-34-4.2l-88-22c-15.3-3.8-31.3-3.8-46.6 0l-88 22c-11.1 2.8-22.5 4.2-34 4.2C84.9 480 64 459.1 64 433.3v-1.6c0-10.4 1.6-20.8 5.2-30.5zM421.8 282.7c-24.5-14-29.1-51.7-10.2-84.1s54-47.3 78.5-33.3s29.1 51.7 10.2 84.1s-54 47.3-78.5 33.3zM310.1 189.7c-32.3-10.6-46.9-53.9-32.6-96.8s52.1-69.1 84.4-58.5s46.9 53.9 32.6 96.8s-52.1 69.1-84.4 58.5z"/></svg>';
-  // TASK-1 END
-  var DOLLAR_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
-
-  // TASK-2 START — Posted-on date icon + formatter
-  var CALENDAR_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-  function formatPostedDate(dateStr) {
-    if (!dateStr) return null;
-    var d = new Date(String(dateStr).replace(' ', 'T'));
-    if (isNaN(d.getTime())) return null;
-    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-  }
-  // TASK-2 END
-
-  function renderPets(pets) {
-    if (!pets.length) {
-      container.innerHTML = '<div class="pc-pets-empty"><p>No recent pets available. Check back soon!</p></div>';
-      return;
-    }
-    container.innerHTML = pets.map(function (p) {
-      var img = p.single_image_url || '/assets/images/pet-placeholder.jpg';
-      var fee = Number(p.adoption_fee || 0).toLocaleString('en-US');
-      var url = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id || '') + '&category=' + encodeURIComponent(p.category || '');
-      // Adopted badge — "ADOPTED" strip style (TASK-5: matches the badge
-      // markup/class used sitewide in birds.html/cats.html/dogs.html/
-      // reptiles.html/small-mammals.html). Reuses the pet.json fetch this
-      // card already does above — no extra request added.
-      var adoptedBadge = p.status === 'Adopted'
-        ? '<div class="pc-pet-card__adopted-badge">ADOPTED</div>'
-        : '';
-      var breedStr = (p.breed || p.species || '');
-      // TASK-2 START — Posted-on date, rendered only when the pet record has one
-      var postedText = formatPostedDate(p.published_date);
-      var postedRow = postedText ? '<div class="pc-pet-card__meta-row">' + CALENDAR_ICO + 'Posted ' + postedText + '</div>' : '';
-      // TASK-2 END
-      return '<a href="' + url + '" class="pc-pet-card">' +
-        '<div class="pc-pet-card__img-wrap">' +
-        adoptedBadge +
-        '<img src="' + img + '" alt="' + (p.name || 'Pet') + '" loading="lazy">' +
-        '</div>' +
-        '<div class="pc-pet-card__body">' +
-        '<h3 class="pc-pet-card__name">' + (p.name || 'Unknown') + '</h3>' +
-        '<div class="pc-pet-card__meta">' +
-        (breedStr ? '<div class="pc-pet-card__meta-row">' + PAW_ICO + breedStr + '</div>' : '') +
-        '<div class="pc-pet-card__meta-row fee">' + DOLLAR_ICO + fee + '</div>' +
-        // TASK-2 START — insert Posted-on caption into the recent-pets card template
-        postedRow +
-        // TASK-2 END
-        '</div>' +
-        '</div></a>';
-    }).join('');
-  }
-})();
-
-// ─── Blog carousel ───────────────────────────────────────────────────────────────────────────────
-(function () {
-  var track = document.getElementById('blogTrack');
-  var viewport = track ? track.parentElement : null;
-  var prev = document.getElementById('blogPrev');
-  var next = document.getElementById('blogNext');
-  if (!track) return;
-  var slides = track.querySelectorAll('.pc-blog-slide');
-  var cards = track.querySelectorAll('.pc-blog-card');
-  var totalSlides = slides.length;
-  var idx = 0;
-
-  function isMobile() { return window.innerWidth <= 560; }
-
-  function goTo(i) {
-    if (isMobile() && viewport && cards.length) {
-      var totalCards = cards.length;
-      var ci = (i + totalCards) % totalCards;
-      var card = cards[ci];
-      // Scroll so the target card's left edge aligns with viewport's left edge
-      var target = card.offsetLeft - viewport.offsetLeft;
-      viewport.scrollTo({ left: target, behavior: 'smooth' });
-    } else {
-      idx = (i + totalSlides) % totalSlides;
-      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
-    }
-  }
-
-  // Track current mobile card index via scroll position for prev/next
-  var mobileIdx = 0;
-  function mobileGoTo(delta) {
-    var totalCards = cards.length;
-    mobileIdx = ((mobileIdx + delta) % totalCards + totalCards) % totalCards;
-    goTo(mobileIdx);
-  }
-
-  if (prev) prev.addEventListener('click', function () {
-    if (isMobile()) { mobileGoTo(-1); } else { goTo(idx - 1); }
-  });
-  if (next) next.addEventListener('click', function () {
-    if (isMobile()) { mobileGoTo(1); } else { goTo(idx + 1); }
-  });
-
-  if (totalSlides <= 1 && !isMobile()) {
-    if (prev) prev.style.display = 'none';
-    if (next) next.style.display = 'none';
-  }
-})();
-
-// ─── Testimonials carousel (loads from testimonials data)──────────────────────────────────────────
-/* ════════════════════════════════════════════════════════════════
-   TESTIMONIALS CAROUSEL
-   ════════════════════════════════════════════════════════════════ */
-(function() {
-  var TESTI = [];
-  var cur = 0;
-  var timer = null;
-  var paused = false;
-  var DELAY = 4500;
-
-  /* TASK-6 START — render() rebuilt to match Testimonials.html's buildCard()
-     structure/output exactly (Section 10 of adoption-website-project-summary.md):
-     same pc-testi-card__* class names, same esc/starsHtml/timeAgo helpers, and
-     reading the review object's REAL fields (postedAt / reply.repliedAt /
-     reply.avatar) instead of the old code's non-existent t.date / t.reply.date,
-     which is the root of the structural mismatch this task fixes. This carousel
-     intentionally does not include the helpful-votes footer, search highlighting,
-     or filters — those are the full Testimonials-page-only features the task says
-     this carousel doesn't need, just the same card structure for what it does show. */
-  function esc(s) {
-    return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});
-  }
-  function starsHtml(n) {
-    var h = '';
-    for (var i=1;i<=5;i++) h += '<span style="color:'+(i<=Math.round(n)?'#f59e0b':'#d1d5db')+'">&#9733;</span>';
-    return h;
-  }
-  /* Live "time ago" calculation — identical logic to Testimonials.html's timeAgo(),
-     recomputed on every page load from postedAt, never a stored string (Section 10.3). */
-  function timeAgo(iso) {
-    var then = new Date(iso).getTime();
-    var now  = Date.now();
-    var diffSec = Math.max(0, Math.floor((now - then) / 1000));
-    if (diffSec < 60) return { text: 'just now', recent: true };
-    var m = Math.floor(diffSec / 60);
-    if (m < 60) return { text: m + ' minute' + (m===1?'':'s') + ' ago', recent: true };
-    var h = Math.floor(m / 60);
-    if (h < 24) return { text: h + ' hour' + (h===1?'':'s') + ' ago', recent: true };
-    var d = Math.floor(h / 24);
-    if (d < 30) return { text: d + ' day' + (d===1?'':'s') + ' ago', recent: true };
-    var mo = Math.floor(d / 30);
-    if (mo < 12) return { text: mo + ' month' + (mo===1?'':'s') + ' ago', recent: false };
-    var y = Math.floor(mo / 12);
-    return { text: y + ' year' + (y===1?'':'s') + ' ago', recent: false };
-  }
-  /* Called via onerror when an admin reply photo fails to load — reverts that
-     avatar circle back to plain initials, same fallback pattern as Testimonials.html. */
-  window.pcHomeTestiAvatarFallback = function(imgEl) {
-    var initials = imgEl.getAttribute('data-fallback-initials') || '';
-    var parent = imgEl.parentNode;
-    if (parent) parent.textContent = initials;
-  };
-
-  function render() {
-    var track = document.getElementById('testiTrack');
-    var dots = document.getElementById('testiDots');
-    if (!track || !dots) return;
-    track.innerHTML = '';
-    dots.innerHTML = '';
-
-    TESTI.forEach(function(t, i) {
-      var postedTA = timeAgo(t.postedAt);
-      var dateHtml = postedTA.recent
-        ? '<span class="pc-time-badge">' + esc(postedTA.text) + '</span>'
-        : '<span class="pc-testi-card__date">' + esc(postedTA.text) + '</span>';
-
-      var replyHtml = '';
-      if (t.reply && t.reply.name && t.reply.text) {
-        var ri = (t.reply.name.split(' ').map(function(n){ return n[0]; }).join(''));
-        var blueCheck = t.reply.verified
-          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#1D9BF0" style="flex-shrink:0;" aria-label="Verified"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91C2.88 9.33 2 10.57 2 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.26 3.91.81c.66 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.26-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg>'
-          : '';
-        var replyTA = timeAgo(t.reply.repliedAt);
-        var replyDateHtml = replyTA.recent
-          ? '<span class="pc-time-badge">' + esc(replyTA.text) + '</span>'
-          : esc(replyTA.text);
-
-        var avatarInner = esc(ri);
-        if (t.reply.avatar) {
-          avatarInner = '<img src="/testimonials/' + esc(t.reply.avatar) + '" alt="' + esc(t.reply.name) + '" ' +
-            'data-fallback-initials="' + esc(ri) + '" onerror="pcHomeTestiAvatarFallback(this)">';
-        }
-
-        replyHtml = '<div class="pc-testi-card__reply">' +
-          '<span class="pc-reply-line-v" aria-hidden="true"></span>' +
-          '<span class="pc-reply-line-h" aria-hidden="true"></span>' +
-          '<div class="pc-testi-card__reply-inner">' +
-            '<div class="pc-testi-card__reply-header">' +
-            '<div class="pc-testi-card__reply-av">' + avatarInner + '</div>' +
-            '<div><div class="pc-testi-card__reply-name">' + esc(t.reply.name) + blueCheck + '</div>' +
-            '<div class="pc-testi-card__reply-role">' + esc(t.reply.role||'') + '</div>' +
-            '<div class="pc-testi-card__reply-date">' + replyDateHtml + '</div></div></div>' +
-            '<div class="pc-testi-card__reply-text">' + esc(t.reply.text) + '</div>' +
-          '</div></div>';
-      }
-
-      var card = document.createElement('div');
-      card.className = 'pc-testi-card';
-      card.setAttribute('data-id', t.id);
-      card.innerHTML =
-        '<div class="pc-testi-card__top">' +
-        '<div class="pc-testi-card__avatar" style="background:' + esc(t.color) + '">' + esc(t.initials) + '</div>' +
-        '<div class="pc-testi-card__meta">' +
-          '<div class="pc-testi-card__name">' + esc(t.name) + '</div>' +
-          '<div class="pc-testi-card__stars-row">' +
-            '<span class="pc-testi-card__stars">' + starsHtml(t.rating) + '</span>' +
-            dateHtml +
-          '</div>' +
-        '</div></div>' +
-        '<div class="pc-testi-card__text">' + esc(t.text) + '</div>' +
-        replyHtml;
-      track.appendChild(card);
-
-      var dot = document.createElement('button');
-      dot.className = 'pc-testi-dot' + (i===0?' active':'');
-      dot.setAttribute('aria-label', 'Go to testimonial '+(i+1));
-      dot.addEventListener('click', function(){ goTo(i); pauseFor(8000); });
-      dots.appendChild(dot);
-    });
-    goTo(0);
-  }
-  /* TASK-6 END */
-
-  function goTo(i) {
-    var track = document.getElementById('testiTrack');
-    var dotEls = document.querySelectorAll('#testiDots .pc-testi-dot');
-    if (!track || !TESTI.length) return;
-    cur = ((i % TESTI.length) + TESTI.length) % TESTI.length;
-    track.style.transform = 'translateX(-' + (cur * 100) + '%)';
-    dotEls.forEach(function(d, idx){ d.classList.toggle('active', idx===cur); });
-  }
-
-  function pauseFor(ms) {
-    paused = true;
-    clearTimeout(window._testiResume);
-    window._testiResume = setTimeout(function(){ paused = false; }, ms);
-  }
-
-  function startTimer() {
-    if (timer) clearInterval(timer);
-    timer = setInterval(function(){ if (!paused) goTo(cur+1); }, DELAY);
-  }
-
-  var wrap = document.getElementById('testiCarouselWrap');
-  if (wrap) {
-    wrap.addEventListener('mouseenter', function(){ paused = true; });
-    wrap.addEventListener('mouseleave', function(){ paused = false; });
-  }
-
-  var prevBtn = document.getElementById('testiPrev');
-  var nextBtn = document.getElementById('testiNext');
-  if (prevBtn) prevBtn.addEventListener('click', function(){ goTo(cur-1); pauseFor(8000); });
-  if (nextBtn) nextBtn.addEventListener('click', function(){ goTo(cur+1); pauseFor(8000); });
-
-  fetch('/testimonials/testimonials.json')
-    .then(function(r){ return r.json(); })
-    .then(function(data) {
-      TESTI = (data.testimonials || []).slice(0, 8);
-      if (TESTI.length) { render(); startTimer(); }
-    })
-    .catch(function(e) { console.warn('Testimonials load error:', e); });
-})();
-
-// TASK-3 START
-// ═══════════════════════════════════════════════════════════════════════════
-// WHAT'S NEW — Services Slide Carousel (Task 3)
-// ═══════════════════════════════════════════════════════════════════════════
-(function () {
-  var track = document.getElementById('wnTrack');
-  if (!track) return;
-
-  var slides = Array.prototype.slice.call(track.querySelectorAll('.pc-wn-slide'));
-  var dots = Array.prototype.slice.call(document.querySelectorAll('.pc-whatsnew__dot'));
-  var prevBtn = document.getElementById('wnPrev');
-  var nextBtn = document.getElementById('wnNext');
-  var playPauseBtn = document.getElementById('wnPlayPause');
-  var pauseIcon = document.getElementById('wnPauseIcon');
-  var playIcon = document.getElementById('wnPlayIcon');
-  var section = document.getElementById('whatsNew');
-
-  var SLIDE_MS = 6000;
-  var cur = 0;
-  var playing = true;
-  var timer = null;
-  var hoverPaused = false;
-
-  function goTo(i) {
-    // Switch active slide/dot state, wrapping around at either end of the array
-    cur = ((i % slides.length) + slides.length) % slides.length;
-    slides.forEach(function (s, idx) { s.classList.toggle('active', idx === cur); });
-    dots.forEach(function (d, idx) {
-      d.classList.toggle('active', idx === cur);
-      d.classList.toggle('done', idx < cur); // fills prior dots solid, matching the reference's progress-bar look
-    });
-    restartTimer();
-  }
-
-  function next() { goTo(cur + 1); }
-  function prev() { goTo(cur - 1); }
-
-  function restartTimer() {
-    // Resets the autoplay interval — called on every manual navigation so a click doesn't get
-    // immediately overridden by an autoplay tick that was already mid-countdown
-    if (timer) clearInterval(timer);
-    if (!playing) return;
-    timer = setInterval(function () {
-      if (!hoverPaused) next();
-    }, SLIDE_MS);
-  }
-
-  function setPlaying(state) {
-    // Toggles autoplay on/off and swaps the pause/play icon + aria state on the control button
-    playing = state;
-    pauseIcon.style.display = playing ? '' : 'none';
-    playIcon.style.display = playing ? 'none' : '';
-    playPauseBtn.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-    playPauseBtn.setAttribute('aria-pressed', playing ? 'false' : 'true');
-    restartTimer();
-  }
-
-  if (prevBtn) prevBtn.addEventListener('click', prev);
-  if (nextBtn) nextBtn.addEventListener('click', next);
-  dots.forEach(function (d) {
-    d.addEventListener('click', function () { goTo(parseInt(d.getAttribute('data-goto'), 10)); });
-  });
-  if (playPauseBtn) playPauseBtn.addEventListener('click', function () { setPlaying(!playing); });
-
-  if (section) {
-    section.addEventListener('mouseenter', function () { hoverPaused = true; });
-    section.addEventListener('mouseleave', function () { hoverPaused = false; });
-  }
-
-  // Basic swipe support for touch devices
-  var touchStartX = 0;
-  track.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener('touchend', function (e) {
-    var dx = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
-  }, { passive: true });
-
-  goTo(0);
-})();
-// TASK-3 END
-</script>
 <script src="/admin/chat-widget.js"></script>
 
 <!-- TASK-1 START — i18n-core.js: applies the language chosen via
@@ -2456,5 +2118,86 @@ function closeStatusPopup() {
 <script src="/assets/js/accessibility-widget.js" defer></script>
 
   <script src="/assets/js/navigation-integration.js" defer></script>
+
+<script>
+'use strict';
+
+function pcFreshNode(el) {
+  if (!el) return el;
+  var clone = el.cloneNode(true);
+  el.parentNode.replaceChild(clone, el);
+  return clone;
+}
+
+(function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    pairs.push({ trigger: trigger, panel: panel });
+  });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
+        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
+
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  window.pcCloseMobileMenu = closeMenu;
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+</script>
 </body>
 </html>

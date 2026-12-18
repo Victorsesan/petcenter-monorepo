@@ -800,7 +800,167 @@ p { color: var(--muted); }
   font-weight: 700;
 }
 
-  </style>
+  
+/* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+.pc-header__notify-stub {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  border-radius: 50%;
+  color: #d7bd88;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.2s ease;
+}
+.pc-header__notify-stub:hover { background: rgba(215,189,136,0.12); }
+.pc-header__notify-stub svg { width: 20px; height: 20px; }
+.pc-header__notify-stub__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ED7624;
+  border: 2px solid #10214b;
+  display: none;
+}
+.pc-header__notify-stub__panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(16,33,75,0.20);
+  padding: 16px;
+  z-index: 1000;
+}
+.pc-header__notify-stub__panel.open { display: block; }
+@media (max-width: 900px) {
+  .pc-header__notify-stub__panel {
+    top: 68px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: 320px;
+    margin-left: auto;
+  }
+}
+.pc-header__notify-stub__panel h4 {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 8px;
+}
+.pc-header__notify-stub__panel p {
+  font-size: 12px;
+  color: #7a6d5f;
+  line-height: 1.5;
+}
+.pc-header__notify-stub__panel a { font-weight: 600; }
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 calc(100vh - 68px - 56px);
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
+}
+</style>
 
   <!-- Blog Database - Load in HEAD so functions are available to body scripts -->
   <script src="blogs-data.js"></script>
@@ -953,35 +1113,82 @@ p { color: var(--muted); }
      INSIDE <header> (was sitting as its own sibling element directly after
      </header>), matching every other page site-wide (Section 2.1). -->
 <header class="pc-header pc-header--solid" id="pcHeader">
-  <a href="/" class="pc-header__logo pc-header__logo--desktop">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
   </a>
-  <a href="/" class="pc-header__logo pc-header__logo--mobile">
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
     <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
   </a>
   <ul class="pc-header__nav">
     <li><a href="/">Home</a></li>
-    <li class="has-drop"><a href="#">Our Pets</a>
-      <ul>
-        <li><a href="/pets/dogs/">Dogs</a></li>
-        <li><a href="/pets/cats/">Cats</a></li>
-        <li><a href="/pets/birds/">Birds</a></li>
-        <li><a href="/pets/reptiles/">Reptiles</a></li>
-        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-        <!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown (propagated for sitewide consistency during merge) -->
-        <li><a href="/pets/livestocks/">Livestocks</a></li>
-        <li><a href="/pets/aquariums/">Aquariums</a></li>
-        <!-- TASK-2 END -->
-      </ul>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" href="/pets/small-mammals/">Small Mammals</a>
+          <a class="pc-nav-dropdown__row" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" href="/pets/aquariums/">Aquariums</a>
+          <a class="pc-nav-dropdown__row" href="/pets/quiz/">Find Your Match</a>
+        </div>
+      </div>
     </li>
-    <li><a href="/blog/" class="active">Blog</a></li>
-    <li><a href="/testimonials/">Testimonials</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">About
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/about/">About Us</a>
+          <a class="pc-nav-dropdown__row" href="/services/">Our Services</a>
+          <a class="pc-nav-dropdown__row" href="/species-guide/">Species Care Guide</a>
+          <a class="pc-nav-dropdown__row" href="/partners/">Vet &amp; Rescue Partners</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+          <a class="pc-nav-dropdown__row" href="/sponsor-a-pet/">Sponsor a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/gift-my-adoption/">Gift My Adoption</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Community
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/blog/">Blog</a>
+          <a class="pc-nav-dropdown__row" href="/testimonials/">Testimonials</a>
+          <a class="pc-nav-dropdown__row" href="/success-stories/">Success Stories</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
-    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
-    <!-- TASK-1 START -->
-    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <li><a href="/contact-us/">Contact</a></li>
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
-    <!-- TASK-1 END -->
+    <li style="display:none;" id="pcNotifyStubLi">
+      <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
+      </button>
+    </li>
   </ul>
   <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -993,19 +1200,36 @@ p { color: var(--muted); }
     <a href="/pets/birds/">Birds</a>
     <a href="/pets/reptiles/">Reptiles</a>
     <a href="/pets/small-mammals/">Small Mammals</a>
-    <!-- TASK-2 START — Livestocks & Aquariums added to mobile menu (propagated for sitewide consistency during merge) -->
     <a href="/pets/livestocks/">Livestocks</a>
     <a href="/pets/aquariums/">Aquariums</a>
-    <!-- TASK-2 END -->
+    <a href="/pets/quiz/">Find Your Match</a>
+    <a href="/about/">About Us</a>
+    <a href="/services/">Our Services</a>
+    <a href="/species-guide/">Species Care Guide</a>
+    <a href="/partners/">Vet &amp; Rescue Partners</a>
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a href="/gift-my-adoption/">Gift My Adoption</a>
     <a href="/blog/">Blog</a>
     <a href="/testimonials/">Testimonials</a>
-    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
-    <!-- TASK-1 START -->
-    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <a href="/success-stories/">Success Stories</a>
+    <a href="/shipping/">Shipping</a>
+    <a href="/contact-us/">Contact</a>
     <a href="/signin/">Sign Up</a>
-    <!-- TASK-1 END -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
   </nav>
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
 </header>
 <!-- TASK-6 END -->
 
@@ -1191,297 +1415,93 @@ p { color: var(--muted); }
   </div>
 </footer>
 
-<script>
-'use strict';
 
-// ─── Preloader ───────────────────────────────────────────────────────────────
-(function () {
-  var preload = document.getElementById('pc-preload');
-  if (preload) {
-    window.addEventListener('load', function () {
-      setTimeout(function () { preload.classList.add('hidden'); }, 300);
-    });
-  }
-})();
-
-// ─── Header: Scroll-based background + hamburger toggle ─────────────────────
-(function () {
-  var header = document.getElementById('pcHeader');
-  var btn    = document.getElementById('pcHamburger');
-  var menu   = document.getElementById('pcMobileMenu');
-
-  if (header) {
-    window.addEventListener('scroll', function () {
-      header.classList.toggle('scrolled', window.scrollY > 10);
-    }, { passive: true });
-  }
-
-  /* TASK-6 START — hamburger open/close now also toggles document.body.style.overflow
-     (Section 2.4 of adoption-website-project-summary.md), the mobile-menu scroll-lock
-     fix this page was missing: locks page scroll while the menu is open, combined with
-     the .pc-mobile-menu.open overscroll-behavior:contain CSS fix above, so the menu's
-     own scroll never bleeds into the page behind it. */
-  if (btn && menu) {
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      btn.classList.toggle('active');
-      var isOpen = menu.classList.toggle('open');
-      btn.setAttribute('aria-expanded', isOpen);
-      document.body.style.overflow = isOpen ? 'hidden' : '';
-    });
-
-    menu.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        btn.classList.remove('active');
-        menu.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      });
-    });
-
-    document.addEventListener('click', function (e) {
-      if (!e.target.closest('#pcHeader') && !e.target.closest('#pcMobileMenu')) {
-        btn.classList.remove('active');
-        menu.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      }
-    });
-  }
-  /* TASK-6 END */
-})();
-
-// ─── Web Share API — blog post sharing ──────────────────────────────────────
-(function () {
-  var shareBtn = document.getElementById('pcShareBtn');
-  if (!shareBtn) return;
-
-  shareBtn.addEventListener('click', function (e) {
-    e.preventDefault();
-
-    var shareData = {
-      title: document.title,
-      url: window.location.href
-    };
-
-    if (navigator.share) {
-      navigator.share(shareData).catch(function (err) {
-        // User dismissed or share failed — silently ignore
-        if (err.name !== 'AbortError') { console.warn('Share failed:', err); }
-      });
-    } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(window.location.href).then(function () {
-        var orig = shareBtn.innerHTML;
-        shareBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
-        setTimeout(function () { shareBtn.innerHTML = orig; }, 2000);
-      }).catch(function () {
-        alert('Link: ' + window.location.href);
-      });
-    } else {
-      // Last-resort fallback
-      alert('Link: ' + window.location.href);
-    }
-  });
-})();
-
-// ─── Custom Select Dropdown (robust version with dataset guard) ───────────────
-(function () {
-  function initCustomSelects(root) {
-    var wrappers = (root || document).querySelectorAll('.custom-select-wrapper');
-    wrappers.forEach(function (wrapper) {
-      if (wrapper.dataset.csInit) return;
-      wrapper.dataset.csInit = '1';
-
-      var trigger  = wrapper.querySelector('.custom-select-trigger');
-      var optsList = wrapper.querySelector('.custom-select-options');
-      var hiddenSel = wrapper.querySelector('.hidden-select');
-
-      if (!trigger || !optsList) return;
-
-      trigger.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var isOpen = wrapper.classList.toggle('open');
-        trigger.setAttribute('aria-expanded', isOpen);
-      });
-
-      optsList.querySelectorAll('li').forEach(function (li) {
-        li.addEventListener('click', function () {
-          optsList.querySelectorAll('li').forEach(function (l) { l.removeAttribute('data-selected'); });
-          li.setAttribute('data-selected', '');
-          var label = trigger.querySelector('.custom-select-label');
-          if (label) label.textContent = li.textContent.replace('✓ ', '');
-          if (hiddenSel) {
-            hiddenSel.value = li.dataset.value || li.textContent.trim();
-            hiddenSel.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-          wrapper.classList.remove('open');
-          trigger.setAttribute('aria-expanded', 'false');
-        });
-      });
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', function () { initCustomSelects(); });
-  window.initCustomSelects = initCustomSelects;
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.custom-select-wrapper')) {
-      document.querySelectorAll('.custom-select-wrapper.open').forEach(function (w) {
-        w.classList.remove('open');
-        var t = w.querySelector('.custom-select-trigger');
-        if (t) t.setAttribute('aria-expanded', 'false');
-      });
-    }
-  });
-
-})();
-</script>
 
 <!-- ═══════════════════════════════════════════════════════════
      BLOG DYNAMIC LOADER — Data sourced from /blogs-data.js
      ═══════════════════════════════════════════════════════════ -->
+
+
+
 <script>
+'use strict';
+
+function pcFreshNode(el) {
+  if (!el) return el;
+  var clone = el.cloneNode(true);
+  el.parentNode.replaceChild(clone, el);
+  return clone;
+}
+
 (function () {
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
 
-  // blogsDB is loaded globally from /blogs-data.js (see <head>)
-
-  // ─── HELPER FUNCTIONS ────────────────────────────────────────────────────
-  function getBlogById(id) { return blogsDB[id] || null; }
-  function getRelatedBlogs(blogId, limit) {
-    var blog = getBlogById(blogId);
-    if (!blog) return [];
-    return Object.values(blogsDB).filter(function(b) {
-      return b.id !== blogId && b.category === blog.category;
-    }).slice(0, limit || 3);
-  }
-  function getBlogNavigation(blogId) {
-    var keys = Object.keys(blogsDB);
-    var idx = keys.indexOf(blogId);
-    return {
-      previous: idx > 0 ? blogsDB[keys[idx - 1]] : null,
-      next: idx < keys.length - 1 ? blogsDB[keys[idx + 1]] : null
-    };
-  }
-
-  // ─── URL PARAMETER READER ────────────────────────────────────────────────
-  function getURLParam(name) {
-    var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
-    var results = regex.exec(location.search);
-    return results === null ? '' : decodeURIComponent(results[1]);
-  }
-
-  // ─── MAIN LOADER ─────────────────────────────────────────────────────────
-  function loadBlogContent() {
-    var blogId = getURLParam('id') || 'blog1';
-    var blog = getBlogById(blogId) || getBlogById('blog1');
-
-    // Title
-    var heroTitle = document.getElementById('pcHeroTitle');
-    if (heroTitle) heroTitle.textContent = blog.title;
-
-    // Category tag
-    var heroTag = document.getElementById('pcHeroTag');
-    if (heroTag) heroTag.innerHTML = blog.category + ' &bull; ' + blog.tags.slice(0, 2).join(', ');
-
-    // Breadcrumb last node
-    var breadcrumbLast = document.getElementById('pcBreadcrumbTitle');
-    if (breadcrumbLast) breadcrumbLast.textContent = blog.title;
-
-    // Meta: author, date, readtime
-    var metaAuthor = document.getElementById('pcMetaAuthor');
-    var metaDate = document.getElementById('pcMetaDate');
-    var metaRead = document.getElementById('pcMetaRead');
-    if (metaAuthor) metaAuthor.textContent = 'By ' + blog.author;
-    if (metaDate) metaDate.textContent = blog.date;
-    if (metaRead) metaRead.textContent = blog.readTime;
-
-    // Article body
-    var articleBody = document.querySelector('.pc-article-body');
-    if (articleBody) articleBody.innerHTML = blog.content;
-
-    // Author card
-    var authorName = document.getElementById('pcAuthorName');
-    var authorInitial = document.getElementById('pcAuthorInitial');
-    if (authorName) authorName.textContent = blog.author;
-    if (authorInitial) authorInitial.textContent = blog.author.charAt(0).toUpperCase();
-
-    // Banner image via injected style
-    var bannerStyle = document.getElementById('pcBannerStyle');
-    if (!bannerStyle) {
-      bannerStyle = document.createElement('style');
-      bannerStyle.id = 'pcBannerStyle';
-      document.head.appendChild(bannerStyle);
-    }
-    bannerStyle.textContent = '.pc-article-hero::before { background: url(/assets/images/' + blog.image + ') center/cover no-repeat !important; }';
-
-    // Related posts (sidebar widget with id pcRelatedPosts)
-    var relatedContainer = document.getElementById('pcRelatedPosts');
-    if (relatedContainer) {
-      var related = getRelatedBlogs(blogId, 4);
-      if (related.length === 0) {
-        // fallback: show other blogs regardless of category
-        related = Object.values(blogsDB).filter(function(b){ return b.id !== blogId; }).slice(0, 4);
-      }
-      var rHTML = '<h5>Related Posts</h5><ul class="pc-sidebar-link-list">';
-      related.forEach(function(p) {
-        rHTML += '<li><a href="/blog/post/?id=' + p.id + '">' + p.title + '</a></li>';
-      });
-      rHTML += '</ul>';
-      relatedContainer.innerHTML = rHTML;
-    }
-
-    // Prev / next navigation
-    var nav = getBlogNavigation(blogId);
-    var postNav = document.querySelector('.pc-post-nav');
-    if (postNav) {
-      var nHTML = '';
-      if (nav.previous) {
-        nHTML += '<a href="/blog/post/?id=' + nav.previous.id + '" class="pc-post-nav__item">' +
-                 '<div class="pc-post-nav__label">&larr; Previous Post</div>' +
-                 '<div class="pc-post-nav__title">' + nav.previous.title + '</div></a>';
-      } else {
-        nHTML += '<div></div>';
-      }
-      if (nav.next) {
-        nHTML += '<a href="/blog/post/?id=' + nav.next.id + '" class="pc-post-nav__item" style="text-align:end;">' +
-                 '<div class="pc-post-nav__label">Next Post &rarr;</div>' +
-                 '<div class="pc-post-nav__title">' + nav.next.title + '</div></a>';
-      } else {
-        nHTML += '<div></div>';
-      }
-      postNav.innerHTML = nHTML;
-    }
-
-    // Page tab title
-    document.title = blog.title + ' | Pet Center Blog';
-  }
-
-  // ─── ROBUST LOADER WITH RETRY ───────────────────────────────────────────
-  // blogsDB is loaded from an external file (/blogs-data.js). Script execution
-  // order is not always guaranteed relative to DOMContentLoaded, so we poll
-  // briefly for blogsDB to exist before giving up.
-  function tryLoadBlogContent(attemptsLeft) {
-    if (typeof blogsDB !== 'undefined' && blogsDB !== null) {
-      loadBlogContent();
-      return;
-    }
-    if (attemptsLeft <= 0) {
-      console.error('Pet Center Blog: /blogs-data.js failed to load. Check that the file exists at the site root and is reachable.');
-      var articleBody = document.querySelector('.pc-article-body');
-      if (articleBody) {
-        articleBody.innerHTML = '<p style="color:#b3261e;">We\'re having trouble loading this article. Please refresh the page or try again shortly.</p>';
-      }
-      return;
-    }
-    setTimeout(function () { tryLoadBlogContent(attemptsLeft - 1); }, 100);
-  }
-
-  document.addEventListener('DOMContentLoaded', function () {
-    tryLoadBlogContent(30); // retries for up to ~3 seconds
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    pairs.push({ trigger: trigger, panel: panel });
   });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
+        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
 
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  window.pcCloseMobileMenu = closeMenu;
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
 })();
 </script>
-
 </body>
 </html>
