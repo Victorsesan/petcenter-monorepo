@@ -159,6 +159,47 @@ $statements = [
             KEY idx_principal (principal_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ",
+
+    /* INTEGRATOR FIX (filed under Admin-Project-1-Task-4 verification):
+       added here per Task 3's AND Task 4's own completion docs, both of
+       which flagged this table as self-created-on-first-use inside
+       includes/chat-auth.php (chat_auth) and admin/chat-lock.php
+       (chat_lock_prefs) respectively, rather than here, "flagged for
+       whoever owns the project-wide schema." Both files keep their own
+       lazy CREATE TABLE IF NOT EXISTS too (harmless -- idempotent, and a
+       real safety net for a database that predates this addition and
+       never gets this file re-run against it), so adding them here only
+       means a BRAND NEW install gets every table up front in one pass
+       instead of implicitly on first feature use. Column shapes copied
+       verbatim from includes/chat-auth.php's pcw_pin_table_ensure() and
+       admin/chat-lock.php's pcw_lock_table_ensure() -- keep both in sync
+       if either ever changes. */
+    'chat_auth' => "
+        CREATE TABLE IF NOT EXISTS chat_auth (
+            id              INT AUTO_INCREMENT PRIMARY KEY,
+            principal_id    VARCHAR(20) NOT NULL,
+            auth_tier       ENUM('none','pin','password') NOT NULL DEFAULT 'none',
+            secret_hash     VARCHAR(255) NULL,
+            salt            VARCHAR(255) NULL,
+            failed_attempts INT NOT NULL DEFAULT 0,
+            locked_until    TIMESTAMP NULL DEFAULT NULL,
+            created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_principal (principal_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ",
+
+    'chat_lock_prefs' => "
+        CREATE TABLE IF NOT EXISTS chat_lock_prefs (
+            principal_id VARCHAR(64) PRIMARY KEY,
+            enabled TINYINT(1) NOT NULL DEFAULT 0,
+            mode ENUM('delay','immediate') NOT NULL DEFAULT 'delay',
+            delay_seconds INT NOT NULL DEFAULT 300,
+            panel_closed_at DATETIME NULL,
+            locked TINYINT(1) NOT NULL DEFAULT 0,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ",
 ];
 
 echo "Live Chat Widget — Database Setup\n";

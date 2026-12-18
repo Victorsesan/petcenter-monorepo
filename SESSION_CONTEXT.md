@@ -372,3 +372,31 @@ Committed and pushed to main immediately per CEO Victor standing rule (no owner 
 9. **Rehoming Platform account system (Worker 06 "Account 1"):** Missing `adopt/apply/config.php` (never existed in git/Reports New/Workers zip), missing `signin/account-config.php` (in Reports New but not deployed), live `signup-submit.php`/`verify-email.php` fatal on missing `account-config.php`. Blocked until CEO supplies config or Worker 06 deploys account system.
 
 **Claim RELEASED:** `adopt/pet-match/index.html`, all 7 category pages (`adopt/pets/{cats,dogs,birds,reptiles,small-mammals,livestocks,aquariums}/index.html`), `SESSION_CONTEXT.md`. All changes on `main`.
+
+## Task 4 Restoration After Sitewide Revert (session `kilo/fast-dolphin-5en`, 2026-12-18)
+
+**Did I cause the destructive changes? NO.** The commits `e216fa1..ac3780c` (PR #19 destructive chain) deleted 30 files and removed ~140K lines across 119 files. My Task 4 commits (`20a64c6`, `b538c96`, `047fda2`) were made before those commits and were overwritten by them on `origin/main`.
+
+**Damage confirmed:** `adopt/admin/chat-setup.php` lost `chat_auth` and `chat_lock_prefs` CREATE TABLE entries (3→0 occurrences of `chat_lock_prefs`). `adopt/admin/chat-widget.js` lost all Task 4 sync fixes (reverted to pre-fix version: no `verify:` callback, `pcwDoUnlock()` still present, old wrapper/timer monkey-patches, no `pcwLockSyncFromServer`/`pcwLockBackgroundCheck`/`pcwLockOnPanelClosed`/`pcwLockCheckOnPanelOpen`/`pcwLockOnPollRejected` functions, no hooks in `openPanel`/`closePanel`/`openLiveThread`/`pollOnce`, no `principalIdOverride` on `pcwShowLockedOverlay`, close button trapped overlay over launcher).
+
+**RESTORED this session (unilateral, no worker/CEO needed):**
+- `adopt/admin/chat-widget.js`: Re-applied all Task 4 sync fixes (same as commit `20a64c6`):
+  - `pcwRenderAuthGate` gained optional `verify` callback + `originalPayload` + button reset on all failure paths (fixes dead-end on wrong PIN)
+  - `pcwShowLockedOverlay` gained `principalIdOverride` parameter + `verify` callback → single `chat-lock.php` unlock (no double verification via chat-start.php)
+  - `pcwDoUnlock` removed (folded into gate's `verify`/`onVerifySuccess`)
+  - Removed old wrapper/timer: `lockCheckTimer`, `pcwStartLockIdleChecker`, `pcwStopLockIdleChecker`, monkey-patches of `openLiveThread`/`stopPolling`
+  - Added: `loadServerLockPrefs`, `pcwLockSyncFromServer`, `pcwLockBackgroundCheck`, `pcwLockOnPanelClosed`, `pcwLockCheckOnPanelOpen`, `pcwLockOnPollRejected`
+  - Hooks: `openPanel()` calls `pcwLockCheckOnPanelOpen()` (live path + resume/launcher path), `closePanel()` calls `pcwLockOnPanelClosed()`, `openLiveThread()` calls `pcwLockSyncFromServer()`, `pollOnce()` calls `pcwLockOnPollRejected()` on rejection + `pcwLockBackgroundCheck()` each tick
+  - Overlay close button → `closePanel()` (was trapping overlay over launcher)
+- `adopt/admin/chat-setup.php`: Added `chat_auth` + `chat_lock_prefs` CREATE TABLE IF NOT EXISTS entries (copied verbatim from `includes/chat-auth.php` / `chat-lock.php` shapes; both files keep their own lazy CREATE TABLE too, harmless idempotent safety net)
+- **Bug 1 fix:** Page reload on locked chat → `openPanel()` → `resumeStoredChat()` → `openLiveThread()` → `pcwLockCheckOnPanelOpen()` shows overlay instead of falling through to pre-chat gate
+
+**Verification:**
+- `node --check adopt/admin/chat-widget.js` → OK (no syntax errors)
+- `php -l adopt/admin/chat-setup.php` → No syntax errors detected
+- `php -l adopt/admin/chat-lock.php` → No syntax errors detected
+- PHP 8.4.29 provisioned (mandatory tooling per hard rule)
+- Task 4 markers verified present: `verify:` (1), `principalIdOverride` (2), `pcwLockSyncFromServer` (2), `pcwLockBackgroundCheck` (2), `pcwLockOnPanelClosed` (2), `pcwLockCheckOnPanelOpen` (4), `pcwLockOnPollRejected` (2), `pcwDoUnlock` (0 actual calls — 2 comment mentions only), `chat_auth` (3), `chat_lock_prefs` (3)
+- Old code removed: `lockCheckTimer` (0 usages), `pcwStartLockIdleChecker` (0), `pcwStopLockIdleChecker` (0), `pcwMaybeShowLockedOverlayOnOpen` (0), `lockSuppressedUntil` (0 usages), `originalOpenLiveThread` (0), `originalStopPolling` (0)
+
+**Claim RELEASED:** `adopt/admin/chat-widget.js`, `adopt/admin/chat-setup.php`, `SESSION_CONTEXT.md`. Committing and pushing to `main` immediately per CEO Victor standing rule (no owner word waited).

@@ -1906,11 +1906,16 @@
   // ============================================
   // TASK-4 START — Locked overlay + idle clock + background poll integration
   // ============================================
-  let lockedOverlayEl, lockCheckTimer = null;
-  let lockSuppressedUntil = 0; // timestamp until which we suppress auto-lock checks (e.g. during a manual unlock)
+  let lockedOverlayEl;
 
-  function pcwShowLockedOverlay() {
-    if (lockedOverlayEl) return; // already showing
+  function pcwShowLockedOverlay(principalIdOverride) {
+    if (lockedOverlayEl) return; // already showing (built with this thread's principal — the overlay blocks any in-panel thread switch)
+    /* TASK-4 SYNC FIX — thread the principal through from the check that
+       found the lock. pcwLockCheckOnPanelOpen() may resolve the chatId from
+       localStorage while resumeStoredChat() is still async, so state.chatId
+       can be null here; the old code read state.chatId directly and built a
+       gate (and unlock call) against a null principal on that path. */
+    const lockedPrincipalId = principalIdOverride || state.chatId;
     // Build the overlay DOM (fade-in via CSS class)
     lockedOverlayEl = el('div', { class: 'pcw-locked-overlay' }, [
       el('button', { class: 'pcw-locked-close', type: 'button', title: 'Close (returns to launcher)' }, '\u00d7'),
@@ -1918,12 +1923,35 @@
       el('p', {}, 'Enter your PIN to unlock and continue.'),
       el('div', { class: 'pcw-locked-gate' }, pcwRenderAuthGate({
         tier: 'pin',
-        principalId: state.chatId,
-        onVerifySuccess: (pin) => {
-          pcwDoUnlock(pin);
+        principalId: lockedPrincipalId,
+        /* TASK-4 SYNC FIX — completion-doc design (Task-4 Block 3 + Task-3
+           §B2): the gate verifies against chat-lock.php's `unlock` action,
+           which clears the server `locked` flag and reissues a fresh token
+           (locking invalidated the old one). The previous code passed no
+           `verify`, so the gate first posted the PIN to chat-start.php
+           (issuing a resume token) and only then did pcwDoUnlock() post it
+           AGAIN to chat-lock.php — a double verification whose first leg
+           also dead-ended the button on a wrong PIN (see pcwRenderAuthGate).
+           onVerifySuccess below is pcwUpdateSessionToken(json.sessionToken)
+           from the Task-3 doc, inlined the same way openLiveThread() does. */
+        verify: (pin) => apiPost('chat-lock.php', { action: 'unlock', principalId: lockedPrincipalId, secret: pin }),
+        onVerifySuccess: (pin, json) => {
+          if (json && json.sessionToken) {
+            state.sessionToken = json.sessionToken;
+            localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
+          }
+          pcwHideLockedOverlay(); // fade out — CSS .show transition, Task 4 fade requirement
+          // Reconcile the local lock-pref mirror with the server (token is
+          // fresh now, so the token-gated get_preference will pass).
+          apiPost('chat-lock.php', { action: 'get_preference', principalId: lockedPrincipalId })
+            .then(prefsJson => {
+              if (prefsJson && prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
+              pcwSyncLockDelayPanelVisibility();
+            })
+            .catch(() => {});
         },
         onVerifyFail: (errMsg, throttled, delaySeconds) => {
-          // Show error in the overlay's gate area
+          // Show error in the overlay's gate area (gate button is re-enabled by pcwRenderAuthGate, so retry works)
           const errEl = lockedOverlayEl.querySelector('.pcw-unlock-err');
           if (errEl) errEl.textContent = errMsg;
           if (throttled && delaySeconds) {
@@ -1935,10 +1963,13 @@
       el('div', { class: 'pcw-unlock-err' }),
     ]);
     lockedOverlayEl.querySelector('.pcw-locked-close').addEventListener('click', () => {
-      // Return to launcher — clears the session
-      stopPolling();
-      state.mode = null;
-      renderLauncher();
+      /* TASK-4 SYNC FIX — close the panel (completion-doc behavior). The old
+         handler called stopPolling()+renderLauncher(), but renderLauncher()
+         only clears bodyEl — this overlay is a panelEl child, so it stayed
+         visible on top of the launcher with the panel still open: trapped.
+         closePanel() hides the whole panel; reopening re-runs the lock
+         check and this same overlay (still .show) greets the customer. */
+      closePanel();
     });
     // Mount at the top of the panel (above messages/composer)
     panelEl.insertBefore(lockedOverlayEl, panelEl.firstChild);
@@ -1956,85 +1987,107 @@
     }, 300); // matches CSS transition duration
   }
 
-  async function pcwDoUnlock(pin) {
+  /* TASK-4 SYNC FIX — pcwDoUnlock() removed: its unlock call + token persist
+     + overlay hide now live in pcwShowLockedOverlay()'s gate `verify` /
+     onVerifySuccess (single chat-lock.php verification; see there). Keeping
+     both paths meant the PIN was verified twice (chat-start.php, then
+     chat-lock.php) for every unlock. */
+
+  async function loadServerLockPrefs() {
+    if (!state.chatId) return null;
     try {
-      const json = await apiPost('chat-lock.php', { action: 'unlock', principalId: state.chatId, secret: pin });
-      if (json.success) {
-        if (json.sessionToken) {
-          // TASK-1/3/4 contract: server reissues a fresh token after unlock
-          state.sessionToken = json.sessionToken;
-          localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
-        }
-        pcwHideLockedOverlay();
-        lockSuppressedUntil = Date.now() + 2000; // brief grace period so a poll tick doesn't immediately re-lock
-        // Refresh the lock preference from server so local mirror is in sync
-        const prefsJson = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
-        if (prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
-        pcwSyncLockDelayPanelVisibility();
-      } else {
-        const errEl = lockedOverlayEl?.querySelector('.pcw-unlock-err');
-        if (errEl) errEl.textContent = json.error || 'Unlock failed. Please try again.';
-      }
+      const json = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
+      return (json && json.prefs) || null;
     } catch (err) {
-      const errEl = lockedOverlayEl?.querySelector('.pcw-unlock-err');
-      if (errEl) errEl.textContent = 'Network error. Please try again.';
-      dlog('unlock error: ' + err.message, 'error');
+      dlog('lock prefs load failed: ' + err.message, 'error');
+      return null;
     }
   }
 
-  async function pcwMaybeShowLockedOverlayOnOpen() {
-    if (!state.chatId) return;
-    // Ask server whether this thread is locked (server re-checks idle time)
-    const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-    if (json.success && json.locked) {
-      pcwShowLockedOverlay();
+  async function pcwLockSyncFromServer() {
+    const serverPrefs = await loadServerLockPrefs();
+    if (!serverPrefs) return;
+    saveLocalLockPrefs(serverPrefs);
+    if (!lockToggleEl || !lockImmediateToggleEl || !lockDelayPanelRef) return;
+    lockToggleEl.classList.toggle('on', serverPrefs.enabled);
+    lockImmediateToggleEl.classList.toggle('on', serverPrefs.mode === 'immediate');
+    pcwSyncLockDelayPanelVisibility();
+    const chipsRow = lockDelayPanelRef.querySelector('.pcw-lock-delay-chips');
+    if (chipsRow) {
+      chipsRow.style.display = serverPrefs.mode === 'immediate' ? 'none' : 'flex';
+      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip, i) => {
+        chip.classList.toggle('selected', LOCK_DELAY_OPTIONS_SECONDS[i] === serverPrefs.delaySeconds && serverPrefs.mode !== 'immediate');
+      });
     }
   }
 
-  // Background idle check — runs from the existing poll loop (see pollOnce below)
-  // We don't add a new timer; we hook into the existing poll cadence.
-  function pcwStartLockIdleChecker() {
-    if (lockCheckTimer) return;
-    lockCheckTimer = setInterval(() => {
-      if (!state.chatId || state.mode !== 'live') return;
-      if (Date.now() < lockSuppressedUntil) return;
-      apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId })
-        .then(json => {
-          if (json.success && json.locked && !lockedOverlayEl) {
-            pcwShowLockedOverlay();
-          }
-        })
-        .catch(() => {}); // swallow — non-fatal
-    }, 15000); // every 15s is plenty for an idle-window check
+  async function pcwLockBackgroundCheck() {
+    if (state.panelOpen) return;
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || prefs.mode === 'immediate' || !state.chatId) return;
+    try {
+      await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+    } catch (err) {
+      dlog('lock background check failed: ' + err.message, 'error');
+    }
   }
 
-  function pcwStopLockIdleChecker() {
-    if (lockCheckTimer) { clearInterval(lockCheckTimer); lockCheckTimer = null; }
+  function pcwLockOnPanelClosed() {
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || !state.chatId) return;
+    apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
+    if (prefs.mode === 'immediate' || !lockCountdownEl) return;
+    let remaining = prefs.delaySeconds;
+    lockCountdownEl.style.display = 'block';
+    lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
+    if (window._pcwLockCountdownTimer) clearInterval(window._pcwLockCountdownTimer);
+    window._pcwLockCountdownTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(window._pcwLockCountdownTimer);
+        lockCountdownEl.style.display = 'none';
+        return;
+      }
+      lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
+    }, 1000);
   }
 
-  // Hook into panel open/close to notify server of the idle clock
-  const originalOpenLiveThread = openLiveThread;
-  openLiveThread = function(...args) {
-    const result = originalOpenLiveThread.apply(this, args);
-    pcwStartLockIdleChecker();
-    pcwMaybeShowLockedOverlayOnOpen();
-    // Notify server that panel is now open (resets idle clock)
-    if (state.chatId) {
-      apiPost('chat-lock.php', { action: 'panel_opened', principalId: state.chatId }).catch(() => {});
+  async function pcwLockCheckOnPanelOpen(chatIdOverride) {
+    const principalId = chatIdOverride || state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
+    const prefs = loadLocalLockPrefs();
+    if (!prefs.enabled || !principalId) return;
+    let locked = false;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId });
+      locked = !!(json && json.locked);
+    } catch (err) {
+      dlog('lock check failed: ' + err.message, 'error');
     }
-    return result;
-  };
+    /* TASK-4 SYNC FIX — don't fire panel_opened when locked: locking already
+       invalidated every token, so this token-gated call can only 401, and
+       clearing the idle clock is meaningless while the lock stands. When not
+       locked it resets the idle clock for this open session (check_lock has
+       already read panel_closed_at by now — the race the completion doc
+       fixed by sequencing these two calls). */
+    if (!locked) apiPost('chat-lock.php', { action: 'panel_opened', principalId }).catch(() => {});
+    if (locked) pcwShowLockedOverlay(principalId);
+  }
 
-  const originalStopPolling = stopPolling;
-  stopPolling = function() {
-    const result = originalStopPolling.apply(this, arguments);
-    pcwStopLockIdleChecker();
-    // Notify server that panel is now closed (starts idle clock)
-    if (state.chatId) {
-      apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
+  let lockPollCheckBusy = false;
+  async function pcwLockOnPollRejected() {
+    if (!state.panelOpen || !state.chatId || lockPollCheckBusy) return;
+    if (lockedOverlayEl && lockedOverlayEl.classList.contains('show')) return;
+    if (!loadLocalLockPrefs().enabled) return;
+    lockPollCheckBusy = true;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+      if (json && json.locked) pcwShowLockedOverlay();
+    } catch (err) {
+      dlog('lock poll-reject check failed: ' + err.message, 'error');
     }
-    return result;
-  };
+    lockPollCheckBusy = false;
+  }
+
   // TASK-4 END — Locked overlay + idle clock + background poll integration
   // TASK-4 END — LOCK TOGGLE (Live Chat Security & Session Overhaul, Task 4)
 
@@ -2122,6 +2175,7 @@
       // arrived while closed (and was never appended to messagesEl) is
       // actually shown, rather than silently missing.
       rebuildLiveView();
+      pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check, may show the overlay on top of the rebuilt view
       return;
     }
 
@@ -2132,6 +2186,7 @@
     } else if (!state.mode) {
       renderLauncher();
     }
+    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
   }
 
   function rebuildLiveView() {
@@ -2165,6 +2220,7 @@
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
     pcwUnlockBodyScroll();
+    pcwLockOnPanelClosed(); // TASK-4 — tells the server to start its own idle clock
     if (state.mode !== 'live') {
       // No active chat session to keep tabs on — fully stop.
       stopPolling();
@@ -2565,18 +2621,31 @@
 
   // Shared AuthGate renderer — called by renderPreChatAuthGate() above and
   // by Task 4/5a for lock/password overlays. Returns a DOM element.
-  function pcwRenderAuthGate({ tier, principalId, onVerifySuccess, onVerifyFail }) {
+  function pcwRenderAuthGate({ tier, principalId, originalPayload, verify, onVerifySuccess, onVerifyFail }) {
     const wrapper = el('div', { class: 'pcw-authgate' });
     const title = el('h3', { class: 'pcw-authgate-title' }, tier === 'pin' ? 'Enter your PIN' : 'Enter your password');
     const msg = el('div', { class: 'pcw-authgate-msg' });
     const input = el('input', {
       type: 'password',
       inputmode: tier === 'pin' ? 'numeric' : 'text',
-      maxlength: tier === 'pin' ? '6' : '64',
+      /* TASK-1 START — password policy has no upper length limit (Task 5a
+         CEO decision), so 64 would silently truncate longer passwords and
+         make them unverifiable here. 256 keeps this input from ever being
+         the binding constraint. */
+      maxlength: tier === 'pin' ? '6' : '256',
+      /* TASK-1 END */
       placeholder: tier === 'pin' ? '6-digit PIN' : 'Password',
       class: 'pcw-authgate-input',
     });
     const submitBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-authgate-submit' }, tier === 'pin' ? 'Verify PIN' : 'Verify');
+
+    /* TASK-4 SYNC FIX — optional `verify(secret)` callback (Task-4-Completion.md
+       Block 3 / Task-3-Completion.md §B2 design: the gate posts to whatever
+       endpoint the caller owns). When supplied, the gate calls it instead of
+       posting to chat-start.php — the locked overlay uses this to unlock via
+       chat-lock.php directly (single PIN verification, clears the server-side
+       `locked` flag, reissues the session token). When omitted (pre-chat
+       resume gate), behavior is exactly the previous chat-start.php path. */
 
     let submitted = false;
     async function doSubmit() {
@@ -2594,16 +2663,51 @@
         return;
       }
       try {
-        const json = await apiPost('chat-start.php', { chatId: principalId, pin: secret });
-        if (json.authRequired) {
-          // Still needs PIN — wrong PIN or throttled
-          onVerifyFail(json.error || 'Incorrect PIN. Please try again.', json.throttled, json.delaySeconds);
+        /* TASK-1 START — send the secret under the field this tier checks
+           (INTEGRATOR FIX, see renderPreChatAuthGate() above): a password
+           sent as `pin` is invisible to chat-start.php's password branch.
+           Merge the full pre-chat payload when available so chat-start's
+           name/email/reason validation passes before the gate runs. */
+        const secretField = tier === 'password' ? 'password' : 'pin';
+        const gateBody = originalPayload
+          ? { ...originalPayload, [secretField]: secret }
+          : { chatId: principalId, [secretField]: secret };
+        const json = typeof verify === 'function' ? await verify(secret) : await apiPost('chat-start.php', gateBody);
+        /* TASK-1 END */
+        /* TASK-4 SYNC FIX — re-enable the submit button + clear `submitted`
+           before every failure callback. Previously neither failure branch
+           reset them: the pre-chat caller survives only because its
+           onVerifyFail re-renders the whole form, but the lock overlay's
+           onVerifyFail merely writes an error line, leaving the gate stuck
+           on "Verifying..." (disabled) after a single wrong PIN — a dead
+           end with no retry possible. Harmless for the pre-chat caller
+           (its re-rendered form is a fresh gate either way). */
+        const resetSubmit = () => {
+          submitted = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = tier === 'pin' ? 'Verify PIN' : 'Verify';
+        };
+        if (typeof verify === 'function') {
+          if (json && json.success) {
+            onVerifySuccess(secret, json);
+          } else {
+            resetSubmit();
+            onVerifyFail((json && json.error) || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json && json.throttled, json && json.delaySeconds);
+          }
+        } else if (json.authRequired) {
+          // Still needs verification — wrong secret or throttled
+          resetSubmit();
+          onVerifyFail(json.error || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json.throttled, json.delaySeconds);
         } else if (json.success) {
-          onVerifySuccess(secret);
+          onVerifySuccess(secret, json);
         } else {
+          resetSubmit();
           onVerifyFail(json.error || 'Verification failed.');
         }
       } catch (err) {
+        submitted = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = tier === 'pin' ? 'Verify PIN' : 'Verify';
         onVerifyFail('Network error. Please try again.');
       }
     }
@@ -2899,6 +3003,7 @@
        chat-start.php round-trip. */
     if (state.sessionToken) localStorage.setItem(CONFIG.storageKeyToken, state.sessionToken);
     /* TASK-1 END */
+    pcwLockSyncFromServer(); // TASK-4 FIX — reconcile this device's lock-preference mirror against the real per-thread server row now that chatId is known
     updateLauncherButtonState();
 
     headerTitleEl.textContent = fullName || 'Live Chat';
@@ -3563,10 +3668,13 @@
       });
       if (json.success) {
         handlePollResult(json);
+      } else {
+        pcwLockOnPollRejected(); // TASK-4 FIX — a rejected poll on an open panel may mean the server just locked this chat (token invalidated)
       }
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
     }
+    pcwLockBackgroundCheck(); // TASK-4 FIX — piggyback the delayed-lock server check on this existing poll tick
     state.pollInFlight = false;
     scheduleNextPoll();
   }
