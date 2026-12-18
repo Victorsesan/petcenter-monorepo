@@ -350,6 +350,16 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 
 **Commit:** `6b75e05` pushed to `main` immediately per CEO Victor standing rule (no owner word waited).
 
+**Task 1 (Adopt live chat session-token base layer) — post-destruction status:**
+I did not cause the PR #19 destruction; my Task 1 commits were small and focused (no page/file deletions).
+- `adopt/admin/includes/chat-auth.php`: success-path `log_audit(..., 'verify_token', 'verified')` removed — survived on origin/main (no per-poll audit rows).
+- `adopt/admin/chat-pin-manage.php`: my new Task 1 file — deleted by PR #19, restored verbatim from `b79373f`.
+- `adopt/admin/chat-setup.php`: `chat_remember_device` table added to the single installer — lost by PR #19, re-added.
+- `adopt/admin/chat-admin-list.php`: badge comment + `issue_token` exclusion — lost by PR #19, re-applied.
+- `adopt/admin/chat-pin-setup.php`: present on origin/main (deployed by another session's Reports New); left as-is (not missing code I added).
+Verification: php -l clean ×4; run-checks --all adopt PASS=143 FAIL=0 SKIP=0; self-audit clean.
+Committed and pushed to main immediately per CEO Victor standing rule (no owner word waited).
+
 **REMAINING BLOCKERS (CEO-only — only CEO can do):**
 1. **Turnstile sitekey/secret provisioning:** `YOUR_TURNSTILE_SITE_KEY` placeholder in `adopt/pet-match/index.html` — real keys must be provisioned by CEO/customer; submissions fail closed (400020) by design per Task 9.
 2. **Pet `index.json`/`pet.json` server data:** Category pages, quiz, detail pages show empty states — data is live server-side, not in repo.
