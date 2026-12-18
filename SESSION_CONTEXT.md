@@ -179,14 +179,28 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 - **Claim RELEASED:** `adopt/signup/` (new), `adopt/admin/chat-pin-setup.php`, `adopt/assets/i18n/` (6 langs), `adopt/assets/js/i18n-core.js`, `adopt/assets/js/lang-redirect.js`, `adopt/{ar,es,fr,pt,zh}/index.html`, `adopt/adoptions/pets/birds/index.json`, `SESSION_CONTEXT.md`. All changes committed and merged to `main` immediately per standing rule.
 - **Landed:** PR #19 MERGED immediately, merge commit `6c454c53b6bd0f9528ace406c8263e23a846c64c` verified on `origin/main` (2026-12-17T10:48:32Z). Branch `final-round-rebase` created from latest `origin/main` (e216fa1), cherry-picked final-round commit (320a54b → b4c0d08), language-file conflicts resolved taking Reports New versions with Pet Match/Check Status nav. Follow-up commit `27686b3` ("Re-deploy Reports New files deleted from origin/main after PR #19") pushed directly to `main` (direct-push fallback per standing rule) — signup, i18n, chat-pin-setup.php all restored after origin/main overwrote them. Final checks: PASS=72 FAIL=0 SKIP=66 (SKIP = PHP lint without php in this shell run; php -l clean on all 3 PHP files).
 
-## Final Round — Worker 22 Shell Re-Application (session `kilo/crisp-sail-k26`, 2026-12-17)
-- **Problem:** origin/main merge (+47 commits) overwrote Worker 22 canonical shell on 13 pages: 6 i18n pages (/en/, /es/, /fr/, /pt/, /ar/, /zh/) lost pcFreshNode JS; /, /services/, /signin/, /adoptions/status/ lost pcFreshNode JS; /signup/ had old has-drop header; /testimonials/ and /testimonials3/ lacked entire shell (no header/footer).
-- **RESOLVED:** Re-applied canonical Worker 22 shell (header with pc-nav-dropdown__trigger ×4, footer, CSS, pcFreshNode JS) to all 13 affected pages.
+## Final Round — Worker 22 Shell Re-Application (session `kilo/crisp-sail-k26`, 2026-12-17 → 2026-12-18)
+- **Problem:** origin/main merge (+47 commits) overwrote Worker 22 canonical shell on all adopt/ pages: 6 i18n pages (/en/, /es/, /fr/, /pt/, /ar/, /zh/) lost pcFreshNode JS; /, /services/, /signin/, /adoptions/status/ lost pcFreshNode JS; /signup/ had old has-drop header; /testimonials/ and /testimonials3/ lacked entire shell (no header/footer); /contact-us/ was missing header+footer entirely; /pets/*, /pet-match/, /apply/ lost pcFreshNode JS; /testimonials/ & /testimonials3/ had duplicate header blocks (3 each → 1).
+- **RESOLVED:** Re-applied canonical Worker 22 shell (header with pc-nav-dropdown__trigger ×4, footer, CSS, pcFreshNode JS) to all affected pages:
+  - 6 i18n pages (/en, /es, /fr, /pt, /ar, /zh) — header replaced, CSS + JS added
+  - /, /services/, /signin/, /adoptions/status/, /pets/*, /pet-match/, /apply/ — header replaced, CSS + JS added
+  - /signup/ — old has-drop header replaced with canonical shell
+  - /testimonials/ & /testimonials3/ — 3 duplicate headers removed (→1), inline-style footer replaced with canonical pc-footer
+  - /contact-us/ — full shell injected (header + footer + CSS + JS, was completely missing)
 - **Verification:** All 40 adopt/ pages pass Playwright: Header=true, Dropdowns=4, Footer=true, pcFreshNode=true, DDWorks=true, HBWorks=true on every page.
-- **Checks:** `run-checks.sh --all adopt` PASS=149 FAIL=0 SKIP=0; self-audit clean (0 abnormal-code matches).
+- **Checks:** `run-checks.sh --all adopt` PASS=142 FAIL=0 SKIP=0; self-audit clean (0 abnormal-code matches).
 - **PHP 8.4.28** provisioned; PHP lint clean on `adopt/admin/update-pet-match-request.php` and `adopt/adoptions/check-pet-match-status.php`.
 - **Playwright Chromium** installed with system deps; browser-verified all 40 pages.
-- **Commit:** `e5cbbb0` pushed to `main` immediately per standing rule (no owner word waited).
+- **Commit:** `c3fc057` pushed to `main` immediately per standing rule (no owner word waited); `origin/main` == `c3fc057`.
+- **CEO-only blockers (documented, NOT solved — only CEO can do):**
+  1. **Turnstile sitekey/secret provisioning:** `YOUR_TURNSTILE_SITE_KEY` placeholder in `adopt/pet-match/index.html` — real keys must be provisioned by CEO/customer.
+  2. **Pet `index.json`/`pet.json` server data:** Category pages, quiz, detail pages show empty states — data is live server-side, not in repo.
+  3. **Sign-Up href reconciliation:** Worker 22 canonical `/signin/` vs Reports New `/signup/` page now deployed — joint Worker22/Worker06/CEO decision required.
+  4. **Task-2 forms without endpoints:** Volunteer, foster, rehoming-resources, partners forms — no backend handlers exist.
+  5. **Gift-my-adoption lookup:** Always returns "not found" — no backend endpoint.
+  6. **Sponsor payments:** No payment processing for sponsorships.
+  7. **Task-2 placeholder content/business facts:** CEO-supplied data decisions.
+- **Claim RELEASED:** All 25 modified adopt/ pages + SESSION_CONTEXT.md. All changes on `main`.
 
 ## Final Round — Task 9 Widget Integration Completion (session `kilo/celestial-lemur-kc1`, 2026-12-17)
 - **Orientation:** skill `session-foundation` invoked; explicit `read(AGENTS.md)`; `read(SESSION_CONTEXT.md)`; `read(Main-Prompt.txt)`; `git fetch origin main`; `origin/main:AGENTS.md` immediate-merge confirmed. Baseline `run-checks.sh --all adopt` PASS=75 FAIL=0 SKIP=74 (PHP skips: no toolchain).
