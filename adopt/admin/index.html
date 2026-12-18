@@ -6363,6 +6363,168 @@ async function deleteAdminMessage(msg, row) {
   }
 }
 
+/* TASK-1b START — read-aloud playback (Admin-Project #2 Task 1b). Uses
+   the browser's native SpeechSynthesis API rather than a cloud TTS
+   service, per this task's instructions: standard across all major
+   browsers since 2018, runs fully offline once the page has loaded, no
+   character cap, no account or API key needed. Mirrors chat-widget.js's
+   pcwSpeak()/buildReadAloudButton() on the customer side — kept as its
+   own copy here rather than a shared import, since this page doesn't
+   load chat-widget.js. */
+function cadSpeak(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel(); // stop any speech already in progress first
+  const utterance = new SpeechSynthesisUtterance(text);
+  window.speechSynthesis.speak(utterance);
+}
+
+// Small reusable speaker-icon button that reads the given text aloud on
+// click. Uses the dashboard's existing Font Awesome icon set (this page's
+// established icon convention) rather than inline SVG, matching the
+// pattern already used by delBtn/copyBtn above.
+function buildAdminReadAloudButton(getText) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'cad-readaloud-btn';
+  btn.title = 'Read aloud';
+  btn.innerHTML = '<i class="fas fa-volume-up"></i>';
+  btn.addEventListener('click', () => cadSpeak(getText()));
+  return btn;
+}
+/* TASK-1b END */
+
+/* TASK-1a START — "View transcript" control for the admin's own voice
+   message (Admin-Project #2 Task 1a: admin -> customer transcription).
+   Mirrors chat-widget.js's buildTranscriptControl on the customer side —
+   same endpoint, same cached server-side result, so both sides always see
+   identical text for the same message. The admin needs this because they
+   are the one who has to manually translate the transcript (Directive 17
+   — this control never translates anything itself). */
+function buildAdminTranscriptControl(msg) {
+  const wrap = document.createElement('div');
+  wrap.className = 'cad-transcript-wrap';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'cad-transcript-btn';
+  btn.textContent = 'View transcript';
+  wrap.appendChild(btn);
+
+  let box = null;
+
+  btn.addEventListener('click', async () => {
+    if (box) {
+      const showing = box.style.display !== 'none';
+      box.style.display = showing ? 'none' : '';
+      btn.textContent = showing ? 'View transcript' : 'Hide transcript';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Transcribing...';
+
+    try {
+      const token = getAdminToken();
+      const r = await fetch('chat-transcribe.php', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
+        body: JSON.stringify({ chatId: chatAdmin.activeThreadId, messageId: msg.id })
+      });
+      const json = await r.json();
+      btn.disabled = false;
+
+      if (!json.success) {
+        btn.textContent = 'Try again';
+        alert('Could not transcribe this voice message: ' + (json.error || 'unknown error'));
+        return;
+      }
+
+      box = document.createElement('div');
+      box.className = 'cad-transcript-box';
+
+      const textEl = document.createElement('div');
+      textEl.textContent = json.transcript;
+      box.appendChild(textEl);
+
+      /* TASK-1a REVISED — low-confidence warning, shown only when the
+         backend actually computed a heuristic (see chatTranscribeAudioFile()
+         in chat-config.php) and it came back under 0.5. Absent/null
+         confidence (a customer-authored message, Task 1b's direction, or an
+         admin one with no usable segments) shows nothing here — this is
+         "uncertain," not "known to be inaccurate." Admin sees this because
+         they're the one deciding whether to trust it enough to translate. */
+      if (typeof json.confidence === 'number' && json.confidence < 0.5) {
+        const lowConfTag = document.createElement('div');
+        lowConfTag.className = 'cad-transcript-lowconf-tag';
+        /* TASK-1a REVISED (design-system compliance pass) — icon added
+           alongside the matching CSS fix above; see that comment for why.
+           Section 11's "INFO/ALERT ICON (Warning Box)" SVG, via
+           currentColor so it inherits the tag's #f59e0b text color.
+           innerHTML here is safe: both pieces are static, developer-
+           authored markup/text, not user input. */
+        lowConfTag.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Low confidence — please verify before translating</span>';
+        box.appendChild(lowConfTag);
+      }
+
+      /* TASK-1b START — read-aloud on top of the transcribed text, same
+         helper this task adds to plain text bubbles elsewhere in this
+         file. The task asks for read-aloud "on top of whatever text is
+         on-screen (transcribed or eventually translated)" — a transcript
+         is exactly that. */
+      box.appendChild(buildAdminReadAloudButton(() => json.transcript));
+      /* TASK-1b END */
+
+      /* TASK-1b START — chat-transcribe.php now omits the
+         preferredChatLanguage key entirely for a customer-authored
+         message (Task 1b's direction has no language concept — the
+         target is always English). Checking for the key's presence
+         rather than truthiness of its value tells "not applicable"
+         (Task 1b, key absent) apart from "applicable but not set yet"
+         (Task 1a, key present with a null value). */
+      if ('preferredChatLanguage' in json) {
+        const langEl = document.createElement('div');
+        langEl.className = 'cad-transcript-lang';
+        langEl.textContent = json.preferredChatLanguage
+          ? 'Customer\u2019s selected chat language: ' + json.preferredChatLanguage
+          : 'Customer\u2019s chat language preference: not set yet';
+        box.appendChild(langEl);
+      }
+      /* TASK-1b END */
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'cad-transcript-copy';
+      copyBtn.textContent = 'Copy';
+      /* TASK-1a REVISED (second verification round) — added .catch(),
+         matching this exact page's own existing clipboard-copy pattern
+         (the debug-log copy button a few thousand lines up already pairs
+         navigator.clipboard.writeText() with a .catch() + window.dlog()).
+         Without it, a denied clipboard permission throws an unhandled
+         promise rejection and the admin never finds out the copy failed. */
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(json.transcript).then(() => {
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+        }).catch(() => {
+          window.dlog('Chat admin: transcript copy to clipboard failed', 'warn');
+          copyBtn.textContent = 'Copy failed';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+        });
+      });
+      box.appendChild(copyBtn);
+
+      wrap.appendChild(box);
+      btn.textContent = 'Hide transcript';
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'Try again';
+      window.dlog('Chat admin: transcript fetch failed — ' + e, 'error');
+    }
+  });
+
+  return wrap;
+}
+/* TASK-1a END */
+
 function startAdminPolling(chatId) {
   stopAdminPolling();
   chatAdmin.pollTimer = setInterval(() => {
