@@ -853,7 +853,7 @@ p { color: var(--muted); }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
   gap: 40px;
   padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -1333,6 +1333,9 @@ p { color: var(--muted); }
         <h2 style="margin:0;font-size:1.6rem;" id="categoryTitle">Loading…</h2>
         <p style="margin:4px 0 0;font-size:13px;"><span id="petCount">—</span> <span id="categoryCount"></span> available</p>
       </div>
+      <!-- TASK-5 START — Pet Match Request CTA, added to all 7 category pages per Task 5. Terminology ("Pet Match Request") finalized in Task-5-Completion.md. Points to the new /pet-match/ page built in this same task. -->
+      <a href="/pet-match/" class="pc-btn pc-btn--orange pc-btn--sm">Can't Find Your Match? Request One</a>
+      <!-- TASK-5 END -->
       <!-- TASK 1b: "List Out A Pet" renamed to "Signin" per Dev Manager Task 1 assignment, restyled to match the site's existing Signin button look (.pc-btn--signin, gold border/text); link target updated from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide -->
       <a href="/signin/" class="pc-btn pc-btn--signin">Signin</a>
     </div>
