@@ -44,66 +44,6 @@
     contactFormUrl: '/contact-us/contact-us.html', // absolute path — contact-us.html lives at /contact-us/ not site root
   };
 
-  // ============================================
-  // AP4-TASK-3 START — Chat Language Preference
-  // Mirrors chat-config.php's CHAT_SUPPORTED_LANGUAGES exactly (same keys,
-  // same native-name values). Kept as a plain object here rather than
-  // fetched from the server, matching how CHAT_REASONS' labels are already
-  // hardcoded client-side in this file (see the pre-chat reason dropdown) —
-  // one shared editable source of truth per side, not a network round trip
-  // just to render a picker.
-  // ============================================
-  const SUPPORTED_LANGUAGES = {
-    en: 'English',
-    es: 'Español',
-    fr: 'Français',
-    de: 'Deutsch',
-    pt: 'Português',
-    it: 'Italiano',
-    'zh-Hans': '中文（简体）',
-    ja: '日本語',
-    ko: '한국어',
-    ar: 'العربية',
-    hi: 'हिन्दी',
-    vi: 'Tiếng Việt',
-    tl: 'Filipino',
-    ru: 'Русский',
-  };
-  const DEFAULT_LANGUAGE = 'en';
-  const LANGUAGE_STORAGE_KEY = 'pc_chat_preferred_language'; // last explicit customer choice, this browser only
-
-  // Resolves the language to pre-select in the picker, in priority order:
-  //  1. This browser's own last explicit choice (LANGUAGE_STORAGE_KEY) — a
-  //     returning customer's own prior pick always wins over re-detecting.
-  //  2. The sitewide Settings Widget's saved preference, per the Shared Data
-  //     Contract: JSON.parse(localStorage.getItem('preferences')).lang —
-  //     guarded against a missing/malformed key so this never throws.
-  //  3. The browser's own reported language (navigator.language), reduced to
-  //     a supported code — 'zh-Hant'/'zh-TW'/bare 'zh' all resolve to
-  //     'zh-Hans' since Traditional Chinese isn't separately offered.
-  //  4. CHAT_DEFAULT_LANGUAGE (English) if nothing above matched.
-  function resolveDefaultLanguage() {
-    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (stored && SUPPORTED_LANGUAGES[stored]) return stored;
-
-    try {
-      const sitePrefs = JSON.parse(localStorage.getItem('preferences') || '{}');
-      if (sitePrefs && sitePrefs.lang && SUPPORTED_LANGUAGES[sitePrefs.lang]) {
-        return sitePrefs.lang;
-      }
-    } catch (e) {
-      // malformed 'preferences' value — fall through to browser detection
-    }
-
-    const browserLang = (navigator.language || '').toLowerCase();
-    if (browserLang.startsWith('zh')) return 'zh-Hans';
-    const shortCode = browserLang.split('-')[0];
-    if (SUPPORTED_LANGUAGES[shortCode]) return shortCode;
-
-    return DEFAULT_LANGUAGE;
-  }
-  // AP4-TASK-3 END
-
   function dlog(msg, level) {
     if (typeof window.dlog === 'function') {
       window.dlog('Chat widget: ' + msg, level || 'info');
@@ -144,7 +84,6 @@
     },
     draftTimer: null,
     draftKey: null,        // real chatId once a thread exists, else the temp UUID
-    preferredLanguage: null, // AP4-TASK-3 — set once the pre-chat gate resolves/submits it
   };
 
   // ============================================
@@ -337,15 +276,6 @@
     transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
   }
   .pcw-accessibility-panel.open { max-height: 70px; opacity: 1; margin-top: 10px; padding-bottom: 4px; }
-  /* AP4-TASK-3 START — the language re-picker reuses .pcw-accessibility-panel's
-     collapse/expand mechanics (same base class) but needs far more vertical
-     room than the accessibility icon row (a dropdown plus the required
-     notice paragraph). ap4-lang-panel is an ADDITIONAL class alongside
-     .pcw-accessibility-panel, not a replacement, so its own open-state
-     height lives here rather than widening the shared .open rule and
-     affecting the unrelated accessibility panel. */
-  .pcw-accessibility-panel.ap4-lang-panel.open { max-height: 260px; }
-  /* AP4-TASK-3 END */
   /* TASK-3 START — PIN Protection section of the options panel.
      Own self-contained block, own class names, appended after the
      accessibility section per the options-panel section contract — never
@@ -1766,128 +1696,11 @@
     });
     // TASK-5A END (Password System Core)
 
-    // AP4-TASK-3 START — Chat Language Preference re-picker.
-    // Own self-contained section (own row + own expandable sub-panel),
-    // appended after Task 4's Lock Toggle section, per the shared
-    // options-panel structural contract: each feature gets its own
-    // heading/anchor block and settings row, appended, never interleaved
-    // with PIN's or Lock's. Nothing above this line in buildOptionsSheet()
-    // was touched or reordered.
-    // This changes an ALREADY-OPEN thread's stored language — it calls
-    // chat-update-language.php, a new small endpoint, since chat-start.php
-    // only ever runs from the pre-chat gate before a thread/session exists.
-    const languageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-language' })),
-      el('div', { class: 'pcw-option-label' }, 'Chat language'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
-    ]);
-    const languagePanel = el('div', { class: 'pcw-accessibility-panel ap4-lang-panel', style: 'flex-direction:column;align-items:stretch;gap:10px;' });
-
-    let optionsSelectedLanguage = state.preferredLanguage || resolveDefaultLanguage();
-    const optLangDropdownWrap = el('div', { class: 'pcw-dropdown' });
-    const optLangDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
-      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[optionsSelectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
-      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
-    ]);
-    const optLangDropdownList = el('div', { class: 'pcw-dropdown-list' });
-    const langSavedMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#10b981;' }, 'Language updated.');
-    const langErrorMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#ef4444;' }, 'Could not update language. Please try again.');
-
-    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
-      const nativeName = SUPPORTED_LANGUAGES[code];
-      const item = el('div', {
-        class: 'pcw-dropdown-item' + (code === optionsSelectedLanguage ? ' selected' : ''),
-        'data-value': code,
-      }, [
-        el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
-        el('span', { class: 'pcw-dropdown-item-radio' }),
-      ]);
-      item.addEventListener('click', async () => {
-        optionsSelectedLanguage = code;
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
-        optLangDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
-        optLangDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
-          i.classList.toggle('selected', i.dataset.value === code);
-        });
-        closeOptLangDropdown();
-        langSavedMsg.style.display = 'none';
-        langErrorMsg.style.display = 'none';
-
-        // Persist immediately to the DB against this thread — language must
-        // survive as a permanent record, not just live in this browser.
-        // apiPost() (see its own TASK-1 comment above) auto-attaches
-        // state.sessionToken to this call — no manual token handling needed
-        // here, same as pinManageCall() above relies on the same mechanism.
-        if (state.chatId) {
-          try {
-            const json = await apiPost('chat-update-language.php', { chatId: state.chatId, preferredLanguage: code });
-            if (json.success) {
-              state.preferredLanguage = code;
-              langSavedMsg.style.display = 'block';
-              dlog('chat language updated to ' + code);
-            } else {
-              langErrorMsg.style.display = 'block';
-              dlog('chat language update failed: ' + (json.error || 'unknown'), 'error');
-            }
-          } catch (e) {
-            langErrorMsg.style.display = 'block';
-            dlog('chat language update network error: ' + e.message, 'error');
-          }
-        } else {
-          // No thread open yet (options panel reachable before pre-chat gate
-          // in some entry points) — nothing to persist to yet; the pre-chat
-          // gate will pick up this same LANGUAGE_STORAGE_KEY value next.
-          langSavedMsg.style.display = 'block';
-        }
-      });
-      optLangDropdownList.appendChild(item);
-    });
-
-    let optLangDropdownOpen = false;
-    function openOptLangDropdown() {
-      optLangDropdownOpen = true;
-      optLangDropdownList.classList.add('open');
-      optLangDropdownTrigger.classList.add('open');
-    }
-    function closeOptLangDropdown() {
-      optLangDropdownOpen = false;
-      optLangDropdownList.classList.remove('open');
-      optLangDropdownTrigger.classList.remove('open');
-    }
-    optLangDropdownTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      optLangDropdownOpen ? closeOptLangDropdown() : openOptLangDropdown();
-    });
-    document.addEventListener('click', closeOptLangDropdown);
-
-    optLangDropdownWrap.appendChild(optLangDropdownTrigger);
-    optLangDropdownWrap.appendChild(optLangDropdownList);
-
-    // Notice text — directly under the picker, exact verbatim wording
-    // required by the task, never rewritten or paraphrased.
-    const langNotice = el('div', { class: 'pcw-field-hint' },
-      'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
-      'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
-      'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
-    );
-
-    languagePanel.appendChild(optLangDropdownWrap);
-    languagePanel.appendChild(langSavedMsg);
-    languagePanel.appendChild(langErrorMsg);
-    languagePanel.appendChild(langNotice);
-
-    languageRow.addEventListener('click', () => {
-      const isOpen = languagePanel.classList.toggle('open');
-      languageRow.classList.toggle('open', isOpen);
-    });
-    // AP4-TASK-3 END
-
     const body = el('div', { class: 'pcw-sheet-body' }, [
       soundRow, transcriptRow, accessibilityRow, accessibilityPanel,
       pinRow, pinPanel, // TASK-3 — PIN Protection section
       lockRow, lockDelayPanel, // TASK-4 — Lock Toggle section
       passwordRow, passwordPanel, // TASK-5A — Password Protection section
-      languageRow, languagePanel, // AP4-TASK-3 — Chat Language Preference section
       endSessionRow,
     ]);
 
@@ -2088,95 +1901,6 @@
   async function persistLockPrefs(prefs) {
     if (!state.chatId) return { success: false, error: 'No active chat.' };
     return await apiPost('chat-lock.php', { action: 'set_preference', principalId: state.chatId, prefs });
-  }
-
-  async function loadServerLockPrefs() {
-    if (!state.chatId) return null;
-    try {
-      const json = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
-      return (json && json.prefs) || null;
-    } catch (err) {
-      dlog('lock prefs load failed: ' + err.message, 'error');
-      return null;
-    }
-  }
-
-  async function pcwLockSyncFromServer() {
-    const serverPrefs = await loadServerLockPrefs();
-    if (!serverPrefs) return;
-    saveLocalLockPrefs(serverPrefs);
-    if (!lockToggleEl || !lockImmediateToggleEl || !lockDelayPanelRef) return;
-    lockToggleEl.classList.toggle('on', serverPrefs.enabled);
-    lockImmediateToggleEl.classList.toggle('on', serverPrefs.mode === 'immediate');
-    pcwSyncLockDelayPanelVisibility();
-    const chipsRow = lockDelayPanelRef.querySelector('.pcw-lock-delay-chips');
-    if (chipsRow) {
-      chipsRow.style.display = serverPrefs.mode === 'immediate' ? 'none' : 'flex';
-      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip, i) => {
-        chip.classList.toggle('selected', LOCK_DELAY_OPTIONS_SECONDS[i] === serverPrefs.delaySeconds && serverPrefs.mode !== 'immediate');
-      });
-    }
-  }
-
-  async function pcwLockBackgroundCheck() {
-    if (state.panelOpen) return;
-    const prefs = loadLocalLockPrefs();
-    if (!prefs.enabled || prefs.mode === 'immediate' || !state.chatId) return;
-    try {
-      await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-    } catch (err) {
-      dlog('lock background check failed: ' + err.message, 'error');
-    }
-  }
-
-  function pcwLockOnPanelClosed() {
-    const prefs = loadLocalLockPrefs();
-    if (!prefs.enabled || !state.chatId) return;
-    apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
-    if (prefs.mode === 'immediate' || !lockCountdownEl) return;
-    let remaining = prefs.delaySeconds;
-    lockCountdownEl.style.display = 'block';
-    lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
-    if (window._pcwLockCountdownTimer) clearInterval(window._pcwLockCountdownTimer);
-    window._pcwLockCountdownTimer = setInterval(() => {
-      remaining -= 1;
-      if (remaining <= 0) {
-        clearInterval(window._pcwLockCountdownTimer);
-        lockCountdownEl.style.display = 'none';
-        return;
-      }
-      lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
-    }, 1000);
-  }
-
-  async function pcwLockCheckOnPanelOpen(chatIdOverride) {
-    const principalId = chatIdOverride || state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
-    const prefs = loadLocalLockPrefs();
-    if (!prefs.enabled || !principalId) return;
-    let locked = false;
-    try {
-      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId });
-      locked = !!(json && json.locked);
-    } catch (err) {
-      dlog('lock check failed: ' + err.message, 'error');
-    }
-    apiPost('chat-lock.php', { action: 'panel_opened', principalId }).catch(() => {});
-    if (locked) pcwShowLockedOverlay();
-  }
-
-  let lockPollCheckBusy = false;
-  async function pcwLockOnPollRejected() {
-    if (!state.panelOpen || !state.chatId || lockPollCheckBusy) return;
-    if (lockedOverlayEl && lockedOverlayEl.classList.contains('show')) return;
-    if (!loadLocalLockPrefs().enabled) return;
-    lockPollCheckBusy = true;
-    try {
-      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-      if (json && json.locked) pcwShowLockedOverlay();
-    } catch (err) {
-      dlog('lock poll-reject check failed: ' + err.message, 'error');
-    }
-    lockPollCheckBusy = false;
   }
 
   // ============================================
@@ -2398,7 +2122,6 @@
       // arrived while closed (and was never appended to messagesEl) is
       // actually shown, rather than silently missing.
       rebuildLiveView();
-      pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check, may show the overlay on top of the rebuilt view
       return;
     }
 
@@ -2409,7 +2132,6 @@
     } else if (!state.mode) {
       renderLauncher();
     }
-    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
   }
 
   function rebuildLiveView() {
@@ -2443,7 +2165,6 @@
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
     pcwUnlockBodyScroll();
-    pcwLockOnPanelClosed(); // TASK-4 — tells the server to start its own idle clock
     if (state.mode !== 'live') {
       // No active chat session to keep tabs on — fully stop.
       stopPolling();
@@ -2702,89 +2423,6 @@
     const pinField = el('div', { class: 'pcw-field' }, [pinToggle, pinPanel, pinWarning]);
     // TASK-3 END
 
-    // AP4-TASK-3 START — Chat Language Preference dropdown. Exact same
-    // CUSTOM_DROPDOWN_DESIGN_DOCUMENTATION pattern as the reason dropdown
-    // above (hidden input + custom div UI), reused rather than rebuilt, per
-    // the "never recreate a feature from scratch" rule. Pre-selected via
-    // resolveDefaultLanguage() (this browser's last choice -> sitewide
-    // Settings Widget preference -> browser language -> configured default),
-    // but the customer can still open the list and pick a different one.
-    // Placed after PIN's section, before the error message — appended
-    // alongside PIN's block per the shared-file merge instruction, without
-    // touching or reordering anything PIN added above it.
-    let selectedLanguage = resolveDefaultLanguage();
-    const languageInput = el('input', { type: 'hidden', name: 'preferredLanguage', value: selectedLanguage });
-    const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
-    const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
-      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
-      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
-    ]);
-    const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
-
-    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
-      const nativeName = SUPPORTED_LANGUAGES[code];
-      const item = el('div', {
-        class: 'pcw-dropdown-item' + (code === selectedLanguage ? ' selected' : ''),
-        'data-value': code,
-      }, [
-        el('span', { class: 'pcw-dropdown-item-label' }, nativeName), // native name only — never the English name
-        el('span', { class: 'pcw-dropdown-item-radio' }),
-      ]);
-      item.addEventListener('click', () => {
-        selectedLanguage = code;
-        languageInput.value = code;
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, code); // remember this browser's explicit choice for next time
-        langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
-        langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
-          i.classList.toggle('selected', i.dataset.value === code);
-        });
-        closeLangDropdown();
-      });
-      langDropdownList.appendChild(item);
-    });
-
-    let langDropdownOpen = false;
-    function openLangDropdown() {
-      langDropdownOpen = true;
-      langDropdownList.classList.add('open');
-      langDropdownTrigger.classList.add('open');
-    }
-    function closeLangDropdown() {
-      langDropdownOpen = false;
-      langDropdownList.classList.remove('open');
-      langDropdownTrigger.classList.remove('open');
-    }
-    langDropdownTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      langDropdownOpen ? closeLangDropdown() : openLangDropdown();
-    });
-    document.addEventListener('click', closeLangDropdown);
-
-    langDropdownWrap.appendChild(languageInput);
-    langDropdownWrap.appendChild(langDropdownTrigger);
-    langDropdownWrap.appendChild(langDropdownList);
-
-    const languageField = el('div', { class: 'pcw-field' }, [
-      el('label', {}, 'Preferred language'),
-      langDropdownWrap,
-      // Directly-under-the-picker, verbatim required text — not to be
-      // reworded, per the task's exact-text directive. The sentence before
-      // it (also not boilerplate — required by the task brief) tells the
-      // customer two specific things: (1) this is changeable later from the
-      // options panel, which is also where PIN Protection (Admin-Project
-      // #1's Task 3) and Lock Toggle (Admin-Project #1's Task 4) live as
-      // their own sections, and (2) a change made there also updates what
-      // the admin side sees — both were explicitly required, not just the
-      // "changeable later" half.
-      el('div', { class: 'pcw-field-hint' },
-        'You can change your language anytime from the chat options panel, and doing so will also update what our team sees on their end. ' +
-        'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
-        'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
-        'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
-      ),
-    ]);
-    // AP4-TASK-3 END
-
     const errorMsg = el('div', { class: 'pcw-error-msg' });
     const submitBtn = el('button', { type: 'submit', class: 'pcw-primary-btn' }, 'Start Chat');
 
@@ -2800,7 +2438,6 @@
     // TASK-3 START — pinField appended to form after chatIdField, before errorMsg
     form.appendChild(pinField);
     // TASK-3 END
-    form.appendChild(languageField); // AP4-TASK-3
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
 
@@ -2854,12 +2491,10 @@
         /* TASK-3 START */
         pin: pinVal,
         /* TASK-3 END */
-        preferredLanguage: selectedLanguage, // AP4-TASK-3 — tracked value, same reasoning as selectedReason above
       };
 
       // Clean up the outside-click listener once form is submitted
       document.removeEventListener('click', closeDropdown);
-      document.removeEventListener('click', closeLangDropdown); // AP4-TASK-3
 
       dlog('submitting pre-chat gate: ' + payload.email);
 
@@ -2881,10 +2516,6 @@
           // path, the one moment the entrance animation should play.
           /* TASK-1 START — pass through the sessionToken chat-start.php's
              response now includes on every success path. */
-          // AP4-TASK-3: keep widget state in sync with whatever the server
-          // actually stored (falls back to what we sent if the server, for
-          // some reason, didn't echo it — never leave this undefined).
-          state.preferredLanguage = json.preferredLanguage || selectedLanguage;
           openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
           /* TASK-1 END */
           // TASK-9 END
@@ -3077,72 +2708,6 @@
     let pinWarningAcknowledged = false;
     const pinField = el('div', { class: 'pcw-field' }, [pinToggle, pinPanel, pinWarning]);
 
-    // AP4-TASK-3 START — Chat Language Preference dropdown in the
-    // error/retry pre-chat gate (same dropdown as renderPreChatGate).
-    let selectedLanguage = payload.preferredLanguage || resolveDefaultLanguage();
-    const languageInput = el('input', { type: 'hidden', name: 'preferredLanguage', value: selectedLanguage });
-    const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
-    const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
-      el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
-      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
-    ]);
-    const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
-
-    Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
-      const nativeName = SUPPORTED_LANGUAGES[code];
-      const item = el('div', {
-        class: 'pcw-dropdown-item' + (code === selectedLanguage ? ' selected' : ''),
-        'data-value': code,
-      }, [
-        el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
-        el('span', { class: 'pcw-dropdown-item-radio' }),
-      ]);
-      item.addEventListener('click', () => {
-        selectedLanguage = code;
-        languageInput.value = code;
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
-        langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
-        langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
-          i.classList.toggle('selected', i.dataset.value === code);
-        });
-        closeLangDropdown();
-      });
-      langDropdownList.appendChild(item);
-    });
-
-    let langDropdownOpen = false;
-    function openLangDropdown() {
-      langDropdownOpen = true;
-      langDropdownList.classList.add('open');
-      langDropdownTrigger.classList.add('open');
-    }
-    function closeLangDropdown() {
-      langDropdownOpen = false;
-      langDropdownList.classList.remove('open');
-      langDropdownTrigger.classList.remove('open');
-    }
-    langDropdownTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      langDropdownOpen ? closeLangDropdown() : openLangDropdown();
-    });
-    document.addEventListener('click', closeLangDropdown);
-
-    langDropdownWrap.appendChild(languageInput);
-    langDropdownWrap.appendChild(langDropdownTrigger);
-    langDropdownWrap.appendChild(langDropdownList);
-
-    const languageField = el('div', { class: 'pcw-field' }, [
-      el('label', {}, 'Preferred language'),
-      langDropdownWrap,
-      el('div', { class: 'pcw-field-hint' },
-        'You can change your language anytime from the chat options panel, and doing so will also update what our team sees on their end. ' +
-        'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
-        'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
-        'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
-      ),
-    ]);
-    // AP4-TASK-3 END
-
     const errorMsg = el('div', { class: 'pcw-error-msg' + (errMsg ? ' show' : '') });
     if (errMsg) errorMsg.textContent = errMsg;
     if (throttled && delaySeconds) {
@@ -3158,7 +2723,6 @@
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
     form.appendChild(pinField);
-    form.appendChild(languageField); // AP4-TASK-3
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
 
@@ -3190,10 +2754,8 @@
         reason: selectedReason,
         chatId: fd.get('chatId').trim(),
         pin: pinVal2,
-        preferredLanguage: selectedLanguage, // AP4-TASK-3
       };
       document.removeEventListener('click', closeDropdown);
-      document.removeEventListener('click', closeLangDropdown); // AP4-TASK-3
       dlog('submitting pre-chat gate (retry): ' + retryPayload.email);
       try {
         const json = await apiPost('chat-start.php', retryPayload);
@@ -3202,10 +2764,6 @@
           return;
         }
         if (json.success) {
-          // AP4-TASK-3: keep widget state in sync with whatever the server
-          // actually stored (falls back to what we sent if the server, for
-          // some reason, didn't echo it — never leave this undefined).
-          state.preferredLanguage = json.preferredLanguage || retryPayload.preferredLanguage;
           openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
         } else {
           errorMsg.textContent = json.error || 'Something went wrong. Please try again.';
@@ -3341,7 +2899,6 @@
        chat-start.php round-trip. */
     if (state.sessionToken) localStorage.setItem(CONFIG.storageKeyToken, state.sessionToken);
     /* TASK-1 END */
-    pcwLockSyncFromServer(); // TASK-4 FIX — reconcile this device's lock-preference mirror against the real per-thread server row now that chatId is known; see that function's own comment for why this was missing
     updateLauncherButtonState();
 
     headerTitleEl.textContent = fullName || 'Live Chat';
@@ -4006,13 +3563,10 @@
       });
       if (json.success) {
         handlePollResult(json);
-      } else {
-        pcwLockOnPollRejected(); // TASK-4 FIX — a rejected poll on an open panel may mean the server just locked this chat (token invalidated)
       }
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
     }
-    pcwLockBackgroundCheck(); // TASK-4 FIX — piggyback the delayed-lock server check on this existing poll tick; see its own comment above for why this is required, not cosmetic
     state.pollInFlight = false;
     scheduleNextPoll();
   }

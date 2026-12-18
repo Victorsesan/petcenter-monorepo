@@ -5,45 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin Dashboard — Pet Center</title>
-  <!-- TASK-admin234-2 START — Blocking theme initializer (Light / Dark / System)
-       Runs in <head> before any stylesheet loads so the theme class is on
-       <html> immediately, preventing a flash of the wrong theme. Generic/
-       portable names: localStorage key `theme`, root classes `.light`/`.dark`,
-       CSS custom properties --color-*. Reads saved preference, falls back to
-       system; a manual Light/Dark choice always wins over the OS default. -->
-  <script>
-  (function () {
-    var html = document.documentElement;
-    var KEY = 'theme';
-    var LIGHT = 'light';
-    var DARK = 'dark';
-    var SYSTEM = 'system';
-    var saved = SYSTEM;
-    try { saved = localStorage.getItem(KEY); } catch (e) {}
-    if (saved !== LIGHT && saved !== DARK && saved !== SYSTEM) {
-      saved = SYSTEM;
-    }
-    function apply(theme) {
-      html.classList.remove(LIGHT, DARK);
-      var effective = theme;
-      if (theme === SYSTEM) {
-        effective = window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? DARK : LIGHT;
-      }
-      html.classList.add(effective);
-    }
-    apply(saved);
-    if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
-        if (localStorage.getItem(KEY) === SYSTEM) {
-          apply(SYSTEM);
-        }
-      });
-    }
-  })();
-  </script>
-  <!-- TASK-admin234-2 END -->
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
   <!-- TASK-4 START (CEO task-list item 2, 2nd round, follow-up): Phosphor Icons —
@@ -97,7 +58,6 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --transition: 0.25s ease;
-  --color-border: rgba(16,33,75,0.5);
 
   /* ── Lavender Mist accent set (Design System Section 20, Palette B) ──────────
      Admin dashboard / internal tool pages use this palette by fixed assignment,
@@ -1406,99 +1366,6 @@ p { color: var(--muted); }
    margin had no free space left to consume and was dead weight rather
    than doing anything harmful — removed for clarity, not because it
    was actively broken. */
-/* TASK-admin234-2 START — Dark mode theme (Light / Dark / System)
-   Concept-named custom properties and root class `html.dark`, applied by the
-   blocking head script. Not admin-prefixed so the merchant dashboard can copy
-   this verbatim. WCAG AA: dark text #F2F2F2 / muted #a39b91 on #121212 bg
-   exceed 4.5:1; navy #6d85c4 border exceeds 3:1. No emojis — SVG/icons only. */
-html.dark {
-  --bg: #121212;
-  --surface: #1c1c1c;
-  --text: #F2F2F2;
-  --muted: #a39b91;
-  --navy: #6d85c4;
-  --gold: #d7bd88;
-  --orange: #f0925a;
-  --success: #4ade80;
-  --error: #f87171;
-  --warning: #fbbf24;
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.6);
-  --shadow-md: 0 4px 20px rgba(0,0,0,0.45);
-  --shadow-lg: 0 8px 40px rgba(0,0,0,0.55);
-  --color-border: rgba(255,255,255,0.4);
-}
-html.dark,
-html.dark body {
-  background: var(--bg);
-  color: var(--text);
-}
-html.dark .admin-topbar,
-html.dark .admin-panel,
-html.dark .admin-stat-card,
-html.dark .pc-card {
-  background: var(--surface);
-  color: var(--text);
-}
-html.dark .admin-stat-card__label,
-html.dark .admin-stat-card__value,
-html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5, html.dark h6 {
-  color: var(--navy);
-}
-
-/* Theme toggle control — horizontal segmented switch, Light / Dark / System.
-   Section 19 pattern (Navy fill / muted text, 0.3s cubic-bezier), extended
-   to a three-state cycle per Task 2. Active = Navy fill in light mode; in
-   dark mode brand is an accent (Navy bottom border) per Section 19 Rule 5. */
-.dash-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  padding: 2px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.dash-theme-toggle__seg {
-  flex: 1 1 0;
-  text-align: center;
-  padding: 6px 10px;
-  font-family: 'Sora', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  transition: background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  line-height: 1;
-}
-.dash-theme-toggle__seg.active {
-  background: var(--navy);
-  color: #fff;
-}
-html.dark .dash-theme-toggle__seg.active {
-  background: var(--surface);
-  color: var(--text);
-  border-bottom: 3px solid var(--navy);
-  padding-bottom: 3px;
-}
-.dash-theme-toggle__seg:not(.active):hover {
-  opacity: 0.8;
-}
-.dash-theme-toggle__seg:focus-visible {
-  outline: 2px solid var(--navy);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dash-theme-toggle__seg {
-    transition: none !important;
-  }
-}
-/* TASK-admin234-2 END */
 .dash-profile-menu { display: block; position: relative; }
 .dash-profile-menu__trigger { display: flex; align-items: center; gap: 10px; border: none; background: none; cursor: pointer; padding: 6px 10px 6px 6px; border-radius: 999px; transition: background 0.15s ease; min-height: 44px; }
 .dash-profile-menu__trigger:hover { background: var(--bg); }
@@ -1967,13 +1834,6 @@ html.dark .dash-theme-toggle__seg.active {
         <div class="dash-admins-submenu__scroll" id="dashAdminsSubmenuScroll"></div>
       </div>
     </div>
-    <!-- TASK-admin234-2 START — Theme toggle (Light / Dark / System) -->
-    <div class="dash-theme-toggle" id="dashThemeToggle" role="group" aria-label="Interface theme">
-      <button type="button" class="dash-theme-toggle__seg" data-theme="light" aria-pressed="true" title="Light mode">Light</button>
-      <button type="button" class="dash-theme-toggle__seg" data-theme="dark" aria-pressed="false" title="Dark mode">Dark</button>
-      <button type="button" class="dash-theme-toggle__seg" data-theme="system" aria-pressed="false" title="System default">System</button>
-    </div>
-    <!-- TASK-admin234-2 END -->
     </div>
     <!-- /.dash-header-left -->
     <!-- TASK-4: icon-only utility buttons — matches the MatDash /
@@ -3126,16 +2986,6 @@ html.dark .dash-theme-toggle__seg.active {
           <input type="number" id="editPetFee" class="pc-form-input" placeholder="150" min="0">
         </div>
       </div>
-      <!-- TASK-3-INTEGRATION-FIX — Location field added (placed after the Adoption Fee grid row,
-           not inside it, so the 2-column fee/size layout above is untouched). update-pet.php now
-           accepts 'location' (see its $text_fields list); this is the only way to add or correct
-           location on a pet published before that fix existed, or to add it when it was left blank.
-           Format matches what the Task 3/3b/3c location/"near me" distance filter already parses:
-           "City, State". -->
-      <div class="pc-form-group" style="margin-top:14px;margin-bottom:0;">
-        <label class="pc-form-label">Location <span style="font-weight:400;text-transform:none;font-size:11px;color:#9a8a7a;">(City, State — powers the site's location filter)</span></label>
-        <input type="text" id="editPetLocation" class="pc-form-input" placeholder="e.g., Austin, TX">
-      </div>
 
       <!-- Section: Descriptions -->
       <div style="background:#fff;border-radius:10px;padding:20px 22px;margin-bottom:18px;box-shadow:0 2px 8px rgba(16,33,75,0.06);">
@@ -3322,62 +3172,6 @@ let allApplications = [];
 function initDashboardTheme() {
   document.documentElement.setAttribute('data-dash-theme', 'suite');
 }
-
-// TASK-admin234-2 START — Theme toggle control (Light / Dark / System)
-// Wires the segmented toggle in the admin topbar. Cycles Light → Dark →
-// System → Light on click, persists the choice to localStorage (key `theme`)
-// and applies the root class read by the blocking head script / CSS. Manual
-// choice is always respected over the OS default ("System" follows the OS
-// only while no manual choice is saved).
-function initThemeToggle() {
-  var KEY = 'theme';
-  var LIGHT = 'light';
-  var DARK = 'dark';
-  var SYSTEM = 'system';
-  var CYCLE = [LIGHT, DARK, SYSTEM];
-  var html = document.documentElement;
-  var container = document.getElementById('dashThemeToggle');
-  if (!container) return;
-
-  function savedTheme() {
-    var v = localStorage.getItem(KEY);
-    return CYCLE.indexOf(v) !== -1 ? v : SYSTEM;
-  }
-
-  function applyTheme(theme, persist) {
-    html.classList.remove(LIGHT, DARK);
-    var effective = theme;
-    if (theme === SYSTEM) {
-      effective = window.matchMedia &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? DARK : LIGHT;
-    }
-    html.classList.add(effective);
-    if (persist !== false) {
-      try { localStorage.setItem(KEY, theme); } catch (e) {}
-    }
-    renderSegments(theme);
-  }
-
-  function renderSegments(activeTheme) {
-    container.querySelectorAll('.dash-theme-toggle__seg').forEach(function (seg) {
-      var active = seg.dataset.theme === activeTheme;
-      seg.setAttribute('aria-pressed', String(active));
-      seg.classList.toggle('active', active);
-    });
-  }
-
-  container.addEventListener('click', function (e) {
-    var btn = e.target.closest('.dash-theme-toggle__seg');
-    if (!btn) return;
-    applyTheme(btn.dataset.theme, true);
-  });
-
-  // Sync UI from saved preference (theme class already applied by the
-  // blocking head script; this just highlights the active segment).
-  applyTheme(savedTheme(), false);
-}
-// TASK-admin234-2 END
 
 // ── Admins "who are you replying as" state, shared with Live Chat's
 //    existing #chatActingAdminSelect (see initChatPanel() further down) ──
@@ -3967,7 +3761,6 @@ dashPanelObserver.observe(document.body, { attributes: true, attributeFilter: ['
 // profile data for the header dropdown loads separately, after login,
 // once an admin token exists (see handleLogin()).
 initDashboardTheme();
-initThemeToggle();
 
 /* TASK-4 END (JS — v3. One more single-line call to loadDashAdminProfiles()
    lives inside handleLogin(), marked separately at its own location) */
@@ -5000,11 +4793,6 @@ function addPetForm() {
       <div class="pc-form-group" style="margin-bottom:0;"><label class="pc-form-label">Spayed / Neutered?</label><select class="pc-form-input" data-field="spayed_neutered" style="cursor:pointer;"><option value="no">No</option><option value="yes">Yes</option></select></div>
       <div class="pc-form-group" style="margin-bottom:0;"><label class="pc-form-label">Vaccinated?</label><select class="pc-form-input" data-field="vaccinated" style="cursor:pointer;"><option value="no">No</option><option value="yes">Yes</option></select></div>
     </div>
-    <!-- TASK-3-INTEGRATION-FIX — Location field added. publish-pet.php now writes this through
-         to pet.json, where it is the only source of truth the Task 3/3b/3c location/"near me"
-         distance filter reads from (see pet.location usage on the category pages and in
-         geo-filter.php). Format matches what those features already parse: "City, State". -->
-    <div class="pc-form-group"><label class="pc-form-label">Location <span style="font-weight:400;text-transform:none;font-size:11px;color:#9a8a7a;">(City, State — powers the site's location filter)</span></label><input type="text" class="pc-form-input" data-field="location" placeholder="e.g., Austin, TX"></div>
     <div class="pc-form-group"><label class="pc-form-label">Short Description</label><input type="text" class="pc-form-input" data-field="description_short" placeholder="Brief one-liner"></div>
     <div class="pc-form-group"><label class="pc-form-label">Full Description</label><textarea class="pc-form-input" data-field="description_full" placeholder="Detailed information" style="min-height:80px;resize:vertical;"></textarea></div>
     <div class="pc-form-group"><label class="pc-form-label">Health Info</label><textarea class="pc-form-input" data-field="health_info" placeholder="Vaccinations, medical history, microchip..." style="min-height:56px;resize:vertical;"></textarea></div>
@@ -5246,8 +5034,6 @@ async function openEditPetModal(petId, category) {
     document.getElementById('editPetSize').value        = pet.size || '';
     document.getElementById('editPetGender').value      = pet.gender || '';
     document.getElementById('editPetFee').value         = pet.adoption_fee != null ? pet.adoption_fee : '';
-    // TASK-3-INTEGRATION-FIX — prefill location (see editPetLocation markup comment above)
-    document.getElementById('editPetLocation').value    = pet.location || '';
     document.getElementById('editPetDescShort').value   = pet.description_short || '';
     document.getElementById('editPetDescFull').value    = pet.description_full || '';
     document.getElementById('editPetHealth').value      = pet.health_info || '';
@@ -5361,8 +5147,6 @@ async function savePetChanges() {
   fd.append('size',                  size);
   fd.append('gender',                document.getElementById('editPetGender').value);
   fd.append('adoption_fee',          document.getElementById('editPetFee').value   || '0');
-  // TASK-3-INTEGRATION-FIX — send location to update-pet.php (see editPetLocation markup comment above)
-  fd.append('location',              document.getElementById('editPetLocation').value.trim());
   fd.append('description_short',     document.getElementById('editPetDescShort').value.trim());
   fd.append('description_full',      document.getElementById('editPetDescFull').value.trim());
   fd.append('health_info',           document.getElementById('editPetHealth').value.trim());
@@ -5526,14 +5310,6 @@ const chatAdmin = {
   threads: { waiting: [], mine: [], others: [], done: [], archived: [] },
   selectedChatIds: new Set(), // for bulk archive/delete/unarchive
   activeThreadId: null,
-  // AP4-TASK-3: full thread row (incl. preferred_chat_language) for the
-  // currently open thread, kept in sync by loadThreadMeta()/adminPollOnce()
-  // below. Without this, preferred_chat_language only ever existed as text
-  // rendered inside buildAdminBanner()'s HTML — unreadable by any other
-  // code, including Task 1a/1b's transcription features, which the Shared
-  // Data Contract requires be able to display/log this value alongside a
-  // transcript.
-  activeThreadMeta: null,
   pollTimer: null,
   lastMsgId: 0,
   lastEventId: 0,
@@ -5827,7 +5603,6 @@ function escapeHtml(str) {
 // ── Thread detail view ───────────────────────────────────────────────────
 async function openThreadDetail(chatId) {
   chatAdmin.activeThreadId = chatId;
-  chatAdmin.activeThreadMeta = null; // AP4-TASK-3: clear stale meta from whatever thread was open before; adminPollOnce() repopulates it for the new chatId
   chatAdmin.lastMsgId = 0;
   chatAdmin.lastEventId = 0;
   // TASK-8 START (8b — reset typing/recording ping state on thread switch)
@@ -5866,28 +5641,6 @@ async function openThreadDetail(chatId) {
   await adminPollOnce(chatId, true);
   startAdminPolling(chatId);
 }
-
-// AP4-TASK-3 START — Chat Language Preference. Mirrors chat-config.php's
-// CHAT_SUPPORTED_LANGUAGES exactly (same keys/native-name values) so the
-// admin dashboard shows agents the same native-name label the customer saw
-// when picking it, rather than an English translation of their choice.
-const AP4_CHAT_LANGUAGES = {
-  en: 'English',
-  es: 'Español',
-  fr: 'Français',
-  de: 'Deutsch',
-  pt: 'Português',
-  it: 'Italiano',
-  'zh-Hans': '中文（简体）',
-  ja: '日本語',
-  ko: '한국어',
-  ar: 'العربية',
-  hi: 'हिन्दी',
-  vi: 'Tiếng Việt',
-  tl: 'Filipino',
-  ru: 'Русский',
-};
-// AP4-TASK-3 END
 
 function buildAdminBanner(chatId, thread) {
   const header = document.createElement('div');
@@ -5932,16 +5685,6 @@ function buildAdminBanner(chatId, thread) {
     </div>
     <div style="font-size:11px;color:#a89c8a;margin-top:4px;">
       Chat ID: ${escapeHtml(chatId)} &middot; Reason: ${escapeHtml(thread.reason || '—')}
-      <!-- AP4-TASK-3 START — displays the customer's selected chat language
-           to agents, native name (never the English name), same &middot;
-           -separated meta-line style as Chat ID / Reason above. Falls back
-           to the language code itself if a customer's stored value somehow
-           isn't in the current supported-languages map (e.g. a language
-           later removed from CHAT_SUPPORTED_LANGUAGES), rather than
-           showing nothing for an agent trying to identify the customer's
-           preference. -->
-      &middot; Language: ${escapeHtml(AP4_CHAT_LANGUAGES[thread.preferred_chat_language] || thread.preferred_chat_language || '—')}
-      <!-- AP4-TASK-3 END -->
     </div>`;
   return header;
 }
@@ -6080,10 +5823,6 @@ async function loadThreadMeta(chatId) {
     const json = await r.json();
     const thread = (json.results || [])[0];
     if (thread) {
-      // AP4-TASK-3: keep the raw thread row (preferred_chat_language
-      // included) available on shared state, not just rendered into the
-      // banner's HTML — see the activeThreadMeta comment above for why.
-      chatAdmin.activeThreadMeta = thread;
       const detail = document.getElementById('chatThreadDetail');
       const banner = detail?.querySelector('.chat-admin-banner');
       if (banner) {
