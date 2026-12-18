@@ -55,20 +55,30 @@ header('Content-Type: application/json');
 
 // TASK-7a: same lightweight per-IP rate limiting shape as the rest of this
 // project's public endpoints (see chat-start.php's chatCheckRateLimit
-// pattern) — prevents this from being hammered as an email-enumeration
-// probe. NOTE: the concrete wiring below assumes the same chat-config.php
-// helper Task 7b's design also builds on — if that file lives somewhere
-// this endpoint can't include, swap in an equivalent before deploying;
-// left as a clearly marked TODO rather than silently shipping without any
-// limiter.
-// TODO: confirm chat-config.php's require path once this file's final
-// deploy location is set, then uncomment:
-// require_once __DIR__ . '/chat-config.php';
-// if (!chatCheckRateLimit('petmatch_status_' . $_SERVER['REMOTE_ADDR'], 20, 600)) {
-//     http_response_code(429);
-//     echo json_encode(['matches' => [], 'message' => 'Too many requests, please try again shortly.']);
-//     exit;
-// }
+// pattern and pet-match-submit.php) — prevents this from being hammered as
+// an email-enumeration probe. RE-ENABLED in the hand-in review pass: the
+// earlier TODO only flagged that the require path was unconfirmed once the
+// final deploy location was set. chat-config.php lives inside /admin/, and
+// this file sits in /adoptions/, so the correct path is /../admin/chat-config.php
+// (pet-match-submit.php, at the site root, uses /admin/chat-config.php).
+// This endpoint stores match requests in flat files and needs NO database,
+// so the limiter call is wrapped fail-open: if the limiter backend
+// (chatDb/MySQL + the chat_rate_limits table) is unavailable, the lookup is
+// allowed through and logged rather than 500-ing a read that previously
+// worked with no DB. (In normal operation the limiter enforces 20 lookups
+// per 10 minutes per IP, exactly as below.)
+require_once __DIR__ . '/../admin/chat-config.php';
+try {
+    if (!chatCheckRateLimit('petmatch_status_' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 20, 600)) { // 20 lookups per 10 minutes per IP
+        http_response_code(429);
+        echo json_encode(['matches' => [], 'message' => 'Too many requests, please try again shortly.']);
+        exit;
+    }
+} catch (Throwable $e) {
+    // Fail-open: never break this read-only lookup because the rate-limiter
+    // backend is unavailable (see note above). Flat-file data logic needs no DB.
+    error_log('check-pet-match-status.php: rate limiter unavailable, allowing request: ' . $e->getMessage());
+}
 
 $email = isset($_GET['email']) ? trim($_GET['email']) : '';
 
