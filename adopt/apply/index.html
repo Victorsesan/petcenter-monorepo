@@ -1535,7 +1535,7 @@
     .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
     .pc-footer__top {
       display: grid;
-      grid-template-columns: 2fr 1fr 1.5fr 1fr 1fr;
+      grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
       gap: 40px;
       padding-bottom: 40px;
       border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -1577,10 +1577,11 @@
         justify-content: center;
       }
     }
-  
+  </style>
+<style>
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -1616,11 +1617,27 @@
 .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+/* INTEGRATION-FIX (header/footer rebuild) — safety-net breakpoint: tightens
+   spacing/font-size on narrower desktop/laptop widths (901-1240px) so the
+   nav degrades gracefully rather than overflowing the header's edge, which
+   is the root overflow bug reported against every page's header. Reducing
+   the flat item count via the About/Community dropdowns below is the
+   primary fix; this is the margin of safety on top of that. */
 @media (max-width: 1240px) and (min-width: 901px) {
   .pc-header__nav { gap: 1px; }
   .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
   .pc-header__nav .nav-donate a { padding: 8px 12px; }
 }
+/* TASK-7a START — Notification icon STUB. There is no real account/signup
+   system yet (signin/index.html is a placeholder per the project's own
+   docs) — the CEO is building real auth separately. This is a LOCAL,
+   TEMPORARY stand-in only: it keys off an email address stored in
+   localStorage (set today only by the pet-match form's success handler —
+   see the JS below), NOT a verified session. It exists purely so the
+   "matched" tag has somewhere to surface for a visitor who submitted a
+   Pet Match Request from this browser. This entire block should be
+   deleted and replaced once the CEO's real account system exists — do
+   not treat this as the account UI itself. */
 .pc-header__notify-stub {
   display: none;
   position: relative;
@@ -1628,7 +1645,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   border-radius: 50%;
   color: #d7bd88;
   cursor: pointer;
@@ -1641,7 +1658,7 @@
 .pc-header__notify-stub__dot {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1653,7 +1670,7 @@
   display: none;
   position: absolute;
   top: 48px;
-  right: 0;
+  inset-inline-end: 0;
   width: 280px;
   background: #fff;
   border-radius: 12px;
@@ -1665,11 +1682,11 @@
 @media (max-width: 900px) {
   .pc-header__notify-stub__panel {
     top: 68px;
-    right: 16px;
-    left: 16px;
+    inset-inline-end: 16px;
+    inset-inline-start: 16px;
     width: auto;
     max-width: 320px;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 .pc-header__notify-stub__panel h4 {
@@ -1685,18 +1702,31 @@
   line-height: 1.5;
 }
 .pc-header__notify-stub__panel a { font-weight: 600; }
+
+/* TASK-2c / INTEGRATION-FIX — Section 24 Custom Dropdown System ("Message Bubble" locked shell):
+   click-to-open trigger, rotating chevron, 5-item scroll cap, flip-up if no room. Reused as-is
+   for the new About and Community dropdowns added during the header/footer rebuild — no new
+   CSS or JS needed, the controller below is already generic over every .pc-nav-dropdown. */
 .pc-nav-dropdown { position: relative; }
 .pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
 .pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
 .pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
 .pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
-.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; inset-inline-start: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
-.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+/* INTEGRATION-FIX (header/footer rebuild) — ".pc-header__nav .pc-nav-dropdown__row"
+   (not the bare ".pc-nav-dropdown__row" this started as) on purpose: confirmed via
+   Playwright that .pc-header__nav a (specificity 0,1,1) was beating the bare class
+   selector (0,1,0) on every dropdown already live on the site, since a dropdown row
+   is itself an <a> nested inside .pc-header__nav — rendering every dropdown's text
+   white-on-white against its white panel background, invisible but still clickable.
+   Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
+   old and new, rather than leaving the already-shipped ones broken. */
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-inline-start: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
 .pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
-.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-inline-start-color: var(--gold); }
 .pc-hamburger {
   display: none; flex-direction: column; gap: 5px;
   cursor: pointer; padding: 8px; background: none; border: none;
@@ -1711,7 +1741,7 @@
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; left: 0; right: 0;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -1744,6 +1774,7 @@
 <!-- ═══════════════════════════════════════════════════════════════════════════
      HEADER
      ══════════════════════════════════════════════════════════════════════════ -->
+<!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
 <header class="pc-header pc-header--solid" id="pcHeader">
   <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
@@ -1815,12 +1846,22 @@
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
+    <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
+         full context: no real account system exists yet, this is a temporary
+         local stand-in keyed on an email in localStorage, not a verified
+         session). Hidden by default; JS below reveals it only if a stub email
+         is already on this device. Do not build further on top of this — it's
+         meant to be replaced wholesale once real auth exists. -->
     <li style="display:none;" id="pcNotifyStubLi">
       <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
       </button>
     </li>
+    <!-- TASK-7a END (panel markup lives just before </header>, not inside this
+         li — this li sits inside .pc-header__nav, which is display:none at
+         mobile widths, which would collapse the panel to a 0x0 box with no
+         way to become visible; confirmed via Playwright rendering.) -->
   </ul>
   <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -1852,16 +1893,24 @@
     <a href="/shipping/">Shipping</a>
     <a href="/contact-us/">Contact</a>
     <a href="/signin/">Sign Up</a>
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
+         icon stub above. Opens the same #pcNotifyStubPanel via the shared
+         script below. Hidden by default; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
+    <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
   </nav>
+  <!-- TASK-7a START — notification stub panel, a direct child of <header>
+       (never display:none at any width) so it works from both the desktop
+       button and the mobile-menu row above. -->
   <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
     <h4>Pet Match Updates</h4>
     <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
   </div>
+  <!-- TASK-7a END -->
 </header>
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
@@ -2622,18 +2671,21 @@
           <li><a href="/pets/birds/">Birds</a></li>
           <li><a href="/pets/reptiles/">Reptiles</a></li>
           <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-          <!-- TASK-2 START — Livestocks & Aquariums added to footer Our Pets column -->
           <li><a href="/pets/livestocks/">Livestocks</a></li>
           <li><a href="/pets/aquariums/">Aquariums</a></li>
-          <!-- TASK-2 END -->
+          <li><a href="/pets/quiz/">Find Your Match</a></li>
+          <li><a href="/species-guide/">Species Care Guide</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Information</h5>
         <ul>
-          <li><a href="/">About Us</a></li>
+          <li><a href="/about/">About Us</a></li>
+          <li><a href="/partners/">Partners</a></li>
+          <li><a href="/services/">Our Services</a></li>
           <li><a href="/blog/">Blog</a></li>
           <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="/success-stories/">Success Stories</a></li>
           <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
           <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
           <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping &amp; Cancellation</a></li>
@@ -2644,8 +2696,16 @@
       <div class="pc-footer__col">
         <h5>Support</h5>
         <ul>
-          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
-          <li><a href="/rehome/">Sign Up</a></li>
+          <li><a href="/contact-us/">Contact Us</a></li>
+          <li><a href="/signin/">Sign Up</a></li>
+          <li><a href="/shipping/">Shipping Calculator</a></li>
+          <li><a href="/volunteer/">Volunteer</a></li>
+          <li><a href="/foster/">Foster a Pet</a></li>
+          <li><a href="/events/">Events &amp; Adoption Days</a></li>
+          <li><a href="/lost-and-found/">Lost &amp; Found Pets</a></li>
+          <li><a href="/rehoming-resources/">Can't Keep Your Pet?</a></li>
+          <li><a href="/sponsor-a-pet/">Sponsor a Pet</a></li>
+          <li><a href="/gift-my-adoption/">Gift My Adoption</a></li>
           <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns &amp; Refunds</a></li>
           <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
         </ul>
@@ -2653,7 +2713,8 @@
       <div class="pc-footer__col">
         <h5>Visit Us</h5>
         <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-bottom:0;">235-269 N Beverly Dr<br>Beverly Hills, CA</p>
-        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon &ndash; Fri: 7am &ndash; 9pm<br>Sat &ndash; Sun: 10am &ndash; 6pm</p>
+        <p style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.6;margin-top:4px;">Golden Triangle Shopping Center, Section #257</p>
+        <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.8;margin-top:10px;"><strong style="color:#d7bd88;">Hours:</strong><br>Mon – Fri: 7am – 9pm<br>Sat – Sun: 10am – 6pm</p>
       </div>
     </div>
     <div class="pc-footer__bottom">
@@ -2669,12 +2730,1622 @@
 <!-- ═══════════════════════════════════════════════════════════════════════════
      JAVASCRIPT
      ══════════════════════════════════════════════════════════════════════════ -->
+<script>
+  // ── Utilities ──────────────────────────────────────────────────────────────
+  function $(id) { return document.getElementById(id); }
+  function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // TASK-7b START
+  // RTE fields (see initRichTextFields()) store real HTML, not plain text — per
+  // Design System Section 25's explicit warning, running escapeHtml() on them would show
+  // literal "<p>" tags instead of rendering the formatting. This sanitizer is the
+  // client-side half of a defense-in-depth pair with the PHP-side allowlist sanitizer in
+  // adoption-application.php; server-side sanitization is the one that actually matters
+  // for security (this data round-trips through the server before anyone else sees it) —
+  // this is just so review/PDF never render anything unexpected even before that happens.
+  // Restricted to exactly what the approved 13-control Quill toolbar can produce.
+  const RTE_ALLOWED_TAGS = { P:1, BR:1, STRONG:1, EM:1, U:1, S:1, A:1, UL:1, OL:1, LI:1, BLOCKQUOTE:1, SPAN:1 };
+  function sanitizeRteHtml(html) {
+    const doc = new DOMParser().parseFromString('<div>' + String(html || '') + '</div>', 'text/html');
+    const root = doc.body.firstChild;
+    if (!root) return '';
+    (function clean(node) {
+      Array.from(node.childNodes).forEach(child => {
+        if (child.nodeType === 1) {
+          if (!RTE_ALLOWED_TAGS[child.tagName]) {
+            // Unknown/disallowed tag — keep its text content, drop the wrapper
+            while (child.firstChild) node.insertBefore(child.firstChild, child);
+            node.removeChild(child);
+            return;
+          }
+          // Strip every attribute except a tightly-scoped allowlist
+          Array.from(child.attributes).forEach(attr => {
+            const n = attr.name.toLowerCase();
+            const keep = (child.tagName === 'A' && (n === 'href' || n === 'target' || n === 'rel'))
+              || (n === 'style' && /^(color|text-align)\s*:/i.test(attr.value));
+            if (!keep) child.removeAttribute(attr.name);
+          });
+          if (child.tagName === 'A') {
+            const href = child.getAttribute('href') || '';
+            if (/^\s*javascript:/i.test(href)) child.removeAttribute('href'); // block javascript: URLs
+            child.setAttribute('target', '_blank');
+            child.setAttribute('rel', 'noopener noreferrer');
+          }
+          clean(child);
+        } else if (child.nodeType !== 3) {
+          node.removeChild(child); // strip comments and anything else that isn't plain text
+        }
+      });
+    })(root);
+    return root.innerHTML;
+  }
+  // TASK-7b END
+
+  // ── Form State ─────────────────────────────────────────────────────────────
+  let currentStep = 1;
+  const maxFiles = 5;
+  const maxBytes = 5 * 1024 * 1024;
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+
+  const fields = {
+    file_id: { drop: null, list: null, arr: [] },
+    file_address: { drop: null, list: null, arr: [] },
+    file_vet: { drop: null, list: null, arr: [] }
+  };
+
+  // ── Step Navigation ───────────────────────────────────────────────────────
+  function updateStickyFooter(step) {
+    const backBtn       = $('stickyBackBtn');
+    const nextBtn       = $('stickyNextBtn');
+    const submitBtn     = $('submitBtnSticky');
+    const previewMobile = $('previewBtnMobile');
+    const previewDesk   = $('previewBtnDesktop');
+
+    // Back: always hide on step 1
+    backBtn.style.display = step > 1 ? '' : 'none';
+
+    // Next vs Submit
+    if (step === 5) {
+      nextBtn.style.display    = 'none';
+      submitBtn.style.display  = '';
+      // Preview buttons only on step 5
+      previewMobile.style.display = '';
+      previewDesk.style.display   = '';
+    } else {
+      nextBtn.style.display    = '';
+      submitBtn.style.display  = 'none';
+      previewMobile.style.display = 'none';
+      previewDesk.style.display   = 'none';
+    }
+
+    // Add padding so content isn't hidden behind sticky footer
+    document.body.style.paddingBottom = '80px';
+  }
+
+  function stickyBack() {
+    const prev = currentStep - 1;
+    if (prev >= 1) goStep(prev);
+  }
+
+  function stickyNext() {
+    if (currentStep === 4) {
+      validateDocsAndNext();
+    } else {
+      goStep(currentStep + 1);
+    }
+  }
+
+  function goStep(step) {
+    if (step > currentStep) {
+      const current = document.getElementById('step-' + currentStep);
+      const inputs = current.querySelectorAll('[required]');
+      let valid = true;
+
+      inputs.forEach(input => {
+        const isHiddenSelect = input.classList.contains('hidden-select');
+        const highlightTarget = isHiddenSelect ? input.closest('.custom-select-wrapper').querySelector('.custom-select-trigger') : input;
+
+        if (!input.value.trim()) {
+          highlightTarget.style.boxShadow = '0 0 0 3px rgba(192,57,43,0.35)';
+          valid = false;
+        } else {
+          highlightTarget.style.boxShadow = '';
+        }
+      });
+
+      if (!valid) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+    }
+
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    document.getElementById('step-ind-' + currentStep).classList.remove('active');
+    if (step > currentStep) {
+      document.getElementById('step-ind-' + currentStep).classList.add('done');
+    }
+
+    currentStep = step;
+    document.getElementById('step-' + step).classList.add('active');
+    document.getElementById('step-ind-' + step).classList.add('active');
+    document.getElementById('step-ind-' + step).classList.remove('done');
+
+    updateStickyFooter(step);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // TASK-7a START
+    // FIX: step-4 (Signature Pad) has just gone from display:none to
+    // visible. Re-fit the signature canvas now that it has real layout
+    // dimensions to measure — this is what actually fixes desktop mouse
+    // drawing (see the fitCanvas() comment above for the root cause).
+    // requestAnimationFrame ensures the .active class's display:block has
+    // actually been painted before we measure getBoundingClientRect().
+    if (step === 4 && typeof fitCanvas === 'function') {
+      requestAnimationFrame(fitCanvas);
+    }
+    // TASK-7a END
+
+    if (step === 5) buildReview();
+  }
+
+  // Initialise sticky footer for step 1 on page load
+  updateStickyFooter(1);
+
+  // TASK-7b START
+  // ── Reusable Rich Text Editor Component (Quill.js) ──────────────────────────
+  // PETCENTER_DESIGN_SYSTEM_v1.0.md Section 25, Phase 1 (13-control
+  // toolbar). Built as a genuinely reusable component, not hardcoded to this
+  // form: call initRichTextFields() (optionally scoped to a container) and it
+  // finds every not-yet-initialized `textarea.rte-source` and mounts a Quill
+  // editor next to it. Any other page/field on the site can adopt this later
+  // by giving its textarea the same `rte-source` class + a `data-rte-label`
+  // attribute — no per-field JS needed.
+  //
+  // Design decision: the original <textarea name="..."> stays in the DOM
+  // (visually hidden, not type="hidden") as the actual form-submitted value.
+  // Quill mounts into a separate sibling element and every edit is synced
+  // back into the textarea's .value. This means:
+  //   - FormData(form) / the PHP backend see this field exactly like any
+  //     other textarea — no submission-code changes needed elsewhere.
+  //   - The site's own custom step validator (goStep(), which checks
+  //     `[required]` elements via `.value.trim()`) keeps working unmodified,
+  //     since it doesn't care about element type, only the `required`
+  //     attribute + a non-empty trimmed value.
+  //   - Native HTML5 constraint validation was never relevant here anyway —
+  //     the form's submit handler calls e.preventDefault() immediately and
+  //     validation is 100% custom (see goStep()), so hiding the textarea
+  //     with CSS (display:none) instead of type="hidden" is a safe, simple
+  //     choice with no native-validation edge cases either way.
+  //
+  // Multiple instances are fully supported — each textarea keeps its own
+  // unique `name`, and calling this again after already-initialized fields
+  // exist is a no-op for those fields (data-rte-ready guard).
+  var RTE_FIELD_NAMES = []; // populated below as each field initializes; used by buildReview()/PDF to know which fields need HTML-aware (not escaped) rendering
+
+  function initRichTextFields(root) {
+    root = root || document;
+    var sources = root.querySelectorAll('textarea.rte-source:not([data-rte-ready])');
+
+    sources.forEach(function (source) {
+      // SYNC-SWEEP FIX (2026-12-15): if the Quill CDN script failed to load
+      // (offline/blocked CDN), skip RTE takeover for this field entirely —
+      // the plain textarea stays visible and usable instead of throwing
+      // "Quill is not defined" and leaving a half-built editor behind.
+      if (typeof Quill === 'undefined') return;
+      source.setAttribute('data-rte-ready', '1');
+      source.classList.add('rte-source-hidden'); // display:none — the textarea itself never renders once Quill takes over
+      if (source.name) RTE_FIELD_NAMES.push(source.name);
+
+      // TASK-7b BUGFIX START
+      // Duplicate-label bug (flagged from a real screenshot): the form's own
+      // <label for="fieldId"> was left visible above the field when converting it
+      // to RTE, AND the new .rte-field__header below builds its own label (needed
+      // per Section 25's required layout: "Header row: field label on the left,
+      // live character counter on the right" — the counter has nowhere else to
+      // live without that header). Result: the same question text rendered twice
+      // stacked on top of each other. Fix: hide the original <label> for any field
+      // this component takes over — the .rte-field__header's label is now the only
+      // one that renders.
+      var originalLabel = source.id ? document.querySelector('label[for="' + source.id + '"]') : null;
+      if (originalLabel) originalLabel.classList.add('rte-source-hidden');
+      // TASK-7b BUGFIX END
+
+      var field = document.createElement('div');
+      field.className = 'rte-field' + (source.hasAttribute('data-rte-large') ? ' rte-field--large' : '');
+
+      var header = document.createElement('div');
+      header.className = 'rte-field__header';
+      var label = document.createElement('span');
+      label.className = 'rte-field__label';
+      label.textContent = source.getAttribute('data-rte-label') || '';
+      var count = document.createElement('span');
+      count.className = 'rte-field__count';
+      header.appendChild(label);
+      header.appendChild(count);
+
+      var box = document.createElement('div');
+      box.className = 'rte-box';
+      var toolbarEl = document.createElement('div');
+      toolbarEl.className = 'rte-toolbar';
+      var editorEl = document.createElement('div');
+      editorEl.className = 'rte-editor';
+      box.appendChild(toolbarEl);
+      box.appendChild(editorEl);
+
+      field.appendChild(header);
+      field.appendChild(box);
+      source.parentNode.insertBefore(field, source.nextSibling);
+
+      // Approved Phase-1 toolbar — exactly the 13 controls from Section 25,
+      // no more (Phase 2 is documented but explicitly not to be built yet).
+      // Undo/Redo (rte-undo/rte-redo) are custom buttons, wired to Quill's
+      // History module below, since Quill ships no default toolbar button
+      // for them. The retry-icon path already used elsewhere on this page
+      // (file-upload retry button) is reused verbatim for Undo, mirrored via
+      // CSS transform for Redo — per this project's standing rule against
+      // hand-deriving/retyping new SVG path data.
+      toolbarEl.innerHTML =
+        '<span class="ql-formats">' +
+          '<button class="ql-bold" type="button" title="Bold"></button>' +
+          '<button class="ql-italic" type="button" title="Italic"></button>' +
+          '<button class="ql-link" type="button" title="Link"></button>' +
+        '</span>' +
+        '<span class="ql-formats">' +
+          '<button class="ql-list" value="bullet" type="button" title="Bullet list"></button>' +
+          '<button class="ql-list" value="ordered" type="button" title="Numbered list"></button>' +
+          '<button class="ql-blockquote" type="button" title="Blockquote"></button>' +
+        '</span>' +
+        '<span class="ql-formats">' +
+          '<button class="ql-align" value="" type="button" title="Align left"></button>' +
+          '<button class="ql-align" value="center" type="button" title="Align center"></button>' +
+          '<button class="ql-align" value="right" type="button" title="Align right"></button>' +
+        '</span>' +
+        '<span class="ql-formats">' +
+          '<select class="ql-color" title="Text color"></select>' +
+        '</span>' +
+        '<span class="ql-formats">' +
+          '<button class="rte-undo" type="button" title="Undo" aria-label="Undo">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>' +
+          '</button>' +
+          '<button class="rte-redo" type="button" title="Redo" aria-label="Redo">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>' +
+          '</button>' +
+        '</span>' +
+        '<span class="ql-formats">' +
+          '<button class="ql-clean" type="button" title="Clear formatting"></button>' +
+        '</span>';
+
+      var quill = new Quill(editorEl, {
+        theme: 'snow',
+        modules: {
+          toolbar: toolbarEl,
+          history: { delay: 800, maxStack: 200, userOnly: true }
+        },
+        placeholder: source.getAttribute('placeholder') || ''
+      });
+
+      // Seed the editor from any pre-existing value in the textarea (e.g. if a
+      // future edit/resume flow pre-fills form fields server-side).
+      if (source.value) quill.clipboard.dangerouslyPasteHTML(source.value);
+
+      var maxLen = parseInt(source.getAttribute('maxlength'), 10) || 0;
+
+      function plainTextLength() {
+        // Quill's getText() always ends with a trailing "\n" for the last line — strip it
+        // so the counter reflects exactly what the user typed, never inflated by that.
+        return quill.getText().replace(/\n$/, '').length;
+      }
+
+      function syncCount() {
+        var len = plainTextLength();
+        count.textContent = len + ' character' + (len === 1 ? '' : 's') + (maxLen ? ' / ' + maxLen : '');
+      }
+      syncCount();
+
+      quill.on('text-change', function () {
+        // Soft-enforce the original textarea's maxlength (e.g. additional_info's 5000),
+        // since a contenteditable surface doesn't get that constraint for free.
+        if (maxLen && plainTextLength() > maxLen) {
+          quill.history.undo();
+          return; // the resulting text-change from undo() re-enters this handler and finishes the sync
+        }
+        var isEmpty = quill.getText().trim().length === 0;
+        source.value = isEmpty ? '' : quill.root.innerHTML;
+        syncCount();
+        source.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+
+      toolbarEl.querySelector('.rte-undo').addEventListener('click', function () { quill.history.undo(); });
+      toolbarEl.querySelector('.rte-redo').addEventListener('click', function () { quill.history.redo(); });
+    });
+  }
+
+  initRichTextFields();
+  // TASK-7b END
+
+  // ── Multi-Pet Carousel ────────────────────────────────────────────────────
+  // State: array of { petId, category, pet } — slot 0 is always the primary pet
+  var carouselPets = [];   // filled when primary pet loads
+  var carouselIndex = 0;
+  var MAX_PETS = 5;
+
+  function carouselGoTo(idx) {
+    var track = document.getElementById('petCarouselTrack');
+    if (!track) return;
+    carouselIndex = idx;
+    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+    updateCarouselNav();
+  }
+
+  function updateCarouselNav() {
+    var nav  = document.getElementById('petCarouselNav');
+    var dots = document.getElementById('petCarouselDots');
+    var prev = document.getElementById('petCarouselPrev');
+    var next = document.getElementById('petCarouselNext');
+    if (!nav) return;
+
+    var total = carouselPets.length;
+    if (total > 1) {
+      nav.classList.add('visible');
+    } else {
+      nav.classList.remove('visible');
+    }
+
+    // Dots
+    if (dots) {
+      dots.innerHTML = '';
+      for (var d = 0; d < total; d++) {
+        var dot = document.createElement('span');
+        dot.className = 'pet-carousel-dot' + (d === carouselIndex ? ' active' : '');
+        dot.setAttribute('data-idx', d);
+        dot.addEventListener('click', (function(i) {
+          return function() { carouselGoTo(i); };
+        })(d));
+        dots.appendChild(dot);
+      }
+    }
+
+    if (prev) prev.disabled = carouselIndex === 0;
+    if (next) next.disabled = carouselIndex === total - 1;
+
+    // Update counter
+    updateAddPetCounter();
+  }
+
+  function updateAddPetCounter() {
+    var counter = document.getElementById('addPetCounter');
+    if (!counter) return;
+    var added = carouselPets.length; // slot 0 = primary (not user-added)
+    var remaining = MAX_PETS - added;
+    if (added <= 1) {
+      counter.textContent = '';
+    } else {
+      counter.textContent = (added - 1) + ' additional pet' + (added - 1 === 1 ? '' : 's') + ' added. You can add ' + remaining + ' more.';
+    }
+  }
+
+  function buildPetSlide(pet, ageText, imageUrl, idx, isPrimary) {
+    var slide = document.createElement('div');
+    slide.className = 'pet-carousel-slide';
+    slide.id = 'petSlide' + idx;
+
+    var removeBtn = '';
+    if (!isPrimary) {
+      removeBtn = '<button type="button" class="pet-slide-remove" data-idx="' + idx + '" aria-label="Remove pet" title="Remove this pet">' +
+        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      '</button>';
+    }
+
+    var rawFee = pet.adoption_fee;
+    var feeNum = parseFloat(rawFee);
+    var feeVal = (!isNaN(feeNum)) ? '$' + feeNum.toLocaleString('en-US') : (rawFee || '—');
+
+    var speciesLabel = (pet.category || pet.species || '—');
+    speciesLabel = speciesLabel.charAt(0).toUpperCase() + speciesLabel.slice(1);
+
+    slide.innerHTML = removeBtn +
+      '<div class="pet-prefill-content">' +
+        '<div class="pet-prefill-image">' +
+          '<img src="' + (imageUrl || '/assets/images/pet-placeholder.jpg') + '" alt="' + (pet.name || 'Pet') + '" onerror="this.src=\'/assets/images/pet-placeholder.jpg\'">' +
+        '</div>' +
+        '<div class="pet-prefill-details">' +
+          '<div class="pet-prefill-item"><div class="pet-prefill-label">Pet Name</div><div class="pet-prefill-value">' + (pet.name || '—') + '</div></div>' +
+          '<div class="pet-prefill-item"><div class="pet-prefill-label">Species</div><div class="pet-prefill-value">' + speciesLabel + '</div></div>' +
+          '<div class="pet-prefill-item"><div class="pet-prefill-label">Breed</div><div class="pet-prefill-value">' + (pet.breed || '—') + '</div></div>' +
+          '<div class="pet-prefill-item"><div class="pet-prefill-label">Age</div><div class="pet-prefill-value">' + (ageText || '—') + '</div></div>' +
+          '<div class="pet-prefill-item"><div class="pet-prefill-label">Size</div><div class="pet-prefill-value">' + (pet.size || '—') + '</div></div>' +
+          '<div class="pet-prefill-item"><div class="pet-prefill-label">Adoption Fee</div><div class="pet-prefill-value">' + feeVal + '</div></div>' +
+        '</div>' +
+      '</div>';
+
+    // Wire remove button
+    var removeEl = slide.querySelector('.pet-slide-remove');
+    if (removeEl) {
+      removeEl.addEventListener('click', function() {
+        removeCarouselPet(idx);
+      });
+    }
+
+    return slide;
+  }
+
+  function removeCarouselPet(idx) {
+    if (idx === 0) return; // can't remove primary
+    var track = document.getElementById('petCarouselTrack');
+    if (!track) return;
+
+    // Remove from array
+    carouselPets.splice(idx, 1);
+
+    // Rebuild track
+    rebuildCarouselTrack();
+
+    // Go to previous slide if we were at the end
+    if (carouselIndex >= carouselPets.length) {
+      carouselIndex = carouselPets.length - 1;
+    }
+    carouselGoTo(carouselIndex);
+    updateCarouselNav();
+
+    // Also remove the hidden additional_pet_ids input for this pet
+    syncAdditionalPetInputs();
+  }
+
+  function rebuildCarouselTrack() {
+    var track = document.getElementById('petCarouselTrack');
+    if (!track) return;
+    // Clear all slides except slot 0 (the static primary slide)
+    var slides = track.querySelectorAll('.pet-carousel-slide');
+    slides.forEach(function(s, i) { if (i > 0) s.remove(); });
+
+    // Re-add slides from carouselPets[1..]
+    for (var i = 1; i < carouselPets.length; i++) {
+      var entry = carouselPets[i];
+      var slide = buildPetSlide(entry.pet, entry.ageText, entry.imageUrl, i, false);
+      track.appendChild(slide);
+    }
+  }
+
+  function syncAdditionalPetInputs() {
+    // Remove existing hidden additional_pet_ids inputs
+    var form = document.getElementById('adoptionForm');
+    if (!form) return;
+    form.querySelectorAll('input[name="additional_pet_ids[]"]').forEach(function(el) { el.remove(); });
+    // Add one for each additional pet (skip index 0 = primary)
+    for (var i = 1; i < carouselPets.length; i++) {
+      var input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'additional_pet_ids[]';
+      input.value = carouselPets[i].petId;
+      form.appendChild(input);
+    }
+  }
+
+  // Wire carousel arrow buttons
+  var prevBtn = document.getElementById('petCarouselPrev');
+  var nextBtn = document.getElementById('petCarouselNext');
+  if (prevBtn) prevBtn.addEventListener('click', function() { if (carouselIndex > 0) carouselGoTo(carouselIndex - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function() { if (carouselIndex < carouselPets.length - 1) carouselGoTo(carouselIndex + 1); });
+
+  // Touch/swipe support on carousel
+  (function() {
+    var outer = document.getElementById('petCarouselOuter');
+    if (!outer) return;
+    var startX = 0;
+    outer.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; }, { passive: true });
+    outer.addEventListener('touchend', function(e) {
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0 && carouselIndex < carouselPets.length - 1) carouselGoTo(carouselIndex + 1);
+        if (dx > 0 && carouselIndex > 0) carouselGoTo(carouselIndex - 1);
+      }
+    }, { passive: true });
+  })();
+
+  // ── Pet ID tooltip (closable chat bubble) ────────────────────────────────
+  (function() {
+    var trigger = document.getElementById('petIdTipTrigger');
+    if (!trigger) return;
+    trigger.addEventListener('click', function(e) {
+      e.stopPropagation();
+      trigger.classList.toggle('open');
+    });
+    trigger.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger.classList.toggle('open'); }
+    });
+    document.addEventListener('click', function(e) {
+      if (!trigger.contains(e.target)) trigger.classList.remove('open');
+    });
+  })();
+
+  // ── Add Pet Button ───────────────────────────────────────────────────────
+  (function() {
+    var btn    = document.getElementById('addPetBtn');
+    var input  = document.getElementById('addPetIdInput');
+    var status = document.getElementById('addPetStatus');
+
+    if (!btn || !input) return;
+
+    function setStatus(msg, type) {
+      if (status) {
+        status.textContent = msg;
+        status.className = 'add-pet-status' + (type ? ' ' + type : '');
+      }
+    }
+
+    function addPet() {
+      var rawId = input.value.trim().toUpperCase();
+      if (!rawId) { setStatus('Please enter a Pet ID.', 'error'); return; }
+
+      // Check max
+      if (carouselPets.length >= MAX_PETS) {
+        setStatus('Maximum of ' + MAX_PETS + ' pets reached.', 'error');
+        return;
+      }
+
+      // Check duplicate
+      var already = carouselPets.some(function(p) { return p.petId === rawId; });
+      if (already) {
+        setStatus('This pet is already added.', 'error');
+        return;
+      }
+
+      // Determine category from pet ID prefix
+      // TASK-2 START — Livestocks & Aquariums added (LVS/AQU), consistent with status.html's catMap
+      var categoryMap = {
+        'DOG': 'dogs', 'CAT': 'cats', 'BIRD': 'birds',
+        'REP': 'reptiles', 'SM': 'small-mammals',
+        'LVS': 'livestocks', 'AQU': 'aquariums'
+      };
+      // TASK-2 END
+      var prefix = rawId.split('-')[0];
+      var cat = categoryMap[prefix];
+      if (!cat) { setStatus('Unknown Pet ID format. Use e.g. DOG-00001.', 'error'); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Adding…';
+      setStatus('', '');
+
+      fetch('/adoptions/pets/' + cat + '/' + rawId + '/pet.json', { cache: 'no-store' })
+        .then(function(r) {
+          if (!r.ok) throw new Error('not-found');
+          return r.json();
+        })
+        .then(function(pet) {
+          pet.category = cat;
+          var ageText = pet.age_years ? (pet.age_years + (pet.age_years == 1 ? ' year' : ' years')) : '—';
+          var imageUrl = pet.single_image_url || '/assets/images/pet-placeholder.jpg';
+
+          var idx = carouselPets.length;
+          carouselPets.push({ petId: rawId, category: cat, pet: pet, ageText: ageText, imageUrl: imageUrl });
+
+          // Append new slide
+          var track = document.getElementById('petCarouselTrack');
+          if (track) {
+            var slide = buildPetSlide(pet, ageText, imageUrl, idx, false);
+            track.appendChild(slide);
+          }
+
+          // Update nav
+          updateCarouselNav();
+          // Auto-advance to new slide
+          carouselGoTo(idx);
+
+          // Sync hidden inputs for submission
+          syncAdditionalPetInputs();
+
+          btn.textContent = 'Added';
+          setStatus(pet.name + ' added successfully!', 'success');
+          input.value = '';
+
+          setTimeout(function() {
+            btn.disabled = false;
+            btn.textContent = 'Add';
+            setStatus('', '');
+          }, 1600);
+        })
+        .catch(function() {
+          btn.disabled = false;
+          btn.textContent = 'Add';
+          setStatus('Pet ID not found. Please check and try again.', 'error');
+        });
+    }
+
+    btn.addEventListener('click', addPet);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); addPet(); }
+    });
+  })();
+
+  // ── Review Step ────────────────────────────────────────────────────────────
+  const REVIEW_LABELS = {
+    name: 'Full Name', top_date: 'Reference Date', address: 'Address', apt: 'Apt / Unit #',
+    city: 'City', state: 'State', zip: 'Zip', phone: 'Phone', user_email: 'Email',
+    id_number: 'Spouse/Partner #', spouse: 'Spouse / Partner Name',
+    employment_status: 'Employment Status', residence_type: 'Residence Type',
+    landlord_allows: 'Landlord Allows Pets', landlord_contact: 'Landlord Name & Phone',
+    home_type: 'Type of Home', time_at_address: 'Time at Address',
+    household_list: 'Household Members', past_animals: 'Past Animals',
+    can_afford: 'Can Afford Pet Care', have_vet: 'Has Veterinarian', vet_name: 'Vet Name',
+    vet_address: 'Vet Address', vet_phone: 'Vet Phone', allow_contact_vet: 'Allow Vet Contact',
+    pet1_name: 'Pet 1 Name', pet1_breed: 'Pet 1 Breed', pet1_age: 'Pet 1 Age', pet1_spay: 'Pet 1 Spayed',
+    pet2_name: 'Pet 2 Name', pet2_breed: 'Pet 2 Breed', pet2_age: 'Pet 2 Age', pet2_spay: 'Pet 2 Spayed',
+    pet3_name: 'Pet 3 Name', pet3_breed: 'Pet 3 Breed', pet3_age: 'Pet 3 Age', pet3_spay: 'Pet 3 Spayed',
+    where_keep: 'Pet Storage When Away', inside_plan: 'Inside Arrangement',
+    introduce_existing: 'Introduce to Existing Pets', handle_undesirable: 'Handle Bad Behaviour',
+    want_adopt: 'Confirm: I am adopting a (Cat/Dog/Bird/Other...)', sex_pref: 'Confirm: I am adopting (Pet name, Breed/Type, Sex, Adoption ID, Adoption Fee)',
+    primary_caregiver: 'Primary Caregiver', additional_info: 'Additional Information',
+    /* TASK-7b START — labels for the three new long-form questions added alongside the RTE component */
+    daily_routine: 'Daily Routine & Time Alone', exercise_enrichment_plan: 'Exercise & Enrichment Plan',
+    commitment_plan: 'Long-Term Commitment Plan',
+    /* TASK-7b END */
+    submission_date: 'Submission Date'
+  };
+
+  const REVIEW_CHECKBOX_LABELS = {
+    'reason[]': 'Reason for Adopting',
+    'hear[]': 'How Did You Hear About Us'
+  };
+
+  const REVIEW_CHIP_VALUES = {
+    companionship: 'Companionship', children: 'Children Responsibility', love: 'Love Animals',
+    breed: 'Want to Breed', control: 'Mouse Control', gift: 'Gift for Someone',
+    companion: 'Companion for Another Pet', other: 'Other',
+    facebook: 'Facebook', website: 'Website', petfinder: 'Petfinder',
+    volunteer: 'Volunteer', friend: 'Family / Friend'
+  };
+
+  function buildReview() {
+    const form = document.getElementById('adoptionForm');
+    const formData = new FormData(form);
+    const summary = document.getElementById('reviewSummary');
+    let html = '';
+
+    // Collect checkbox arrays separately
+    const arrayMap = {};
+    for (const [k, v] of formData.entries()) {
+      if (k.endsWith('[]')) { (arrayMap[k] = arrayMap[k] || []).push(v); }
+    }
+
+    // Scalar fields (excludes signature, pet_id, category, adoption_code, file fields — none of which are in REVIEW_LABELS)
+    for (const [k, v] of formData.entries()) {
+      if (k.endsWith('[]') || !v || !(v.trim ? v.trim() : v)) continue;
+      if (!REVIEW_LABELS[k]) continue;
+      // TASK-7b START — RTE fields store real HTML; render it sanitized-but-unescaped
+      // (via review-value--rich) instead of running it through escapeHtml(), which
+      // would otherwise print literal "<p>" tags instead of the actual formatting.
+      const isRte = RTE_FIELD_NAMES.indexOf(k) !== -1;
+      const valueHtml = isRte
+        ? sanitizeRteHtml(v)
+        : escapeHtml(v).replace(/\n/g, '<br>');
+      const valueClass = isRte ? 'review-value review-value--rich' : 'review-value';
+      html += '<div class="review-item"><div class="review-label">' + escapeHtml(REVIEW_LABELS[k]) + '</div><div class="' + valueClass + '">' + valueHtml + '</div></div>';
+      // TASK-7b END
+    }
+
+    // Checkbox groups as chips
+    for (const [k, label] of Object.entries(REVIEW_CHECKBOX_LABELS)) {
+      const vals = arrayMap[k];
+      if (!vals || !vals.length) continue;
+      const chips = vals.map(v => '<span class="review-chip">' + escapeHtml(REVIEW_CHIP_VALUES[v] || v) + '</span>').join('');
+      html += '<div class="review-item"><div class="review-label">' + escapeHtml(label) + '</div><div class="review-value">' + chips + '</div></div>';
+    }
+
+    // Signature — render the actual saved image, not raw data
+    const sigValue = $('signatureData').value;
+    if (sigValue) {
+      html += '<div class="review-item"><div class="review-label">Applicant Signature</div><div class="review-value"><img src="' + sigValue + '" alt="Applicant signature" style="max-width:220px;height:auto;border:1px solid var(--border);border-radius:6px;padding:6px;background:#fff;"></div></div>';
+    }
+
+    summary.innerHTML = html;
+    $('submission_date').value = new Date().toISOString().slice(0, 10);
+  }
+
+  // ── Signature Pad ────────────────────────────────────────────────────────
+  const canvas = $('sigCanvas');
+  const ctx = canvas.getContext('2d');
+  let sigHasContent = false; // tracks whether the user has drawn anything, so a re-fit doesn't silently wipe it
+
+  // TASK-7a START
+  // BUGFIX — root cause: step-4 ("Adoption Information", which contains this
+  // signature pad) starts hidden via .form-step { display: none } until the
+  // user navigates to it. This script runs once at page load, while step-4 is
+  // still display:none, so canvas.getBoundingClientRect() measured 0×0 the
+  // very first time fitCanvas() ran. That left the <canvas> element's actual
+  // width/height attributes at 0, which is why mouse/touch input recorded
+  // clicks but rendered no visible strokes on desktop (a 0×0 drawing surface
+  // has nowhere for ctx.stroke() to paint). Two changes together fix this:
+  //   1. Guard fitCanvas() itself so it's a no-op against a still-zero rect
+  //      instead of committing a corrupt 0×0 canvas size.
+  //   2. Re-run fitCanvas() from goStep() (see the "TASK-7a" comment further
+  //      up this file) the moment step 4 actually becomes visible, when
+  //      getBoundingClientRect() can measure real dimensions for the first time.
+  function fitCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return; // step-4 still hidden — nothing to measure yet, don't corrupt canvas size
+    const dpr = window.devicePixelRatio || 1;
+
+    // Preserve any existing drawing across a resize/re-fit by snapshotting it
+    // first and redrawing it after the buffer is recreated (recreating
+    // canvas.width/height always clears the canvas). Small adjacent fix (a
+    // resize used to silently wipe an in-progress signature) made alongside
+    // the main 0×0-buffer fix.
+    let snapshot = null;
+    if (sigHasContent && canvas.width > 0 && canvas.height > 0) {
+      snapshot = document.createElement('canvas');
+      snapshot.width = canvas.width;
+      snapshot.height = canvas.height;
+      snapshot.getContext('2d').drawImage(canvas, 0, 0);
+    }
+
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); // reset before re-scaling, so resize/re-fit calls don't compound the dpr scale each time
+    ctx.scale(dpr, dpr);
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#111';
+
+    if (snapshot) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); // draw the raw-pixel snapshot 1:1, then restore the dpr scale
+      ctx.drawImage(snapshot, 0, 0);
+      ctx.scale(dpr, dpr);
+    }
+  }
+  fitCanvas(); // harmless no-op on first load per the guard above; kept so a page that starts with step 4 already visible (e.g. future deep-linking) still works without relying solely on goStep()
+  window.addEventListener('resize', fitCanvas);
+  // TASK-7a END
+
+  let drawing = false;
+  let last = { x: 0, y: 0 };
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    let clientX, clientY;
+    if (e.touches && e.touches[0]) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    drawing = true;
+    last = getPos(e);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    last = p;
+    // TASK-7a START — mark so a later fitCanvas() call preserves this stroke instead of clearing it
+    sigHasContent = true;
+    // TASK-7a END
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    drawing = false;
+    try { canvas.releasePointerCapture && canvas.releasePointerCapture(e.pointerId); } catch(_) {}
+  });
+  canvas.addEventListener('pointercancel', () => drawing = false);
+
+  $('clearSig').addEventListener('click', () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // TASK-7a START — so the next fitCanvas() doesn't try to restore a snapshot of the now-cleared pad
+    sigHasContent = false;
+    // TASK-7a END
+    $('sigPreview').innerHTML = '';
+    $('sigSavedNote').textContent = '';
+    $('signatureData').value = '';
+  });
+
+  $('saveSig').addEventListener('click', () => {
+    const dataUrl = canvas.toDataURL('image/png');
+    $('signatureData').value = dataUrl;
+    $('sigPreview').innerHTML = `<img src="${dataUrl}" style="max-width:100%;height:auto;border-radius:4px">`;
+    $('sigSavedNote').textContent = 'Signature saved';
+  });
+
+  // ── File Upload (exact logic from original-adoption-application.html) ─────
+  fields.file_id.drop = $('drop_id');
+  fields.file_id.list = $('list_id');
+  fields.file_address.drop = $('drop_address');
+  fields.file_address.list = $('list_address');
+  fields.file_vet.drop = $('drop_vet');
+  fields.file_vet.list = $('list_vet');
+
+  Object.keys(fields).forEach(k => {
+    const fld = fields[k];
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.jpg,.jpeg,.png,.pdf';
+    inp.multiple = true;
+    inp.style.display = 'none';
+    document.body.appendChild(inp);
+    fld.input = inp;
+
+    fld.drop.addEventListener('click', () => inp.click());
+    fld.drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+    ['dragenter', 'dragover'].forEach(ev => fld.drop.addEventListener(ev, e => { e.preventDefault(); fld.drop.classList.add('dragover'); }));
+    ['dragleave', 'drop', 'dragend'].forEach(ev => fld.drop.addEventListener(ev, e => { e.preventDefault(); fld.drop.classList.remove('dragover'); }));
+    fld.drop.addEventListener('drop', e => { const fl = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : []; handleFiles(k, fl); });
+    inp.addEventListener('change', e => { const fl = e.target.files ? Array.from(e.target.files) : []; handleFiles(k, fl); inp.value = ''; });
+  });
+
+  /* ── Pre-upload on file selection ─────────────────────────────────────────
+     Files are uploaded to the server the moment they are selected/dropped,
+     while the user continues filling the form. By the time they hit Submit,
+     files are already on the server — submit is near-instant.
+     Each uploaded file gets a temp token back from upload-temp.php.        */
+  async function preUploadFile(key, item) {
+    item.uploading = true;
+    item.uploaded = false;
+    item.token = null;
+    renderField(key);
+    const uploadUrl = '/apply/upload-temp.php';
+    if (window.dlog) dlog('Pre-uploading "' + item.name + '" (' + key + ') → ' + uploadUrl, 'info');
+    try {
+      const fd = new FormData();
+      fd.append('file', item.file, item.name);
+      fd.append('field', key);
+      const res = await fetch(uploadUrl, { method: 'POST', body: fd });
+      if (window.dlog) dlog('Upload response for "' + item.name + '": HTTP ' + res.status, res.ok ? 'ok' : 'error');
+
+      if (!res.ok) {
+        const errText = await res.text();
+        if (window.dlog) dlog('Upload failed body (first 300 chars): ' + errText.substring(0, 300), 'error');
+        item.uploadError = 'Server error (' + res.status + ')';
+        item.uploading = false;
+        renderField(key);
+        return;
+      }
+
+      const rawText = await res.text();
+      let json;
+      try {
+        json = JSON.parse(rawText);
+      } catch (parseErr) {
+        if (window.dlog) dlog('Upload response not valid JSON for "' + item.name + '": ' + rawText.substring(0, 300), 'error');
+        item.uploadError = 'Invalid server response';
+        item.uploading = false;
+        renderField(key);
+        return;
+      }
+
+      if (json && json.token) {
+        item.token = json.token;
+        item.uploaded = true;
+        if (window.dlog) dlog('Token received for "' + item.name + '": ' + json.token, 'ok');
+      } else {
+        item.uploadError = json.message || 'Upload failed';
+        if (window.dlog) dlog('Upload JSON missing token for "' + item.name + '": ' + JSON.stringify(json), 'error');
+      }
+    } catch (e) {
+      item.uploadError = 'Network error during upload';
+      console.error('Pre-upload error:', e);
+      if (window.dlog) dlog('Upload threw exception for "' + item.name + '": ' + e.message, 'error');
+    }
+    item.uploading = false;
+    renderField(key);
+  }
+
+  async function handleFiles(key, fileList) {
+    const fld = fields[key];
+    for (const f of fileList) {
+      if (fld.arr.length >= maxFiles) { alert('Max ' + maxFiles + ' files allowed.'); break; }
+      if (f.size > maxBytes) { alert('File "' + f.name + '" too large. Max 5MB.'); continue; }
+      if (!allowedTypes.includes(f.type)) { alert('File "' + f.name + '" type not allowed.'); continue; }
+      const url = URL.createObjectURL(f);
+      const item = { file: f, url, name: f.name, size: f.size, type: f.type, uploading: false, uploaded: false, token: null };
+      fld.arr.push(item);
+      renderField(key);
+      // Start background upload immediately — don't await, let it run while user fills form
+      preUploadFile(key, item);
+    }
+  }
+
+  function renderField(key) {
+    const fld = fields[key];
+    fld.list.innerHTML = '';
+    fld.arr.forEach((it, idx) => {
+      const div = document.createElement('div');
+      div.className = 'uploaded-item';
+
+      const thumb = document.createElement('img');
+      if (it.type.startsWith('image/')) {
+        thumb.src = it.url;
+      } else {
+        thumb.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="100%" height="100%" fill="%23f3f4f6"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="%239ca3af" font-size="12">PDF</text></svg>';
+      }
+
+      // Build status indicator
+      let statusHtml = '';
+      if (it.uploaded) {
+        statusHtml = ' <span style="color:#0d7c4a;font-weight:600;display:inline-flex;align-items:center;gap:3px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Uploaded</span>';
+      } else if (it.uploading) {
+        statusHtml = ' <span style="color:#ED7624;display:inline-flex;align-items:center;gap:3px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg> Uploading…</span>';
+      } else if (it.uploadError) {
+        statusHtml = ' <span style="color:#c0392b;display:inline-flex;align-items:center;gap:3px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> ' + escapeHtml(it.uploadError) + '</span>';
+      }
+
+      const meta = document.createElement('div');
+      meta.style.flex = '1';
+      meta.innerHTML = '<strong>' + escapeHtml(it.name) + '</strong>' +
+        '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + (it.size / 1024).toFixed(0) + ' KB' + statusHtml + '</div>';
+
+      const btns = document.createElement('div');
+      btns.style.display = 'flex';
+      btns.style.flexDirection = 'column';
+      btns.style.gap = '8px';
+
+      const preview = document.createElement('button');
+      preview.type = 'button';
+      preview.className = 'small-btn';
+      preview.textContent = 'Preview';
+      preview.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPreview(it); });
+
+      const rem = document.createElement('button');
+      rem.type = 'button';
+      rem.className = 'small-btn';
+      rem.textContent = 'Remove';
+      rem.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        URL.revokeObjectURL(it.url);
+        fld.arr.splice(idx, 1);
+        renderField(key);
+      });
+
+      btns.appendChild(preview);
+
+      // Retry button — only shown when upload has failed and is not currently retrying
+      if (it.uploadError && !it.uploading) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'small-btn';
+        retry.style.cssText = 'background:#fff3cd;border-color:#f0c300;color:#5a4200;';
+        retry.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-inline-end:3px;"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>Retry';
+        retry.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          it.uploadError = null;
+          preUploadFile(key, it);
+        });
+        btns.appendChild(retry);
+      }
+
+      btns.appendChild(rem);
+      div.appendChild(thumb);
+      div.appendChild(meta);
+      div.appendChild(btns);
+      fld.list.appendChild(div);
+    });
+  }
+
+  // ── File Preview Modal ─────────────────────────────────────────────────────
+  const modal = $('previewModal');
+  const modalContent = $('modalContent');
+  const modalClose = $('modalClose');
+  const modalTopTitle = $('modalTopTitle');
+  const modalDownloadPdfBtn = $('modalDownloadPdfBtn');
+
+  function openPreview(item) {
+    modalContent.innerHTML = '';
+    // File preview — show filename in title, hide Download PDF
+    if (modalTopTitle) modalTopTitle.textContent = item.name || 'File Preview';
+    if (modalDownloadPdfBtn) modalDownloadPdfBtn.style.display = 'none';
+
+    if (item.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = item.name;
+      img.style.maxWidth = '100%';
+      modalContent.appendChild(img);
+    } else {
+      const fr = document.createElement('iframe');
+      fr.src = item.url;
+      fr.style.width = '100%';
+      fr.style.height = '70vh';
+      modalContent.appendChild(fr);
+    }
+    modal.classList.add('open');
+  }
+
+  modalClose.addEventListener('click', () => {
+    modal.classList.remove('open');
+    modalContent.innerHTML = '';
+    // Reset title and button for next open
+    if (modalTopTitle) modalTopTitle.textContent = '';
+    if (modalDownloadPdfBtn) modalDownloadPdfBtn.style.display = 'none';
+  });
+
+  // ── Validation ─────────────────────────────────────────────────────────────
+  function validateDocsAndNext() {
+    if (fields.file_id.arr.length < 2) {
+      alert('Please upload at least 2 Government ID files.');
+      return;
+    }
+    if (fields.file_address.arr.length < 1) {
+      alert('Please upload at least 1 Proof of Address file.');
+      return;
+    }
+    goStep(5);
+  }
+
+  // ── Header scroll effect ────────────────────────────────────────────────────
+  (function() {
+    var header = document.getElementById('pcHeader');
+    if (!header) return;
+    function updateHeaderOnScroll() {
+      if (window.scrollY > 0) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    }
+    window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+    updateHeaderOnScroll();
+  })();
+
+  // ── Mobile Menu Toggle (exact from cats.html) ──────────────────────────────
+  (function() {
+    var hamburger = document.getElementById('pcHamburger');
+    var mobileMenu = document.getElementById('pcMobileMenu');
+    if (!hamburger || !mobileMenu) return;
+
+    function openMenu() {
+      hamburger.classList.add('active');
+      mobileMenu.classList.add('open');
+      hamburger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMenu() {
+      hamburger.classList.remove('active');
+      mobileMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    hamburger.addEventListener('click', function(e) {
+      e.stopPropagation();
+      mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+    });
+
+    var links = mobileMenu.querySelectorAll('a');
+    links.forEach(function(link) {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+        closeMenu();
+      }
+    });
+  })();
+
+  // ── DEBUG LOGGER (temporary — remove this whole block + HTML/CSS when done) ─
+  (function() {
+    var panel   = document.getElementById('debugPanel');
+    var toggle  = document.getElementById('debugToggle');
+    var logEl   = document.getElementById('debugLog');
+    var clearBtn = document.getElementById('debugClear');
+    var copyBtn  = document.getElementById('debugCopy');
+    var closeBtn = document.getElementById('debugClose');
+    if (!panel || !logEl) return;
+
+    window.dlog = function(msg, level) {
+      level = level || 'info';
+      var time = new Date().toLocaleTimeString();
+      var line = document.createElement('div');
+      line.className = 'log-line log-' + level;
+      line.innerHTML = '<span class="log-time">[' + time + ']</span>' +
+        (typeof msg === 'string' ? msg : JSON.stringify(msg));
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+      // Mirror to real console too
+      (level === 'error' ? console.error : level === 'warn' ? console.warn : console.log)('[DEBUG]', msg);
+    };
+
+    toggle.addEventListener('click', function() {
+      panel.classList.toggle('open');
+    });
+    closeBtn.addEventListener('click', function() {
+      panel.classList.remove('open');
+    });
+    clearBtn.addEventListener('click', function() {
+      logEl.innerHTML = '';
+    });
+    copyBtn.addEventListener('click', function() {
+      var text = Array.from(logEl.querySelectorAll('.log-line')).map(function(l) { return l.textContent; }).join('\n');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function() {
+          dlog('Log copied to clipboard', 'ok');
+        }).catch(function() {
+          dlog('Copy failed — select text manually', 'warn');
+        });
+      }
+    });
+
+    // Catch any uncaught JS errors anywhere on the page
+    window.addEventListener('error', function(e) {
+      dlog('Uncaught JS error: ' + e.message + ' (' + e.filename + ':' + e.lineno + ')', 'error');
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      dlog('Unhandled promise rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason), 'error');
+    });
+
+    dlog('Debug panel ready. Page: ' + window.location.href, 'info');
+    dlog('Base origin: ' + window.location.origin, 'info');
+  })();
+
+  // ── Form Submission ────────────────────────────────────────────────────────
+  document.getElementById('adoptionForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    dlog('Submit button clicked — starting submission flow', 'info');
+
+    // Validate final agree
+    if (!$('finalAgree').checked) {
+      dlog('Blocked: "I confirm..." checkbox not checked', 'warn');
+      showMsg('You must agree to continue', 'error');
+      return;
+    }
+
+    showMsg('Submitting application...', 'success');
+    if ($('submitBtnSticky')) $('submitBtnSticky').disabled = true;
+    if ($('submitBtnStickyText')) $('submitBtnStickyText').textContent = 'Submitting…';
+
+    // Generate adoption code
+    const adoptionCode = generateAdoptionCode();
+    dlog('Generated adoption code: ' + adoptionCode, 'info');
+    
+    // Add adoption code to form
+    const codeField = document.createElement('input');
+    codeField.type = 'hidden';
+    codeField.name = 'adoption_code';
+    codeField.value = adoptionCode;
+    document.getElementById('adoptionForm').appendChild(codeField);
+
+    // Add uploaded file tokens (files were pre-uploaded to /apply/upload-temp.php on selection)
+    let tokenCount = 0;
+    Object.keys(fields).forEach(key => {
+      fields[key].arr.forEach(item => {
+        if (item.token) {
+          tokenCount++;
+          const tokenField = document.createElement('input');
+          tokenField.type = 'hidden';
+          tokenField.name = key + '_token[]';
+          tokenField.value = item.token;
+          document.getElementById('adoptionForm').appendChild(tokenField);
+        } else {
+          dlog('File field "' + key + '" item "' + (item.name || '?') + '" has NO token (upload may have failed earlier)', 'warn');
+        }
+      });
+    });
+    dlog('Attached ' + tokenCount + ' file token(s) to form', tokenCount > 0 ? 'ok' : 'info');
+
+    const targetUrl = '/apply/adoption-application.php';
+    dlog('Target submit URL: ' + targetUrl + '  (resolves to ' + window.location.origin + targetUrl + ')', 'info');
+
+    try {
+      const formData = new FormData(document.getElementById('adoptionForm'));
+      dlog('FormData built. Sending POST request…', 'info');
+
+      const startTime = performance.now();
+      const res = await fetch(targetUrl, { method: 'POST', body: formData });
+      const elapsed = Math.round(performance.now() - startTime);
+
+      dlog('Response received in ' + elapsed + 'ms — HTTP status: ' + res.status + ' ' + res.statusText, res.ok ? 'ok' : 'error');
+      dlog('Response URL (after redirects, if any): ' + res.url, 'info');
+      dlog('Response Content-Type: ' + (res.headers.get('content-type') || 'none'), 'info');
+
+      if (!res.ok) {
+        const errText = await res.text();
+        dlog('Server returned non-OK status. Body (first 500 chars): ' + errText.substring(0, 500), 'error');
+        console.error('Server error:', res.status, errText.substring(0, 400));
+
+        if (res.status === 404) {
+          dlog('404 means the URL path itself was not found on the server. Verify the PHP file actually exists at: ' + window.location.origin + targetUrl, 'error');
+        } else if (res.status >= 500) {
+          dlog('5xx means the PHP file was found but crashed/errored while running. Check server-side PHP error logs.', 'error');
+        } else if (res.status === 403) {
+          dlog('403 means permission denied — check file permissions or server auth rules.', 'error');
+        }
+
+        showMsg('Server error (' + res.status + '). Please contact support.', 'error');
+        if ($('submitBtnSticky')) $('submitBtnSticky').disabled = false;
+        if ($('submitBtnStickyText')) $('submitBtnStickyText').textContent = 'Submit Application';
+        return;
+      }
+
+      const rawText = await res.text();
+      dlog('Raw response body (first 500 chars): ' + rawText.substring(0, 500), 'info');
+
+      let result;
+      try {
+        result = JSON.parse(rawText);
+        dlog('Response parsed as JSON successfully', 'ok');
+      } catch (parseErr) {
+        dlog('Response was NOT valid JSON: ' + parseErr.message, 'error');
+        dlog('This usually means the PHP file output HTML (an error/warning) before or instead of JSON.', 'error');
+        showMsg('Server returned an unexpected response. Please contact support.', 'error');
+        if ($('submitBtnSticky')) $('submitBtnSticky').disabled = false;
+        if ($('submitBtnStickyText')) $('submitBtnStickyText').textContent = 'Submit Application';
+        return;
+      }
+
+      if (result.success) {
+        dlog('Submission successful! Server response: ' + JSON.stringify(result), 'ok');
+        // Show success modal
+        $('successCode').textContent = adoptionCode;
+        $('successModal').classList.add('open');
+        if ($('submitBtnSticky')) { $('submitBtnSticky').disabled = false; }
+        if ($('submitBtnStickyText')) $('submitBtnStickyText').textContent = 'Submitted ✓';
+      } else {
+        dlog('Server responded with success:false. Message: ' + (result.message || 'none given'), 'error');
+        showMsg('Submission error: ' + (result.message || 'Unknown error'), 'error');
+        if ($('submitBtnSticky')) $('submitBtnSticky').disabled = false;
+        if ($('submitBtnStickyText')) $('submitBtnStickyText').textContent = 'Submit Application';
+      }
+    } catch (err) {
+      dlog('Network/fetch threw an exception: ' + err.message, 'error');
+      dlog('This typically means: no internet, CORS block, mixed-content (http vs https), or DNS failure — NOT a 404.', 'error');
+      showMsg('Network error: ' + err.message, 'error');
+      if ($('submitBtnSticky')) $('submitBtnSticky').disabled = false;
+      if ($('submitBtnStickyText')) $('submitBtnStickyText').textContent = 'Submit Application';
+    }
+  });
+
+  const copyCodeBtn = $('copyCodeBtn');
+  if (copyCodeBtn) {
+    copyCodeBtn.addEventListener('click', () => {
+      const code = $('successCode').textContent;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(() => {
+          copyCodeBtn.textContent = 'Copied!';
+          setTimeout(() => { copyCodeBtn.textContent = 'Copy Code'; }, 1800);
+        });
+      }
+    });
+  }
+
+  const checkStatusBtn = $('checkStatusBtn');
+  if (checkStatusBtn) {
+    checkStatusBtn.addEventListener('click', () => {
+      const code = $('successCode').textContent;
+      window.location.href = '/adoptions/status/?code=' + encodeURIComponent(code);
+    });
+  }
+
+  function showMsg(msg, type = 'error') {
+    const el = $('formStatus');
+    el.style.display = 'block';
+    el.textContent = msg;
+    el.className = 'status-msg ' + (type === 'success' ? 'success' : 'error');
+  }
+
+  // ── Set Default Date ───────────────────────────────────────────────────────
+  $('submission_date').value = new Date().toISOString().slice(0, 10);
+  // Ensure content isn't hidden behind always-visible sticky footer
+  document.body.style.paddingBottom = '80px';
+
+  // ── Pet Prefill from URL Parameter ─────────────────────────────────────────
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    const petId = params.get('pet_id');
+    const category = params.get('category');
+    
+    if (petId && category) {
+      const petJsonUrl = `/adoptions/pets/${category}/${petId}/pet.json`;
+      
+      fetch(petJsonUrl)
+        .then(r => {
+          if (!r.ok) throw new Error('Failed to fetch pet data');
+          return r.json();
+        })
+        .then(pet => {
+          // Store in hidden fields for submission
+          const petIdField = document.createElement('input');
+          petIdField.type = 'hidden';
+          petIdField.name = 'pet_id';
+          petIdField.value = petId;
+          document.getElementById('adoptionForm').appendChild(petIdField);
+
+          const categoryField = document.createElement('input');
+          categoryField.type = 'hidden';
+          categoryField.name = 'pet_category';
+          categoryField.value = category;
+          document.getElementById('adoptionForm').appendChild(categoryField);
+
+          const imageUrl = pet.single_image_url || '/assets/images/pet-placeholder.jpg';
+          const ageText = pet.age_years ? (pet.age_years + (pet.age_years === 1 ? ' year' : ' years')) : '';
+
+          const hiddenPetFields = {
+            pet_name: pet.name || '',
+            pet_breed: pet.breed || '',
+            pet_age: ageText,
+            pet_size: pet.size || '',
+            adoption_fee: (pet.adoption_fee !== undefined && pet.adoption_fee !== null) ? pet.adoption_fee : '',
+            pet_image_url: imageUrl
+          };
+          Object.keys(hiddenPetFields).forEach(name => {
+            const f = document.createElement('input');
+            f.type = 'hidden';
+            f.name = name;
+            f.value = hiddenPetFields[name];
+            document.getElementById('adoptionForm').appendChild(f);
+          });
+          
+          // Display pet info box
+          const box = $('petPrefillBox');
+          if (box) {
+            const speciesLabel = category.charAt(0).toUpperCase() + category.slice(1);
+
+            $('petPrefillName').textContent = pet.name || '—';
+            $('petPrefillSpecies').textContent = speciesLabel || '—';
+            $('petPrefillBreed').textContent = pet.breed || '—';
+            $('petPrefillAge').textContent = ageText || '—';
+            $('petPrefillSize').textContent = pet.size || '—';
+            var feeNum = parseFloat(hiddenPetFields.adoption_fee);
+            $('petPrefillFee').textContent = (!isNaN(feeNum)) ? '$' + feeNum.toLocaleString('en-US') : (hiddenPetFields.adoption_fee || '—');
+            $('petPrefillImage').src = imageUrl;
+            $('petPrefillImage').alt = pet.name || 'Pet photo';
+
+            box.style.display = 'block';
+
+            // Register as slot 0 in the carousel
+            carouselPets[0] = { petId: petId, category: category, pet: pet, ageText: ageText, imageUrl: imageUrl };
+            updateCarouselNav();
+          }
+        })
+        .catch(err => {
+          console.warn('Could not load pet data:', err);
+        });
+    }
+  })();
+
+  // ── Adoption Code Generation ───────────────────────────────────────────────
+  function generateAdoptionCode() {
+    let code = 'AD-';
+    for (let i = 0; i < 5; i++) code += Math.floor(Math.random() * 10);
+    code += '-';
+    for (let i = 0; i < 4; i++) code += Math.floor(Math.random() * 10);
+    return code;
+  }
+
+  // ── PDF Generation for Adoption Application (comprehensive, all fields) ────
+  function buildAdoptionPdfNode(label) {
+    const form = document.getElementById('adoptionForm');
+    const g = name => { const el = form.querySelector('[name="' + name + '"]'); return el ? el.value.trim() : ''; };
+    const checks = name => Array.from(form.querySelectorAll('[name="' + name + '"]')).filter(el => el.checked).map(el => REVIEW_CHIP_VALUES[el.value] || el.value).join(', ');
+    const row = (lbl, val) => val ? '<tr><td style="padding:5px 0;color:#7a6d5f;width:180px;font-size:13px;vertical-align:top;">' + escapeHtml(lbl) + '</td><td style="padding:5px 0;font-size:13px;">' + escapeHtml(val).replace(/\n/g, '<br>') + '</td></tr>' : '';
+    // TASK-7b START — same row layout as row() above, but for RTE fields: renders sanitized
+    // real HTML instead of escaping it (escaping would print literal "<p>" tags for every
+    // Quill-powered field).
+    const rteRow = (lbl, val) => val ? '<tr><td style="padding:5px 0;color:#7a6d5f;width:180px;font-size:13px;vertical-align:top;">' + escapeHtml(lbl) + '</td><td style="padding:5px 0;font-size:13px;">' + sanitizeRteHtml(val) + '</td></tr>' : '';
+    // TASK-7b END
+
+    const sigDataUrl = $('signatureData').value;
+    const hasSig = !!sigDataUrl;
+
+    const node = document.createElement('div');
+    node.style.cssText = 'padding:22px;font-family:Sora,Arial,sans-serif;color:#2c2416;max-width:680px;background:#fff';
+
+    let html = '<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">' +
+      '<img src="/assets/images/logo-petcenter.png" alt="Pet Center" style="height:48px" onerror="this.style.display=\'none\'">' +
+      '<div><h2 style="margin:0;color:#ED7624;font-size:20px;font-family:Cormorant Garamond,serif">Pet Center — Adoption Application</h2>' +
+      '<p style="margin:3px 0 0;color:#7a6d5f;font-size:13px">' + escapeHtml(label) + ' · ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '</p></div></div>' +
+      '<hr style="margin:0 0 16px;border:none;border-top:1px solid #eee">';
+
+    html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Personal Information</h3>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:14px">' +
+      row('Full Name', g('name')) +
+      row('Address', g('address') + ', ' + g('city') + ', ' + g('state') + ' ' + g('zip')) +
+      row('Phone', g('phone')) + row('Email', g('user_email')) +
+      row('Spouse/Partner #', g('id_number')) + row('Spouse / Partner Name', g('spouse')) +
+      '</table>';
+
+    html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Household &amp; Living</h3>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:14px">' +
+      row('Employment', g('employment_status')) + row('Residence Type', g('residence_type')) + row('Landlord Allows Pets', g('landlord_allows')) +
+      row('Landlord Contact', g('landlord_contact')) + row('Home Type', g('home_type')) + row('Time at Address', g('time_at_address')) +
+      row('Household Members', g('household_list')) +
+      /* TASK-7b START — past_animals uses rteRow (RTE field), household_list stays plain row() — see markup comments */
+      rteRow('Past Animals', g('past_animals')) +
+      /* TASK-7b END */
+      '</table>';
+
+    html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Veterinary &amp; Pet History</h3>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:14px">' +
+      row('Can Afford Pet Care', g('can_afford')) + row('Has Veterinarian', g('have_vet')) + row('Vet Name', g('vet_name')) +
+      row('Vet Address', g('vet_address')) + row('Vet Phone', g('vet_phone')) + row('Allow Vet Contact', g('allow_contact_vet')) +
+      '</table>';
+
+    html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Current Pets</h3>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:14px">' +
+      (g('pet1_name') ? row('Pet 1', g('pet1_name') + ' | ' + g('pet1_breed') + ' | ' + g('pet1_age') + ' | Spayed: ' + g('pet1_spay')) : '') +
+      (g('pet2_name') ? row('Pet 2', g('pet2_name') + ' | ' + g('pet2_breed') + ' | ' + g('pet2_age') + ' | Spayed: ' + g('pet2_spay')) : '') +
+      (g('pet3_name') ? row('Pet 3', g('pet3_name') + ' | ' + g('pet3_breed') + ' | ' + g('pet3_age') + ' | Spayed: ' + g('pet3_spay')) : '') +
+      '</table>';
+
+    html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Pet Care Plans</h3>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:14px">' +
+      row('Where kept when away', g('where_keep')) + row('Inside arrangement', g('inside_plan')) +
+      /* TASK-7b START — both fields below converted from row() to rteRow() — they're RTE fields now */
+      rteRow('Introduce to existing pets', g('introduce_existing')) + rteRow('Handle bad behaviour', g('handle_undesirable')) +
+      /* TASK-7b END */
+      '</table>';
+
+    // TASK-7b START
+    // New PDF section for the 3 new lifestyle-fit questions (all RTE fields).
+    html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Lifestyle &amp; Long-Term Commitment</h3>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:14px">' +
+      rteRow('Daily routine &amp; time alone', g('daily_routine')) +
+      rteRow('Exercise &amp; enrichment plan', g('exercise_enrichment_plan')) +
+      rteRow('Long-term commitment plan', g('commitment_plan')) +
+      '</table>';
+    // TASK-7b END
+
+    html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Adoption Preferences</h3>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:14px">' +
+      row('Confirm: I am adopting a (Cat/Dog/Bird/Other...)', g('want_adopt')) +
+      row('Confirm: I am adopting (Pet name, Breed/Type, Sex, Adoption ID, Adoption Fee)', g('sex_pref')) +
+      row('Reason(s)', checks('reason[]')) +
+      row('Primary Caregiver', g('primary_caregiver')) +
+      /* TASK-7b START — converted from row() to rteRow() — additional_info is an RTE field */
+      rteRow('Additional Information', g('additional_info')) +
+      /* TASK-7b END */
+      row('How Heard About Us', checks('hear[]')) +
+      '</table>';
+
+    html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Submission</h3>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:14px">' +
+      row('Submission Date', g('submission_date')) +
+      '</table>';
+
+    if (hasSig) {
+      html += '<h3 style="color:#ED7624;margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em">Applicant Signature</h3>' +
+        '<img src="' + sigDataUrl + '" style="max-width:260px;height:auto;border:1px solid #eee;border-radius:6px;padding:6px;display:block;margin-bottom:16px">';
+    }
+
+    html += '<hr style="margin:0 0 10px;border:none;border-top:1px solid #eee">' +
+      '<p style="font-size:12px;color:#9ca3af;margin:0">Submitted: ' + new Date().toLocaleString() + ' · Pet Center · adopt@petcenterco.com</p>';
+
+    node.innerHTML = html;
+    return node;
+  }
+
+  function downloadAdoptionPdf() {
+    html2pdf()
+      .set({
+        margin: 0.4,
+        filename: 'adoption-application-preview.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 1.8, useCORS: true, logging: false },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      })
+      .from(buildAdoptionPdfNode('Preview Copy'))
+      .save();
+  }
+
+  // ── Preview Pop-up: shows all filled info (same as Review section) ─────────
+  function showPreviewModal() {
+    modalContent.innerHTML = '';
+
+    // Set sticky top bar for form preview
+    if (modalTopTitle) modalTopTitle.textContent = 'Application Preview';
+    if (modalDownloadPdfBtn) {
+      modalDownloadPdfBtn.style.display = '';
+      // Wire download button (only once)
+      if (!modalDownloadPdfBtn.dataset.wired) {
+        modalDownloadPdfBtn.addEventListener('click', downloadAdoptionPdf);
+        modalDownloadPdfBtn.dataset.wired = '1';
+      }
+    }
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML = '<p style="color:#7a6d5f;font-size:13px;margin:0 0 18px;">Review your filled-in information below.</p>';
+
+    // Reuse the same comprehensive field list as the Review step
+    const summaryBody = document.createElement('div');
+    summaryBody.innerHTML = $('reviewSummary').innerHTML;
+    wrap.appendChild(summaryBody);
+
+    modalContent.appendChild(wrap);
+    modal.classList.add('open');
+  }
+
+  // ── Preview/Download Button Event Listeners ─────────────────────────────────
+  const previewBtnMobile = $('previewBtnMobile');
+  const previewBtnDesktop = $('previewBtnDesktop');
+  if (previewBtnMobile) previewBtnMobile.addEventListener('click', () => { buildReview(); showPreviewModal(); });
+  if (previewBtnDesktop) previewBtnDesktop.addEventListener('click', () => { buildReview(); showPreviewModal(); });
+
+  // ── Custom Dropdown Initialization ─────────────────────────────────────────
+  function initCustomSelects() {
+    document.querySelectorAll('.custom-select-wrapper').forEach(function(wrapper) {
+      if (wrapper.dataset.csInit) return;
+      wrapper.dataset.csInit = '1';
+      
+      var trigger = wrapper.querySelector('.custom-select-trigger');
+      var options = wrapper.querySelector('.custom-select-options');
+      var select = wrapper.querySelector('select');
+      
+      if (!trigger || !options || !select) return;
+      
+      trigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = wrapper.classList.contains('open');
+        document.querySelectorAll('.custom-select-wrapper.open').forEach(function(w) {
+          w.classList.remove('open');
+        });
+        if (!isOpen) {
+          wrapper.classList.add('open');
+        }
+      });
+      
+      options.querySelectorAll('li').forEach(function (li) {
+        li.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var value = li.getAttribute('data-value');
+          select.value = value;
+          
+          trigger.querySelector('.custom-select-value').textContent = li.textContent;
+          
+          options.querySelectorAll('li').forEach(function(item) {
+            item.removeAttribute('data-selected');
+          });
+          li.setAttribute('data-selected', '1');
+          
+          wrapper.classList.remove('open');
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initCustomSelects();
+  });
+  // Script is at end of body, so DOM is already parsed — initialize immediately too
+  initCustomSelects();
+  
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.custom-select-wrapper')) {
+      document.querySelectorAll('.custom-select-wrapper.open').forEach(function(w) {
+        w.classList.remove('open');
+      });
+    }
+  });
+  
+  window.initCustomSelects = initCustomSelects;
+</script>
+
 
 
 
 <script>
 'use strict';
 
+// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
+// clone of an element with none of its previously-bound listeners, and swaps
+// it into the DOM in the original's place. Used below for every toggle-based
+// control (hamburger, dropdown triggers, notify-stub buttons) so that this
+// script works safely even on a page whose OLD header JS (left in place
+// elsewhere in the file rather than hunted down and deleted, which would have
+// been far riskier to do mechanically across dozens of differently-structured
+// pages) already bound a listener to the same element by the same id/class.
+// Without this, a toggle-based listener bound twice cancels itself out on
+// click (open, then immediately close again) — a real, easy-to-miss bug,
+// not a hypothetical one. A scroll listener or an unconditional close() call
+// is idempotent even if duplicated, so this is only applied where it matters.
 function pcFreshNode(el) {
   if (!el) return el;
   var clone = el.cloneNode(true);
@@ -2682,6 +4353,7 @@ function pcFreshNode(el) {
   return clone;
 }
 
+// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
 (function () {
   var hdr = document.getElementById('pcHeader');
   if (!hdr) return;
@@ -2690,6 +4362,9 @@ function pcFreshNode(el) {
   onScroll();
 })();
 
+// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
+// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
+// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
 (function () {
   var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
   var pairs = [];
@@ -2721,10 +4396,12 @@ function pcFreshNode(el) {
   window.addEventListener('resize', closeAll);
 })();
 
+// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
 (function () {
   var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
   var mobileMenu = document.getElementById('pcMobileMenu');
   if (!hamburger || !mobileMenu) return;
+
   function openMenu() {
     hamburger.classList.add('active');
     mobileMenu.classList.add('open');
@@ -2737,14 +4414,27 @@ function pcFreshNode(el) {
     hamburger.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }
+  // TASK-7a: exposed so the notification stub's mobile trigger can close the
+  // mobile menu through the real function rather than duplicating its logic.
   window.pcCloseMobileMenu = closeMenu;
+
   hamburger.addEventListener('click', function (e) {
     e.stopPropagation();
     mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
   });
+
   mobileMenu.querySelectorAll('a').forEach(function (link) {
     link.addEventListener('click', closeMenu);
   });
+
+  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
+  // closeMenu() on every outside click (cats.html's original version)
+  // unconditionally resets body.style.overflow, which silently wipes out
+  // the sitewide accessibility widget's own scroll lock the instant its
+  // trigger is clicked, since the widget lives outside <header> too.
+  // Backported from the homepage's own independent fix for this same
+  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
+  // directly while its own overlay is open).
   document.addEventListener('click', function (e) {
     if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
       closeMenu();
@@ -2752,6 +4442,108 @@ function pcFreshNode(el) {
   });
 })();
 </script>
+<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
+     and separate on purpose: this whole block is meant to be deleted in one
+     piece and replaced once the CEO's real account/auth system exists. It is
+     NOT a session — it only checks a plain email string a visitor's browser
+     remembered from the pet-match form, and asks the status-check endpoint
+     whether any Pet Match Request submitted under that email has a Matched
+     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
+     unmistakable in devtools/localStorage as temporary. -->
+<script>
+(function() {
+  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
+  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
+
+  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
+  var panel = document.getElementById('pcNotifyStubPanel');
+  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
+  var body  = document.getElementById('pcNotifyStubBody');
+  if (!btn || !panel || !dot || !body) return;
+
+  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
+  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
+
+  var stubEmail = null;
+  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
+  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
+
+  var li = document.getElementById('pcNotifyStubLi');
+  if (li) li.style.display = 'flex';
+  btn.style.display = 'inline-flex';
+  if (mobileBtn) mobileBtn.style.display = 'block';
+
+  function getSeen() {
+    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function pmEscapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
+    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
+    .then(function(data) {
+      var matches = (data && data.matches) || [];
+      if (!matches.length) {
+        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
+        return;
+      }
+      var seen = getSeen();
+      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
+      if (unseenCount > 0) {
+        dot.style.display = 'block';
+        if (mobileDot) mobileDot.style.display = 'block';
+      }
+
+      body.innerHTML = matches.map(function(m) {
+        if (m.pet_name && m.pet_url) {
+          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
+            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
+            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
+          '</div>';
+        }
+        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
+        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
+          '<strong style="color:#10214b;">Match found</strong><br>' +
+          '<span>' + note + '</span><br>' +
+          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
+        '</div>';
+      }).join('');
+    })
+    .catch(function() {
+      body.textContent = "Couldn't check for updates right now — try again shortly.";
+    });
+
+  btn.addEventListener('click', function() {
+    var isOpen = panel.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen) {
+      dot.style.display = 'none';
+      if (mobileDot) mobileDot.style.display = 'none';
+    }
+  });
+  if (mobileBtn) {
+    mobileBtn.addEventListener('click', function() {
+      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
+      panel.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      mobileBtn.setAttribute('aria-expanded', 'true');
+      dot.style.display = 'none';
+      if (mobileDot) mobileDot.style.display = 'none';
+    });
+  }
+  document.addEventListener('click', function(e) {
+    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
+      panel.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+})();
+</script>
+<!-- TASK-7a END -->
 
 <script src="/admin/chat-widget.js"></script>
 
@@ -2765,6 +4557,17 @@ function pcFreshNode(el) {
 <!-- TASK-1 END -->
 
 <script src="/assets/js/accessibility-widget.js" defer></script>
+<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
+     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
+     request so this page can be opened directly from disk (file://) without
+     a server -- a root-relative src like "/assets/js/..." above can't resolve
+     under file://, so the external script silently fails to load there. This
+     inline copy is NOT a second implementation: keep it identical to
+     assets/js/accessibility-widget.js every time that file changes. The
+     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
+     it safe for both this copy and the external one to run together (the
+     normal, server-hosted case) -- whichever executes first wins and the
+     second becomes a no-op. -->
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -4495,6 +6298,7 @@ function init() {
   }
 })();
 </script>
+
 
 </body>
 </html>

@@ -2915,7 +2915,7 @@ body { padding-bottom: 84px; }
                  adoption yet, so this only shows the badge and leaves the
                  rest of the page (Adopt button, application form) fully
                  functional rather than retiring the listing. -->
-            <div id="heroMatchedBadge" class="pc-hero-matched-badge" style="display:none;" aria-live="polite" aria-atomic="true">MATCHED</div>
+            <div id="heroMatchedBadge" class="pc-hero-matched-badge" style="display:none;" aria-live="polite">MATCHED</div>
             <!-- TASK-7a END -->
             <img id="galleryMain" src="/assets/images/pet-placeholder.jpg" alt="Pet photo" onerror="this.src='/assets/images/pet-placeholder.jpg'">
           </div>
@@ -4095,7 +4095,7 @@ body { padding-bottom: 84px; }
             var badge = p.status === 'Adopted' ? '<div class="pc-rec-card__adopted-badge">ADOPTED</div>' : '';
             // TASK-7a START — rec-card Matched badge, same pattern as the
             // Adopted badge directly above.
-            var matchedBadge = p.status === 'Matched' ? '<div class="pc-rec-card__matched-badge" aria-live="polite" aria-atomic="true">MATCHED</div>' : '';
+            var matchedBadge = p.status === 'Matched' ? '<div class="pc-rec-card__matched-badge" aria-live="polite">MATCHED</div>' : '';
             // TASK-7a END
             // TASK-2 START — Posted-on date, rendered only when the pet record has one
             var postedText = formatPostedDate(p.published_date);
@@ -4816,6 +4816,17 @@ function pcFreshNode(el) {
 <!-- TASK-1 END -->
 
 <script src="/assets/js/accessibility-widget.js" defer></script>
+<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
+     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
+     request so this page can be opened directly from disk (file://) without
+     a server -- a root-relative src like "/assets/js/..." above can't resolve
+     under file://, so the external script silently fails to load there. This
+     inline copy is NOT a second implementation: keep it identical to
+     assets/js/accessibility-widget.js every time that file changes. The
+     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
+     it safe for both this copy and the external one to run together (the
+     normal, server-hosted case) -- whichever executes first wins and the
+     second becomes a no-op. -->
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -6546,6 +6557,7 @@ function init() {
   }
 })();
 </script>
+
 
 </body>
 </html>

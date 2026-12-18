@@ -1574,9 +1574,6 @@ p { color: var(--muted); }
         <h2 style="margin:0;font-size:1.6rem;" id="categoryTitle">Loading…</h2>
         <p style="margin:4px 0 0;font-size:13px;"><span id="petCount">—</span> <span id="categoryCount"></span> available</p>
       </div>
-      <!-- TASK-5 START — Pet Match Request CTA, added to all 7 category pages per Task 5. Terminology ("Pet Match Request") finalized in Task-5-Completion.md. Points to the new /pet-match/ page built in this same task. -->
-      <a href="/pet-match/" class="pc-btn pc-btn--orange pc-btn--sm">Can't Find Your Match? Request One</a>
-      <!-- TASK-5 END -->
       <!-- TASK-1 START -->
       <!-- TASK 1b: "List Out A Pet" renamed to "Signin" per Dev Manager Task 1 assignment, restyled to match the site's existing Signin button look (.pc-btn--signin, gold border/text); link target updated from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide -->
       <a href="/signin/" class="pc-btn pc-btn--signin">Signin</a>
@@ -2671,7 +2668,7 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
       // second value on it), for a pet that fulfilled a Pet Match Request
       // per Task 6b's admin action.
       var matchedBadge = p.status === 'Matched'
-        ? '<div class="pc-pet-card__matched-badge" aria-live="polite" aria-atomic="true">MATCHED</div>'
+        ? '<div class="pc-pet-card__matched-badge" aria-live="polite">MATCHED</div>'
         : '';
       // TASK-7a END
       
@@ -3144,6 +3141,17 @@ function pcFreshNode(el) {
 <!-- TASK-1 END -->
 
 <script src="/assets/js/accessibility-widget.js" defer></script>
+<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
+     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
+     request so this page can be opened directly from disk (file://) without
+     a server -- a root-relative src like "/assets/js/..." above can't resolve
+     under file://, so the external script silently fails to load there. This
+     inline copy is NOT a second implementation: keep it identical to
+     assets/js/accessibility-widget.js every time that file changes. The
+     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
+     it safe for both this copy and the external one to run together (the
+     normal, server-hosted case) -- whichever executes first wins and the
+     second becomes a no-op. -->
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -4874,6 +4882,7 @@ function init() {
   }
 })();
 </script>
+
 
 </body>
 </html>

@@ -1577,6 +1577,17 @@ p { color: var(--muted); }
      it safe for both this copy and the external one to run together (the
      normal, server-hosted case) -- whichever executes first wins and the
      second becomes a no-op. -->
+<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
+     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
+     request so this page can be opened directly from disk (file://) without
+     a server -- a root-relative src like "/assets/js/..." above can't resolve
+     under file://, so the external script silently fails to load there. This
+     inline copy is NOT a second implementation: keep it identical to
+     assets/js/accessibility-widget.js every time that file changes. The
+     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
+     it safe for both this copy and the external one to run together (the
+     normal, server-hosted case) -- whichever executes first wins and the
+     second becomes a no-op. -->
 <script>
 /*
   PetCenter Accessibility Widget
@@ -3296,6 +3307,7 @@ function init() {
   }
 })();
 </script>
+
 
 </body>
 </html>
