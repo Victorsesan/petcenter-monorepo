@@ -14,7 +14,7 @@
     /* ─── Global Header (pc-header) — copied verbatim from cats.html (canonical blueprint, Warning & Instructions rule 13) ─── */
     .pc-header {
       position: fixed;
-      top: 0; left: 0; right: 0;
+      top: 0; inset-inline-start: 0; inset-inline-end: 0;
       z-index: 1000;
       padding: 0 24px;
       height: 68px;
@@ -67,7 +67,7 @@
       display: none;
       position: absolute;
       top: calc(100% + 4px);
-      left: 0;
+      inset-inline-start: 0;
       background: #10214b;
       border-radius: 8px;
       list-style: none;
@@ -106,8 +106,8 @@
       flex-direction: column;
       position: absolute;
       top: 100%;
-      left: 0;
-      right: 0;
+      inset-inline-start: 0;
+      inset-inline-end: 0;
       background: rgba(16,33,75,0.98);
       z-index: 999;
       max-height: 0;
@@ -739,31 +739,8 @@
 <script src="/assets/js/preload.js"></script>
 
 <script src="/admin/chat-widget.js"></script>
-
-<!-- TASK-1 START — i18n-core.js: applies the language chosen via
-     preferences.lang (localStorage) or the URL's own language folder to
-     every data-i18n / data-i18n-attr element stamped on this page. Loaded
-     deferred, near the end of body, since it only needs to run once the
-     DOM it's translating already exists -- lang-redirect.js above (in
-     <head>) is the one that has to be render-blocking, not this. -->
-<script src="/assets/js/i18n-core.js" defer></script>
-<!-- TASK-1 END -->
-
 <script src="/assets/js/accessibility-widget.js" defer></script>
-<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
-     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
-     request so this page can be opened directly from disk (file://) without
-     a server -- a root-relative src like "/assets/js/..." above can't resolve
-     under file://, so the external script silently fails to load there. This
-     inline copy is NOT a second implementation: keep it identical to
-     assets/js/accessibility-widget.js every time that file changes. The
-     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
-     it safe for both this copy and the external one to run together (the
-     normal, server-hosted case) -- whichever executes first wins and the
-     second becomes a no-op. -->
-
-
-
+<script src="/assets/js/navigation-integration.js" defer></script>
 
 <script>
 'use strict';

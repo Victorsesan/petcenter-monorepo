@@ -22,17 +22,8 @@ error_reporting(0);
 @ini_set('display_errors', 0);
 
 require_once __DIR__ . '/chat-config.php';
-require_once __DIR__ . '/includes/chat-auth.php';
 
 chatRequireAdmin();
-
-// Ensure session-token and audit-log tables exist (lazily, idempotent).
-// chatFetchAuditBadges() below reads chat_auth_audit_log — this table must
-// exist before any query against it, even though chat-admin-list.php does
-// not otherwise call chat-auth.php functions. Same pattern as
-// pcw_pin_table_ensure() in includes/chat-auth.php.
-pcw_session_token_table_ensure();
-pcw_audit_log_table_ensure();
 
 $db = chatDb();
 $action = $_GET['action'] ?? 'list';
@@ -126,16 +117,6 @@ function chatDeriveAuthBadge(array $auditRowsDesc) {
     // real lock or tier-verified event that happened earlier but isn't
     // chronologically last.
     $meaningful = array_values(array_filter($auditRowsDesc, function ($row) {
-        /* INTEGRATOR FIX (Task-1 integration): also exclude 'issue_token'
-           rows. issue_token() logs result 'issued' immediately AFTER the
-           tier check that logged 'tier_verified' (chat-start.php gate:
-           reset_pin_failures() then issue_token()), so 'issued' was
-           always the literal newest meaningful row after any successful
-           resume and permanently masked the verified_session state below
-           (proven live in sandbox audit trail: tier_verified id 52,
-           issued id 53, badge stuck on password_set). Session-token
-           issuance is token lifecycle, not an auth-state change — same
-           exclusion rationale as verify_token above. */
         return $row['endpoint'] !== 'verify_token' && $row['endpoint'] !== 'issue_token';
     }));
 

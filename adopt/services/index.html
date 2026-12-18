@@ -479,7 +479,7 @@ p { color: var(--muted); }
 .pc-footer__inner { max-width: 1200px; margin: 0 auto; }
 .pc-footer__top {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
   gap: 40px;
   padding-bottom: 40px;
   border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -563,11 +563,10 @@ p { color: var(--muted); }
 
 
 
-  </style>
-  <style>
+  
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
+  position: fixed; top: 0; left: 0; right: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -603,27 +602,11 @@ p { color: var(--muted); }
 .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
-/* INTEGRATION-FIX (header/footer rebuild) — safety-net breakpoint: tightens
-   spacing/font-size on narrower desktop/laptop widths (901-1240px) so the
-   nav degrades gracefully rather than overflowing the header's edge, which
-   is the root overflow bug reported against every page's header. Reducing
-   the flat item count via the About/Community dropdowns below is the
-   primary fix; this is the margin of safety on top of that. */
 @media (max-width: 1240px) and (min-width: 901px) {
   .pc-header__nav { gap: 1px; }
   .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
   .pc-header__nav .nav-donate a { padding: 8px 12px; }
 }
-/* TASK-7a START — Notification icon STUB. There is no real account/signup
-   system yet (signin/index.html is a placeholder per the project's own
-   docs) — the CEO is building real auth separately. This is a LOCAL,
-   TEMPORARY stand-in only: it keys off an email address stored in
-   localStorage (set today only by the pet-match form's success handler —
-   see the JS below), NOT a verified session. It exists purely so the
-   "matched" tag has somewhere to surface for a visitor who submitted a
-   Pet Match Request from this browser. This entire block should be
-   deleted and replaced once the CEO's real account system exists — do
-   not treat this as the account UI itself. */
 .pc-header__notify-stub {
   display: none;
   position: relative;
@@ -631,7 +614,7 @@ p { color: var(--muted); }
   justify-content: center;
   width: 40px;
   height: 40px;
-  margin-inline-start: 4px;
+  margin-left: 4px;
   border-radius: 50%;
   color: #d7bd88;
   cursor: pointer;
@@ -644,7 +627,7 @@ p { color: var(--muted); }
 .pc-header__notify-stub__dot {
   position: absolute;
   top: 6px;
-  inset-inline-end: 6px;
+  right: 6px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -656,7 +639,7 @@ p { color: var(--muted); }
   display: none;
   position: absolute;
   top: 48px;
-  inset-inline-end: 0;
+  right: 0;
   width: 280px;
   background: #fff;
   border-radius: 12px;
@@ -668,11 +651,11 @@ p { color: var(--muted); }
 @media (max-width: 900px) {
   .pc-header__notify-stub__panel {
     top: 68px;
-    inset-inline-end: 16px;
-    inset-inline-start: 16px;
+    right: 16px;
+    left: 16px;
     width: auto;
     max-width: 320px;
-    margin-inline-start: auto;
+    margin-left: auto;
   }
 }
 .pc-header__notify-stub__panel h4 {
@@ -688,31 +671,18 @@ p { color: var(--muted); }
   line-height: 1.5;
 }
 .pc-header__notify-stub__panel a { font-weight: 600; }
-
-/* TASK-2c / INTEGRATION-FIX — Section 24 Custom Dropdown System ("Message Bubble" locked shell):
-   click-to-open trigger, rotating chevron, 5-item scroll cap, flip-up if no room. Reused as-is
-   for the new About and Community dropdowns added during the header/footer rebuild — no new
-   CSS or JS needed, the controller below is already generic over every .pc-nav-dropdown. */
 .pc-nav-dropdown { position: relative; }
 .pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
 .pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
 .pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
 .pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
-.pc-nav-dropdown__panel { position: absolute; top: 100%; inset-inline-start: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
-/* INTEGRATION-FIX (header/footer rebuild) — ".pc-header__nav .pc-nav-dropdown__row"
-   (not the bare ".pc-nav-dropdown__row" this started as) on purpose: confirmed via
-   Playwright that .pc-header__nav a (specificity 0,1,1) was beating the bare class
-   selector (0,1,0) on every dropdown already live on the site, since a dropdown row
-   is itself an <a> nested inside .pc-header__nav — rendering every dropdown's text
-   white-on-white against its white panel background, invisible but still clickable.
-   Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
-   old and new, rather than leaving the already-shipped ones broken. */
-.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-inline-start: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
 .pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
-.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-inline-start-color: var(--gold); }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
 .pc-hamburger {
   display: none; flex-direction: column; gap: 5px;
   cursor: pointer; padding: 8px; background: none; border: none;
@@ -727,7 +697,7 @@ p { color: var(--muted); }
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
+  position: absolute; top: 100%; left: 0; right: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -754,10 +724,9 @@ p { color: var(--muted); }
   .pc-hamburger { display: flex; }
 }
 </style>
-</head>
+  </head>
 <body>
 
-<!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
 <header class="pc-header pc-header--solid" id="pcHeader">
   <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
@@ -829,22 +798,12 @@ p { color: var(--muted); }
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
-    <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
-         full context: no real account system exists yet, this is a temporary
-         local stand-in keyed on an email in localStorage, not a verified
-         session). Hidden by default; JS below reveals it only if a stub email
-         is already on this device. Do not build further on top of this — it's
-         meant to be replaced wholesale once real auth exists. -->
     <li style="display:none;" id="pcNotifyStubLi">
       <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
       </button>
     </li>
-    <!-- TASK-7a END (panel markup lives just before </header>, not inside this
-         li — this li sits inside .pc-header__nav, which is display:none at
-         mobile widths, which would collapse the panel to a 0x0 box with no
-         way to become visible; confirmed via Playwright rendering.) -->
   </ul>
   <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -876,24 +835,16 @@ p { color: var(--muted); }
     <a href="/shipping/">Shipping</a>
     <a href="/contact-us/">Contact</a>
     <a href="/signin/">Sign Up</a>
-    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
-         icon stub above. Opens the same #pcNotifyStubPanel via the shared
-         script below. Hidden by default; shown only if a stub email exists. -->
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
-    <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
   </nav>
-  <!-- TASK-7a START — notification stub panel, a direct child of <header>
-       (never display:none at any width) so it works from both the desktop
-       button and the mobile-menu row above. -->
   <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
     <h4>Pet Match Updates</h4>
     <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
   </div>
-  <!-- TASK-7a END -->
 </header>
 
 <!-- TASK-3 START -->
@@ -1017,14 +968,6 @@ p { color: var(--muted); }
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
         <a href="https://docs.petcenterco.com/shipping-cancellation/" class="pc-btn pc-btn--ghost" target="_blank" rel="noopener">Shipping Terms</a>
-        <!-- INTEGRATOR FIX START — links the Shipping & Local Delivery service article to the
-             Worldwide Shipping Calculator (shipping/index.html, Task 4/4b). The calculator shipped
-             with no inbound link from anywhere on the site (flagged under "Bugs Found Outside Task
-             Scope" in Task-4-Completion.md, item 1) — this is the one clearly in-scope, single-file
-             placement for it; see the Task 4 integration handoff for the separate sitewide
-             footer/nav rollout decision. -->
-        <a href="/shipping/" class="pc-btn pc-btn--ghost">Shipping Cost Calculator</a>
-        <!-- INTEGRATOR FIX END -->
       </div>
     </div>
   </div>
@@ -1060,8 +1003,7 @@ p { color: var(--muted); }
         </li>
       </ul>
       <div class="pc-svc-article__cta">
-        <!-- INTEGRATOR SYNC FIX (Task 4 sweep): href was /rehome/ (retired sitewide per CEO request; no adopt/rehome/ page exists — link 404'd). Sitewide replacement is /signin/ (see pets/cats TASK-1b CTA + nav Sign Up). Href only; text/design unchanged. -->
-        <a href="/signin/" class="pc-btn pc-btn--primary">
+        <a href="/rehome/" class="pc-btn pc-btn--primary">
           Sign Up to Foster or List a Pet
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
@@ -1197,8 +1139,7 @@ p { color: var(--muted); }
       View All Available Pets
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
-    <!-- INTEGRATOR SYNC FIX (Task 4 sweep): href was /rehome/ (retired sitewide, 404'd); sitewide replacement /signin/ per CEO retirement of the rehome URL (see pets/cats TASK-1b). Href only. -->
-    <a href="/signin/" class="pc-btn pc-btn--ghost pc-btn--lg" style="box-shadow:inset 0 0 0 2px #d7bd88;color:#fff;">List Out A Pet</a>
+    <a href="/rehome/" class="pc-btn pc-btn--ghost pc-btn--lg" style="box-shadow:inset 0 0 0 2px #d7bd88;color:#fff;">List Out A Pet</a>
   </div>
 </section>
 <!-- TASK-3 END -->
@@ -1218,42 +1159,27 @@ p { color: var(--muted); }
           <li><a href="/pets/birds/">Birds</a></li>
           <li><a href="/pets/reptiles/">Reptiles</a></li>
           <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-          <li><a href="/pets/livestocks/">Livestocks</a></li>
-          <li><a href="/pets/aquariums/">Aquariums</a></li>
-          <li><a href="/pets/quiz/">Find Your Match</a></li>
-          <li><a href="/species-guide/">Species Care Guide</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Information</h5>
         <ul>
-          <li><a href="/about/">About Us</a></li>
-          <li><a href="/partners/">Partners</a></li>
-          <li><a href="/services/">Our Services</a></li>
+          <li><a href="/">About Us</a></li>
           <li><a href="/blog/">Blog</a></li>
           <li><a href="/testimonials/">Testimonials</a></li>
-          <li><a href="/success-stories/">Success Stories</a></li>
           <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
           <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
-          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping &amp; Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
           <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
-          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data &amp; Security</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Support</h5>
         <ul>
-          <li><a href="/contact-us/">Contact Us</a></li>
-          <li><a href="/signin/">Sign Up</a></li>
-          <li><a href="/shipping/">Shipping Calculator</a></li>
-          <li><a href="/volunteer/">Volunteer</a></li>
-          <li><a href="/foster/">Foster a Pet</a></li>
-          <li><a href="/events/">Events &amp; Adoption Days</a></li>
-          <li><a href="/lost-and-found/">Lost &amp; Found Pets</a></li>
-          <li><a href="/rehoming-resources/">Can't Keep Your Pet?</a></li>
-          <li><a href="/sponsor-a-pet/">Sponsor a Pet</a></li>
-          <li><a href="/gift-my-adoption/">Gift My Adoption</a></li>
-          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns &amp; Refunds</a></li>
+          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
+          <li><a href="/rehome/">Sign Up</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
           <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
         </ul>
       </div>
@@ -1277,30 +1203,6 @@ p { color: var(--muted); }
 
 
 <script src="/admin/chat-widget.js"></script>
-
-<!-- TASK-1 START — i18n-core.js: applies the language chosen via
-     preferences.lang (localStorage) or the URL's own language folder to
-     every data-i18n / data-i18n-attr element stamped on this page. Loaded
-     deferred, near the end of body, since it only needs to run once the
-     DOM it's translating already exists -- lang-redirect.js above (in
-     <head>) is the one that has to be render-blocking, not this. -->
-<script src="/assets/js/i18n-core.js" defer></script>
-<!-- TASK-1 END -->
-
-<script src="/assets/js/accessibility-widget.js" defer></script>
-<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
-     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
-     request so this page can be opened directly from disk (file://) without
-     a server -- a root-relative src like "/assets/js/..." above can't resolve
-     under file://, so the external script silently fails to load there. This
-     inline copy is NOT a second implementation: keep it identical to
-     assets/js/accessibility-widget.js every time that file changes. The
-     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
-     it safe for both this copy and the external one to run together (the
-     normal, server-hosted case) -- whichever executes first wins and the
-     second becomes a no-op. -->
-
-
 
 <script>
 'use strict';
