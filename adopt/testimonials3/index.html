@@ -48,7 +48,7 @@
     }
     .pc-hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s; }
     .pc-mobile-menu {
-      display: none; position: fixed; top: 68px; left: 0; right: 0;
+      display: none; position: fixed; top: 68px; inset-inline-start: 0; inset-inline-end: 0;
       background: rgba(16,33,75,0.98); z-index: 999;
       padding: 16px 0 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
     }
@@ -100,7 +100,7 @@
     }
     .pcgb-cover-fallback svg { opacity: .35; }
     .pcgb-cover-more {
-      position: absolute; right: 10px; bottom: 10px;
+      position: absolute; inset-inline-end: 10px; bottom: 10px;
       background: rgba(0,0,0,.65); color: #fff;
       font-family: 'Roboto', sans-serif; font-size: 12.5px; font-weight: 500;
       padding: 6px 12px; border-radius: 6px; cursor: pointer;
@@ -228,12 +228,12 @@
     .pcgb-rb-row-label { font-family: 'Roboto', sans-serif; font-size: 13px; color: #5f6368; width: 46px; flex-shrink: 0; }
     .pcgb-rb-row-track { flex: 1; height: 8px; background: #e8eaed; border-radius: 4px; overflow: hidden; }
     .pcgb-rb-row-fill { height: 100%; background: #fbbc04; border-radius: 4px; transition: width .5s ease; }
-    .pcgb-rb-row-count { font-family: 'Roboto', sans-serif; font-size: 12.5px; color: #5f6368; width: 24px; text-align: right; flex-shrink: 0; }
+    .pcgb-rb-row-count { font-family: 'Roboto', sans-serif; font-size: 12.5px; color: #5f6368; width: 24px; text-align: end; flex-shrink: 0; }
 
     /* ── Templated topic summary sentence (recommendation #3) ── */
     .pcgb-summary-sentence {
       font-family: 'Roboto', sans-serif; font-size: 14.5px; line-height: 1.7;
-      color: #3c4043; background: #f8f9fa; border-left: 3px solid #1a73e8;
+      color: #3c4043; background: #f8f9fa; border-inline-start: 3px solid #1a73e8;
       padding: 14px 18px; border-radius: 4px; margin-bottom: 24px;
     }
     .pcgb-summary-sentence strong { color: #202124; font-weight: 700; }
@@ -321,7 +321,7 @@
     }
     .pcgb-qa-q-text { font-family: 'Roboto', sans-serif; font-size: 14.5px; color: #202124; font-weight: 500; }
     .pcgb-qa-q-meta { font-family: 'Roboto', sans-serif; font-size: 12px; color: #9aa0a6; margin-top: 3px; }
-    .pcgb-qa-a { display: flex; gap: 10px; padding-left: 38px; }
+    .pcgb-qa-a { display: flex; gap: 10px; padding-inline-start: 38px; }
     .pcgb-qa-a-icon {
       width: 26px; height: 26px; border-radius: 50%; background: #10214b;
       color: #d7bd88; display: flex; align-items: center; justify-content: center;
@@ -363,7 +363,7 @@
     .pc-poweredby-text {
       font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
       color: #10214b; letter-spacing: .02em;
-      margin-right: -6px; /* compensates for transparent padding baked into the logo image itself */
+      margin-inline-end: -6px; /* compensates for transparent padding baked into the logo image itself */
     }
     .pc-poweredby-logo { width: 92px; height: auto; display: block; margin-top: 1px; }
     /* Fallback SVG (only appears if the PNG fails to load) sized to match */
@@ -464,7 +464,7 @@
     .pc-sheet-backdrop.show { opacity: 1; visibility: visible; }
 
     .pc-filter-sheet, .pc-review-sheet {
-      position: fixed; left: 0; right: 0; bottom: 0;
+      position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0;
       background: #121212; border-radius: 18px 18px 0 0;
       z-index: 1500; max-height: 82vh; max-height: 82dvh;
       display: flex; flex-direction: column;
@@ -616,17 +616,17 @@
       position: relative;
     }
     .pc-testi-card__reply-inner {
-      padding-left: 28px;
+      padding-inline-start: 28px;
       position: relative;
     }
     /* Vertical stem of the L, running down from the top of the reply block */
     .pc-reply-line-v {
-      position: absolute; left: 0; top: -6px; bottom: 12px;
+      position: absolute; inset-inline-start: 0; top: -6px; bottom: 12px;
       width: 2px; background: #e5ddd2;
     }
     /* Horizontal elbow of the L, turning right into the avatar */
     .pc-reply-line-h {
-      position: absolute; left: 0; top: 20px;
+      position: absolute; inset-inline-start: 0; top: 20px;
       width: 14px; height: 2px; background: #e5ddd2;
     }
     .pc-testi-card__reply-header {
@@ -729,7 +729,7 @@
     .pc-star.active, .pc-star:hover { color: #f59e0b; }
     .pc-star-text { font-family: 'Sora', sans-serif; font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 4px; }
     .pc-star-text.chosen { color: #f59e0b; font-weight: 600; }
-    .pc-char-count { font-family: 'Sora', sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.4); text-align: right; }
+    .pc-char-count { font-family: 'Sora', sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.4); text-align: end; }
     .pc-submit-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       background: #d7bd88; color: #10214b;
@@ -757,8 +757,7 @@
     }
     .pc-footer-mini a { color: rgba(255,255,255,0.55); text-decoration: none; }
     .pc-footer-mini a:hover { color: #d7bd88; }
-  </style>
-<style>
+  
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
   position: fixed; top: 0; left: 0; right: 0;
@@ -797,27 +796,11 @@
 .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
-/* INTEGRATION-FIX (header/footer rebuild) — safety-net breakpoint: tightens
-   spacing/font-size on narrower desktop/laptop widths (901-1240px) so the
-   nav degrades gracefully rather than overflowing the header's edge, which
-   is the root overflow bug reported against every page's header. Reducing
-   the flat item count via the About/Community dropdowns below is the
-   primary fix; this is the margin of safety on top of that. */
 @media (max-width: 1240px) and (min-width: 901px) {
   .pc-header__nav { gap: 1px; }
   .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
   .pc-header__nav .nav-donate a { padding: 8px 12px; }
 }
-/* TASK-7a START — Notification icon STUB. There is no real account/signup
-   system yet (signin/index.html is a placeholder per the project's own
-   docs) — the CEO is building real auth separately. This is a LOCAL,
-   TEMPORARY stand-in only: it keys off an email address stored in
-   localStorage (set today only by the pet-match form's success handler —
-   see the JS below), NOT a verified session. It exists purely so the
-   "matched" tag has somewhere to surface for a visitor who submitted a
-   Pet Match Request from this browser. This entire block should be
-   deleted and replaced once the CEO's real account system exists — do
-   not treat this as the account UI itself. */
 .pc-header__notify-stub {
   display: none;
   position: relative;
@@ -882,11 +865,6 @@
   line-height: 1.5;
 }
 .pc-header__notify-stub__panel a { font-weight: 600; }
-
-/* TASK-2c / INTEGRATION-FIX — Section 24 Custom Dropdown System ("Message Bubble" locked shell):
-   click-to-open trigger, rotating chevron, 5-item scroll cap, flip-up if no room. Reused as-is
-   for the new About and Community dropdowns added during the header/footer rebuild — no new
-   CSS or JS needed, the controller below is already generic over every .pc-nav-dropdown. */
 .pc-nav-dropdown { position: relative; }
 .pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
 .pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
@@ -896,14 +874,6 @@
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
-/* INTEGRATION-FIX (header/footer rebuild) — ".pc-header__nav .pc-nav-dropdown__row"
-   (not the bare ".pc-nav-dropdown__row" this started as) on purpose: confirmed via
-   Playwright that .pc-header__nav a (specificity 0,1,1) was beating the bare class
-   selector (0,1,0) on every dropdown already live on the site, since a dropdown row
-   is itself an <a> nested inside .pc-header__nav — rendering every dropdown's text
-   white-on-white against its white panel background, invisible but still clickable.
-   Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
-   old and new, rather than leaving the already-shipped ones broken. */
 .pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
 .pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
 .pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
@@ -947,46 +917,9 @@
   .pc-header__nav { display: none; }
   .pc-hamburger { display: flex; }
 }
-/* ─── Global Footer ─────────────────────────────────────────────────────────────────────────── */
-.pc-footer {
-  background: #0b1834; padding: 60px 24px 28px;
-  color: rgba(255,255,255,0.65); font-family: 'Sora', sans-serif;
-}
-.pc-footer__inner { max-width: 1200px; margin: 0 auto; }
-.pc-footer__top {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr 1fr 1.3fr;
-  gap: 40px; padding-bottom: 40px;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
-}
-.pc-footer__brand img { height: 40px; margin-bottom: 16px; display: block; }
-.pc-footer__brand p { font-size: 13.5px; line-height: 1.7; max-width: 280px; }
-.pc-footer__col h5 {
-  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
-  font-weight: 700; color: var(--gold); margin-bottom: 16px;
-}
-.pc-footer__col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
-.pc-footer__col ul a { font-size: 13px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
-.pc-footer__col ul a:hover { color: var(--gold); }
-.pc-footer__bottom {
-  padding-top: 24px; display: flex; align-items: center;
-  justify-content: space-between; flex-wrap: wrap; gap: 12px;
-}
-.pc-footer__copy { font-size: 12.5px; }
-.pc-footer__links { display: flex; gap: 20px; }
-.pc-footer__links a { font-size: 12.5px; color: rgba(255,255,255,0.5); text-decoration: none; }
-.pc-footer__links a:hover { color: var(--gold); }
-@media (max-width: 1024px) { .pc-footer__top { grid-template-columns: 1fr 1fr 1fr; } }
-@media (max-width: 900px) { .pc-footer__top { grid-template-columns: 1fr 1fr; gap: 28px; } }
-@media (max-width: 560px) { .pc-footer__top { grid-template-columns: 1fr; gap: 24px; } }
-@media (max-width: 480px) {
-  .pc-footer__bottom { flex-direction: column; text-align: center; }
-  .pc-footer__links { justify-content: center; }
 </style>
 </head>
 <body>
-<script src="/admin/chat-widget.js"></script>
-<!-- Header -->
 <header class="pc-header pc-header--solid" id="pcHeader">
   <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
@@ -1058,22 +991,12 @@
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
-    <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
-         full context: no real account system exists yet, this is a temporary
-         local stand-in keyed on an email in localStorage, not a verified
-         session). Hidden by default; JS below reveals it only if a stub email
-         is already on this device. Do not build further on top of this — it's
-         meant to be replaced wholesale once real auth exists. -->
     <li style="display:none;" id="pcNotifyStubLi">
       <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
       </button>
     </li>
-    <!-- TASK-7a END (panel markup lives just before </header>, not inside this
-         li — this li sits inside .pc-header__nav, which is display:none at
-         mobile widths, which would collapse the panel to a 0x0 box with no
-         way to become visible; confirmed via Playwright rendering.) -->
   </ul>
   <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -1105,79 +1028,33 @@
     <a href="/shipping/">Shipping</a>
     <a href="/contact-us/">Contact</a>
     <a href="/signin/">Sign Up</a>
-    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
-         icon stub above. Opens the same #pcNotifyStubPanel via the shared
-         script below. Hidden by default; shown only if a stub email exists. -->
     <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
       <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
-    <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
   </nav>
-  <!-- TASK-7a START — notification stub panel, a direct child of <header>
-       (never display:none at any width) so it works from both the desktop
-       button and the mobile-menu row above. -->
   <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
     <h4>Pet Match Updates</h4>
     <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
   </div>
-  <!-- TASK-7a END -->
-</header>, not inside this
-         li — this li sits inside .pc-header__nav, which is display:none at
-         mobile widths, which would collapse the panel to a 0x0 box with no
-         way to become visible; confirmed via Playwright rendering.) -->
-  </ul>
-  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
-    <span></span><span></span><span></span>
-  </button>
-  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
-    <a href="/">Home</a>
-    <a href="/pets/dogs/">Dogs</a>
-    <a href="/pets/cats/">Cats</a>
-    <a href="/pets/birds/">Birds</a>
-    <a href="/pets/reptiles/">Reptiles</a>
-    <a href="/pets/small-mammals/">Small Mammals</a>
-    <a href="/pets/livestocks/">Livestocks</a>
-    <a href="/pets/aquariums/">Aquariums</a>
-    <a href="/pets/quiz/">Find Your Match</a>
-    <a href="/about/">About Us</a>
-    <a href="/services/">Our Services</a>
-    <a href="/species-guide/">Species Care Guide</a>
-    <a href="/partners/">Vet &amp; Rescue Partners</a>
-    <a href="/volunteer/">Volunteer</a>
-    <a href="/foster/">Foster a Pet</a>
-    <a href="/events/">Events &amp; Adoption Days</a>
-    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
-    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
-    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
-    <a href="/gift-my-adoption/">Gift My Adoption</a>
-    <a href="/blog/">Blog</a>
-    <a href="/testimonials/">Testimonials</a>
-    <a href="/success-stories/">Success Stories</a>
-    <a href="/shipping/">Shipping</a>
-    <a href="/contact-us/">Contact</a>
-    <a href="/signin/">Sign Up</a>
-    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
-         icon stub above. Opens the same #pcNotifyStubPanel via the shared
-         script below. Hidden by default; shown only if a stub email exists. -->
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
-      Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
-    </button>
-    <!-- TASK-7a END -->
-    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
-  </nav>
-  <!-- TASK-7a START — notification stub panel, a direct child of <header>
-       (never display:none at any width) so it works from both the desktop
-       button and the mobile-menu row above. -->
-  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
-    <h4>Pet Match Updates</h4>
-    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
-  </div>
-  <!-- TASK-7a END -->
 </header>
 
+
+
+<script src="/admin/chat-widget.js"></script>
+<!-- Header -->
+<nav class="pc-mobile-menu" id="pcMobMenu">
+  <a href="../index.html">Home</a>
+  <a href="../dogs.html">Dogs</a>
+  <a href="../cats.html">Cats</a>
+  <a href="../birds.html">Birds</a>
+  <a href="../reptiles.html">Reptiles</a>
+  <a href="../small-mammals.html">Small Mammals</a>
+  <a href="../blog-home.html">Blog</a>
+  <a href="index.html">Testimonials</a>
+  <a href="https://docs.petcenterco.com/contact-us" target="_blank">Contact</a>
+</nav>
 
 <!-- Hero -->
 <div class="pcgb-page" id="pcgbPage">
@@ -1440,7 +1317,7 @@
           <li><a href="/pets/small-mammals/">Small Mammals</a></li>
           <li><a href="/pets/livestocks/">Livestocks</a></li>
           <li><a href="/pets/aquariums/">Aquariums</a></li>
-          <li><a href="/pets/quiz/">Find Your Match</a></li>
+          <li><a href="/pets/quiz/" data-i18n="common.pcHeader.15">Find Your Match</a></li>
           <li><a href="/species-guide/">Species Care Guide</a></li>
         </ul>
       </div>
@@ -1494,1290 +1371,13 @@
   </div>
 </footer>
 
-<script>
 
 
-/* ══════════════════════════════════════════════════════════════════
-   REVIEWS PAGE LOGIC
-   ══════════════════════════════════════════════════════════════════ */
-var ALL_TESTI = [];
-var BUSINESS = { type:'', location:{}, hours:{} };
-var PAGE_SIZE = 10;
-var currentPage = 1;
 
-/* Active filter/search state (draft = being edited in sheet, applied = committed) */
-var draftSort = 'relevant';
-var appliedSort = 'relevant';
-var draftTopics = [];
-var appliedTopics = [];
-var searchTerm = '';
-
-/* Called via onerror on the "Powered by Google" PNG. If the PNG is
-   missing or fails to load, swap in the SVG fallback stored intact
-   inside the <template> tag (copied byte-for-byte from the source
-   file — never retyped, so it can't drift out of sync). */
-function pcGoogleBadgeFallback(imgEl) {
-  var tpl = document.getElementById('pcGoogleSvgFallback');
-  if (!tpl) return;
-  var svgNode = tpl.content.cloneNode(true);
-  imgEl.replaceWith(svgNode);
-}
-
-function esc(s) {
-  return String(s||'').replace(/[&<>"']/g, function(c){
-    return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);
-  });
-}
-
-/* Called via onerror when an admin profile photo fails to load — reverts
-   that avatar circle back to plain initials (the original fallback look). */
-function pcAvatarFallback(imgEl) {
-  var initials = imgEl.getAttribute('data-fallback-initials') || '';
-  var parent = imgEl.parentNode;
-  if (parent) parent.textContent = initials;
-}
-
-/* Called via onerror when a cover-photo-strip image fails to load.
-   Built entirely with DOM APIs (createElement + textContent-free innerHTML
-   assignment done via a template, not string concatenation inside an HTML
-   attribute) to avoid the exact kind of quote-escaping bug flagged in the
-   component-mistakes notes: never hand-assemble nested-quoted HTML strings
-   inside an inline attribute. */
-function pcCoverImageFallback(imgEl) {
-  var fallback = document.createElement('div');
-  fallback.className = 'pcgb-cover-fallback';
-  var svgNS = 'http://www.w3.org/2000/svg';
-  var svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '48'); svg.setAttribute('height', '48');
-  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'white'); svg.setAttribute('stroke-width', '1.2');
-  var path = document.createElementNS(svgNS, 'path');
-  path.setAttribute('d', 'M4.5 12.5l6-6.5 4 4.5 3-3.5 6 7.5');
-  var circle = document.createElementNS(svgNS, 'circle');
-  circle.setAttribute('cx', '8'); circle.setAttribute('cy', '7'); circle.setAttribute('r', '1.5');
-  circle.setAttribute('fill', 'white'); circle.setAttribute('stroke', 'none');
-  svg.appendChild(path); svg.appendChild(circle);
-  fallback.appendChild(svg);
-  imgEl.replaceWith(fallback);
-}
-
-function starsHtml(n) {
-  var h = '';
-  for (var i=1;i<=5;i++) h += '<span style="color:'+(i<=Math.round(n)?'#f59e0b':'#d1d5db')+'">&#9733;</span>';
-  return h;
-}
-
-/* ── Google-style relative time ── */
-function timeAgo(iso) {
-  var then = new Date(iso).getTime();
-  var now  = Date.now();
-  var diffSec = Math.max(0, Math.floor((now - then) / 1000));
-
-  if (diffSec < 60) return { text: 'just now', recent: true };
-  var m = Math.floor(diffSec / 60);
-  if (m < 60) return { text: m + ' minute' + (m===1?'':'s') + ' ago', recent: true };
-  var h = Math.floor(m / 60);
-  if (h < 24) return { text: h + ' hour' + (h===1?'':'s') + ' ago', recent: true };
-  var d = Math.floor(h / 24);
-  if (d < 30) return { text: d + ' day' + (d===1?'':'s') + ' ago', recent: true };
-  var mo = Math.floor(d / 30);
-  if (mo < 12) return { text: mo + ' month' + (mo===1?'':'s') + ' ago', recent: false };
-  var y = Math.floor(mo / 12);
-  return { text: y + ' year' + (y===1?'':'s') + ' ago', recent: false };
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   BUSINESS INFO ROW: overall rating, review count, type, open/closed
-   ══════════════════════════════════════════════════════════════════ */
-function computeOverallRating(reviews) {
-  if (!reviews.length) return 0;
-  var sum = reviews.reduce(function(acc, r){ return acc + (r.rating||0); }, 0);
-  return Math.round((sum / reviews.length) * 10) / 10;
-}
-
-function renderBusinessInfo() {
-  var overall = computeOverallRating(ALL_TESTI);
-  document.getElementById('pcOverallScore').textContent = overall.toFixed(1);
-  document.getElementById('pcOverallStars').innerHTML = starsHtml(overall);
-  document.getElementById('pcReviewCount').textContent = ALL_TESTI.length;
-  document.getElementById('pcBizType').textContent = BUSINESS.type || '';
-
-  var statusEl = document.getElementById('pcBizStatus');
-  var status = getBusinessStatus(BUSINESS.hours, BUSINESS.location && BUSINESS.location.timezone);
-  statusEl.classList.remove('open','closed');
-  if (status.open) {
-    statusEl.classList.add('open');
-    statusEl.textContent = status.label ? status.label : ('Open · Closes ' + status.time);
-  } else {
-    statusEl.classList.add('closed');
-    statusEl.textContent = 'Closed · Opens ' + status.time;
-  }
-}
-
-/* Reads business.hours + business.location.timezone LIVE — nothing here
-   is hardcoded to any particular state/country/timezone. Change the JSON
-   and this recalculates automatically on next load. */
-function getBusinessStatus(hours, timezone) {
-  if (!hours || !Object.keys(hours).length) {
-    return { open: true, label: 'Open 24/7' };
-  }
-  timezone = timezone || 'UTC';
-  var dayKeys = ['sun','mon','tue','wed','thu','fri','sat'];
-
-  var now = new Date();
-  var parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: timezone, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
-  }).formatToParts(now);
-
-  var weekdayShort = '', hh = 0, mm = 0;
-  parts.forEach(function(p){
-    if (p.type === 'weekday') weekdayShort = p.value.toLowerCase();
-    if (p.type === 'hour')    hh = parseInt(p.value, 10);
-    if (p.type === 'minute')  mm = parseInt(p.value, 10);
-  });
-  // Intl weekday short forms: "Sun","Mon",... normalize to our 3-letter keys
-  var wdMap = { sun:'sun', mon:'mon', tue:'tue', wed:'wed', thu:'thu', fri:'fri', sat:'sat' };
-  var todayKey = wdMap[weekdayShort] || dayKeys[now.getDay()];
-  var todayIdx = dayKeys.indexOf(todayKey);
-  var nowMinutes = hh * 60 + mm;
-
-  function toMinutes(hhmm) {
-    var parts2 = hhmm.split(':');
-    return parseInt(parts2[0],10) * 60 + parseInt(parts2[1],10);
-  }
-  function fmt12(hhmm) {
-    var parts2 = hhmm.split(':');
-    var H = parseInt(parts2[0],10), M = parts2[1];
-    var ampm = H >= 12 ? 'PM' : 'AM';
-    var H12 = H % 12; if (H12 === 0) H12 = 12;
-    return H12 + (M === '00' ? '' : ':' + M) + ' ' + ampm;
-  }
-
-  var today = hours[todayKey];
-  if (today && today.open && today.close) {
-    var openMin = toMinutes(today.open);
-    var closeMin = toMinutes(today.close);
-    var isOvernight = closeMin < openMin;
-    var isOpenNow = isOvernight
-      ? (nowMinutes >= openMin || nowMinutes < closeMin)
-      : (nowMinutes >= openMin && nowMinutes < closeMin);
-
-    if (isOpenNow) {
-      return { open: true, time: fmt12(today.close) };
-    }
-  }
-
-  // Closed now — find the next day (starting today, if it hasn't opened yet) with valid hours
-  for (var offset = 0; offset <= 7; offset++) {
-    var idx = (todayIdx + offset) % 7;
-    var key = dayKeys[idx];
-    var dayHours = hours[key];
-    if (dayHours && dayHours.open) {
-      if (offset === 0) {
-        var openMinToday = toMinutes(dayHours.open);
-        if (nowMinutes < openMinToday) {
-          return { open: false, time: fmt12(dayHours.open) };
-        }
-        continue; // today already passed its open window, check next days
-      }
-      return { open: false, time: fmt12(dayHours.open) };
-    }
-  }
-  return { open: true, label: 'Open 24/7' };
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   TOPICS — manually curated per review (reverted from automated
-   extraction, which produced inaccurate junk phrases like "the staff
-   was" or "but the application"). Each review in testimonials.json now
-   carries a "topics": ["..."] array, added by whoever writes the review
-   into the JSON. This is 100% accurate since a human chose the topics,
-   at the cost of needing manual upkeep as new reviews are added.
-   ══════════════════════════════════════════════════════════════════ */
-var CURRENT_TOPICS = [];
-
-function aggregateTopics(reviews) {
-  var counts = {}; // topic string -> { count, ids: [] }
-  reviews.forEach(function(r) {
-    var topics = Array.isArray(r.topics) ? r.topics : [];
-    var seenInThisReview = {};
-    topics.forEach(function(topic) {
-      var key = String(topic).trim();
-      if (!key || seenInThisReview[key]) return;
-      seenInThisReview[key] = true;
-      if (!counts[key]) counts[key] = { phrase: key, count: 0, ids: [] };
-      counts[key].count += 1;
-      counts[key].ids.push(r.id);
-    });
-  });
-  return Object.keys(counts)
-    .map(function(k){ return counts[k]; })
-    .sort(function(a,b){ return b.count - a.count; });
-}
-
-function renderTopicChips() {
-  CURRENT_TOPICS = aggregateTopics(ALL_TESTI);
-  var wrap = document.getElementById('pcTopicChips');
-  if (!CURRENT_TOPICS.length) {
-    wrap.innerHTML = '<span class="pc-chip-empty">No topics yet</span>';
-    return;
-  }
-  wrap.innerHTML = CURRENT_TOPICS.map(function(t) {
-    var selected = draftTopics.indexOf(t.phrase) !== -1 ? ' selected' : '';
-    return '<button type="button" class="pc-chip' + selected + '" data-topic="' + esc(t.phrase) + '">' +
-      esc(t.phrase) + ' ' + t.count + '</button>';
-  }).join('');
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   SORT + FILTER (topics) + SEARCH — compose together
-   ══════════════════════════════════════════════════════════════════ */
-function getFilteredSorted() {
-  var arr = ALL_TESTI.slice();
-
-  // Topic filter (OR logic across selected topics)
-  if (appliedTopics.length) {
-    var topicIdSets = appliedTopics.map(function(phrase) {
-      var found = CURRENT_TOPICS.filter(function(t){ return t.phrase === phrase; })[0];
-      return found ? found.ids.map(Number) : [];
-    });
-    arr = arr.filter(function(r) {
-      return topicIdSets.some(function(idSet){ return idSet.indexOf(r.id) !== -1; });
-    });
-  }
-
-  // Search filter (single word, case-insensitive, review text only)
-  if (searchTerm) {
-    var term = searchTerm.toLowerCase();
-    arr = arr.filter(function(r) {
-      return String(r.text||'').toLowerCase().indexOf(term) !== -1;
-    });
-  }
-
-  // Sort
-  if (appliedSort === 'newest')  arr.sort(function(a,b){ return new Date(b.postedAt) - new Date(a.postedAt); });
-  if (appliedSort === 'highest') arr.sort(function(a,b){ return b.rating - a.rating; });
-  if (appliedSort === 'lowest')  arr.sort(function(a,b){ return a.rating - b.rating; });
-  if (appliedSort === 'helpful') arr.sort(function(a,b){
-    var aNet = (a.helpfulYes||0) - (a.helpfulNo||0);
-    var bNet = (b.helpfulYes||0) - (b.helpfulNo||0);
-    return bNet - aNet;
-  });
-  // 'relevant' = original JSON order, no re-sort
-
-  return arr;
-}
-
-function highlightTerm(text, term) {
-  if (!term) return esc(text);
-  var escText = esc(text);
-  var escTerm = esc(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  var re = new RegExp('(' + escTerm + ')', 'ig');
-  return escText.replace(re, '<strong>$1</strong>');
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   CARD RENDERING
-   ══════════════════════════════════════════════════════════════════ */
-/* Issue 8 fix: separate, clearly worded counts for yes vs no votes,
-   instead of one ambiguous combined "found this helpful" line. */
-function buildHelpfulCountText(yes, no) {
-  var parts = [];
-  if (yes > 0) parts.push(yes + ' ' + (yes === 1 ? 'person' : 'people') + ' agreed to this');
-  if (no > 0) parts.push(no + ' ' + (no === 1 ? 'person' : 'people') + " didn't agree to this");
-  return parts.join(' · ');
-}
-
-function buildCard(t) {
-  var postedTA = timeAgo(t.postedAt);
-  var dateHtml = postedTA.recent
-    ? '<span class="pc-time-badge">' + esc(postedTA.text) + '</span>'
-    : '<span class="pc-testi-card__date">' + esc(postedTA.text) + '</span>';
-
-  var replyHtml = '';
-  if (t.reply && t.reply.name && t.reply.text) {
-    var ri = (t.reply.name.split(' ').map(function(n){ return n[0]; }).join(''));
-    var blueCheck = t.reply.verified
-      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#1D9BF0" style="flex-shrink:0;" aria-label="Verified"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91C2.88 9.33 2 10.57 2 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.26 3.91.81c.66 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.26-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg>'
-      : '';
-    var replyTA = timeAgo(t.reply.repliedAt);
-    var replyDateHtml = replyTA.recent
-      ? '<span class="pc-time-badge">' + esc(replyTA.text) + '</span>'
-      : esc(replyTA.text);
-
-    /* Admin avatar: use a real photo if reply.avatar is set, falling back
-       to the existing navy/gold initials circle if the field is missing
-       or the image fails to load. */
-    var avatarInner = esc(ri);
-    if (t.reply.avatar) {
-      avatarInner = '<img src="' + esc(t.reply.avatar) + '" alt="' + esc(t.reply.name) + '" ' +
-        'data-fallback-initials="' + esc(ri) + '" onerror="pcAvatarFallback(this)">';
-    }
-
-    replyHtml = '<div class="pc-testi-card__reply">' +
-      '<span class="pc-reply-line-v" aria-hidden="true"></span>' +
-      '<span class="pc-reply-line-h" aria-hidden="true"></span>' +
-      '<div class="pc-testi-card__reply-inner">' +
-        '<div class="pc-testi-card__reply-header">' +
-        '<div class="pc-testi-card__reply-av">' + avatarInner + '</div>' +
-        '<div><div class="pc-testi-card__reply-name">' + esc(t.reply.name) + blueCheck + '</div>' +
-        '<div class="pc-testi-card__reply-role">' + esc(t.reply.role||'') + '</div>' +
-        '<div class="pc-testi-card__reply-date">' + replyDateHtml + '</div></div></div>' +
-        '<div class="pc-testi-card__reply-text">' + esc(t.reply.text) + '</div>' +
-      '</div></div>';
-  }
-
-  var reviewTextHtml = highlightTerm(t.text, searchTerm);
-  var helpfulYes = t.helpfulYes || 0;
-  var helpfulNo = t.helpfulNo || 0;
-
-  return '<div class="pc-testi-card" data-id="' + t.id + '">' +
-    '<div class="pc-testi-card__top">' +
-    '<div class="pc-testi-card__avatar" style="background:' + esc(t.color) + '">' + esc(t.initials) + '</div>' +
-    '<div class="pc-testi-card__meta">' +
-      '<div class="pc-testi-card__name">' + esc(t.name) + '</div>' +
-      '<div class="pc-testi-card__stars-row">' +
-        '<span class="pc-testi-card__stars">' + starsHtml(t.rating) + '</span>' +
-        dateHtml +
-      '</div>' +
-    '</div></div>' +
-    '<div class="pc-testi-card__text">' + reviewTextHtml + '</div>' +
-    replyHtml +
-    '<div class="pc-helpful-block">' +
-      '<div class="pc-helpful-count" id="helpfulCount-' + t.id + '">' +
-        buildHelpfulCountText(helpfulYes, helpfulNo) +
-      '</div>' +
-      '<div class="pc-helpful-row">' +
-        '<button type="button" class="pc-report-link" data-id="' + t.id + '">Report</button>' +
-        '<div class="pc-helpful-btns">' +
-          '<button type="button" class="pc-thumb pc-thumb-up' + (t._votedYes?' voted':'') + '" data-id="' + t.id + '" data-vote="yes" aria-label="Yes, helpful"' + (t._voted?' disabled':'') + '>' +
-            '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 22h-4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h4v11zM7 11l4.5-8.5a1.5 1.5 0 0 1 2.7 1.3L12.5 9H19a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/></svg>' +
-          '</button>' +
-          '<button type="button" class="pc-thumb pc-thumb-down' + (t._votedNo?' voted':'') + '" data-id="' + t.id + '" data-vote="no" aria-label="No, not helpful"' + (t._voted?' disabled':'') + '>' +
-            '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M17 2h4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4V2zM17 13l-4.5 8.5a1.5 1.5 0 0 1-2.7-1.3L11.5 15H5a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 6.4 3H17"/></svg>' +
-          '</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
-    '</div>';
-}
-
-function renderGrid(list) {
-  var grid = document.getElementById('testiGrid');
-  grid.innerHTML = list.length
-    ? list.map(buildCard).join('')
-    : '<div style="grid-column:1/-1;text-align:center;padding:48px;font-family:Sora,sans-serif;color:#9ca3af;">No reviews found.</div>';
-  attachThumbHandlers();
-}
-
-function renderPagination(total, sortedForPage) {
-  var pagination = document.getElementById('testiPagination');
-  var pageLabel = document.getElementById('testiPageLabel');
-  var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  currentPage = Math.min(currentPage, totalPages);
-
-  var pHtml = '';
-  pHtml += '<button class="pc-page-btn wide" onclick="goPage(' + (currentPage-1) + ')" ' + (currentPage<=1?'disabled':'') + '>&#8249; Prev</button>';
-  for (var p=1; p<=totalPages; p++) {
-    pHtml += '<button class="pc-page-btn' + (p===currentPage?' active':'') + '" onclick="goPage(' + p + ')">' + p + '</button>';
-  }
-  pHtml += '<button class="pc-page-btn wide" onclick="goPage(' + (currentPage+1) + ')" ' + (currentPage>=totalPages?'disabled':'') + '>Next &#8250;</button>';
-  pagination.innerHTML = pHtml;
-  pageLabel.textContent = 'Page ' + currentPage + ' of ' + totalPages;
-}
-
-function renderPage() {
-  var filteredSorted = getFilteredSorted();
-  var total = filteredSorted.length;
-  var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  currentPage = Math.min(currentPage, totalPages);
-
-  var start = (currentPage - 1) * PAGE_SIZE;
-  var end = Math.min(start + PAGE_SIZE, total);
-  var pageItems = filteredSorted.slice(start, end);
-
-  var grid = document.getElementById('testiGrid');
-  grid.style.opacity = '0';
-  setTimeout(function() {
-    renderGrid(pageItems);
-    renderPagination(total, filteredSorted);
-    grid.style.transition = 'opacity .15s ease';
-    grid.style.opacity = '1';
-  }, 60);
-}
-
-/* AJAX-style page navigation (all data is already client-side in ALL_TESTI,
-   so this is instant/local — no page reload occurs, matching the no-reload
-   requirement. Structured through this single function so a future swap to
-   a real server-paginated endpoint is a one-function change. */
-function fetchAndRenderPage(pageNum) {
-  currentPage = pageNum;
-  renderPage();
-}
-
-function goPage(n) {
-  fetchAndRenderPage(n);
-  window.scrollTo({ top: document.querySelector('.pc-testi-main').offsetTop - 80, behavior: 'smooth' });
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   HELPFUL VOTES (thumbs up/down) — persists via vote-helpful.php
-   ══════════════════════════════════════════════════════════════════ */
-function attachThumbHandlers() {
-  document.querySelectorAll('.pc-thumb').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var id = parseInt(btn.dataset.id, 10);
-      var vote = btn.dataset.vote;
-      var card = btn.closest('.pc-testi-card');
-      var upBtn = card.querySelector('.pc-thumb-up');
-      var downBtn = card.querySelector('.pc-thumb-down');
-      var countEl = document.getElementById('helpfulCount-' + id);
-      var rec = ALL_TESTI.filter(function(t){ return t.id === id; })[0];
-
-      if (upBtn.disabled || downBtn.disabled) return; // already voted this session
-
-      btn.classList.add('voted');
-      upBtn.disabled = true;
-      downBtn.disabled = true;
-      if (rec) {
-        rec._voted = true;
-        rec._votedYes = (vote === 'yes');
-        rec._votedNo = (vote === 'no');
-      }
-
-      fetch('vote-helpful-v2.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'id=' + id + '&vote=' + vote
-      })
-      .then(function(r){ return r.json(); })
-      .then(function(data) {
-        if (data.success) {
-          countEl.textContent = buildHelpfulCountText(data.helpfulYes||0, data.helpfulNo||0);
-          // keep in-memory copy in sync for consistent re-renders (e.g. after filtering)
-          if (rec) { rec.helpfulYes = data.helpfulYes; rec.helpfulNo = data.helpfulNo; }
-        } else {
-          btn.classList.remove('voted');
-          upBtn.disabled = false;
-          downBtn.disabled = false;
-          if (rec) { rec._voted = false; rec._votedYes = false; rec._votedNo = false; }
-        }
-      })
-      .catch(function() {
-        btn.classList.remove('voted');
-        upBtn.disabled = false;
-        downBtn.disabled = false;
-        if (rec) { rec._voted = false; rec._votedYes = false; rec._votedNo = false; }
-      });
-    });
-  });
-
-  /* Report a review (recommendation #8) — mirrors the vote-helpful pattern:
-     fire-and-forget POST to a small PHP endpoint that appends to a log file
-     for the admin to review, no auto-moderation logic needed. */
-  document.querySelectorAll('.pc-report-link').forEach(function(link) {
-    link.addEventListener('click', function() {
-      if (link.classList.contains('reported')) return;
-      var id = link.dataset.id;
-      var reason = prompt('Why are you reporting this review? (e.g. spam, fake, offensive)');
-      if (reason === null) return; // user cancelled
-      link.textContent = 'Reporting...';
-      fetch('report-review-v2.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'id=' + encodeURIComponent(id) + '&reason=' + encodeURIComponent(reason)
-      })
-      .then(function(r){ return r.json(); })
-      .then(function(data) {
-        link.textContent = data.success ? 'Reported' : 'Report';
-        link.classList.toggle('reported', !!data.success);
-      })
-      .catch(function() {
-        link.textContent = 'Report';
-      });
-    });
-  });
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   V2: GOOGLE BUSINESS PROFILE IDENTITY BLOCK (hero)
-   ══════════════════════════════════════════════════════════════════ */
-function pcRenderGBIdentity() {
-  var overall = computeOverallRating(ALL_TESTI);
-  document.getElementById('pcgbName').textContent = BUSINESS.name || 'Pet Center Foundation';
-  document.getElementById('pcgbCategory').textContent = BUSINESS.type || BUSINESS.category || '';
-  document.getElementById('pcgbRatingNum').textContent = overall.toFixed(1);
-  document.getElementById('pcgbRatingStars').innerHTML = starsHtml(overall);
-  document.getElementById('pcgbRatingCount').textContent = '(' + ALL_TESTI.length + ' review' + (ALL_TESTI.length===1?'':'s') + ')';
-  document.getElementById('pcgbAddress').textContent = BUSINESS.address || '';
-
-  var status = getBusinessStatus(BUSINESS.hours, BUSINESS.location && BUSINESS.location.timezone);
-  var statusEl = document.getElementById('pcgbStatus');
-  if (status.open) {
-    statusEl.innerHTML = '<span class="pcgb-status-open">Open</span>' + (status.label ? ' · ' + esc(status.label) : status.time ? ' · Closes ' + esc(status.time) : '');
-  } else {
-    statusEl.innerHTML = '<span class="pcgb-status-closed">Closed</span>' + (status.time ? ' · Opens ' + esc(status.time) : '');
-  }
-}
-
-/* Action button handlers — real, functional where the data supports it */
-function pcActionDirections() {
-  var addr = encodeURIComponent(BUSINESS.address || '');
-  window.open('https://www.google.com/maps/search/?api=1&query=' + addr, '_blank');
-}
-function pcActionCall() {
-  if (BUSINESS.phone) window.location.href = 'tel:' + BUSINESS.phone.replace(/[^\d+]/g, '');
-}
-function pcActionWebsite() {
-  if (BUSINESS.website) window.open(BUSINESS.website, '_blank');
-}
-function pcActionShare() {
-  var url = window.location.href;
-  if (navigator.share) {
-    navigator.share({ title: BUSINESS.name || 'Pet Center Foundation', url: url }).catch(function(){});
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(url);
-    alert('Link copied to clipboard!');
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   V2: TAB SWITCHING
-   ══════════════════════════════════════════════════════════════════ */
-function pcOpenTab(tabName) {
-  document.querySelectorAll('.pcgb-tab').forEach(function(t){
-    t.classList.toggle('active', t.dataset.tab === tabName);
-  });
-  document.querySelectorAll('.pcgb-tabpanel').forEach(function(p){
-    p.classList.remove('active');
-  });
-  var target = document.getElementById('pcgbTab-' + tabName);
-  if (target) target.classList.add('active');
-  window.scrollTo({ top: document.getElementById('pcgbTabs').offsetTop - 10, behavior: 'smooth' });
-}
-
-(function(){
-  document.querySelectorAll('.pcgb-tab').forEach(function(tab) {
-    tab.addEventListener('click', function(){ pcOpenTab(tab.dataset.tab); });
-  });
-})();
-
-/* ══════════════════════════════════════════════════════════════════
-   V2: OVERVIEW TAB
-   Bundles 4 of the research doc's 🟢 recommendations:
-   #1 rating distribution bar chart, #3 templated topic summary,
-   #9 90-day freshness stat, #11 inline top-3 topic quick-filter chips.
-   Plus the "extra" Popular Times chart (not in the .md, added freely).
-   ══════════════════════════════════════════════════════════════════ */
-function pcRenderReviewsSummaryBlock() {
-  var container = document.getElementById('pcgbReviewsSummaryBlock');
-  if (!container) return;
-  var overall = computeOverallRating(ALL_TESTI);
-  var total = ALL_TESTI.length;
-
-  // --- Recommendation #1: rating distribution bar chart ---
-  var counts = {5:0,4:0,3:0,2:0,1:0};
-  ALL_TESTI.forEach(function(r){ counts[r.rating] = (counts[r.rating]||0) + 1; });
-  var barsHtml = [5,4,3,2,1].map(function(star){
-    var count = counts[star] || 0;
-    var pct = total ? Math.round((count/total)*100) : 0;
-    return '<div class="pcgb-rb-row">' +
-      '<span class="pcgb-rb-row-label">' + star + ' star</span>' +
-      '<span class="pcgb-rb-row-track"><span class="pcgb-rb-row-fill" style="width:' + pct + '%"></span></span>' +
-      '<span class="pcgb-rb-row-count">' + count + '</span>' +
-      '</div>';
-  }).join('');
-
-  // --- Recommendation #9: 90-day freshness stat ---
-  var ninetyDaysAgo = Date.now() - (90 * 24 * 60 * 60 * 1000);
-  var recentCount = ALL_TESTI.filter(function(r){ return new Date(r.postedAt).getTime() >= ninetyDaysAgo; }).length;
-
-  // --- Recommendation #11: top-3 topic quick-filter chips ---
-  var topTopics = aggregateTopics(ALL_TESTI).slice(0, 3);
-  var quickChipsHtml = topTopics.map(function(t){
-    return '<button type="button" class="pcgb-quick-chip" onclick="pcQuickFilterTopic(' + "'" + esc(t.phrase).replace(/'/g,"\\'") + "'" + ')">' +
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>' +
-      esc(t.phrase) + ' · ' + t.count +
-      '</button>';
-  }).join('');
-
-  // --- Recommendation #3: templated topic-based summary sentence (non-AI stand-in) ---
-  var summaryHtml = '';
-  if (topTopics.length) {
-    var negativeWords = ['poor','slow','confusing','frustrat','dismissive','long wait'];
-    var positives = topTopics.filter(function(t){ return !negativeWords.some(function(w){ return t.phrase.toLowerCase().indexOf(w) !== -1; }); });
-    var negatives = topTopics.filter(function(t){ return negativeWords.some(function(w){ return t.phrase.toLowerCase().indexOf(w) !== -1; }); });
-
-    var sentence = 'Adopters most often mention ';
-    if (positives.length) {
-      sentence += positives.map(function(t){ return '<strong>' + esc(t.phrase) + '</strong>'; }).join(' and ');
-    } else {
-      sentence += 'a mix of experiences';
-    }
-    if (negatives.length) {
-      sentence += ', though some note <strong>' + negatives.map(function(t){ return esc(t.phrase); }).join('</strong> and <strong>') + '</strong>';
-    }
-    sentence += '.';
-
-    summaryHtml = '<div class="pcgb-summary-sentence">' +
-      '<div class="pcgb-summary-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>Summary from reviews</div>' +
-      sentence +
-      '</div>';
-  }
-
-  // --- Popular times chart (extra) ---
-  var popularTimesHtml = pcBuildPopularTimesChart();
-
-  container.innerHTML =
-    summaryHtml +
-    '<div class="pcgb-rating-breakdown">' +
-      '<div class="pcgb-rb-score">' +
-        '<div class="pcgb-rb-score-num">' + overall.toFixed(1) + '</div>' +
-        '<div class="pcgb-rb-score-stars">' + starsHtml(overall) + '</div>' +
-        '<div class="pcgb-rb-score-count">' + total + ' review' + (total===1?'':'s') + '</div>' +
-      '</div>' +
-      '<div class="pcgb-rb-bars">' + barsHtml + '</div>' +
-    '</div>' +
-    (recentCount > 0 ? '<div class="pcgb-freshness"><strong>' + recentCount + '</strong>&nbsp;review' + (recentCount===1?'':'s') + ' in the last 90 days</div>' : '') +
-    (quickChipsHtml ? '<div class="pcgb-quick-topics">' + quickChipsHtml + '</div>' : '') +
-    popularTimesHtml;
-
-  // Wire up the day-picker buttons after render
-  container.querySelectorAll('.pcgb-pt-day').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      container.querySelectorAll('.pcgb-pt-day').forEach(function(b){ b.classList.remove('active'); });
-      btn.classList.add('active');
-      pcRenderPopularTimesBars(btn.dataset.day);
-    });
-  });
-}
-
-/* Tapping a quick-topic chip on the Reviews-tab summary block scrolls to
-   the review grid and applies that topic as a filter immediately. */
-function pcQuickFilterTopic(phrase) {
-  appliedTopics = [phrase];
-  currentPage = 1;
-  renderPage();
-  var grid = document.getElementById('testiGrid');
-  if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function pcBuildPopularTimesChart() {
-  if (!BUSINESS.popularTimes) return '';
-  var dayNames = { sun:'Sun', mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat' };
-  var dayKeys = ['sun','mon','tue','wed','thu','fri','sat'];
-  var todayIdx = new Date().getDay();
-  var todayKey = dayKeys[todayIdx];
-
-  var pickerHtml = dayKeys.map(function(k){
-    return '<button type="button" class="pcgb-pt-day' + (k===todayKey?' active':'') + '" data-day="' + k + '">' + dayNames[k] + '</button>';
-  }).join('');
-
-  return '<div class="pcgb-popular-times">' +
-    '<h3 class="pcgb-section-title" style="font-size:15px;">Popular times</h3>' +
-    '<div class="pcgb-pt-daypicker">' + pickerHtml + '</div>' +
-    '<div id="pcgbPopularTimesChart"></div>' +
-    '</div>';
-}
-
-function pcRenderPopularTimesBars(dayKey) {
-  var chartEl = document.getElementById('pcgbPopularTimesChart');
-  if (!chartEl || !BUSINESS.popularTimes || !BUSINESS.popularTimes[dayKey]) { if(chartEl) chartEl.innerHTML=''; return; }
-  var profile = BUSINESS.popularTimes[dayKey];
-  var currentHour = new Date().getHours();
-  var isToday = dayKey === ['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
-
-  var barsHtml = '';
-  var labelsHtml = '';
-  for (var h = 0; h < 24; h += 2) { // every 2 hours to keep labels readable
-    var val = profile[String(h)] || 0;
-    var isNow = isToday && h === Math.floor(currentHour/2)*2;
-    barsHtml += '<div class="pcgb-pt-bar-wrap"><div class="pcgb-pt-bar' + (isNow?' now':'') + '" style="height:' + Math.max(3,val) + '%"></div></div>';
-    var hour12 = h === 0 ? '12a' : h < 12 ? h+'a' : h === 12 ? '12p' : (h-12)+'p';
-    labelsHtml += '<div class="pcgb-pt-label">' + hour12 + '</div>';
-  }
-  chartEl.innerHTML = '<div class="pcgb-pt-chart">' + barsHtml + '</div><div class="pcgb-pt-labels">' + labelsHtml + '</div>' +
-    '<div class="pcgb-pt-caption">Based on visit patterns typical for pet adoption centers of similar size.</div>';
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   V2: PHOTOS TAB
-   ══════════════════════════════════════════════════════════════════ */
-/* ══════════════════════════════════════════════════════════════════
-   V2: OVERVIEW TAB (deliberately minimal)
-   The real Google Business Profile's Overview tab is sparse — mostly a
-   restatement of the identity block already shown in the hero (status,
-   address), not a duplicate of the full review summary (that all lives
-   on the Reviews tab now) or the full About tab (hours table, phone,
-   website). See reference screenshots: Overview only adds a couple of
-   collapsed status/location rows beyond what the hero already shows.
-   ══════════════════════════════════════════════════════════════════ */
-function pcRenderOverviewTab() {
-  var container = document.getElementById('pcgbTab-overview');
-  if (!container) return;
-  var status = getBusinessStatus(BUSINESS.hours, BUSINESS.location && BUSINESS.location.timezone);
-  var statusText = status.open
-    ? ('<span class="pcgb-status-open">Open</span>' + (status.label ? ' · ' + esc(status.label) : status.time ? ' · Closes ' + esc(status.time) : ''))
-    : ('<span class="pcgb-status-closed">Closed</span>' + (status.time ? ' · Opens ' + esc(status.time) : ''));
-
-  container.innerHTML =
-    '<div class="pcgb-about-card">' +
-      '<div class="pcgb-about-desc">' + esc(BUSINESS.description || '') + '</div>' +
-    '</div>' +
-    '<div class="pcgb-about-card">' +
-      '<div class="pcgb-about-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>' + statusText + '</span></div>' +
-      '<div class="pcgb-about-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(BUSINESS.address||'') + '</span></div>' +
-    '</div>';
-}
-
-var pcActivePhotoCategory = 'All';
-
-function pcRenderPhotosTab() {
-  var container = document.getElementById('pcgbTab-photos');
-  var photos = BUSINESS.photos || [];
-  if (!photos.length) {
-    container.innerHTML = '<h2 class="pcgb-section-title">Photos</h2><p style="font-family:Roboto,sans-serif;color:#9aa0a6;">No photos yet.</p>';
-    return;
-  }
-
-  // Build the category chip list: "All" plus every distinct category found
-  // in the photo data, in first-seen order (matches the real app's pattern
-  // of All / Inside / By owner / ... tabs above the grid).
-  var categories = ['All'];
-  photos.forEach(function(p){
-    if (p.category && categories.indexOf(p.category) === -1) categories.push(p.category);
-  });
-
-  var chipsHtml = categories.map(function(cat){
-    return '<button type="button" class="pcgb-photo-cat' + (cat===pcActivePhotoCategory?' active':'') + '" data-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
-  }).join('');
-
-  container.innerHTML = '<h2 class="pcgb-section-title">Photos</h2>' +
-    '<div class="pcgb-photo-cats">' + chipsHtml + '</div>' +
-    '<div class="pcgb-photo-grid" id="pcgbPhotoGrid"></div>';
-
-  container.querySelectorAll('.pcgb-photo-cat').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      pcActivePhotoCategory = btn.dataset.cat;
-      container.querySelectorAll('.pcgb-photo-cat').forEach(function(b){ b.classList.remove('active'); });
-      btn.classList.add('active');
-      pcRenderPhotoGrid();
-    });
-  });
-
-  pcRenderPhotoGrid();
-}
-
-function pcRenderPhotoGrid() {
-  var gridEl = document.getElementById('pcgbPhotoGrid');
-  if (!gridEl) return;
-  var photos = BUSINESS.photos || [];
-  var filtered = pcActivePhotoCategory === 'All'
-    ? photos
-    : photos.filter(function(p){ return p.category === pcActivePhotoCategory; });
-
-  gridEl.innerHTML = filtered.length
-    ? filtered.map(function(p){
-        return '<img src="' + esc(p.src) + '" alt="' + esc(p.alt||'') + '" loading="lazy" onerror="pcPhotoGridFallback(this)">';
-      }).join('')
-    : '<p style="font-family:Roboto,sans-serif;color:#9aa0a6;grid-column:1/-1;">No photos in this category yet.</p>';
-}
-
-/* Same DOM-API-based approach as pcCoverImageFallback — no hand-assembled
-   nested-quoted HTML strings inside an inline attribute. */
-function pcPhotoGridFallback(imgEl) {
-  var fallback = document.createElement('div');
-  fallback.className = 'pcgb-photo-fallback';
-  var svgNS = 'http://www.w3.org/2000/svg';
-  var svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '28'); svg.setAttribute('height', '28');
-  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'white'); svg.setAttribute('stroke-width', '1.4');
-  var rect = document.createElementNS(svgNS, 'rect');
-  rect.setAttribute('x','3'); rect.setAttribute('y','3');
-  rect.setAttribute('width','18'); rect.setAttribute('height','18'); rect.setAttribute('rx','2');
-  var circle = document.createElementNS(svgNS, 'circle');
-  circle.setAttribute('cx','8.5'); circle.setAttribute('cy','8.5'); circle.setAttribute('r','1.5');
-  var path = document.createElementNS(svgNS, 'path');
-  path.setAttribute('d', 'M21 15l-5-5L5 21');
-  svg.appendChild(rect); svg.appendChild(circle); svg.appendChild(path);
-  fallback.appendChild(svg);
-  imgEl.replaceWith(fallback);
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   V2: Q&A TAB
-   ══════════════════════════════════════════════════════════════════ */
-function pcRenderQandaTab() {
-  var container = document.getElementById('pcgbTab-qanda');
-  var qanda = BUSINESS.qanda || [];
-  if (!qanda.length) {
-    container.innerHTML = '<h2 class="pcgb-section-title">Questions &amp; answers</h2><p style="font-family:Roboto,sans-serif;color:#9aa0a6;">No questions yet.</p>';
-    return;
-  }
-  var cardsHtml = qanda.map(function(qa){
-    var askedInitial = (qa.askedBy||'?').charAt(0).toUpperCase();
-    var askedTA = timeAgo(qa.askedAt);
-    var answeredTA = qa.answeredAt ? timeAgo(qa.answeredAt) : null;
-    return '<div class="pcgb-qa-card">' +
-      '<div class="pcgb-qa-q">' +
-        '<div class="pcgb-qa-q-icon">' + esc(askedInitial) + '</div>' +
-        '<div><div class="pcgb-qa-q-text">' + esc(qa.question) + '</div>' +
-        '<div class="pcgb-qa-q-meta">' + esc(qa.askedBy||'Anonymous') + ' · ' + esc(askedTA.text) + '</div></div>' +
-      '</div>' +
-      (qa.answer ? '<div class="pcgb-qa-a">' +
-        '<div class="pcgb-qa-a-icon">PC</div>' +
-        '<div><div class="pcgb-qa-a-text">' + esc(qa.answer) + '</div>' +
-        '<div class="pcgb-qa-a-meta">' + esc(qa.answeredBy||'Pet Center Foundation') + (answeredTA ? ' · ' + esc(answeredTA.text) : '') + '</div></div>' +
-      '</div>' : '') +
-    '</div>';
-  }).join('');
-  container.innerHTML = '<h2 class="pcgb-section-title">Questions &amp; answers</h2>' + cardsHtml;
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   V2: ABOUT TAB
-   ══════════════════════════════════════════════════════════════════ */
-function pcRenderAboutTab() {
-  var container = document.getElementById('pcgbTab-about');
-  var b = BUSINESS;
-  var dayNames = { sun:'Sunday', mon:'Monday', tue:'Tuesday', wed:'Wednesday', thu:'Thursday', fri:'Friday', sat:'Saturday' };
-  var dayKeys = ['mon','tue','wed','thu','fri','sat','sun'];
-  var todayKey = ['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
-
-  var hoursHtml = '';
-  if (b.hours && Object.keys(b.hours).length) {
-    hoursHtml = dayKeys.map(function(k){
-      var h = b.hours[k];
-      var timeStr = h ? pcFormat12(h.open) + ' – ' + pcFormat12(h.close) : 'Closed';
-      return '<div class="pcgb-hours-row' + (k===todayKey?' today':'') + '">' +
-        '<span>' + dayNames[k] + '</span><span>' + timeStr + '</span></div>';
-    }).join('');
-  } else {
-    hoursHtml = '<div class="pcgb-hours-row today"><span>Every day</span><span>Open 24/7</span></div>';
-  }
-
-  container.innerHTML =
-    '<h2 class="pcgb-section-title">About</h2>' +
-    '<div class="pcgb-about-card">' +
-      '<div class="pcgb-about-desc">' + esc(b.description || '') + '</div>' +
-    '</div>' +
-    '<div class="pcgb-about-card">' +
-      '<div class="pcgb-about-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(b.address||'') + '</span></div>' +
-      (b.phone ? '<div class="pcgb-about-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a href="tel:' + esc(b.phone.replace(/[^\d+]/g,'')) + '">' + esc(b.phone) + '</a></div>' : '') +
-      (b.website ? '<div class="pcgb-about-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><a href="' + esc(b.website) + '" target="_blank" rel="noopener">' + esc(b.website.replace(/^https?:\/\//,'')) + '</a></div>' : '') +
-    '</div>' +
-    '<div class="pcgb-about-card">' +
-      '<h3 class="pcgb-section-title" style="font-size:15px;">Hours</h3>' +
-      '<div class="pcgb-hours-table">' + hoursHtml + '</div>' +
-    '</div>';
-}
-
-function pcFormat12(hhmm) {
-  var parts = hhmm.split(':');
-  var H = parseInt(parts[0],10), M = parts[1];
-  var ampm = H >= 12 ? 'PM' : 'AM';
-  var H12 = H % 12; if (H12 === 0) H12 = 12;
-  return H12 + (M === '00' ? '' : ':' + M) + ' ' + ampm;
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   LOAD DATA
-   ══════════════════════════════════════════════════════════════════ */
-fetch('testimonials-v2.json')
-  .then(function(r){ return r.json(); })
-  .then(function(data) {
-    ALL_TESTI = data.testimonials || [];
-    BUSINESS = data.business || { type:'', location:{}, hours:{} };
-    renderBusinessInfo();
-    renderTopicChips();
-    renderPage();
-    pcRenderGBIdentity();
-    pcRenderReviewsSummaryBlock();
-    pcRenderOverviewTab();
-    pcRenderPhotosTab();
-    pcRenderQandaTab();
-    pcRenderAboutTab();
-    // Popular times chart needs its bars rendered once the day-picker exists
-    var todayKey = ['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
-    pcRenderPopularTimesBars(todayKey);
-  })
-  .catch(function() {
-    document.getElementById('testiGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px;font-family:Sora,sans-serif;color:#9ca3af;">Could not load reviews.</div>';
-  });
-
-/* ══════════════════════════════════════════════════════════════════
-   BODY SCROLL LOCK (shared by Filters + Review-form + Search sheets)
-   Plain `overflow:hidden` on <body> is not reliable on mobile browsers —
-   it can still let the page reflow/expand behind a fixed-position sheet,
-   especially with dynamic address bars (iOS Safari, Chrome Android). The
-   robust cross-browser fix is to pin <body> with position:fixed at its
-   exact current scroll offset while a sheet is open, then restore that
-   exact scroll position on close. This keeps the page's shape completely
-   static underneath the sheet on every phone/browser.
-   ══════════════════════════════════════════════════════════════════ */
-var _pcScrollLockY = 0;
-var _pcScrollLockCount = 0; // supports nested/overlapping lock calls safely
-
-function pcLockBodyScroll() {
-  _pcScrollLockCount++;
-  if (_pcScrollLockCount > 1) return; // already locked by another sheet
-  _pcScrollLockY = window.scrollY || window.pageYOffset || 0;
-  document.body.style.position = 'fixed';
-  document.body.style.top = (-_pcScrollLockY) + 'px';
-  document.body.style.left = '0';
-  document.body.style.right = '0';
-  document.body.style.width = '100%';
-}
-
-function pcUnlockBodyScroll() {
-  _pcScrollLockCount = Math.max(0, _pcScrollLockCount - 1);
-  if (_pcScrollLockCount > 0) return; // still locked by another open sheet
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.left = '';
-  document.body.style.right = '';
-  document.body.style.width = '';
-  window.scrollTo(0, _pcScrollLockY);
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   DRAG-TO-CLOSE (shared by Filters + Review-form sheets)
-   Lets a user grab the handle (or the sheet itself) and drag it down
-   to dismiss, instead of only being able to tap the × button.
-   ══════════════════════════════════════════════════════════════════ */
-function enableDragToClose(sheetEl, handleEl, onClose) {
-  var startY = 0;
-  var currentY = 0;
-  var dragging = false;
-  var sheetHeight = 0;
-
-  function pointerDown(e) {
-    dragging = true;
-    startY = (e.touches ? e.touches[0].clientY : e.clientY);
-    currentY = startY;
-    sheetHeight = sheetEl.offsetHeight || 1;
-    sheetEl.style.transition = 'none';
-  }
-  function pointerMove(e) {
-    if (!dragging) return;
-    currentY = (e.touches ? e.touches[0].clientY : e.clientY);
-    var delta = Math.max(0, currentY - startY); // only allow dragging downward
-    sheetEl.style.transform = 'translateY(' + delta + 'px)';
-  }
-  function pointerUp() {
-    if (!dragging) return;
-    dragging = false;
-    sheetEl.style.transition = '';
-    var delta = Math.max(0, currentY - startY);
-    if (delta > sheetHeight * 0.25) {
-      // dragged down far enough — close it
-      sheetEl.style.transform = '';
-      onClose();
-    } else {
-      // snap back open
-      sheetEl.style.transform = '';
-    }
-  }
-
-  [handleEl, sheetEl].forEach(function(el) {
-    if (!el) return;
-    el.addEventListener('touchstart', pointerDown, { passive: true });
-    el.addEventListener('mousedown', function(e) {
-      // Only start a drag from the handle itself for mouse (desktop),
-      // so normal clicks inside the sheet body/form still work fine.
-      if (el === handleEl) pointerDown(e);
-    });
-  });
-  document.addEventListener('touchmove', pointerMove, { passive: true });
-  document.addEventListener('mousemove', pointerMove);
-  document.addEventListener('touchend', pointerUp);
-  document.addEventListener('mouseup', pointerUp);
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   FILTERS BOTTOM SHEET
-   ══════════════════════════════════════════════════════════════════ */
-(function(){
-  var filterBtn = document.getElementById('pcFilterBtn');
-  var sheet = document.getElementById('pcFilterSheet');
-  var backdrop = document.getElementById('pcFilterBackdrop');
-  var closeBtn = document.getElementById('pcFilterClose');
-  var clearBtn = document.getElementById('pcFilterClear');
-  var applyBtn = document.getElementById('pcFilterApply');
-  var sortChips = document.getElementById('pcSortChips');
-  var topicChips = document.getElementById('pcTopicChips');
-
-  function openSheet() {
-    draftSort = appliedSort;
-    draftTopics = appliedTopics.slice();
-    syncSortChipsUI();
-    renderTopicChips();
-    sheet.classList.add('open');
-    backdrop.classList.add('show');
-    filterBtn.classList.add('active');
-    pcLockBodyScroll();
-  }
-  function closeSheet() {
-    sheet.classList.remove('open');
-    backdrop.classList.remove('show');
-    filterBtn.classList.remove('active');
-    pcUnlockBodyScroll();
-  }
-  function syncSortChipsUI() {
-    sortChips.querySelectorAll('.pc-chip').forEach(function(chip) {
-      chip.classList.toggle('selected', chip.dataset.sort === draftSort);
-    });
-  }
-
-  filterBtn.addEventListener('click', openSheet);
-  closeBtn.addEventListener('click', closeSheet);
-  backdrop.addEventListener('click', function(e){ if (e.target === backdrop) closeSheet(); });
-  enableDragToClose(sheet, sheet.querySelector('.pc-sheet-handle'), closeSheet);
-
-  sortChips.addEventListener('click', function(e) {
-    var chip = e.target.closest('.pc-chip');
-    if (!chip) return;
-    draftSort = chip.dataset.sort;
-    syncSortChipsUI();
-  });
-
-  topicChips.addEventListener('click', function(e) {
-    var chip = e.target.closest('.pc-chip');
-    if (!chip || !chip.dataset.topic) return;
-    var phrase = chip.dataset.topic;
-    var idx = draftTopics.indexOf(phrase);
-    if (idx === -1) draftTopics.push(phrase); else draftTopics.splice(idx, 1);
-    renderTopicChips();
-  });
-
-  clearBtn.addEventListener('click', function() {
-    draftSort = 'relevant';
-    draftTopics = [];
-    syncSortChipsUI();
-    renderTopicChips();
-  });
-
-  applyBtn.addEventListener('click', function() {
-    appliedSort = draftSort;
-    appliedTopics = draftTopics.slice();
-    currentPage = 1;
-    renderPage();
-    closeSheet();
-  });
-})();
-
-/* ══════════════════════════════════════════════════════════════════
-   SEARCH BAR — single word, case-insensitive, debounced, Squares loader
-   ══════════════════════════════════════════════════════════════════ */
-(function(){
-  var searchBtn = document.getElementById('pcSearchBtn');
-  var wrap = document.getElementById('pcSearchBarWrap');
-  var input = document.getElementById('pcSearchInput');
-  var clearBtn = document.getElementById('pcSearchClear');
-  var debounceTimer = null;
-  var DEBOUNCE_MS = 450;
-
-  searchBtn.addEventListener('click', function() {
-    var isOpen = wrap.classList.toggle('open');
-    searchBtn.classList.toggle('active', isOpen);
-    if (isOpen) {
-      setTimeout(function(){ input.focus(); }, 150);
-    } else {
-      input.value = '';
-      searchTerm = '';
-      currentPage = 1;
-      renderPage();
-    }
-  });
-
-  clearBtn.addEventListener('click', function() {
-    input.value = '';
-    searchTerm = '';
-    currentPage = 1;
-    wrap.classList.remove('open');
-    searchBtn.classList.remove('active');
-    renderPage();
-  });
-
-  function showLoadingSquares() {
-    var grid = document.getElementById('testiGrid');
-    grid.innerHTML = '<div class="pc-loading-squares"><span></span><span></span><span></span></div>';
-  }
-
-  input.addEventListener('input', function() {
-    var raw = input.value.trim();
-    // Single-word only: if a space is typed, use just the first word for matching
-    var word = raw.split(/\s+/)[0] || '';
-
-    clearTimeout(debounceTimer);
-    if (word) showLoadingSquares();
-
-    debounceTimer = setTimeout(function() {
-      searchTerm = word;
-      currentPage = 1;
-      renderPage();
-    }, DEBOUNCE_MS);
-  });
-})();
-
-/* ══════════════════════════════════════════════════════════════════
-   "LEAVE A REVIEW" TRIGGER STARS ↔ REVIEW-FORM SHEET
-   ══════════════════════════════════════════════════════════════════ */
-var selectedRating = 0;
-
-function setRatingEverywhere(v) {
-  selectedRating = v;
-
-  // Page-level trigger stars
-  document.querySelectorAll('#pcTriggerStars .pc-t-star').forEach(function(s, i) {
-    s.classList.toggle('active', i < v);
-  });
-
-  // Form-sheet stars
-  var formStars = document.querySelectorAll('#starRow .pc-star');
-  var ratingInput = document.getElementById('tRating');
-  var starText = document.getElementById('starText');
-  var labels = ['','Terrible','Poor','Average','Good','Excellent'];
-  ratingInput.value = v;
-  formStars.forEach(function(s, i){ s.classList.toggle('active', i < v); s.style.color = i < v ? '#f59e0b' : ''; });
-  if (v > 0) {
-    starText.textContent = labels[v] + ' (' + v + '/5)';
-    starText.classList.add('chosen');
-  } else {
-    starText.textContent = 'Select a rating';
-    starText.classList.remove('chosen');
-  }
-}
-
-(function(){
-  var reviewSheet = document.getElementById('pcReviewSheet');
-  var reviewBackdrop = document.getElementById('pcReviewBackdrop');
-  var reviewClose = document.getElementById('pcReviewClose');
-
-  function openReviewSheet() {
-    reviewSheet.classList.add('open');
-    reviewBackdrop.classList.add('show');
-    pcLockBodyScroll();
-  }
-  function closeReviewSheet() {
-    reviewSheet.classList.remove('open');
-    reviewBackdrop.classList.remove('show');
-    pcUnlockBodyScroll();
-  }
-  window._pcCloseReviewSheet = closeReviewSheet;
-
-  // Trigger stars on the page — clicking any star opens the sheet immediately
-  document.querySelectorAll('#pcTriggerStars .pc-t-star').forEach(function(star) {
-    star.addEventListener('click', function() {
-      var v = parseInt(star.dataset.v, 10);
-      setRatingEverywhere(v);
-      openReviewSheet();
-    });
-  });
-
-  reviewClose.addEventListener('click', closeReviewSheet);
-  reviewBackdrop.addEventListener('click', function(e){ if (e.target === reviewBackdrop) closeReviewSheet(); });
-  enableDragToClose(reviewSheet, reviewSheet.querySelector('.pc-sheet-handle'), closeReviewSheet);
-
-  // Form-sheet stars also settable directly (keeps trigger stars in sync too)
-  document.querySelectorAll('#starRow .pc-star').forEach(function(star) {
-    star.addEventListener('click', function() {
-      setRatingEverywhere(parseInt(star.dataset.v, 10));
-    });
-  });
-})();
-
-/* ── Char count ── */
-document.getElementById('tText').addEventListener('input', function() {
-  document.getElementById('tCharCount').textContent = this.value.length;
-});
-
-/* ── Form submit ── */
-document.getElementById('testiForm').addEventListener('submit', function(e) {
-  e.preventDefault();
-  var name   = document.getElementById('tName').value.trim();
-  var email  = document.getElementById('tEmail').value.trim();
-  var rating = parseInt(document.getElementById('tRating').value);
-  var text   = document.getElementById('tText').value.trim();
-
-  if (!name || name.length < 2) { showMsg('error','Please enter your name (min 2 characters).'); return; }
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg('error','Please enter a valid email address.'); return; }
-  if (!rating || rating < 1 || rating > 5) { showMsg('error','Please select a star rating.'); return; }
-  if (!text || text.length < 10) { showMsg('error','Please write at least 10 characters.'); return; }
-
-  var btn = document.querySelector('.pc-submit-btn');
-  btn.disabled = true;
-  btn.textContent = 'Posting...';
-
-  var body = 'name=' + encodeURIComponent(name) +
-             '&email=' + encodeURIComponent(email) +
-             '&rating=' + rating +
-             '&text=' + encodeURIComponent(text);
-
-  fetch('save-testimonial-v2.php', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: body
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(data) {
-    btn.disabled = false;
-    btn.textContent = 'Post Review';
-    if (data.success) {
-      showMsg('success', 'Thank you! Your review has been posted.');
-      document.getElementById('testiForm').reset();
-      document.getElementById('tCharCount').textContent = '0';
-      setRatingEverywhere(0);
-
-      if (data.testimonial) {
-        var t = data.testimonial;
-        t.helpfulYes = t.helpfulYes || 0;
-        t.helpfulNo = t.helpfulNo || 0;
-        ALL_TESTI.unshift(t); // newest first for immediate visibility
-        renderBusinessInfo();
-        renderTopicChips();
-        currentPage = 1;
-        renderPage();
-      }
-      // Clear form + auto-close the sheet on success
-      setTimeout(function(){
-        if (window._pcCloseReviewSheet) window._pcCloseReviewSheet();
-      }, 900);
-    } else {
-      showMsg('error', data.message || 'Could not save your review. Please try again.');
-    }
-  })
-  .catch(function() {
-    btn.disabled = false;
-    btn.textContent = 'Post Review';
-    showMsg('error', 'Network error. Please try again.');
-  });
-});
-
-function showMsg(type, text) {
-  var el = document.getElementById('tFormMsg');
-  el.className = 'pc-form-msg ' + type;
-  el.textContent = text;
-  setTimeout(function(){ el.className = 'pc-form-msg'; }, 6000);
-}
-</script>
 
 <script>
 'use strict';
 
-// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
-// clone of an element with none of its previously-bound listeners, and swaps
-// it into the DOM in the original's place. Used below for every toggle-based
-// control (hamburger, dropdown triggers, notify-stub buttons) so that this
-// script works safely even on a page whose OLD header JS (left in place
-// elsewhere in the file rather than hunted down and deleted, which would have
-// been far riskier to do mechanically across dozens of differently-structured
-// pages) already bound a listener to the same element by the same id/class.
-// Without this, a toggle-based listener bound twice cancels itself out on
-// click (open, then immediately close again) — a real, easy-to-miss bug,
-// not a hypothetical one. A scroll listener or an unconditional close() call
-// is idempotent even if duplicated, so this is only applied where it matters.
 function pcFreshNode(el) {
   if (!el) return el;
   var clone = el.cloneNode(true);
@@ -2785,7 +1385,6 @@ function pcFreshNode(el) {
   return clone;
 }
 
-// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
 (function () {
   var hdr = document.getElementById('pcHeader');
   if (!hdr) return;
@@ -2794,9 +1393,6 @@ function pcFreshNode(el) {
   onScroll();
 })();
 
-// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
-// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
-// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
 (function () {
   var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
   var pairs = [];
@@ -2828,12 +1424,10 @@ function pcFreshNode(el) {
   window.addEventListener('resize', closeAll);
 })();
 
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
 (function () {
   var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
   var mobileMenu = document.getElementById('pcMobileMenu');
   if (!hamburger || !mobileMenu) return;
-
   function openMenu() {
     hamburger.classList.add('active');
     mobileMenu.classList.add('open');
@@ -2846,27 +1440,14 @@ function pcFreshNode(el) {
     hamburger.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }
-  // TASK-7a: exposed so the notification stub's mobile trigger can close the
-  // mobile menu through the real function rather than duplicating its logic.
   window.pcCloseMobileMenu = closeMenu;
-
   hamburger.addEventListener('click', function (e) {
     e.stopPropagation();
     mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
   });
-
   mobileMenu.querySelectorAll('a').forEach(function (link) {
     link.addEventListener('click', closeMenu);
   });
-
-  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
-  // closeMenu() on every outside click (cats.html's original version)
-  // unconditionally resets body.style.overflow, which silently wipes out
-  // the sitewide accessibility widget's own scroll lock the instant its
-  // trigger is clicked, since the widget lives outside <header> too.
-  // Backported from the homepage's own independent fix for this same
-  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
-  // directly while its own overlay is open).
   document.addEventListener('click', function (e) {
     if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
       closeMenu();
@@ -2874,107 +1455,5 @@ function pcFreshNode(el) {
   });
 })();
 </script>
-<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
-     and separate on purpose: this whole block is meant to be deleted in one
-     piece and replaced once the CEO's real account/auth system exists. It is
-     NOT a session — it only checks a plain email string a visitor's browser
-     remembered from the pet-match form, and asks the status-check endpoint
-     whether any Pet Match Request submitted under that email has a Matched
-     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
-     unmistakable in devtools/localStorage as temporary. -->
-<script>
-(function() {
-  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
-  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
-
-  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
-  var panel = document.getElementById('pcNotifyStubPanel');
-  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
-  var body  = document.getElementById('pcNotifyStubBody');
-  if (!btn || !panel || !dot || !body) return;
-
-  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
-  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
-
-  var stubEmail = null;
-  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
-  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
-
-  var li = document.getElementById('pcNotifyStubLi');
-  if (li) li.style.display = 'flex';
-  btn.style.display = 'inline-flex';
-  if (mobileBtn) mobileBtn.style.display = 'block';
-
-  function getSeen() {
-    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
-  }
-  function pmEscapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
-    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
-    .then(function(data) {
-      var matches = (data && data.matches) || [];
-      if (!matches.length) {
-        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
-        return;
-      }
-      var seen = getSeen();
-      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
-      if (unseenCount > 0) {
-        dot.style.display = 'block';
-        if (mobileDot) mobileDot.style.display = 'block';
-      }
-
-      body.innerHTML = matches.map(function(m) {
-        if (m.pet_name && m.pet_url) {
-          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
-            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
-          '</div>';
-        }
-        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
-        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-          '<strong style="color:#10214b;">Match found</strong><br>' +
-          '<span>' + note + '</span><br>' +
-          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
-        '</div>';
-      }).join('');
-    })
-    .catch(function() {
-      body.textContent = "Couldn't check for updates right now — try again shortly.";
-    });
-
-  btn.addEventListener('click', function() {
-    var isOpen = panel.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (isOpen) {
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    }
-  });
-  if (mobileBtn) {
-    mobileBtn.addEventListener('click', function() {
-      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
-      panel.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      mobileBtn.setAttribute('aria-expanded', 'true');
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    });
-  }
-  document.addEventListener('click', function(e) {
-    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
-      panel.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-})();
-</script>
-<!-- TASK-7a END -->
 </body>
 </html>

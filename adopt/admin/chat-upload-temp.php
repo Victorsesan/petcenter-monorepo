@@ -82,7 +82,7 @@ if (chatIsAdminAuthenticated()) {
         chatRequireSessionToken($uploadChatId, $uploadSessionToken);
         log_audit($uploadChatId, 'chat-upload-temp', 'staged_' . $kind);
     } else {
-        $uploadIp = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $uploadIp = chatClientIp();
         if (!chatCheckRateLimit('chat_upload_temp_ip:' . $uploadIp, 30, 600)) { // 30 staged uploads / 10 min / IP
             chatRespond(['success' => false, 'error' => 'Too many uploads. Please wait a few minutes and try again.'], 429);
         }

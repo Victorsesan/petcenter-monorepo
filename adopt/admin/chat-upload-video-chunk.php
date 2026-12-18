@@ -55,7 +55,7 @@ if (chatIsAdminAuthenticated()) {
         chatRequireSessionToken($uploadChatId, $uploadSessionToken);
         log_audit($uploadChatId, 'chat-upload-video-chunk', $action);
     } else {
-        $uploadIp = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $uploadIp = chatClientIp();
         if (!chatCheckRateLimit('chat_upload_video_ip:' . $uploadIp, 60, 600)) { // 60 chunk calls / 10 min / IP — chunked uploads mean many small calls per real video, so this ceiling is higher than the single-shot chat-upload-temp.php limit
             echo json_encode(['success' => false, 'error' => 'Too many uploads. Please wait a few minutes and try again.']);
             exit;

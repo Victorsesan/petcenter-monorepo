@@ -38,6 +38,16 @@
 require_once __DIR__ . '/chat-config.php';
 require_once __DIR__ . '/chat-password.php';
 require_once __DIR__ . '/chat-remember-device.php';
+/* INTEGRATOR FIX (Task-1 integration): this file calls issue_token(),
+   invalidate_all_tokens() and log_audit() (Shared Contract,
+   includes/chat-auth.php) but never required that file — every
+   set/verify/revoke action fataled on an undefined function. The note
+   below already (incorrectly) claimed it was required above. */
+require_once __DIR__ . '/includes/chat-auth.php';
+/* INTEGRATOR FIX (Worker 24 Fix 3, universally accepted): fixed dummy
+   bcrypt hash for the action=verify no-row timing path. A genuine
+   constant, never computed per-request — see the call site below. */
+define('CHAT_PASSWORD_DUMMY_HASH', '$2y$10$xE4.f8aOqtNgBOrvSiDiUOM7TCwm3iHTj/14uePjY4HkDRYMeE0sS');
 // ─────────────────────────────────────────────────────────────
 // INTEGRATION NOTE (Task 5a): The CONTRACT STUB block that was here
 // (stub versions of chatJsonInput, chatRespond, issue_token,
@@ -79,6 +89,14 @@ switch ($action) {
         if ($principalId === '' || $newPassword === '') {
             chatRespond(['success' => false, 'error' => 'chatId and password are required.'], 400);
         }
+
+        // TASK-5A START — require valid session token for password set/change
+        // Anyone who knows a chatId must not be able to set/replace that chat's
+        // password without proving an active session (Task 1's session-token
+        // contract). The widget sends sessionToken via apiPost() on every call
+        // once a session exists.
+        chatRequireSessionToken($principalId, $input['sessionToken'] ?? '');
+        // TASK-5A END
 
         // Policy check: 12-char minimum + breach-list rejection (CEO
         // decision — see chat-password.php's chatEvaluatePassword()).
@@ -197,7 +215,7 @@ switch ($action) {
         // going stale relative to PHP's own PASSWORD_DEFAULT cost over
         // time; chatHashPassword() already uses PASSWORD_DEFAULT, so this
         // dummy hash ages the same way real ones do.
-        $hashToCheck = $row['secret_hash'] ?? chatHashPassword(bin2hex(random_bytes(32)));
+        $hashToCheck = $row['secret_hash'] ?? CHAT_PASSWORD_DUMMY_HASH;
         // Deliberately NOT `$row && chatVerifyPassword(...)` — PHP's &&
         // short-circuits and would skip calling chatVerifyPassword()
         // entirely whenever $row is falsy, silently reintroducing the
@@ -211,10 +229,26 @@ switch ($action) {
         $verifyResult = chatVerifyPassword($password, $hashToCheck);
         $passwordOk = $row && $verifyResult;
 
+        /* INTEGRATOR FIX (Worker 24 Fix 1, universally accepted): write
+           the throttle state back — without these calls failed_attempts/
+           locked_until were never updated for auth_tier='password', so
+           check_pin_throttle() above always returned allowed:true no
+           matter how many wrong passwords were submitted. */
+        if ($row) {
+            if ($passwordOk) {
+                reset_pin_failures($principalId);
+            } else {
+                record_pin_failure($principalId);
+            }
+        }
+
         if (!$passwordOk) {
+            record_pin_failure($principalId);
             log_audit($principalId, 'chat-password-auth:verify', 'failed');
             chatRespond(['success' => false, 'error' => 'Incorrect password.'], 401);
         }
+
+        reset_pin_failures($principalId);
 
         // Transparently upgrade the stored hash if PHP's default
         // algorithm/cost has moved on since this password was set —
@@ -257,6 +291,11 @@ switch ($action) {
         if ($principalId === '') {
             chatRespond(['success' => false, 'error' => 'chatId is required.'], 400);
         }
+        // TASK-5A START — require valid session token for revokeAllDevices
+        // Revoking all remembered devices is a trust-boundary change that must
+        // not be open to anyone who knows a chatId.
+        chatRequireSessionToken($principalId, $input['sessionToken'] ?? '');
+        // TASK-5A END
         $db = chatDb();
         chatRevokeAllRememberedDevices($db, $principalId);
 
@@ -277,6 +316,10 @@ switch ($action) {
         if ($principalId === '') {
             chatRespond(['success' => false, 'error' => 'chatId is required.'], 400);
         }
+        // TASK-5A START — require valid session token for listDevices
+        // Device list is private to the chat's owner.
+        chatRequireSessionToken($principalId, $input['sessionToken'] ?? '');
+        // TASK-5A END
         $db = chatDb();
         $devices = chatListRememberedDevices($db, $principalId);
         chatRespond(['success' => true, 'devices' => $devices]);
@@ -292,6 +335,11 @@ switch ($action) {
         if ($principalId === '' || $deviceId === '') {
             chatRespond(['success' => false, 'error' => 'chatId and deviceId are required.'], 400);
         }
+        // TASK-5A START — require valid session token for revokeDevice
+        // Per-device revoke is a trust-boundary change that must not be open
+        // to anyone who knows a chatId.
+        chatRequireSessionToken($principalId, $input['sessionToken'] ?? '');
+        // TASK-5A END
         $db = chatDb();
         $removed = chatRevokeOneRememberedDevice($db, $principalId, $deviceId);
         if (!$removed) {

@@ -186,7 +186,7 @@ p { color: var(--muted); }
 /* ─── Preload Overlay ───────────────────────────────────────────────────────────────────────── */
 /* ─── Preloader ─── */
 #petcenter-preloader {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  position: fixed; top: 0; inset-inline-start: 0; width: 100%; height: 100%;
   background: #10214b; z-index: 9999;
   display: flex; flex-direction: column;
   justify-content: center; align-items: center;
@@ -239,20 +239,20 @@ p { color: var(--muted); }
   animation-name is set separately below (direction-scoped) so the correct
   rightward/leftward-facing keyframe is used depending on walk-right/walk-left.
 */
-#petcenter-preloader.walk-right .paw:nth-child(1) { left: 0px;   top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
-#petcenter-preloader.walk-right .paw:nth-child(2) { left: 32px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
-#petcenter-preloader.walk-right .paw:nth-child(3) { left: 64px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
-#petcenter-preloader.walk-right .paw:nth-child(4) { left: 96px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
-#petcenter-preloader.walk-right .paw:nth-child(5) { left: 128px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
-#petcenter-preloader.walk-right .paw:nth-child(6) { left: 158px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
+#petcenter-preloader.walk-right .paw:nth-child(1) { inset-inline-start: 0px;   top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
+#petcenter-preloader.walk-right .paw:nth-child(2) { inset-inline-start: 32px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
+#petcenter-preloader.walk-right .paw:nth-child(3) { inset-inline-start: 64px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
+#petcenter-preloader.walk-right .paw:nth-child(4) { inset-inline-start: 96px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
+#petcenter-preloader.walk-right .paw:nth-child(5) { inset-inline-start: 128px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
+#petcenter-preloader.walk-right .paw:nth-child(6) { inset-inline-start: 158px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
 
 /* walk-left: identical two-lane shape, mirrored so it stamps right→left */
-#petcenter-preloader.walk-left .paw:nth-child(1) { left: 158px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
-#petcenter-preloader.walk-left .paw:nth-child(2) { left: 128px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
-#petcenter-preloader.walk-left .paw:nth-child(3) { left: 96px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
-#petcenter-preloader.walk-left .paw:nth-child(4) { left: 64px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
-#petcenter-preloader.walk-left .paw:nth-child(5) { left: 32px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
-#petcenter-preloader.walk-left .paw:nth-child(6) { left: 0px;   top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
+#petcenter-preloader.walk-left .paw:nth-child(1) { inset-inline-start: 158px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
+#petcenter-preloader.walk-left .paw:nth-child(2) { inset-inline-start: 128px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
+#petcenter-preloader.walk-left .paw:nth-child(3) { inset-inline-start: 96px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
+#petcenter-preloader.walk-left .paw:nth-child(4) { inset-inline-start: 64px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
+#petcenter-preloader.walk-left .paw:nth-child(5) { inset-inline-start: 32px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
+#petcenter-preloader.walk-left .paw:nth-child(6) { inset-inline-start: 0px;   top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
 
 /*
   Two stamp keyframes per direction (odd = left-foot tilt, even = right-foot tilt).
@@ -304,7 +304,7 @@ p { color: var(--muted); }
 
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -341,7 +341,7 @@ p { color: var(--muted); }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
 .pc-header__nav .has-drop > ul {
-  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  display: none; position: absolute; top: calc(100% + 4px); inset-inline-start: 0;
   background: #10214b; border-radius: 8px; list-style: none;
   min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
   padding: 6px 0; z-index: 100;
@@ -362,7 +362,7 @@ p { color: var(--muted); }
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; left: 0; right: 0;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -515,7 +515,7 @@ p { color: var(--muted); }
 .pc-wn-slide__bg::before {
   content: '';
   position: absolute;
-  top: -30%; right: -8%;
+  top: -30%; inset-inline-end: -8%;
   width: 460px; height: 460px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255,255,255,0.10) 0%, transparent 70%);
@@ -649,15 +649,15 @@ p { color: var(--muted); }
   transition: background 0.2s, transform 0.2s;
 }
 .pc-whatsnew__arrow:hover { background: rgba(0,0,0,0.48); }
-.pc-whatsnew__arrow--prev { left: 20px; }
-.pc-whatsnew__arrow--next { right: 20px; }
+.pc-whatsnew__arrow--prev { inset-inline-start: 20px; }
+.pc-whatsnew__arrow--next { inset-inline-end: 20px; }
 .pc-whatsnew__arrow svg { width: 18px; height: 18px; }
 
 /* Progress-bar segmented dots + play/pause */
 .pc-whatsnew__controls {
   position: absolute;
-  left: 24px;
-  right: 24px;
+  inset-inline-start: 24px;
+  inset-inline-end: 24px;
   bottom: 20px;
   z-index: 5;
   display: flex;
@@ -686,7 +686,7 @@ p { color: var(--muted); }
 .pc-whatsnew__dot::after {
   content: '';
   position: absolute;
-  left: 0; top: 0; bottom: 0;
+  inset-inline-start: 0; top: 0; bottom: 0;
   width: 0%;
   background: #fff;
   transition: width 0.2s linear;
@@ -721,9 +721,9 @@ p { color: var(--muted); }
   .pc-wn-slide__icon-wrap { width: 160px; height: 160px; }
   .pc-wn-slide__icon-wrap svg { width: 72px; height: 72px; }
   .pc-whatsnew__arrow { width: 34px; height: 34px; top: 46%; }
-  .pc-whatsnew__arrow--prev { left: 10px; }
-  .pc-whatsnew__arrow--next { right: 10px; }
-  .pc-whatsnew__controls { bottom: 14px; left: 16px; right: 16px; }
+  .pc-whatsnew__arrow--prev { inset-inline-start: 10px; }
+  .pc-whatsnew__arrow--next { inset-inline-end: 10px; }
+  .pc-whatsnew__controls { bottom: 14px; inset-inline-start: 16px; inset-inline-end: 16px; }
 }
 @media (max-width: 560px) {
   .pc-wn-slide__title { font-size: 1.7rem; }
@@ -788,10 +788,10 @@ p { color: var(--muted); }
 .status-payment-box ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .status-payment-box ul li {
   font-family: 'Sora', sans-serif; font-size: 13px; color: #3d2817;
-  line-height: 1.6; padding-left: 20px; position: relative;
+  line-height: 1.6; padding-inline-start: 20px; position: relative;
 }
 .status-payment-box ul li::before {
-  content: ''; position: absolute; left: 0; top: 7px;
+  content: ''; position: absolute; inset-inline-start: 0; top: 7px;
   width: 8px; height: 8px; background: #ED7624; border-radius: 50%;
 }
 .status-payment-box ul li strong { color: #10214b; }
@@ -829,7 +829,7 @@ p { color: var(--muted); }
 .pc-pets-grid-wrap {
   max-width: 1200px; margin: 0 auto;
   max-height: 780px; overflow-y: auto;
-  padding-right: 4px; scroll-behavior: smooth;
+  padding-inline-end: 4px; scroll-behavior: smooth;
 }
 .pc-pets-grid-wrap::-webkit-scrollbar { width: 5px; }
 .pc-pets-grid-wrap::-webkit-scrollbar-track { background: #f0ebe4; border-radius: 4px; }
@@ -894,7 +894,7 @@ p { color: var(--muted); }
    navy/gold (#10214b bg, #d7bd88 text, border-radius:20px) — replaced with
    the flush-left flag-style strip used everywhere else on the site. */
 .pc-pet-card__adopted-badge {
-  position: absolute; top: 12px; left: 0;
+  position: absolute; top: 12px; inset-inline-start: 0;
   background: #10214b; color: #fff;
   font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase;
@@ -911,7 +911,7 @@ p { color: var(--muted); }
 
 /* ─── MOBILE: pill card style matching screenshot ─── */
 @media (max-width: 560px) {
-  .pc-pets-grid-wrap { max-height: 760px; padding-right: 0; }
+  .pc-pets-grid-wrap { max-height: 760px; padding-inline-end: 0; }
   .pc-pets-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
@@ -945,7 +945,7 @@ p { color: var(--muted); }
      top offset and padding shrink slightly to fit the smaller pill card. */
   .pc-pet-card__adopted-badge {
     font-size: 10px; padding: 5px 12px;
-    top: 10px; left: 0;
+    top: 10px; inset-inline-start: 0;
   }
 }
 
@@ -1075,9 +1075,9 @@ p { color: var(--muted); }
 .pc-testi-card__text { font-family: 'Sora', sans-serif; font-size: 14px; line-height: 1.7; color: #3d2817; }
 /* Admin reply — L-shaped thread, matching Testimonials.html's reply block exactly */
 .pc-testi-card__reply { padding-top: 6px; margin-top: 2px; position: relative; }
-.pc-testi-card__reply-inner { padding-left: 28px; position: relative; }
-.pc-reply-line-v { position: absolute; left: 0; top: -6px; bottom: 12px; width: 2px; background: #e5ddd2; }
-.pc-reply-line-h { position: absolute; left: 0; top: 20px; width: 14px; height: 2px; background: #e5ddd2; }
+.pc-testi-card__reply-inner { padding-inline-start: 28px; position: relative; }
+.pc-reply-line-v { position: absolute; inset-inline-start: 0; top: -6px; bottom: 12px; width: 2px; background: #e5ddd2; }
+.pc-reply-line-h { position: absolute; inset-inline-start: 0; top: 20px; width: 14px; height: 2px; background: #e5ddd2; }
 .pc-testi-card__reply-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
 .pc-testi-card__reply-av { width: 40px; height: 40px; border-radius: 50%; background: #10214b; color: #d7bd88; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; overflow: hidden; }
 .pc-testi-card__reply-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1095,7 +1095,7 @@ p { color: var(--muted); }
 .pc-testi-cta { text-align: center; margin-top: 32px; }
 .pc-testi-cta a { display: inline-flex; align-items: center; gap: 8px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; color: #10214b; text-decoration: none; border-bottom: 2px solid #ED7624; padding-bottom: 2px; transition: color 0.2s; }
 .pc-testi-cta a:hover { color: #ED7624; }
-@media (max-width: 600px) { .pc-testi-card { padding: 22px 18px; } .pc-testi-card__reply-inner { padding-left: 0; } /* TASK-6: selector renamed from .pc-testi-reply to keep targeting the reply block after the BEM class rename above */ }
+@media (max-width: 600px) { .pc-testi-card { padding: 22px 18px; } .pc-testi-card__reply-inner { padding-inline-start: 0; } /* TASK-6: selector renamed from .pc-testi-reply to keep targeting the reply block after the BEM class rename above */ }
 
 
 /* Status result popup overlay (mirrors contact popup pattern) */
@@ -1158,7 +1158,7 @@ p { color: var(--muted); }
   border-bottom: 1px solid rgba(16,33,75,0.08); font-family: 'Sora', sans-serif; font-size: 13px;
 }
 .status-mini-row span:first-child { color: #7a6d5f; }
-.status-mini-row span:last-child { color: #2c2416; font-weight: 600; text-align: right; }
+.status-mini-row span:last-child { color: #2c2416; font-weight: 600; text-align: end; }
 .status-mini-msg { font-family: 'Sora', sans-serif; font-size: 13.5px; color: #3d2817; line-height: 1.6; margin-top: 14px; }
 @media (max-width: 480px) {
   .pc-status-overlay { padding: 0; align-items: flex-end; }
@@ -1212,6 +1212,166 @@ p { color: var(--muted); }
 <style>
 @view-transition {
   navigation: auto;
+}
+
+/* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
+.pc-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: transparent;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+  overflow: visible;
+}
+.pc-header.scrolled,
+.pc-header--solid {
+  background: rgba(16,33,75,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+}
+.pc-header__logo img { height: 44px; width: auto; display: block; }
+.pc-header__logo--desktop { display: block; }
+.pc-header__logo--mobile  { display: none; }
+@media (max-width: 900px) {
+  .pc-header__logo--desktop { display: none; }
+  .pc-header__logo--mobile  { display: block; }
+}
+.pc-header__nav {
+  display: flex; align-items: center; gap: 4px; list-style: none;
+}
+.pc-header__nav li { position: relative; }
+.pc-header__nav a {
+  display: block; padding: 8px 11px;
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-radius: 6px; transition: color 0.2s, background 0.2s; white-space: nowrap;
+}
+.pc-header__nav a:hover { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-header__nav .nav-donate a { background: #ED7624; color: #fff; font-weight: 600; padding: 8px 16px; }
+.pc-header__nav .nav-donate a:hover { background: #d4621a; color: #fff; }
+.pc-header__nav .nav-signup a,
+.pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
+.pc-header__nav .nav-signup a:hover,
+.pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
+@media (max-width: 1240px) and (min-width: 901px) {
+  .pc-header__nav { gap: 1px; }
+  .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
+  .pc-header__nav .nav-donate a { padding: 8px 12px; }
+}
+.pc-header__notify-stub {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  border-radius: 50%;
+  color: #d7bd88;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.2s ease;
+}
+.pc-header__notify-stub:hover { background: rgba(215,189,136,0.12); }
+.pc-header__notify-stub svg { width: 20px; height: 20px; }
+.pc-header__notify-stub__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ED7624;
+  border: 2px solid #10214b;
+  display: none;
+}
+.pc-header__notify-stub__panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(16,33,75,0.20);
+  padding: 16px;
+  z-index: 1000;
+}
+.pc-header__notify-stub__panel.open { display: block; }
+@media (max-width: 900px) {
+  .pc-header__notify-stub__panel {
+    top: 68px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: 320px;
+    margin-left: auto;
+  }
+}
+.pc-header__notify-stub__panel h4 {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 8px;
+}
+.pc-header__notify-stub__panel p {
+  font-size: 12px;
+  color: #7a6d5f;
+  line-height: 1.5;
+}
+.pc-header__notify-stub__panel a { font-weight: 600; }
+.pc-nav-dropdown { position: relative; }
+.pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
+.pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
+.pc-nav-dropdown__chevron { transition: transform 0.2s cubic-bezier(.4,0,.2,1); flex-shrink: 0; }
+.pc-nav-dropdown__trigger.active .pc-nav-dropdown__chevron { transform: rotate(180deg); }
+.pc-nav-dropdown__panel { position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 190px; background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10); border-radius: 14px 0 14px 14px; box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08); overflow: hidden; z-index: 999; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top left; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s; pointer-events: none; }
+.pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
+.pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
+.pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
+.pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
+.pc-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; background: none; border: none;
+  width: 32px; height: auto; justify-content: center;
+}
+.pc-hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.pc-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+.pc-hamburger.active span:nth-child(2) { opacity: 0; }
+.pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+.pc-mobile-menu {
+  display: flex; flex-direction: column;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: rgba(16,33,75,0.98); z-index: 999;
+  max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.pc-mobile-menu.open {
+  max-height: calc(100vh - 68px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  opacity: 1; pointer-events: auto; padding: 16px 0 calc(100vh - 68px - 56px);
+}
+.pc-mobile-menu a {
+  display: block; padding: 12px 28px;
+  font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: all 0.2s ease;
+}
+.pc-mobile-menu a:hover { color: #d7bd88; background: rgba(255,255,255,0.05); }
+.pc-mobile-menu .mobile-donate {
+  margin: 12px 28px 0; display: inline-block;
+  background: #ED7624; color: #fff; padding: 11px 24px;
+  border-radius: 8px; font-weight: 600; border-bottom: none;
+}
+@media (max-width: 900px) {
+  .pc-header__nav { display: none; }
+  .pc-hamburger { display: flex; }
 }
 </style>
 <!-- TASK-9 END -->
@@ -1352,59 +1512,123 @@ p { color: var(--muted); }
 </script>
 <!-- STICKY HEADER -->
 <header class="pc-header pc-header--solid" id="pcHeader">
-<a class="pc-header__logo pc-header__logo--desktop" href="/">
-<img alt="Pet Center" src="/assets/images/logo-petcenter.png"/>
-</a>
-<a class="pc-header__logo pc-header__logo--mobile" href="/">
-<img alt="Pet Center" src="/assets/images/logo-petcenter-icon.png"/>
-</a>
-<ul class="pc-header__nav">
-<li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
-<li class="has-drop"><a data-i18n="common.pcHeader.2" href="#">Our Pets</a>
-<ul>
-<li><a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a></li>
-<li><a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a></li>
-<li><a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a></li>
-<li><a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a></li>
-<li><a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a></li>
-<!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
-<li><a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a></li>
-<li><a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a></li>
-<!-- TASK-2 END -->
-</ul>
-</li>
-<li><a data-i18n="common.pcHeader.10" href="/blog/">Blog</a></li>
-<li><a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a></li>
-<li class="nav-donate"><a data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
-<li><a data-i18n="common.pcHeader.13" href="https://docs.petcenterco.com/contact-us" rel="noopener" target="_blank">Contact</a></li>
-<!-- TASK-1 START -->
-<!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
-<li class="nav-signup"><a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a></li>
-<!-- TASK-1 END -->
-</ul>
-<button aria-expanded="false" aria-label="Open menu" class="pc-hamburger" id="pcHamburger">
-<span></span><span></span><span></span>
-</button>
-<nav aria-label="Mobile navigation" class="pc-mobile-menu" id="pcMobileMenu">
-<a data-i18n="common.pcHeader.1" href="/">Home</a>
-<a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
-<a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
-<a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
-<a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
-<a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
-<!-- TASK-2 START — Livestocks & Aquariums added to mobile menu -->
-<a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
-<a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
-<!-- TASK-2 END -->
-<a data-i18n="common.pcHeader.10" href="/blog/">Blog</a>
-<a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
-<a data-i18n="common.pcHeader.13" href="https://docs.petcenterco.com/contact-us" rel="noopener" target="_blank">Contact</a>
-<!-- TASK-1 START -->
-<!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
-<a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a>
-<!-- TASK-1 END -->
-<a class="mobile-donate" data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a>
-</nav>
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
+    <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
+  </a>
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
+    <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
+  </a>
+  <ul class="pc-header__nav">
+    <li><a data-i18n="common.pcHeader.1" href="/">Home</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-i18n="common.pcHeader.2">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.15" href="/pets/quiz/">Find Your Match</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-i18n="common.pcHeader.16">About
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.17" href="/about/">About Us</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.18" href="/services/">Our Services</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.19" href="/species-guide/">Species Care Guide</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.20" href="/partners/">Vet &amp; Rescue Partners</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-i18n="common.pcHeader.21">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.22" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.23" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.24" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.25" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.26" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.27" href="/sponsor-a-pet/">Sponsor a Pet</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.28" href="/gift-my-adoption/">Gift My Adoption</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-i18n="common.pcHeader.29">Community
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.10" href="/blog/">Blog</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
+          <a class="pc-nav-dropdown__row" data-i18n="common.pcHeader.30" href="/success-stories/">Success Stories</a>
+        </div>
+      </div>
+    </li>
+    <li><a data-i18n="common.pcHeader.31" href="/shipping/">Shipping</a></li>
+    <li class="nav-donate"><a data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
+    <li><a data-i18n="common.pcHeader.13" href="/contact-us/">Contact</a></li>
+    <li class="nav-signup"><a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a></li>
+    <li style="display:none;" id="pcNotifyStubLi">
+      <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
+      </button>
+    </li>
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a data-i18n="common.pcHeader.1" href="/">Home</a>
+    <a data-i18n="common.pcHeader.3" href="/pets/dogs/">Dogs</a>
+    <a data-i18n="common.pcHeader.4" href="/pets/cats/">Cats</a>
+    <a data-i18n="common.pcHeader.5" href="/pets/birds/">Birds</a>
+    <a data-i18n="common.pcHeader.6" href="/pets/reptiles/">Reptiles</a>
+    <a data-i18n="common.pcHeader.7" href="/pets/small-mammals/">Small Mammals</a>
+    <a data-i18n="common.pcHeader.8" href="/pets/livestocks/">Livestocks</a>
+    <a data-i18n="common.pcHeader.9" href="/pets/aquariums/">Aquariums</a>
+    <a data-i18n="common.pcHeader.15" href="/pets/quiz/">Find Your Match</a>
+    <a data-i18n="common.pcHeader.17" href="/about/">About Us</a>
+    <a data-i18n="common.pcHeader.18" href="/services/">Our Services</a>
+    <a data-i18n="common.pcHeader.19" href="/species-guide/">Species Care Guide</a>
+    <a data-i18n="common.pcHeader.20" href="/partners/">Vet &amp; Rescue Partners</a>
+    <a data-i18n="common.pcHeader.22" href="/volunteer/">Volunteer</a>
+    <a data-i18n="common.pcHeader.23" href="/foster/">Foster a Pet</a>
+    <a data-i18n="common.pcHeader.24" href="/events/">Events &amp; Adoption Days</a>
+    <a data-i18n="common.pcHeader.25" href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a data-i18n="common.pcHeader.26" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a data-i18n="common.pcHeader.27" href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a data-i18n="common.pcHeader.28" href="/gift-my-adoption/">Gift My Adoption</a>
+    <a data-i18n="common.pcHeader.10" href="/blog/">Blog</a>
+    <a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
+    <a data-i18n="common.pcHeader.30" href="/success-stories/">Success Stories</a>
+    <a data-i18n="common.pcHeader.31" href="/shipping/">Shipping</a>
+    <a data-i18n="common.pcHeader.13" href="/contact-us/">Contact</a>
+    <a data-i18n="common.pcHeader.14" href="/signin/">Sign Up</a>
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
 </header>
 <!-- HERO SECTION -->
 <section class="pc-hero" id="home">
@@ -1833,7 +2057,11 @@ p { color: var(--muted); }
 <ul>
 <li><a data-i18n="common.a.8" href="/">About Us</a></li>
 <li><a data-i18n="common.pcHeader.10" href="/blog/">Blog</a></li>
-<li><a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a></li>
+<li><a data-i18n="common.pcHeader.11" href="/testimonials/">Testimonials</a>
+<a href="/pet-match/">Pet Match</a>
+<a href="/adoptions/status/">Check Status</a></li>
+<li><a href="/pet-match/">Pet Match</a></li>
+<li><a href="/adoptions/status/">Check Status</a></li>
 <li><a data-i18n="common.pcHeader.12" href="https://donate.petcenterco.com" rel="noopener" target="_blank">Donate</a></li>
 <li><a data-i18n="common.a.12" href="https://docs.petcenterco.com/health-guarantee/" rel="noopener" target="_blank">Health Guarantee</a></li>
 <li><a data-i18n="common.a.13" href="https://docs.petcenterco.com/shipping-cancellation/" rel="noopener" target="_blank">Shipping &amp; Cancellation</a></li>
@@ -1868,563 +2096,7 @@ p { color: var(--muted); }
 </div>
 </div>
 </footer>
-<script>
-'use strict';
 
-// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
-(function () {
-  var hdr = document.getElementById('pcHeader');
-  if (!hdr) return;
-  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
-
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
-// Brought to exact parity with cats.html's canonical implementation
-// (Section 2.4) -- this file was missing both the CSS
-// (overscroll-behavior:contain / -webkit-overflow-scrolling:touch, fixed
-// separately above) and the body-scroll lock below, which together are
-// what stop a touch-scroll gesture inside the open mobile menu from
-// leaking through to scroll the page behind it. Reported as a live bug
-// against the accessibility widget's own panel, but this page's own
-// mobile nav had the identical, pre-existing gap -- fixed here too, not
-// just in the widget.
-(function () {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  var links = mobileMenu.querySelectorAll('a');
-  links.forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', function (e) {
-    // Only acts if the menu is actually open -- previously called
-    // closeMenu() (which unconditionally resets body.style.overflow) on
-    // EVERY click anywhere outside <header>, open or not. That's what was
-    // silently wiping out the accessibility widget's own scroll lock the
-    // instant its trigger was clicked, since the widget lives outside
-    // <header> too -- found via a MutationObserver on body's style
-    // attribute during the scroll-fix testing, not assumed.
-    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
-
-// ─── Status checker ────────────────────────────────────────────────────────────────────────────
-function checkAdoptionStatus() {
-  var input = document.getElementById('statusInput');
-  if (!input) return;
-  var code = input.value.trim().toUpperCase();
-  if (!code) return;
-  if (!code.match(/^AD-\d{5}-\d{4}$/)) {
-    openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#c0392b;">Please enter a valid adoption code (e.g.\u00a0AD-47293-2026).</p>', false);
-    return;
-  }
-
-  openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#7a6d5f;">Checking status&hellip;</p>', false);
-
-  // Read the static application.json file directly — no backend API needed.
-  fetch('/adoptions/applications/' + encodeURIComponent(code) + '/application.json', { cache: 'no-store' })
-    .then(function (r) {
-      if (!r.ok) throw new Error('not-found');
-      return r.json();
-    })
-    .then(function (d) {
-      renderStatusPopup(d, code);
-    })
-    .catch(function () {
-      openStatusPopup('<p style="font-family:Sora,sans-serif;font-size:14px;color:#c0392b;">Code not found. Please check and try again.</p>', false);
-    });
-}
-
-function renderStatusPopup(d, code) {
-  var status = (d.status || 'PENDING').toUpperCase();
-  var petImg = d.pet_image_url || '/assets/images/pet-placeholder.jpg';
-  var html = '';
-
-  html += '<div class="status-mini-pet">' +
-            '<img src="' + petImg + '" alt="' + (d.pet_name || 'Pet') + '">' +
-            '<div><h4>' + (d.pet_name || 'Pet') + '</h4>' +
-            '<p>' + (d.applicant_name || '') + '</p></div>' +
-          '</div>';
-
-  if (status === 'APPROVED') {
-    html += '<span class="status-mini-badge" style="background:rgba(13,124,74,0.12);color:#0d7c4a;">Approved</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<div class="status-mini-row"><span>Pet</span><span>' + (d.pet_name || '\u2014') + '</span></div>';
-    html += '<p class="status-mini-msg"><strong style="color:#0d7c4a;">Congratulations!</strong> Your application has been approved. Visit the full status dashboard below to see your flexible payment options and checkout link.</p>';
-  } else if (status === 'REJECTED') {
-    html += '<span class="status-mini-badge" style="background:rgba(192,57,43,0.1);color:#c0392b;">Not Approved</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<p class="status-mini-msg">Unfortunately your application was not approved at this time. View the dashboard for the full reason, or use our contact button if you have questions.</p>';
-  } else {
-    html += '<span class="status-mini-badge" style="background:rgba(215,189,136,0.2);color:#8a6d2f;">Pending</span>';
-    html += '<div class="status-mini-row"><span>Adoption Code</span><span>' + code + '</span></div>';
-    html += '<div class="status-mini-row"><span>Applied</span><span>' + (d.applied_at || '\u2014') + '</span></div>';
-    html += '<p class="status-mini-msg">Your application is under review. Check back in 1&#8211;2 hours.</p>';
-  }
-
-  openStatusPopup(html, true, code);
-}
-
-function openStatusPopup(innerHtml, showFooter, code) {
-  var overlay = document.getElementById('statusOverlay');
-  var body    = document.getElementById('statusPopupBody');
-  var footer  = document.getElementById('statusPopupFooter');
-  var link    = document.getElementById('statusDashboardLink');
-  if (!overlay || !body) return;
-
-  body.innerHTML = innerHtml;
-  if (showFooter && code) {
-    link.href = '/adoptions/status/?code=' + encodeURIComponent(code);
-    footer.style.display = 'block';
-  } else {
-    footer.style.display = 'none';
-  }
-
-  overlay.style.display = 'flex';
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () { overlay.classList.add('open'); });
-  });
-  document.body.style.overflow = 'hidden';
-}
-
-function closeStatusPopup() {
-  var overlay = document.getElementById('statusOverlay');
-  if (!overlay) return;
-  overlay.classList.remove('open');
-  document.body.style.overflow = '';
-  setTimeout(function () { overlay.style.display = 'none'; }, 300);
-}
-
-(function () {
-  var overlay  = document.getElementById('statusOverlay');
-  var closeBtn = document.getElementById('statusPopupClose');
-  if (!overlay) return;
-  if (closeBtn) closeBtn.addEventListener('click', closeStatusPopup);
-  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeStatusPopup(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && overlay.classList.contains('open')) closeStatusPopup();
-  });
-  var input = document.getElementById('statusInput');
-  if (input) {
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') checkAdoptionStatus();
-    });
-  }
-})();
-
-// ─── Most Recent Pets ──────────────────────────────────────────────────────────────────────────
-(function () {
-  var container = document.getElementById('recentPetsCarousel');
-  if (!container) return;
-  // TASK-2 START — Livestocks & Aquariums added so their pets can appear in the recent-pets carousel
-  var CATEGORIES = ['dogs', 'cats', 'birds', 'reptiles', 'small-mammals', 'livestocks', 'aquariums'];
-  // TASK-2 END
-  var allPets = [], completed = 0;
-
-  CATEGORIES.forEach(function (category) {
-    fetch('/adoptions/pets/' + category + '/index.json')
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (data) {
-        var ids = (data.pets || []).slice(-2);
-        if (!ids.length) { done(); return; }
-        var loaded = 0;
-        ids.forEach(function (id) {
-          fetch('/adoptions/pets/' + category + '/' + id + '/pet.json')
-            .then(function (r) { return r.json(); })
-            .then(function (pet) { pet.category = category; allPets.push(pet); })
-            .catch(function () {})
-            .finally(function () { if (++loaded === ids.length) done(); });
-        });
-      })
-      .catch(function () { done(); });
-  });
-
-  function done() {
-    if (++completed < CATEGORIES.length) return;
-    var sorted = allPets.sort(function (a, b) {
-      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-    }).slice(0, 10);
-    renderPets(sorted);
-  }
-
-  var INFO_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-  // TASK-1 START
-  // TASK 1c: PAW_ICO replaced with a verified, sourced Font Awesome 6 "paw" solid icon (single path, up-facing by default,
-  // CC BY 4.0/MIT licensed — https://fontawesome.com/icons/paw) instead of the previous hand-drawn circle+path
-  // construction, per Task 1's explicit instruction to source a clean icon online rather than hand-draw/reconstruct SVG data
-  var PAW_ICO  = '<svg width="13" height="13" viewBox="0 0 512 512" fill="currentColor"><path d="M226.5 92.9c14.3 42.9-.3 86.2-32.6 96.8s-70.1-15.6-84.4-58.5s.3-86.2 32.6-96.8s70.1 15.6 84.4 58.5zM100.4 198.6c18.9 32.4 14.3 70.1-10.2 84.1s-59.7-.9-78.5-33.3S-2.7 179.3 21.8 165.3s59.7 .9 78.5 33.3zM69.2 401.2C121.6 259.9 214.7 224 256 224s134.4 35.9 186.8 177.2c3.6 9.7 5.2 20.1 5.2 30.5v1.6c0 25.8-20.9 46.7-46.7 46.7c-11.5 0-22.9-1.4-34-4.2l-88-22c-15.3-3.8-31.3-3.8-46.6 0l-88 22c-11.1 2.8-22.5 4.2-34 4.2C84.9 480 64 459.1 64 433.3v-1.6c0-10.4 1.6-20.8 5.2-30.5zM421.8 282.7c-24.5-14-29.1-51.7-10.2-84.1s54-47.3 78.5-33.3s29.1 51.7 10.2 84.1s-54 47.3-78.5 33.3zM310.1 189.7c-32.3-10.6-46.9-53.9-32.6-96.8s52.1-69.1 84.4-58.5s46.9 53.9 32.6 96.8s-52.1 69.1-84.4 58.5z"/></svg>';
-  // TASK-1 END
-  var DOLLAR_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
-
-  // TASK-2 START — Posted-on date icon + formatter
-  var CALENDAR_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-  function formatPostedDate(dateStr) {
-    if (!dateStr) return null;
-    var d = new Date(String(dateStr).replace(' ', 'T'));
-    if (isNaN(d.getTime())) return null;
-    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-  }
-  // TASK-2 END
-
-  function renderPets(pets) {
-    if (!pets.length) {
-      container.innerHTML = '<div class="pc-pets-empty"><p>No recent pets available. Check back soon!</p></div>';
-      return;
-    }
-    container.innerHTML = pets.map(function (p) {
-      var img = p.single_image_url || '/assets/images/pet-placeholder.jpg';
-      var fee = Number(p.adoption_fee || 0).toLocaleString('en-US');
-      var url = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id || '') + '&category=' + encodeURIComponent(p.category || '');
-      // Adopted badge — "ADOPTED" strip style (TASK-5: matches the badge
-      // markup/class used sitewide in birds.html/cats.html/dogs.html/
-      // reptiles.html/small-mammals.html). Reuses the pet.json fetch this
-      // card already does above — no extra request added.
-      var adoptedBadge = p.status === 'Adopted'
-        ? '<div class="pc-pet-card__adopted-badge">ADOPTED</div>'
-        : '';
-      var breedStr = (p.breed || p.species || '');
-      // TASK-2 START — Posted-on date, rendered only when the pet record has one
-      var postedText = formatPostedDate(p.published_date);
-      var postedRow = postedText ? '<div class="pc-pet-card__meta-row">' + CALENDAR_ICO + 'Posted ' + postedText + '</div>' : '';
-      // TASK-2 END
-      return '<a href="' + url + '" class="pc-pet-card">' +
-        '<div class="pc-pet-card__img-wrap">' +
-        adoptedBadge +
-        '<img src="' + img + '" alt="' + (p.name || 'Pet') + '" loading="lazy">' +
-        '</div>' +
-        '<div class="pc-pet-card__body">' +
-        '<h3 class="pc-pet-card__name">' + (p.name || 'Unknown') + '</h3>' +
-        '<div class="pc-pet-card__meta">' +
-        (breedStr ? '<div class="pc-pet-card__meta-row">' + PAW_ICO + breedStr + '</div>' : '') +
-        '<div class="pc-pet-card__meta-row fee">' + DOLLAR_ICO + fee + '</div>' +
-        // TASK-2 START — insert Posted-on caption into the recent-pets card template
-        postedRow +
-        // TASK-2 END
-        '</div>' +
-        '</div></a>';
-    }).join('');
-  }
-})();
-
-// ─── Blog carousel ───────────────────────────────────────────────────────────────────────────────
-(function () {
-  var track = document.getElementById('blogTrack');
-  var viewport = track ? track.parentElement : null;
-  var prev = document.getElementById('blogPrev');
-  var next = document.getElementById('blogNext');
-  if (!track) return;
-  var slides = track.querySelectorAll('.pc-blog-slide');
-  var cards = track.querySelectorAll('.pc-blog-card');
-  var totalSlides = slides.length;
-  var idx = 0;
-
-  function isMobile() { return window.innerWidth <= 560; }
-
-  function goTo(i) {
-    if (isMobile() && viewport && cards.length) {
-      var totalCards = cards.length;
-      var ci = (i + totalCards) % totalCards;
-      var card = cards[ci];
-      // Scroll so the target card's left edge aligns with viewport's left edge
-      var target = card.offsetLeft - viewport.offsetLeft;
-      viewport.scrollTo({ left: target, behavior: 'smooth' });
-    } else {
-      idx = (i + totalSlides) % totalSlides;
-      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
-    }
-  }
-
-  // Track current mobile card index via scroll position for prev/next
-  var mobileIdx = 0;
-  function mobileGoTo(delta) {
-    var totalCards = cards.length;
-    mobileIdx = ((mobileIdx + delta) % totalCards + totalCards) % totalCards;
-    goTo(mobileIdx);
-  }
-
-  if (prev) prev.addEventListener('click', function () {
-    if (isMobile()) { mobileGoTo(-1); } else { goTo(idx - 1); }
-  });
-  if (next) next.addEventListener('click', function () {
-    if (isMobile()) { mobileGoTo(1); } else { goTo(idx + 1); }
-  });
-
-  if (totalSlides <= 1 && !isMobile()) {
-    if (prev) prev.style.display = 'none';
-    if (next) next.style.display = 'none';
-  }
-})();
-
-// ─── Testimonials carousel (loads from testimonials data)──────────────────────────────────────────
-/* ════════════════════════════════════════════════════════════════
-   TESTIMONIALS CAROUSEL
-   ════════════════════════════════════════════════════════════════ */
-(function() {
-  var TESTI = [];
-  var cur = 0;
-  var timer = null;
-  var paused = false;
-  var DELAY = 4500;
-
-  /* TASK-6 START — render() rebuilt to match Testimonials.html's buildCard()
-     structure/output exactly (Section 10 of adoption-website-project-summary.md):
-     same pc-testi-card__* class names, same esc/starsHtml/timeAgo helpers, and
-     reading the review object's REAL fields (postedAt / reply.repliedAt /
-     reply.avatar) instead of the old code's non-existent t.date / t.reply.date,
-     which is the root of the structural mismatch this task fixes. This carousel
-     intentionally does not include the helpful-votes footer, search highlighting,
-     or filters — those are the full Testimonials-page-only features the task says
-     this carousel doesn't need, just the same card structure for what it does show. */
-  function esc(s) {
-    return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});
-  }
-  function starsHtml(n) {
-    var h = '';
-    for (var i=1;i<=5;i++) h += '<span style="color:'+(i<=Math.round(n)?'#f59e0b':'#d1d5db')+'">&#9733;</span>';
-    return h;
-  }
-  /* Live "time ago" calculation — identical logic to Testimonials.html's timeAgo(),
-     recomputed on every page load from postedAt, never a stored string (Section 10.3). */
-  function timeAgo(iso) {
-    var then = new Date(iso).getTime();
-    var now  = Date.now();
-    var diffSec = Math.max(0, Math.floor((now - then) / 1000));
-    if (diffSec < 60) return { text: 'just now', recent: true };
-    var m = Math.floor(diffSec / 60);
-    if (m < 60) return { text: m + ' minute' + (m===1?'':'s') + ' ago', recent: true };
-    var h = Math.floor(m / 60);
-    if (h < 24) return { text: h + ' hour' + (h===1?'':'s') + ' ago', recent: true };
-    var d = Math.floor(h / 24);
-    if (d < 30) return { text: d + ' day' + (d===1?'':'s') + ' ago', recent: true };
-    var mo = Math.floor(d / 30);
-    if (mo < 12) return { text: mo + ' month' + (mo===1?'':'s') + ' ago', recent: false };
-    var y = Math.floor(mo / 12);
-    return { text: y + ' year' + (y===1?'':'s') + ' ago', recent: false };
-  }
-  /* Called via onerror when an admin reply photo fails to load — reverts that
-     avatar circle back to plain initials, same fallback pattern as Testimonials.html. */
-  window.pcHomeTestiAvatarFallback = function(imgEl) {
-    var initials = imgEl.getAttribute('data-fallback-initials') || '';
-    var parent = imgEl.parentNode;
-    if (parent) parent.textContent = initials;
-  };
-
-  function render() {
-    var track = document.getElementById('testiTrack');
-    var dots = document.getElementById('testiDots');
-    if (!track || !dots) return;
-    track.innerHTML = '';
-    dots.innerHTML = '';
-
-    TESTI.forEach(function(t, i) {
-      var postedTA = timeAgo(t.postedAt);
-      var dateHtml = postedTA.recent
-        ? '<span class="pc-time-badge">' + esc(postedTA.text) + '</span>'
-        : '<span class="pc-testi-card__date">' + esc(postedTA.text) + '</span>';
-
-      var replyHtml = '';
-      if (t.reply && t.reply.name && t.reply.text) {
-        var ri = (t.reply.name.split(' ').map(function(n){ return n[0]; }).join(''));
-        var blueCheck = t.reply.verified
-          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#1D9BF0" style="flex-shrink:0;" aria-label="Verified"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91C2.88 9.33 2 10.57 2 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.26 3.91.81c.66 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.26-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg>'
-          : '';
-        var replyTA = timeAgo(t.reply.repliedAt);
-        var replyDateHtml = replyTA.recent
-          ? '<span class="pc-time-badge">' + esc(replyTA.text) + '</span>'
-          : esc(replyTA.text);
-
-        var avatarInner = esc(ri);
-        if (t.reply.avatar) {
-          avatarInner = '<img src="/testimonials/' + esc(t.reply.avatar) + '" alt="' + esc(t.reply.name) + '" ' +
-            'data-fallback-initials="' + esc(ri) + '" onerror="pcHomeTestiAvatarFallback(this)">';
-        }
-
-        replyHtml = '<div class="pc-testi-card__reply">' +
-          '<span class="pc-reply-line-v" aria-hidden="true"></span>' +
-          '<span class="pc-reply-line-h" aria-hidden="true"></span>' +
-          '<div class="pc-testi-card__reply-inner">' +
-            '<div class="pc-testi-card__reply-header">' +
-            '<div class="pc-testi-card__reply-av">' + avatarInner + '</div>' +
-            '<div><div class="pc-testi-card__reply-name">' + esc(t.reply.name) + blueCheck + '</div>' +
-            '<div class="pc-testi-card__reply-role">' + esc(t.reply.role||'') + '</div>' +
-            '<div class="pc-testi-card__reply-date">' + replyDateHtml + '</div></div></div>' +
-            '<div class="pc-testi-card__reply-text">' + esc(t.reply.text) + '</div>' +
-          '</div></div>';
-      }
-
-      var card = document.createElement('div');
-      card.className = 'pc-testi-card';
-      card.setAttribute('data-id', t.id);
-      card.innerHTML =
-        '<div class="pc-testi-card__top">' +
-        '<div class="pc-testi-card__avatar" style="background:' + esc(t.color) + '">' + esc(t.initials) + '</div>' +
-        '<div class="pc-testi-card__meta">' +
-          '<div class="pc-testi-card__name">' + esc(t.name) + '</div>' +
-          '<div class="pc-testi-card__stars-row">' +
-            '<span class="pc-testi-card__stars">' + starsHtml(t.rating) + '</span>' +
-            dateHtml +
-          '</div>' +
-        '</div></div>' +
-        '<div class="pc-testi-card__text">' + esc(t.text) + '</div>' +
-        replyHtml;
-      track.appendChild(card);
-
-      var dot = document.createElement('button');
-      dot.className = 'pc-testi-dot' + (i===0?' active':'');
-      dot.setAttribute('aria-label', 'Go to testimonial '+(i+1));
-      dot.addEventListener('click', function(){ goTo(i); pauseFor(8000); });
-      dots.appendChild(dot);
-    });
-    goTo(0);
-  }
-  /* TASK-6 END */
-
-  function goTo(i) {
-    var track = document.getElementById('testiTrack');
-    var dotEls = document.querySelectorAll('#testiDots .pc-testi-dot');
-    if (!track || !TESTI.length) return;
-    cur = ((i % TESTI.length) + TESTI.length) % TESTI.length;
-    track.style.transform = 'translateX(-' + (cur * 100) + '%)';
-    dotEls.forEach(function(d, idx){ d.classList.toggle('active', idx===cur); });
-  }
-
-  function pauseFor(ms) {
-    paused = true;
-    clearTimeout(window._testiResume);
-    window._testiResume = setTimeout(function(){ paused = false; }, ms);
-  }
-
-  function startTimer() {
-    if (timer) clearInterval(timer);
-    timer = setInterval(function(){ if (!paused) goTo(cur+1); }, DELAY);
-  }
-
-  var wrap = document.getElementById('testiCarouselWrap');
-  if (wrap) {
-    wrap.addEventListener('mouseenter', function(){ paused = true; });
-    wrap.addEventListener('mouseleave', function(){ paused = false; });
-  }
-
-  var prevBtn = document.getElementById('testiPrev');
-  var nextBtn = document.getElementById('testiNext');
-  if (prevBtn) prevBtn.addEventListener('click', function(){ goTo(cur-1); pauseFor(8000); });
-  if (nextBtn) nextBtn.addEventListener('click', function(){ goTo(cur+1); pauseFor(8000); });
-
-  fetch('/testimonials/testimonials.json')
-    .then(function(r){ return r.json(); })
-    .then(function(data) {
-      TESTI = (data.testimonials || []).slice(0, 8);
-      if (TESTI.length) { render(); startTimer(); }
-    })
-    .catch(function(e) { console.warn('Testimonials load error:', e); });
-})();
-
-// TASK-3 START
-// ═══════════════════════════════════════════════════════════════════════════
-// WHAT'S NEW — Services Slide Carousel (Task 3)
-// ═══════════════════════════════════════════════════════════════════════════
-(function () {
-  var track = document.getElementById('wnTrack');
-  if (!track) return;
-
-  var slides = Array.prototype.slice.call(track.querySelectorAll('.pc-wn-slide'));
-  var dots = Array.prototype.slice.call(document.querySelectorAll('.pc-whatsnew__dot'));
-  var prevBtn = document.getElementById('wnPrev');
-  var nextBtn = document.getElementById('wnNext');
-  var playPauseBtn = document.getElementById('wnPlayPause');
-  var pauseIcon = document.getElementById('wnPauseIcon');
-  var playIcon = document.getElementById('wnPlayIcon');
-  var section = document.getElementById('whatsNew');
-
-  var SLIDE_MS = 6000;
-  var cur = 0;
-  var playing = true;
-  var timer = null;
-  var hoverPaused = false;
-
-  function goTo(i) {
-    // Switch active slide/dot state, wrapping around at either end of the array
-    cur = ((i % slides.length) + slides.length) % slides.length;
-    slides.forEach(function (s, idx) { s.classList.toggle('active', idx === cur); });
-    dots.forEach(function (d, idx) {
-      d.classList.toggle('active', idx === cur);
-      d.classList.toggle('done', idx < cur); // fills prior dots solid, matching the reference's progress-bar look
-    });
-    restartTimer();
-  }
-
-  function next() { goTo(cur + 1); }
-  function prev() { goTo(cur - 1); }
-
-  function restartTimer() {
-    // Resets the autoplay interval — called on every manual navigation so a click doesn't get
-    // immediately overridden by an autoplay tick that was already mid-countdown
-    if (timer) clearInterval(timer);
-    if (!playing) return;
-    timer = setInterval(function () {
-      if (!hoverPaused) next();
-    }, SLIDE_MS);
-  }
-
-  function setPlaying(state) {
-    // Toggles autoplay on/off and swaps the pause/play icon + aria state on the control button
-    playing = state;
-    pauseIcon.style.display = playing ? '' : 'none';
-    playIcon.style.display = playing ? 'none' : '';
-    playPauseBtn.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-    playPauseBtn.setAttribute('aria-pressed', playing ? 'false' : 'true');
-    restartTimer();
-  }
-
-  if (prevBtn) prevBtn.addEventListener('click', prev);
-  if (nextBtn) nextBtn.addEventListener('click', next);
-  dots.forEach(function (d) {
-    d.addEventListener('click', function () { goTo(parseInt(d.getAttribute('data-goto'), 10)); });
-  });
-  if (playPauseBtn) playPauseBtn.addEventListener('click', function () { setPlaying(!playing); });
-
-  if (section) {
-    section.addEventListener('mouseenter', function () { hoverPaused = true; });
-    section.addEventListener('mouseleave', function () { hoverPaused = false; });
-  }
-
-  // Basic swipe support for touch devices
-  var touchStartX = 0;
-  track.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener('touchend', function (e) {
-    var dx = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
-  }, { passive: true });
-
-  goTo(0);
-})();
-// TASK-3 END
-</script>
 <script src="/admin/chat-widget.js"></script>
 
 <!-- TASK-1 START — i18n-core.js: applies the language chosen via
@@ -2443,924 +2115,89 @@ function closeStatusPopup() {
      to change when the widget itself changes -- see
      assets/js/accessibility-widget.js for the full implementation and
      Task-AccessibilityWidget-Completion.md for what it replaced and why. -->
+<script src="/assets/js/accessibility-widget.js" defer></script>
+
+  <script src="/assets/js/navigation-integration.js" defer></script>
+
 <script>
-/*
-  PetCenter Accessibility Widget
-  ------------------------------
-  Single embeddable script. Include with one line on any page:
-    <script src="/assets/js/accessibility-widget.js" defer><\/script>
-  and it builds its own CSS + markup at runtime -- no per-page HTML edits
-  needed. This deliberately replaces the earlier approach (Task 9 + the
-  Color Vision Accessibility task), where the widget's full style/markup/
-  script block was copied verbatim into every page and had to be manually
-  re-synced across all of them on every revision (this happened twice
-  already during Task 10). One script file means the next revision is a
-  one-line <script src> swap on each page instead of a 15-file resync.
+'use strict';
 
-  Schema owner: localStorage key "preferences", now extended to:
-    {
-      lang, opacity, widgetOpacity, colorVision,   -- carried over as-is
-      fontSize, contrast, saturation, textSpacing, -- new
-      hideImages, highlightLinks, invertColors,    -- new
-      bigCursor, readingGuide, widgetPosition,     -- new
-      activeProfile                                -- new, UI state only
-    }
-  `lang` keeps its exact existing meaning/values (en/es/pt/fr/ar/zh-Hans) --
-  untouched, since Admin-Project #4 and the i18n runtime both depend on it.
+function pcFreshNode(el) {
+  if (!el) return el;
+  var clone = el.cloneNode(true);
+  el.parentNode.replaceChild(clone, el);
+  return clone;
+}
 
-  NOTE on `widgetOpacity`: this field's MEANING has changed from the
-  previous build. It used to be real CSS `opacity` on the whole widget
-  (trigger + open panel together). Per this revision's brief ("Widget Icon
-  Opacity" as its own control under More Settings, separate from the
-  panel's background), it now applies ONLY to the trigger button when the
-  panel is closed -- the open panel is always fully visible, since a
-  half-transparent settings panel while you're actively using it is a
-  usability problem the earlier design didn't need to have. The field name
-  is kept the same to avoid a second silent schema migration; the meaning
-  change is intentional and documented here.
-
-  NOTE on font size: this codebase's CSS is mostly fixed px, not rem, so
-  the common "scale root rem" trick most accessibility widgets use would
-  barely do anything here. Implemented instead via `zoom` (not
-  `transform: scale`, which breaks document flow/scrollbars), which
-  actually scales px-based layouts. `zoom` has real but improving browser
-  support (Chromium/Edge/Safari 17+/modern Firefox) -- worth re-checking
-  against current browser support before this ships, not assumed perfect.
-*/
 (function () {
-  'use strict';
-
-  var PREFS_KEY = 'preferences';
-  var ADMIN_DEFAULTS_KEY = 'pc_admin_settings_defaults';
-
-  var DEFAULTS = {
-    lang: 'en',
-    opacity: 90,
-    widgetOpacity: 100,
-    colorVision: 'normal',
-    theme: 'light',
-    fontSize: 100,
-    contrast: 'normal',
-    saturation: 'normal',
-    textSpacing: 'normal',
-    hideImages: false,
-    highlightLinks: false,
-    invertColors: false,
-    bigCursor: false,
-    readingGuide: false,
-    fastReading: false,
-    widgetPosition: 'right',
-    activeProfile: null
-  };
-
-  var LANG_FOLDER_MAP = { en: '/', es: '/es/', pt: '/pt/', fr: '/fr/', ar: '/ar/', 'zh-Hans': '/zh/' };
-  var LANG_LABELS = { en: 'English', es: 'Español', pt: 'Português', fr: 'Français', ar: 'العربية', 'zh-Hans': '简体中文' };
-  var VISION_LABELS = { normal: 'Normal Vision', deuteranopia: 'Deuteranopia', protanopia: 'Protanopia', tritanopia: 'Tritanopia', grayscale: 'Grayscale' };
-  var CONTRAST_LABELS = { normal: 'Normal', dark: 'Dark Contrast', light: 'Light Contrast' };
-  var SATURATION_LABELS = { normal: 'Normal', low: 'Low Saturation', high: 'High Saturation', desaturate: 'Desaturate' };
-  var SPACING_LABELS = { normal: 'Normal', light: 'Light Spacing', moderate: 'Moderate Spacing', heavy: 'Heavy Spacing' };
-  var CONTRAST_CYCLE = ['normal', 'dark', 'light'];
-  var SATURATION_CYCLE = ['normal', 'low', 'high', 'desaturate'];
-  var SPACING_CYCLE = ['normal', 'light', 'moderate', 'heavy'];
-
-  // ---- Bionic ("Fast") Reading: bolds the first ~50% of each word so the
-  // eye can fixate less per word. This is the one control here that isn't
-  // a CSS effect -- it has to walk and rewrite real text nodes, then
-  // cleanly reverse that rewrite on toggle-off. Verified this specific
-  // technique against how real Bionic Reading extensions describe their
-  // own approach (word-fixation bolding) rather than inventing one from
-  // the screenshot's label alone.
-  var BIONIC_CLASS = 'pc-a11y-bionic';
-  var BIONIC_SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, NOSCRIPT: 1, IFRAME: 1 };
-
-  function bionicApply(root) {
-    if (!root || root.getAttribute('data-bionic-applied') === '1') return;
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (node) {
-        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        var p = node.parentNode;
-        if (!p || BIONIC_SKIP_TAGS[p.tagName] || (p.classList && p.classList.contains(BIONIC_CLASS))) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    });
-    var nodes = [];
-    var n;
-    while ((n = walker.nextNode())) nodes.push(n);
-    nodes.forEach(function (textNode) {
-      var parts = textNode.nodeValue.split(/(\s+)/);
-      var frag = document.createDocumentFragment();
-      parts.forEach(function (part) {
-        if (part === '' || /^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-        var boldLen = Math.ceil(part.length * 0.5);
-        var b = document.createElement('b');
-        b.className = BIONIC_CLASS;
-        b.textContent = part.slice(0, boldLen);
-        frag.appendChild(b);
-        frag.appendChild(document.createTextNode(part.slice(boldLen)));
-      });
-      textNode.parentNode.replaceChild(frag, textNode);
-    });
-    root.setAttribute('data-bionic-applied', '1');
-  }
-
-  function bionicRemove(root) {
-    if (!root || root.getAttribute('data-bionic-applied') !== '1') return;
-    root.querySelectorAll('b.' + BIONIC_CLASS).forEach(function (b) {
-      var parent = b.parentNode;
-      while (b.firstChild) parent.insertBefore(b.firstChild, b);
-      parent.removeChild(b);
-      parent.normalize();
-    });
-    root.removeAttribute('data-bionic-applied');
-  }
-
-  // Same simulation-verified colors from the Color Vision Accessibility
-  // task -- not re-picked here, carried over exactly.
-  var VISION_CSS = {
-    'deuteranopia,protanopia': {
-      '--success': '#009E73', '--success-bg': 'rgba(0,158,115,0.12)',
-      '--error': '#D55E00', '--error-bg': 'rgba(213,94,0,0.12)',
-      '--warning': '#E69F00', '--warning-bg': 'rgba(230,159,0,0.12)',
-      '--info': '#0072B2', '--info-bg': 'rgba(0,114,178,0.12)',
-      '--lm-ice': '#0072B2', '--lm-periwinkle': '#E69F00', '--lm-lavender': '#009E73', '--lm-orchid': '#CC79A7', '--lm-pale': '#56B4E9'
-    },
-    tritanopia: {
-      '--info': '#7c3aed', '--info-bg': 'rgba(124,58,237,0.12)',
-      '--lm-ice': '#D7263D', '--lm-periwinkle': '#2E7D32', '--lm-lavender': '#F77F00', '--lm-orchid': '#6A4C93', '--lm-pale': '#1B1B1B'
-    }
-  };
-
-  // ---- Profiles: each is a bundle of the individual controls above. ----
-  var PROFILES = {
-    'low-vision': { fontSize: 150, contrast: 'dark', bigCursor: true },
-    dyslexia: { textSpacing: 'moderate', fontSize: 115, dyslexiaFont: true, fastReading: true, _reduceMotion: true },
-    // ADHD: reduces visual clutter/distraction. This is one of two places
-    // motion gets reduced -- deliberately not a standalone "Pause
-    // Animations" tile (excluded from this build), but a profile is a
-    // different UI element, and an ADHD profile that didn't touch motion
-    // at all would not actually do what it's named for. Added `contrast:
-    // 'dark'` per the user's explicit call to match the reference site's
-    // ADHD bundle (Hide Images + High Contrast) using what already
-    // existed here rather than building a separate "High Contrast" mode
-    // that isn't otherwise needed.
-    adhd: { hideImages: true, highlightLinks: true, fastReading: true, contrast: 'dark', _reduceMotion: true },
-    'motor-impairment': { bigCursor: true, _largeTargets: true },
-    // Seizure & Epileptic: safety-critical. Same reasoning as ADHD above,
-    // stronger justification -- a seizure-safety profile that doesn't
-    // stop flashing/animated content would be worse than not having one.
-    'seizure-epileptic': { _reduceMotion: true, saturation: 'low' }
-  };
-  var PROFILE_LABELS = {
-    'low-vision': 'Low Vision', dyslexia: 'Dyslexia', adhd: 'ADHD',
-    'motor-impairment': 'Motor Impairment', 'seizure-epileptic': 'Seizure & Epileptic'
-  };
-
-  function readAdminDefaults() {
-    try {
-      var raw = localStorage.getItem(ADMIN_DEFAULTS_KEY);
-      var parsed = raw ? JSON.parse(raw) : {};
-      var o = Number(parsed.opacity), w = Number(parsed.widgetOpacity);
-      return {
-        opacity: (o >= 20 && o <= 100) ? o : DEFAULTS.opacity,
-        widgetOpacity: (w >= 20 && w <= 100) ? w : DEFAULTS.widgetOpacity
-      };
-    } catch (e) { return { opacity: DEFAULTS.opacity, widgetOpacity: DEFAULTS.widgetOpacity }; }
-  }
-
-  function getPreferences() {
-    var adminDefaults = readAdminDefaults();
-    try {
-      var raw = localStorage.getItem(PREFS_KEY);
-      var parsed = raw ? JSON.parse(raw) : {};
-      var out = {};
-      for (var k in DEFAULTS) {
-        if (k === 'opacity') { out[k] = (typeof parsed.opacity === 'number') ? parsed.opacity : adminDefaults.opacity; continue; }
-        if (k === 'widgetOpacity') { out[k] = (typeof parsed.widgetOpacity === 'number') ? parsed.widgetOpacity : adminDefaults.widgetOpacity; continue; }
-        out[k] = (parsed[k] !== undefined && parsed[k] !== null) ? parsed[k] : DEFAULTS[k];
-      }
-      return out;
-    } catch (e) {
-      var d = {};
-      for (var j in DEFAULTS) d[j] = DEFAULTS[j];
-      d.opacity = adminDefaults.opacity;
-      d.widgetOpacity = adminDefaults.widgetOpacity;
-      return d;
-    }
-  }
-
-  function setPreferences(partial) {
-    var current = getPreferences();
-    var next = {};
-    for (var k in current) next[k] = current[k];
-    for (var p in partial) if (Object.prototype.hasOwnProperty.call(partial, p)) next[p] = partial[p];
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch (e) { /* storage unavailable -- in-memory state still applies for this tab */ }
-    return next;
-  }
-
-  // ======================================================================
-  // CSS injection
-  // ======================================================================
-  var CSS = ''
-    + ':root{--pc-a11y-bg-opacity:0.9;--pc-a11y-icon-opacity:1;}'
-    // ---- Widget shell ----
-    + '.pc-a11y-widget{position:fixed;top:50%;transform:translateY(-50%);z-index:6100;font-family:"Sora",sans-serif;}'
-    + '.pc-a11y-widget[data-position="right"]{right:16px;}'
-    + '.pc-a11y-widget[data-position="left"]{left:16px;}'
-    + '.pc-a11y-trigger{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;background:#10214b;color:#d7bd88;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(16,33,75,0.35);opacity:var(--pc-a11y-icon-opacity);transition:transform .3s cubic-bezier(.4,0,.2,1),background .3s cubic-bezier(.4,0,.2,1),opacity .2s ease;}'
-    + '.pc-a11y-trigger:hover{transform:rotate(20deg);background:#1a2f5c;opacity:1;}'
-    + '.pc-a11y-trigger[aria-expanded="true"]{background:#ED7624;color:#fff;opacity:1;}'
-    + '.pc-a11y-panel{position:absolute;top:50%;transform:translateY(-50%);width:300px;max-width:calc(100vw - 32px);max-height:min(640px,80vh);display:flex;flex-direction:column;background:rgba(16,33,75,var(--pc-a11y-bg-opacity));color:#f2f2f2;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.3);z-index:6200;overflow:hidden;}'
-    + '.pc-a11y-widget[data-position="right"] .pc-a11y-panel{right:calc(100% + 12px);}'
-    + '.pc-a11y-widget[data-position="left"] .pc-a11y-panel{left:calc(100% + 12px);}'
-    + '.pc-a11y-panel[hidden]{display:none;}'
-    + '.pc-a11y-panel__header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-weight:700;font-size:15px;border-bottom:1px solid rgba(255,255,255,0.1);}'
-    + '.pc-a11y-panel__close{background:none;border:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;}'
-    // overflow-y:auto + overscroll-behavior:contain + -webkit-overflow-
-    // scrolling:touch is this codebase's own documented scrollable-overlay
-    // pattern (Section 2.4's mobile hamburger menu, .pc-mobile-menu.open in
-    // cats.html and every other page) -- extracted verbatim rather than
-    // reinvented, since it's the exact fix already proven here for "touch
-    // to scroll an overlay instead scrolls the page behind it," which is
-    // precisely the bug reported against this panel.
-    + '.pc-a11y-panel__body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 14px;flex:1;}'
-    // statement button under header
-    + '.pc-a11y-statement-btn{margin:10px 16px 0;font-size:11.5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#d7bd88;border-radius:8px;padding:7px 10px;cursor:pointer;text-align:left;flex-shrink:0;}'
-    + '.pc-a11y-statement-btn:hover{background:rgba(255,255,255,0.14);}'
-    // ---- Accordion sections ----
-    + '.pc-a11y-section{border-bottom:1px solid rgba(255,255,255,0.08);}'
-    + '.pc-a11y-section:last-child{border-bottom:none;}'
-    + '.pc-a11y-section__trigger{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:none;color:#f2f2f2;font-size:13px;font-weight:600;padding:12px 6px;cursor:pointer;font-family:inherit;}'
-    + '.pc-a11y-section__trigger svg{transition:transform .2s ease;flex-shrink:0;}'
-    + '.pc-a11y-section__trigger[aria-expanded="true"] svg{transform:rotate(180deg);}'
-    + '.pc-a11y-section__body{max-height:0;overflow:hidden;transition:max-height .25s ease;}'
-    + '.pc-a11y-section__body.open{max-height:600px;}'
-    + '.pc-a11y-section__inner{padding:2px 6px 14px;}'
-    // rows/controls
-    + '.pc-a11y-row{margin-bottom:12px;}'
-    + '.pc-a11y-row:last-child{margin-bottom:0;}'
-    + '.pc-a11y-label{display:block;font-size:12px;margin-bottom:6px;color:#d7bd88;}'
-    + '.pc-a11y-desc{font-size:11px;color:#a39b91;margin:-3px 0 8px;line-height:1.4;}'
-    // dropdown (reused pattern from language/vision dropdowns)
-    + '.pc-a11y-dropdown{position:relative;}'
-    + '.pc-a11y-dropdown__trigger{width:100%;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#f2f2f2;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;font-family:inherit;}'
-    + '.pc-a11y-dropdown__panel{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#10214b;border:1px solid rgba(255,255,255,0.14);border-radius:0 8px 8px 8px;list-style:none;margin:0;padding:4px;max-height:180px;overflow-y:auto;z-index:6300;}'
-    + '.pc-a11y-dropdown__panel[hidden]{display:none;}'
-    + '.pc-a11y-dropdown__panel li{padding:8px 10px;font-size:13px;border-radius:6px;cursor:pointer;}'
-    + '.pc-a11y-dropdown__panel li:hover,.pc-a11y-dropdown__panel li[aria-selected="true"]{background:rgba(215,189,136,0.18);}'
-    // toggle switch
-    + '.pc-a11y-toggle-row{display:flex;align-items:center;justify-content:space-between;}'
-    + '.pc-a11y-toggle{position:relative;width:38px;height:22px;flex-shrink:0;}'
-    + '.pc-a11y-toggle input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}'
-    + '.pc-a11y-toggle__track{position:absolute;inset:0;background:rgba(255,255,255,0.2);border-radius:11px;transition:background .2s ease;pointer-events:none;}'
-    + '.pc-a11y-toggle__thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s ease;pointer-events:none;}'
-    + '.pc-a11y-toggle input:checked ~ .pc-a11y-toggle__track{background:#ED7624;}'
-    + '.pc-a11y-toggle input:checked ~ .pc-a11y-toggle__thumb{transform:translateX(16px);}'
-    // cycle button (contrast/saturation/spacing)
-    + '.pc-a11y-cycle{width:100%;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#f2f2f2;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;font-family:inherit;}'
-    + '.pc-a11y-cycle:hover{background:rgba(255,255,255,0.14);}'
-    + '.pc-a11y-cycle__dots{display:flex;gap:3px;}'
-    + '.pc-a11y-cycle__dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.25);}'
-    + '.pc-a11y-cycle__dot.active{background:#d7bd88;}'
-    // font size stepper
-    + '.pc-a11y-stepper{display:flex;align-items:center;gap:8px;}'
-    + '.pc-a11y-stepper__btn{width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f2f2f2;font-size:16px;cursor:pointer;flex-shrink:0;}'
-    + '.pc-a11y-stepper__btn:hover{background:rgba(255,255,255,0.14);}'
-    + '.pc-a11y-stepper__value{flex:1;text-align:center;font-size:13px;font-weight:600;}'
-    // profile grid
-    + '.pc-a11y-profile-btn{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#f2f2f2;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;margin-bottom:6px;font-family:inherit;}'
-    + '.pc-a11y-profile-btn:last-child{margin-bottom:0;}'
-    + '.pc-a11y-profile-btn.active{background:rgba(237,118,36,0.22);border-color:#ED7624;color:#fff;}'
-    + '.pc-a11y-profile-summary{width:100%;display:flex;align-items:center;justify-content:space-between;background:rgba(237,118,36,0.18);border:1px solid #ED7624;color:#fff;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;font-family:inherit;}'
-    + '.pc-a11y-profile-btn__check{opacity:0;}'
-    + '.pc-a11y-profile-btn.active .pc-a11y-profile-btn__check{opacity:1;}'
-    // slider
-    + '.pc-a11y-slider{width:100%;accent-color:#d7bd88;}'
-    + '.pc-a11y-slider-value{font-size:11px;color:#a39b91;float:right;margin-top:2px;}'
-    // position choice
-    + '.pc-a11y-choice-row{display:flex;gap:8px;}'
-    + '.pc-a11y-choice{flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#f2f2f2;border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer;font-family:inherit;}'
-    + '.pc-a11y-choice.active{background:rgba(237,118,36,0.22);border-color:#ED7624;}'
-    + '.pc-a11y-reset-btn{width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#f2f2f2;border-radius:8px;padding:9px;font-size:12.5px;cursor:pointer;margin-top:4px;font-family:inherit;}'
-    + '.pc-a11y-reset-btn:hover{background:rgba(255,255,255,0.16);}'
-    // ---- Statement panel (slides in over the same widget shell) ----
-    + '.pc-a11y-statement{position:absolute;top:50%;transform:translateY(-50%);width:300px;max-width:calc(100vw - 32px);max-height:min(640px,80vh);display:flex;flex-direction:column;background:#10214b;color:#f2f2f2;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.3);z-index:6250;overflow:hidden;}'
-    + '.pc-a11y-widget[data-position="right"] .pc-a11y-statement{right:calc(100% + 12px);}'
-    + '.pc-a11y-widget[data-position="left"] .pc-a11y-statement{left:calc(100% + 12px);}'
-    + '.pc-a11y-statement[hidden]{display:none;}'
-    + '.pc-a11y-statement__header{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.1);}'
-    + '.pc-a11y-statement__back{background:rgba(255,255,255,0.1);border:none;color:#f2f2f2;border-radius:6px;padding:5px 9px;font-size:12px;cursor:pointer;}'
-    + '.pc-a11y-statement__body{overflow-y:auto;padding:14px 16px;font-size:12.5px;line-height:1.6;color:#e8e4dd;}'
-    + '.pc-a11y-statement__body h4{font-size:13.5px;color:#d7bd88;margin:14px 0 6px;}'
-    + '.pc-a11y-statement__body h4:first-child{margin-top:0;}'
-    + '.pc-a11y-statement__body ul{margin:6px 0 0;padding-left:18px;}'
-    // mobile
-    + '@media (max-width:600px){.pc-a11y-panel,.pc-a11y-statement{top:calc(100% + 10px);transform:none;width:calc(100vw - 48px);}'
-    + '.pc-a11y-widget[data-position="right"] .pc-a11y-panel,.pc-a11y-widget[data-position="right"] .pc-a11y-statement{right:0;left:auto;}'
-    + '.pc-a11y-widget[data-position="left"] .pc-a11y-panel,.pc-a11y-widget[data-position="left"] .pc-a11y-statement{left:0;right:auto;}}'
-    // ---- Global page effects (applied to the PAGE, not the widget) ----
-    + '.pc-a11y-widget,.pc-a11y-widget *{letter-spacing:normal!important;word-spacing:normal!important;line-height:normal!important;font-family:"Sora",sans-serif!important;}'
-    // ---- Real Dark Mode (Design System Section 19) -- exact documented
-    // palette, verbatim, not a filter approximation. This is a genuinely
-    // different thing from the "Dark Contrast" quick-filter tile above
-    // (which is UserWay's own literal control name, kept as-is): Dark
-    // Contrast is a display filter; Dark Mode switches PetCenter's own
-    // theme tokens, per the five rules Section 19 documents (own shadow
-    // handling, softened whites, #F2F2F2-on-#121212 rather than pure
-    // white-on-black, desaturated brand/functional colors, brand colors
-    // as accents not fills). Both controls coexist with distinct
-    // descriptions so they're not confused for each other.
-    + ':root[data-theme="dark"]{--dark-bg:#121212;--dark-surface:#1c1c1c;--dark-text:#F2F2F2;--dark-text-muted:#a39b91;--dark-border:rgba(255,255,255,0.08);--dark-shadow:rgba(0,0,0,0.6);--dark-navy-accent:#6d85c4;--dark-gold-accent:#d7bd88;--dark-orange-cta:#f0925a;--dark-success:#4ade80;--dark-error:#f87171;--dark-warning:#fbbf24;--dark-info:#60a5fa;}'
-    // Re-points this PAGE's own base tokens (--bg/--surface/--text/--muted
-    // etc, wherever this page already uses them via var()) at the dark
-    // equivalents -- covers every spot already variable-driven for free.
-    // The DOM-walk pass below (bionicApply-style, real element-level
-    // remapping) covers everything still hardcoded to a literal hex value,
-    // which is most of this codebase's own CSS (confirmed: 144 hardcoded
-    // color declarations vs. 7 uses of the page's own CSS variables --
-    // a variable-only approach would have left almost the whole page
-    // untouched).
-    + '[data-theme="dark"]{--bg:var(--dark-bg);--surface:var(--dark-surface);--text:var(--dark-text);--muted:var(--dark-text-muted);--success:var(--dark-success);--error:var(--dark-error);--warning:var(--dark-warning);--info:var(--dark-info);}'
-    + '[data-theme="dark"] #pcA11yPageWrap,[data-theme="dark"] #pcA11yPageWrap *{transition:background-color 0.3s cubic-bezier(.4,0,.2,1),color 0.3s cubic-bezier(.4,0,.2,1),border-color 0.3s cubic-bezier(.4,0,.2,1)!important;}'
-    + '[data-a11y-spacing="light"] :not(.pc-a11y-widget):not(.pc-a11y-widget *){letter-spacing:.02em!important;word-spacing:.05em!important;}'
-    + '[data-a11y-spacing="moderate"] :not(.pc-a11y-widget):not(.pc-a11y-widget *){letter-spacing:.06em!important;word-spacing:.12em!important;line-height:1.6!important;}'
-    + '[data-a11y-spacing="heavy"] :not(.pc-a11y-widget):not(.pc-a11y-widget *){letter-spacing:.4em!important;word-spacing:.6em!important;line-height:2.1!important;}'
-    + '[data-a11y-hide-images] img:not(.pc-a11y-widget img){opacity:0.04!important;}'
-    + '[data-a11y-highlight-links] a:not(.pc-a11y-widget a){outline:2px solid #ED7624!important;background:rgba(237,118,36,0.15)!important;text-decoration:underline!important;}'
-    + '[data-a11y-dyslexia-font] :not(.pc-a11y-widget):not(.pc-a11y-widget *){font-family:Verdana,Tahoma,"Comic Sans MS",sans-serif!important;letter-spacing:.03em!important;}'
-    + '[data-a11y-reduce-motion] :not(.pc-a11y-widget):not(.pc-a11y-widget *){animation:none!important;transition:none!important;scroll-behavior:auto!important;}'
-    + '[data-a11y-large-targets] a:not(.pc-a11y-widget a),[data-a11y-large-targets] button:not(.pc-a11y-widget button){min-height:44px!important;min-width:44px!important;padding:10px 14px!important;}'
-    + 'b.pc-a11y-bionic{font-weight:700!important;}'
-    + '#pcA11yReadingGuide{position:fixed;left:0;right:0;height:36px;background:rgba(237,118,36,0.22);border-top:2px solid #ED7624;border-bottom:2px solid #ED7624;pointer-events:none;z-index:6050;display:none;}'
-    // colorblind-safe overrides (identical values to the earlier build)
-    + '[data-vision="protanopia"],[data-vision="deuteranopia"]{--success:#009E73;--success-bg:rgba(0,158,115,.12);--error:#D55E00;--error-bg:rgba(213,94,0,.12);--warning:#E69F00;--warning-bg:rgba(230,159,0,.12);--info:#0072B2;--info-bg:rgba(0,114,178,.12);--lm-ice:#0072B2;--lm-periwinkle:#E69F00;--lm-lavender:#009E73;--lm-orchid:#CC79A7;--lm-pale:#56B4E9;}'
-    + '[data-vision="tritanopia"]{--info:#7c3aed;--info-bg:rgba(124,58,237,.12);--lm-ice:#D7263D;--lm-periwinkle:#2E7D32;--lm-lavender:#F77F00;--lm-orchid:#6A4C93;--lm-pale:#1B1B1B;}';
-
-  function injectCSS() {
-    var style = document.createElement('style');
-    style.id = 'pc-a11y-styles';
-    style.textContent = CSS;
-    document.head.appendChild(style);
-  }
-
-  // Big cursor -- a plain, high-contrast SVG arrow, large enough to be
-  // genuinely easier to track than the OS default. Hotspot pinned at 4,4
-  // (top-left of the arrow tip) via the trailing "4 4" in the cursor URL.
-  var BIG_CURSOR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24">'
-    + '<path d="M4 2 L4 20 L9 15.5 L12.5 22 L15 20.5 L11.5 14 L18 14 Z" fill="#10214b" stroke="#ffffff" stroke-width="1.2"/>'
-    + '</svg>'
-  );
-
-  // ======================================================================
-  // HTML injection
-  // ======================================================================
-  function buildDropdown(id, labelId, currentLabel) {
-    return '<div class="pc-a11y-dropdown" id="' + id + '">'
-      + '<button type="button" class="pc-a11y-dropdown__trigger" id="' + id + 'Trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="' + labelId + '" aria-controls="' + id + 'Listbox">'
-      + '<span id="' + id + 'CurrentLabel">' + currentLabel + '</span>'
-      + '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>'
-      + '</button>'
-      + '<ul class="pc-a11y-dropdown__panel" id="' + id + 'Listbox" role="listbox" aria-labelledby="' + labelId + '" tabindex="-1" hidden></ul>'
-      + '</div>';
-  }
-
-  function buildWidgetHTML() {
-    var wrap = document.createElement('div');
-    wrap.className = 'pc-a11y-widget';
-    wrap.id = 'pcA11yWidget';
-    wrap.innerHTML = ''
-      + '<button type="button" class="pc-a11y-trigger" id="pcA11yTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="pcA11yPanel" aria-label="Open accessibility settings">'
-      + '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>'
-      + '</button>'
-
-      + '<div class="pc-a11y-panel" id="pcA11yPanel" role="dialog" aria-modal="false" aria-label="Accessibility settings" hidden>'
-      + '  <div class="pc-a11y-panel__header"><span>Accessibility</span><button type="button" class="pc-a11y-panel__close" id="pcA11yClose" aria-label="Close">&times;</button></div>'
-      + '  <button type="button" class="pc-a11y-statement-btn" id="pcA11yStatementBtn">Accessibility Statement</button>'
-      + '  <div class="pc-a11y-row pc-a11y-toggle-row" style="padding:10px 16px 0;">'
-      + '    <div><label class="pc-a11y-label" style="margin:0;" for="pcDarkModeToggle">Dark Mode</label>'
-      + '    <p class="pc-a11y-desc" style="margin:2px 0 0;">Switches the interface to a low-light color scheme.</p></div>'
-      + '    <label class="pc-a11y-toggle"><input type="checkbox" id="pcDarkModeToggle"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label>'
-      + '  </div>'
-      + '  <div class="pc-a11y-panel__body">'
-
-      // Language
-      + '    <div class="pc-a11y-section"><button type="button" class="pc-a11y-section__trigger" aria-expanded="false" data-section="lang">Language<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>'
-      + '      <div class="pc-a11y-section__body" data-section-body="lang"><div class="pc-a11y-section__inner">'
-      + '        <div class="pc-a11y-row" id="pcLangLabel">' + buildDropdown('pcLangDropdown', 'pcLangLabel', 'English') + '</div>'
-      + '      </div></div></div>'
-
-      // Profiles
-      + '    <div class="pc-a11y-section"><button type="button" class="pc-a11y-section__trigger" aria-expanded="false" data-section="profiles">Profiles<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>'
-      + '      <div class="pc-a11y-section__body" data-section-body="profiles"><div class="pc-a11y-section__inner" id="pcProfileList"></div></div></div>'
-
-      // Visual Adjustments
-      + '    <div class="pc-a11y-section"><button type="button" class="pc-a11y-section__trigger" aria-expanded="false" data-section="visual">Visual Adjustments<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>'
-      + '      <div class="pc-a11y-section__body" data-section-body="visual"><div class="pc-a11y-section__inner">'
-      + '        <div class="pc-a11y-row"><label class="pc-a11y-label" id="pcFontSizeLabel">Font Size</label>'
-      + '          <div class="pc-a11y-stepper"><button type="button" class="pc-a11y-stepper__btn" id="pcFontSizeDown" aria-label="Decrease font size">&minus;</button>'
-      + '          <span class="pc-a11y-stepper__value" id="pcFontSizeValue" aria-live="polite">100%</span>'
-      + '          <button type="button" class="pc-a11y-stepper__btn" id="pcFontSizeUp" aria-label="Increase font size">+</button></div></div>'
-      + '        <div class="pc-a11y-row"><label class="pc-a11y-label">Contrast</label>'
-      + '          <button type="button" class="pc-a11y-cycle" id="pcContrastCycle"><span id="pcContrastValue">Normal</span><span class="pc-a11y-cycle__dots" id="pcContrastDots"></span></button></div>'
-      + '        <div class="pc-a11y-row"><label class="pc-a11y-label">Saturation</label>'
-      + '          <button type="button" class="pc-a11y-cycle" id="pcSaturationCycle"><span id="pcSaturationValue">Normal</span><span class="pc-a11y-cycle__dots" id="pcSaturationDots"></span></button></div>'
-      + '        <div class="pc-a11y-row"><label class="pc-a11y-label">Text Spacing</label>'
-      + '          <button type="button" class="pc-a11y-cycle" id="pcSpacingCycle"><span id="pcSpacingValue">Normal</span><span class="pc-a11y-cycle__dots" id="pcSpacingDots"></span></button></div>'
-      + '        <div class="pc-a11y-row pc-a11y-toggle-row"><label class="pc-a11y-label" style="margin:0;" for="pcHideImages">Hide Images</label><label class="pc-a11y-toggle"><input type="checkbox" id="pcHideImages"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label></div>'
-      + '        <div class="pc-a11y-row pc-a11y-toggle-row"><label class="pc-a11y-label" style="margin:0;" for="pcHighlightLinks">Highlight Links</label><label class="pc-a11y-toggle"><input type="checkbox" id="pcHighlightLinks"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label></div>'
-      + '        <div class="pc-a11y-row pc-a11y-toggle-row"><label class="pc-a11y-label" style="margin:0;" for="pcInvertColors">Invert Colors</label><label class="pc-a11y-toggle"><input type="checkbox" id="pcInvertColors"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label></div>'
-      + '        <div class="pc-a11y-row pc-a11y-toggle-row"><label class="pc-a11y-label" style="margin:0;" for="pcDyslexiaFont">Dyslexia Friendly Font</label><label class="pc-a11y-toggle"><input type="checkbox" id="pcDyslexiaFont"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label></div>'
-      + '        <div class="pc-a11y-row pc-a11y-toggle-row"><label class="pc-a11y-label" style="margin:0;" for="pcFastReading">Fast Reading</label><label class="pc-a11y-toggle"><input type="checkbox" id="pcFastReading"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label></div>'
-      + '      </div></div></div>'
-
-      // Color & Vision
-      + '    <div class="pc-a11y-section"><button type="button" class="pc-a11y-section__trigger" aria-expanded="false" data-section="vision">Color &amp; Vision<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>'
-      + '      <div class="pc-a11y-section__body" data-section-body="vision"><div class="pc-a11y-section__inner">'
-      + '        <div class="pc-a11y-row"><label class="pc-a11y-label" id="pcVisionLabel">Color Vision</label>'
-      + '        <p class="pc-a11y-desc">Adjusts status colors, alerts, and charts for your vision type.</p>'
-      + buildDropdown('pcVisionDropdown', 'pcVisionLabel', 'Normal Vision')
-      + '        </div></div></div></div>'
-
-      // Navigation & Motor
-      + '    <div class="pc-a11y-section"><button type="button" class="pc-a11y-section__trigger" aria-expanded="false" data-section="motor">Navigation &amp; Motor<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>'
-      + '      <div class="pc-a11y-section__body" data-section-body="motor"><div class="pc-a11y-section__inner">'
-      + '        <div class="pc-a11y-row pc-a11y-toggle-row"><label class="pc-a11y-label" style="margin:0;" for="pcBigCursor">Big Cursor</label><label class="pc-a11y-toggle"><input type="checkbox" id="pcBigCursor"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label></div>'
-      + '        <div class="pc-a11y-row pc-a11y-toggle-row"><label class="pc-a11y-label" style="margin:0;" for="pcReadingGuide">Reading Guide</label><label class="pc-a11y-toggle"><input type="checkbox" id="pcReadingGuide"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label></div>'
-      + '      </div></div></div>'
-
-      // More Settings
-      + '    <div class="pc-a11y-section"><button type="button" class="pc-a11y-section__trigger" aria-expanded="false" data-section="more">More Settings<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>'
-      + '      <div class="pc-a11y-section__body" data-section-body="more"><div class="pc-a11y-section__inner">'
-      + '        <div class="pc-a11y-row"><label class="pc-a11y-label">Widget Position</label>'
-      + '          <div class="pc-a11y-choice-row"><button type="button" class="pc-a11y-choice" id="pcPositionLeft">Left</button><button type="button" class="pc-a11y-choice" id="pcPositionRight">Right</button></div></div>'
-      + '        <div class="pc-a11y-row"><label class="pc-a11y-label" for="pcIconOpacitySlider">Widget Icon Opacity</label>'
-      + '          <input type="range" id="pcIconOpacitySlider" class="pc-a11y-slider" min="20" max="100" step="5" value="100" role="slider" aria-valuemin="20" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100%"><span class="pc-a11y-slider-value" id="pcIconOpacityValue">100%</span></div>'
-      + '        <div class="pc-a11y-row"><label class="pc-a11y-label" for="pcBgOpacitySlider">Widget Background Opacity</label>'
-      + '          <input type="range" id="pcBgOpacitySlider" class="pc-a11y-slider" min="20" max="100" step="5" value="90" role="slider" aria-valuemin="20" aria-valuemax="100" aria-valuenow="90" aria-valuetext="90%"><span class="pc-a11y-slider-value" id="pcBgOpacityValue">90%</span></div>'
-      + '        <button type="button" class="pc-a11y-reset-btn" id="pcResetAll">Reset All Accessibility Settings</button>'
-      + '      </div></div></div>'
-
-      + '  </div>' // panel__body
-      + '</div>' // panel
-
-      + '<div class="pc-a11y-statement" id="pcA11yStatement" hidden>'
-      + '  <div class="pc-a11y-statement__header"><button type="button" class="pc-a11y-statement__back" id="pcStatementBack">&larr; Back</button><span>Accessibility Statement</span></div>'
-      + '  <div class="pc-a11y-statement__body">'
-      + '    <h4>Our Commitment</h4>'
-      + '    <p>PetCenter is committed to ensuring digital accessibility for people of all abilities. We are continually improving the user experience for everyone and applying the relevant accessibility standards.</p>'
-      + '    <h4>Accessibility Standards</h4>'
-      + '    <p>This site strives to conform to the following standards:</p>'
-      + '    <ul><li><strong>WCAG 2.1 Level AA</strong> &mdash; Web Content Accessibility Guidelines</li><li><strong>ADA</strong> &mdash; Americans with Disabilities Act</li><li><strong>Section 508</strong> &mdash; US Federal accessibility</li></ul>'
-      + '    <h4>Feedback</h4>'
-      + '    <p>If you encounter any barriers using this site, please contact us so we can address them.</p>'
-      + '  </div>'
-      + '</div>';
-    document.body.appendChild(wrap);
-
-    var guide = document.createElement('div');
-    guide.id = 'pcA11yReadingGuide';
-    document.body.appendChild(guide);
-  }
-
-  // ======================================================================
-  // Apply state to the DOM
-  // ======================================================================
-  function applyAll(prefs) {
-    var html = document.documentElement;
-    var pageWrap = document.getElementById('pcA11yPageWrap') || html;
-
-    // Widget shell itself
-    var widget = document.getElementById('pcA11yWidget');
-    if (widget) widget.setAttribute('data-position', prefs.widgetPosition);
-    html.style.setProperty('--pc-a11y-bg-opacity', (prefs.opacity / 100).toFixed(2));
-    html.style.setProperty('--pc-a11y-icon-opacity', (prefs.widgetOpacity / 100).toFixed(2));
-
-    // Real Dark Mode (Section 19) -- see applyRealDarkMode()'s own comment
-    // for exactly what this does and does not cover.
-    html.setAttribute('data-theme', prefs.theme);
-    applyRealDarkMode(pageWrap, prefs.theme === 'dark');
-
-    // Font size via zoom (see file header note on why zoom, not rem) --
-    // applied to the page wrapper, not <html>, so the widget's own size
-    // stays constant and predictable regardless of the page's zoom level.
-    pageWrap.style.zoom = (prefs.fontSize / 100);
-
-    // Combined CSS filter -- composed once so multiple simultaneous
-    // effects (e.g. Grayscale color-vision mode + Saturation + Invert)
-    // stack correctly instead of overwriting each other. Applied to the
-    // page wrapper only -- see wrapPageContent()'s comment for why this
-    // can't safely be <html>.
-    var filters = [];
-    if (prefs.colorVision === 'grayscale') filters.push('grayscale(1)');
-    if (prefs.invertColors) filters.push('invert(1)');
-    if (prefs.contrast === 'dark') filters.push('invert(1) hue-rotate(180deg)');
-    else if (prefs.contrast === 'light') filters.push('contrast(0.92) brightness(1.08)');
-    if (prefs.saturation === 'low') filters.push('saturate(0.5)');
-    else if (prefs.saturation === 'high') filters.push('saturate(2)');
-    else if (prefs.saturation === 'desaturate') filters.push('saturate(0)');
-    pageWrap.style.filter = filters.join(' ');
-
-    // data-attributes for the broad-selector CSS rules -- these stay on
-    // <html> since their CSS already excludes the widget via
-    // :not(.pc-a11y-widget) selectors, so they don't have the same
-    // inheritance problem the inline styles above do.
-    html.setAttribute('data-vision', prefs.colorVision === 'grayscale' ? 'normal' : prefs.colorVision);
-    if (prefs.textSpacing !== 'normal') html.setAttribute('data-a11y-spacing', prefs.textSpacing); else html.removeAttribute('data-a11y-spacing');
-    if (prefs.hideImages) html.setAttribute('data-a11y-hide-images', ''); else html.removeAttribute('data-a11y-hide-images');
-    if (prefs.highlightLinks) html.setAttribute('data-a11y-highlight-links', ''); else html.removeAttribute('data-a11y-highlight-links');
-    if (prefs.bigCursor) { pageWrap.style.cursor = 'url("' + BIG_CURSOR_SVG + '") 4 4, auto'; } else { pageWrap.style.cursor = ''; }
-    if (prefs._dyslexiaFont || prefs.dyslexiaFont) html.setAttribute('data-a11y-dyslexia-font', ''); else html.removeAttribute('data-a11y-dyslexia-font');
-    var guide = document.getElementById('pcA11yReadingGuide');
-    if (guide) guide.style.display = prefs.readingGuide ? 'block' : 'none';
-    if (prefs.fastReading) bionicApply(pageWrap); else bionicRemove(pageWrap);
-
-    // Profile-only effects (reduced motion / large click targets) --
-    // active only while a profile that needs them is the last one applied.
-    var profileEffects = prefs.activeProfile ? (PROFILES[prefs.activeProfile] || {}) : {};
-    if (profileEffects._reduceMotion) html.setAttribute('data-a11y-reduce-motion', ''); else html.removeAttribute('data-a11y-reduce-motion');
-    if (profileEffects._largeTargets) html.setAttribute('data-a11y-large-targets', ''); else html.removeAttribute('data-a11y-large-targets');
-
-    // UI reflect
-    var langLabelEl = document.getElementById('pcLangDropdownCurrentLabel');
-    if (langLabelEl) langLabelEl.textContent = LANG_LABELS[prefs.lang] || 'English';
-    document.querySelectorAll('#pcLangDropdownListbox li').forEach(function (o) { o.setAttribute('aria-selected', o.getAttribute('data-value') === prefs.lang ? 'true' : 'false'); });
-
-    var visionLabelEl = document.getElementById('pcVisionDropdownCurrentLabel');
-    if (visionLabelEl) visionLabelEl.textContent = VISION_LABELS[prefs.colorVision] || 'Normal Vision';
-    document.querySelectorAll('#pcVisionDropdownListbox li').forEach(function (o) { o.setAttribute('aria-selected', o.getAttribute('data-value') === prefs.colorVision ? 'true' : 'false'); });
-
-    var fsVal = document.getElementById('pcFontSizeValue'); if (fsVal) fsVal.textContent = prefs.fontSize + '%';
-    var cVal = document.getElementById('pcContrastValue'); if (cVal) cVal.textContent = CONTRAST_LABELS[prefs.contrast];
-    renderDots('pcContrastDots', CONTRAST_CYCLE, prefs.contrast);
-    var sVal = document.getElementById('pcSaturationValue'); if (sVal) sVal.textContent = SATURATION_LABELS[prefs.saturation];
-    renderDots('pcSaturationDots', SATURATION_CYCLE, prefs.saturation);
-    var spVal = document.getElementById('pcSpacingValue'); if (spVal) spVal.textContent = SPACING_LABELS[prefs.textSpacing];
-    renderDots('pcSpacingDots', SPACING_CYCLE, prefs.textSpacing);
-
-    setToggle('pcHideImages', prefs.hideImages);
-    setToggle('pcHighlightLinks', prefs.highlightLinks);
-    setToggle('pcInvertColors', prefs.invertColors);
-    setToggle('pcDyslexiaFont', !!prefs.dyslexiaFont);
-    setToggle('pcFastReading', !!prefs.fastReading);
-    setToggle('pcDarkModeToggle', prefs.theme === 'dark');
-    setToggle('pcBigCursor', prefs.bigCursor);
-    setToggle('pcReadingGuide', prefs.readingGuide);
-
-    var iconSlider = document.getElementById('pcIconOpacitySlider'); var iconVal = document.getElementById('pcIconOpacityValue');
-    if (iconSlider) { iconSlider.value = prefs.widgetOpacity; iconSlider.setAttribute('aria-valuenow', prefs.widgetOpacity); iconSlider.setAttribute('aria-valuetext', prefs.widgetOpacity + '%'); }
-    if (iconVal) iconVal.textContent = prefs.widgetOpacity + '%';
-    var bgSlider = document.getElementById('pcBgOpacitySlider'); var bgVal = document.getElementById('pcBgOpacityValue');
-    if (bgSlider) { bgSlider.value = prefs.opacity; bgSlider.setAttribute('aria-valuenow', prefs.opacity); bgSlider.setAttribute('aria-valuetext', prefs.opacity + '%'); }
-    if (bgVal) bgVal.textContent = prefs.opacity + '%';
-
-    var leftBtn = document.getElementById('pcPositionLeft'); var rightBtn = document.getElementById('pcPositionRight');
-    if (leftBtn && rightBtn) { leftBtn.classList.toggle('active', prefs.widgetPosition === 'left'); rightBtn.classList.toggle('active', prefs.widgetPosition === 'right'); }
-
-    renderProfileList(prefs);
-  }
-
-  // Dots fill up to (but not including) the current index -- index 0 is
-  // always "normal"/off for every cycle here, so it must render with ZERO
-  // filled dots. The original `i <= idx` filled dot 0 even at idx=0,
-  // making the default/off state look like something was already
-  // selected -- a real bug caught during live testing, not a style
-  // choice: reported as "features toggled on by default" when the actual
-  // toggle switches were correctly off; this dots-always-show-1-segment
-  // rendering was the (still real) part of that report.
-  function renderDots(id, cycle, current) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    var idx = cycle.indexOf(current);
-    el.innerHTML = cycle.map(function (c, i) { return '<span class="pc-a11y-cycle__dot' + (i > 0 && i <= idx ? ' active' : '') + '"></span>'; }).join('');
-  }
-  function setToggle(id, checked) { var el = document.getElementById(id); if (el) el.checked = !!checked; }
-
-  // ---- Real Dark Mode (Section 19) -- DOM-level remap for the ~144
-  // hardcoded-hex color declarations this codebase's own CSS uses (vs.
-  // only 7 uses of its own CSS variables, confirmed by grep before
-  // building this rather than assumed). Deliberately scoped to
-  // `background-color` only, not `color`: background-color does not
-  // inherit, so getComputedStyle reliably reports only what THIS specific
-  // element (or a rule targeting it) actually set -- a trustworthy signal
-  // to act on. `color` DOES inherit, so the same check can't tell "this
-  // element's own dark navy text" from "inherited from a parent," and a
-  // blanket rewrite risked breaking more than it fixed (e.g. text that's
-  // already light-on-dark inside a button). Text color is instead handled
-  // by re-pointing this page's own --text/--muted variables (above) and
-  // letting normal CSS inheritance carry that down -- correct for
-  // anything that doesn't set its own color, which is most body text.
-  // Known limitation, stated plainly rather than glossed over: a heading
-  // or accent that hardcodes its own navy/brown text color directly won't
-  // be remapped by this pass and may read as lower-contrast against the
-  // new dark surfaces -- a real follow-up item, not silently "handled."
-  var DARK_LUM_THRESHOLD = 0.6;
-  function colorLuminance(rgbStr) {
-    var m = rgbStr && rgbStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    if (!m) return null;
-    return (0.299 * parseInt(m[1], 10) + 0.587 * parseInt(m[2], 10) + 0.114 * parseInt(m[3], 10)) / 255;
-  }
-  function applyRealDarkMode(root, enable) {
-    if (!root) return;
-    if (enable) {
-      if (root.getAttribute('data-dark-applied') === '1') return;
-      var els = root.querySelectorAll('*');
-      els.forEach(function (el) {
-        var bg = getComputedStyle(el).backgroundColor;
-        var lum = colorLuminance(bg);
-        if (lum !== null && lum > DARK_LUM_THRESHOLD) {
-          el.setAttribute('data-a11y-orig-bg', el.style.backgroundColor || '\u0000none');
-          el.style.setProperty('background-color', 'var(--dark-surface)', 'important');
-        }
-      });
-      root.setAttribute('data-dark-applied', '1');
-    } else {
-      if (root.getAttribute('data-dark-applied') !== '1') return;
-      root.querySelectorAll('[data-a11y-orig-bg]').forEach(function (el) {
-        var orig = el.getAttribute('data-a11y-orig-bg');
-        if (orig === '\u0000none') el.style.removeProperty('background-color'); else el.style.setProperty('background-color', orig);
-        el.removeAttribute('data-a11y-orig-bg');
-      });
-      root.removeAttribute('data-dark-applied');
-    }
-  }
-
-  // ======================================================================
-  // Wiring
-  // ======================================================================
-  function wireDropdown(id, options, onSelect) {
-    var trigger = document.getElementById(id + 'Trigger');
-    var listbox = document.getElementById(id + 'Listbox');
-    if (!trigger || !listbox) return;
-    listbox.innerHTML = options.map(function (o) {
-      return '<li role="option" data-value="' + o.value + '" aria-selected="false" tabindex="0">' + o.label + '</li>';
-    }).join('');
-    trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var isOpen = !listbox.hidden;
-      closeAllDropdowns();
-      listbox.hidden = isOpen;
-      trigger.setAttribute('aria-expanded', String(!isOpen));
-    });
-    listbox.addEventListener('click', function (e) {
-      var opt = e.target.closest('li[role="option"]');
-      if (!opt) return;
-      onSelect(opt.getAttribute('data-value'));
-      listbox.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
-    });
-    listbox.addEventListener('keydown', function (e) {
-      var opts = Array.prototype.slice.call(listbox.querySelectorAll('li[role="option"]'));
-      var idx = opts.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown') { e.preventDefault(); opts[Math.min(opts.length - 1, idx + 1)].focus(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); opts[Math.max(0, idx - 1)].focus(); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (document.activeElement && document.activeElement.click) document.activeElement.click(); }
-      else if (e.key === 'Escape') { listbox.hidden = true; trigger.setAttribute('aria-expanded', 'false'); trigger.focus(); }
-    });
-  }
-
-  function closeAllDropdowns() {
-    document.querySelectorAll('.pc-a11y-dropdown__panel').forEach(function (p) { p.hidden = true; });
-    document.querySelectorAll('.pc-a11y-dropdown__trigger').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
-  }
-
-  function wireAccordion() {
-    document.querySelectorAll('.pc-a11y-section__trigger').forEach(function (trigger) {
-      trigger.addEventListener('click', function () {
-        var name = trigger.getAttribute('data-section');
-        var body = document.querySelector('[data-section-body="' + name + '"]');
-        var isOpen = body.classList.contains('open');
-        // Only one section open at a time -- keeps the scrollable panel
-        // short and predictable rather than one long page (this was the
-        // explicit complaint about the reference sites' desktop widget).
-        document.querySelectorAll('.pc-a11y-section__body').forEach(function (b) { b.classList.remove('open'); });
-        document.querySelectorAll('.pc-a11y-section__trigger').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
-        if (!isOpen) { body.classList.add('open'); trigger.setAttribute('aria-expanded', 'true'); }
-      });
-    });
-  }
-
-  function wireProfiles() {
-    var list = document.getElementById('pcProfileList');
-    if (!list) return;
-    list.addEventListener('click', function (e) {
-      e.stopPropagation();
-      // stopPropagation matters here specifically: this handler replaces
-      // list.innerHTML synchronously (detaching e.target from the DOM)
-      // before the event finishes bubbling. Without stopping it, the
-      // document-level "click outside closes the panel" handler further
-      // up would run against a now-parentless e.target, find no
-      // #pcA11yWidget ancestor, and incorrectly close the whole panel --
-      // a real bug caught via Playwright while testing the profile-
-      // collapse feature, not something anticipated in advance.
-      // Collapsed-summary row ("X active ▾") -- clicking it re-expands the
-      // full picker so the user can switch to a different profile without
-      // first having to deactivate the current one. Matches the
-      // space-saving pattern UserWay uses once a profile is selected,
-      // instead of always showing all 5 buttons expanded (image 10/13 in
-      // the reference set -- missed on the first pass, added here).
-      if (e.target.closest('#pcProfileSummary')) {
-        list.setAttribute('data-expanded', '1');
-        renderProfileList(getPreferences());
-        return;
-      }
-      var btn = e.target.closest('.pc-a11y-profile-btn');
-      if (!btn) return;
-      var key = btn.getAttribute('data-profile');
-      var current = getPreferences();
-      var partial;
-      // Toggle off if the same profile is clicked again -- reverts just
-      // the fields that profile set, back to defaults for those fields
-      // only (doesn't touch language, opacity, or anything the user set
-      // independently of a profile).
-      if (current.activeProfile === key) {
-        partial = {};
-        for (var f in PROFILES[key]) if (f.indexOf('_') !== 0) partial[f] = DEFAULTS[f];
-        partial.activeProfile = null;
-      } else {
-        partial = {};
-        for (var f2 in PROFILES[key]) partial[f2] = PROFILES[key][f2];
-        partial.activeProfile = key;
-      }
-      list.setAttribute('data-expanded', '0');
-      applyAll(setPreferences(partial));
-    });
-  }
-
-  function renderProfileList(prefs) {
-    var list = document.getElementById('pcProfileList');
-    if (!list) return;
-    var expanded = list.getAttribute('data-expanded') === '1';
-    var activeKey = prefs.activeProfile;
-    if (activeKey && !expanded) {
-      list.innerHTML = '<button type="button" class="pc-a11y-profile-summary" id="pcProfileSummary">'
-        + '<span>' + PROFILE_LABELS[activeKey] + ' active</span>'
-        + '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>'
-        + '</button>';
-    } else {
-      list.innerHTML = Object.keys(PROFILE_LABELS).map(function (key) {
-        return '<button type="button" class="pc-a11y-profile-btn' + (key === activeKey ? ' active' : '') + '" data-profile="' + key + '">' + PROFILE_LABELS[key] + '<span class="pc-a11y-profile-btn__check">&check;</span></button>';
-      }).join('');
-    }
-  }
-
-  function wireControls() {
-    var trigger = document.getElementById('pcA11yTrigger');
-    var panel = document.getElementById('pcA11yPanel');
-    var closeBtn = document.getElementById('pcA11yClose');
-    var statement = document.getElementById('pcA11yStatement');
-    var statementBtn = document.getElementById('pcA11yStatementBtn');
-    var statementBack = document.getElementById('pcStatementBack');
-
-    // Body-scroll lock matches cats.html's mobile hamburger menu exactly
-    // (openMenu()/closeMenu(), "canonical implementation Section 2.4"):
-    // document.body.style.overflow = 'hidden' while the overlay is open,
-    // restored on close. Extracted for full fidelity with that proven
-    // pattern rather than a partial copy. Guarded with a local flag
-    // (rather than writing/clearing overflow unconditionally) so this
-    // widget can't clobber a lock the page's OWN hamburger menu already
-    // holds if both happen to be open at once -- a real conflict this
-    // widget introduces by reusing the same direct-overflow technique
-    // cats.html's menu uses, not something cats.html itself had to solve
-    // since it's the only thing on its page touching body overflow.
-    var pcA11yLockedScroll = false;
-    function openPanel() {
-      panel.hidden = false; trigger.setAttribute('aria-expanded', 'true');
-      if (document.body.style.overflow !== 'hidden') { pcA11yLockedScroll = true; document.body.style.overflow = 'hidden'; }
-    }
-    function closePanel() {
-      panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); statement.hidden = true; closeAllDropdowns();
-      if (pcA11yLockedScroll) { document.body.style.overflow = ''; pcA11yLockedScroll = false; }
-    }
-
-    trigger.addEventListener('click', function () { panel.hidden ? openPanel() : closePanel(); });
-    closeBtn.addEventListener('click', closePanel);
-    statementBtn.addEventListener('click', function () { panel.hidden = true; statement.hidden = false; });
-    statementBack.addEventListener('click', function () { statement.hidden = true; panel.hidden = false; });
-    document.addEventListener('click', function (e) { if (!e.target.closest('#pcA11yWidget')) closePanel(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
-
-    wireDropdown('pcLangDropdown', Object.keys(LANG_LABELS).map(function (k) { return { value: k, label: LANG_LABELS[k] }; }), function (val) {
-      applyAll(setPreferences({ lang: val }));
-      window.location.href = LANG_FOLDER_MAP[val] || '/';
-    });
-    wireDropdown('pcVisionDropdown', Object.keys(VISION_LABELS).map(function (k) { return { value: k, label: VISION_LABELS[k] }; }), function (val) {
-      applyAll(setPreferences({ colorVision: val }));
-    });
-
-    document.getElementById('pcDarkModeToggle').addEventListener('change', function (e) {
-      applyAll(setPreferences({ theme: e.target.checked ? 'dark' : 'light' }));
-    });
-
-    document.getElementById('pcFontSizeDown').addEventListener('click', function () {
-      var v = Math.max(50, getPreferences().fontSize - 10);
-      applyAll(setPreferences({ fontSize: v }));
-    });
-    document.getElementById('pcFontSizeUp').addEventListener('click', function () {
-      var v = Math.min(200, getPreferences().fontSize + 10);
-      applyAll(setPreferences({ fontSize: v }));
-    });
-
-    function wireCycle(btnId, field, cycle) {
-      document.getElementById(btnId).addEventListener('click', function () {
-        var current = getPreferences()[field];
-        var next = cycle[(cycle.indexOf(current) + 1) % cycle.length];
-        var partial = {}; partial[field] = next;
-        applyAll(setPreferences(partial));
-      });
-    }
-    wireCycle('pcContrastCycle', 'contrast', CONTRAST_CYCLE);
-    wireCycle('pcSaturationCycle', 'saturation', SATURATION_CYCLE);
-    wireCycle('pcSpacingCycle', 'textSpacing', SPACING_CYCLE);
-
-    function wireToggle(id, field) {
-      document.getElementById(id).addEventListener('change', function (e) {
-        var partial = {}; partial[field] = e.target.checked;
-        applyAll(setPreferences(partial));
-      });
-    }
-    wireToggle('pcHideImages', 'hideImages');
-    wireToggle('pcHighlightLinks', 'highlightLinks');
-    wireToggle('pcInvertColors', 'invertColors');
-    wireToggle('pcDyslexiaFont', 'dyslexiaFont');
-    wireToggle('pcFastReading', 'fastReading');
-    wireToggle('pcBigCursor', 'bigCursor');
-    wireToggle('pcReadingGuide', 'readingGuide');
-
-    document.getElementById('pcIconOpacitySlider').addEventListener('input', function (e) {
-      applyAll(setPreferences({ widgetOpacity: Number(e.target.value) }));
-    });
-    document.getElementById('pcBgOpacitySlider').addEventListener('input', function (e) {
-      applyAll(setPreferences({ opacity: Number(e.target.value) }));
-    });
-    document.getElementById('pcPositionLeft').addEventListener('click', function () { applyAll(setPreferences({ widgetPosition: 'left' })); });
-    document.getElementById('pcPositionRight').addEventListener('click', function () { applyAll(setPreferences({ widgetPosition: 'right' })); });
-
-    document.getElementById('pcResetAll').addEventListener('click', function () {
-      try { localStorage.removeItem(PREFS_KEY); } catch (e) { /* ignore */ }
-      applyAll(getPreferences());
-    });
-
-    document.addEventListener('mousemove', function (e) {
-      var guide = document.getElementById('pcA11yReadingGuide');
-      if (guide && guide.style.display === 'block') guide.style.top = (e.clientY - 18) + 'px';
-    });
-
-    window.addEventListener('storage', function (e) {
-      if (e.key !== PREFS_KEY) return;
-      applyAll(getPreferences());
-    });
-  }
-
-  function init() {
-    injectCSS();
-    wrapPageContent();
-    buildWidgetHTML();
-    wireAccordion();
-    wireProfiles();
-    wireControls();
-    applyAll(getPreferences());
-  }
-
-  // Wraps everything already in <body> (before the widget is injected) in
-  // one element, so page-level visual effects (filter, zoom, cursor) can
-  // be applied to THAT wrapper instead of <html> or <body>. This was a
-  // real bug caught during this build's own Playwright verification: with
-  // the filter on <html>, Dark Contrast's invert(1) hue-rotate(180deg)
-  // was inherited by the widget too (its own descendant), turning the
-  // navy panel light lavender and hard to read -- exactly the opposite of
-  // what an accessibility control should do to itself. Attribute-based
-  // rules (data-a11y-spacing etc.) don't have this problem since their
-  // CSS already scopes with :not(.pc-a11y-widget); inline styles like
-  // filter/zoom/cursor have no equivalent "exclude this descendant" CSS
-  // mechanism, so the wrapper is the fix.
-  function wrapPageContent() {
-    // The wrapper needs an opaque background of its own -- without one,
-    // any part of the page with no explicit background (very common; most
-    // elements are transparent by default) would show the real <body>
-    // background showing through from OUTSIDE the filtered subtree,
-    // leaving those areas untouched by Dark Contrast/Invert/Grayscale.
-    // Caught this during the same verification pass as the widget-
-    // inheriting-the-filter bug above -- pixel-sampled a supposedly-
-    // inverted light background and found it hadn't actually changed.
-    var bodyBg = getComputedStyle(document.body).backgroundColor;
-    var htmlBg = getComputedStyle(document.documentElement).backgroundColor;
-    var resolvedBg = (bodyBg && bodyBg !== 'rgba(0, 0, 0, 0)') ? bodyBg : ((htmlBg && htmlBg !== 'rgba(0, 0, 0, 0)') ? htmlBg : '#ffffff');
-    var wrapper = document.createElement('div');
-    wrapper.id = 'pcA11yPageWrap';
-    wrapper.style.minHeight = '100vh';
-    wrapper.style.background = resolvedBg;
-    while (document.body.firstChild) wrapper.appendChild(document.body.firstChild);
-    document.body.appendChild(wrapper);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  var hdr = document.getElementById('pcHeader');
+  if (!hdr) return;
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 })();
 
-</script>
+(function () {
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    pairs.push({ trigger: trigger, panel: panel });
+  });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
+        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
 
+(function () {
+  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
+  var mobileMenu = document.getElementById('pcMobileMenu');
+  if (!hamburger || !mobileMenu) return;
+  function openMenu() {
+    hamburger.classList.add('active');
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+  window.pcCloseMobileMenu = closeMenu;
+  hamburger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', closeMenu);
+  });
+  document.addEventListener('click', function (e) {
+    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
+      closeMenu();
+    }
+  });
+})();
+</script>
 </body>
 </html>
