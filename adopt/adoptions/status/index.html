@@ -60,7 +60,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 
 /* ─── Global Header (identical to index.html) ─────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -93,7 +93,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 .pc-header__nav .nav-signup a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
 .pc-header__nav .nav-signup a:hover { background: rgba(215,189,136,0.12); }
 .pc-header__nav .has-drop > ul {
-  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  display: none; position: absolute; top: calc(100% + 4px); inset-inline-start: 0;
   background: #10214b; border-radius: 8px; list-style: none;
   min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
   padding: 6px 0; z-index: 100;
@@ -114,7 +114,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; left: 0; right: 0;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -228,7 +228,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 
 .dash-pet-row { display: flex; align-items: center; gap: 16px; justify-content: center; margin-bottom: 6px; flex-wrap: wrap; }
 .dash-pet-row img { width: 88px; height: 88px; object-fit: cover; border-radius: 12px; background: #eee; }
-.dash-pet-row .info { text-align: left; }
+.dash-pet-row .info { text-align: start; }
 .dash-pet-row h2 { font-size: 1.5rem; margin-bottom: 2px; }
 .dash-pet-row .info p { font-size: 13px; color: var(--muted); }
 
@@ -262,13 +262,13 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
   display: grid; grid-template-columns: 1fr 1fr; gap: 0;
   border: 1px solid #f0ebe4; border-radius: var(--radius-md); overflow: hidden;
 }
-.dash-detail-item { padding: 14px 18px; border-bottom: 1px solid #f0ebe4; border-right: 1px solid #f0ebe4; }
-.dash-detail-item:nth-child(2n) { border-right: none; }
+.dash-detail-item { padding: 14px 18px; border-bottom: 1px solid #f0ebe4; border-inline-end: 1px solid #f0ebe4; }
+.dash-detail-item:nth-child(2n) { border-inline-end: none; }
 .dash-detail-item .label { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 .dash-detail-item .value { font-size: 14px; color: var(--text); font-weight: 600; }
 @media (max-width: 480px) {
   .dash-detail-grid { grid-template-columns: 1fr; }
-  .dash-detail-item { border-right: none; }
+  .dash-detail-item { border-inline-end: none; }
 }
 
 .dash-card__msg { padding: 24px 28px; border-top: 1px solid #f0ebe4; }
@@ -277,8 +277,8 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 .dash-payment-box { margin: 0 28px 28px; background: var(--bg); border-radius: var(--radius-md); padding: 22px; }
 .dash-payment-box h5 { font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--navy); margin-bottom: 14px; }
 .dash-payment-box ul { list-style: none; display: flex; flex-direction: column; gap: 13px; margin-bottom: 14px; }
-.dash-payment-box ul li { font-size: 13.5px; color: var(--chocolate); line-height: 1.65; padding-left: 20px; position: relative; }
-.dash-payment-box ul li::before { content: ''; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; background: var(--orange); border-radius: 50%; }
+.dash-payment-box ul li { font-size: 13.5px; color: var(--chocolate); line-height: 1.65; padding-inline-start: 20px; position: relative; }
+.dash-payment-box ul li::before { content: ''; position: absolute; inset-inline-start: 0; top: 7px; width: 8px; height: 8px; background: var(--orange); border-radius: 50%; }
 .dash-payment-box ul li strong { color: var(--navy); }
 .dash-payment-box .full-pay { font-size: 13.5px; color: var(--chocolate); line-height: 1.6; margin-bottom: 12px; }
 .dash-payment-box .notice { font-size: 12.5px; color: var(--muted); line-height: 1.6; background: #fff; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
@@ -307,8 +307,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
   .dash-pet-row { flex-direction: column; text-align: center; }
   .dash-pet-row .info { text-align: center; }
 }
-  </style>
-<style>
+  
 /* ─── Global Header ─────────────────────────────────────────────────────────────────────────── */
 .pc-header {
   position: fixed; top: 0; left: 0; right: 0;
@@ -347,27 +346,11 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 .pc-header__nav .nav-login a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
 .pc-header__nav .nav-signup a:hover,
 .pc-header__nav .nav-login a:hover { background: rgba(215,189,136,0.12); }
-/* INTEGRATION-FIX (header/footer rebuild) — safety-net breakpoint: tightens
-   spacing/font-size on narrower desktop/laptop widths (901-1240px) so the
-   nav degrades gracefully rather than overflowing the header's edge, which
-   is the root overflow bug reported against every page's header. Reducing
-   the flat item count via the About/Community dropdowns below is the
-   primary fix; this is the margin of safety on top of that. */
 @media (max-width: 1240px) and (min-width: 901px) {
   .pc-header__nav { gap: 1px; }
   .pc-header__nav a, .pc-nav-dropdown__trigger { padding: 8px 8px; font-size: 12.5px; }
   .pc-header__nav .nav-donate a { padding: 8px 12px; }
 }
-/* TASK-7a START — Notification icon STUB. There is no real account/signup
-   system yet (signin/index.html is a placeholder per the project's own
-   docs) — the CEO is building real auth separately. This is a LOCAL,
-   TEMPORARY stand-in only: it keys off an email address stored in
-   localStorage (set today only by the pet-match form's success handler —
-   see the JS below), NOT a verified session. It exists purely so the
-   "matched" tag has somewhere to surface for a visitor who submitted a
-   Pet Match Request from this browser. This entire block should be
-   deleted and replaced once the CEO's real account system exists — do
-   not treat this as the account UI itself. */
 .pc-header__notify-stub {
   display: none;
   position: relative;
@@ -432,11 +415,6 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
   line-height: 1.5;
 }
 .pc-header__notify-stub__panel a { font-weight: 600; }
-
-/* TASK-2c / INTEGRATION-FIX — Section 24 Custom Dropdown System ("Message Bubble" locked shell):
-   click-to-open trigger, rotating chevron, 5-item scroll cap, flip-up if no room. Reused as-is
-   for the new About and Community dropdowns added during the header/footer rebuild — no new
-   CSS or JS needed, the controller below is already generic over every .pc-nav-dropdown. */
 .pc-nav-dropdown { position: relative; }
 .pc-nav-dropdown__trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; padding: 8px 11px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.9); border-radius: 6px; transition: color 0.2s, background 0.2s; }
 .pc-nav-dropdown__trigger:hover, .pc-nav-dropdown__trigger.active { color: #d7bd88; background: rgba(255,255,255,0.08); }
@@ -446,14 +424,6 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 .pc-nav-dropdown__panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
 .pc-nav-dropdown__panel.flip-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; transform-origin: bottom left; border-radius: 14px 14px 14px 0; }
 .pc-nav-dropdown__scroll { max-height: 225px; overflow-y: auto; padding: 6px 0; }
-/* INTEGRATION-FIX (header/footer rebuild) — ".pc-header__nav .pc-nav-dropdown__row"
-   (not the bare ".pc-nav-dropdown__row" this started as) on purpose: confirmed via
-   Playwright that .pc-header__nav a (specificity 0,1,1) was beating the bare class
-   selector (0,1,0) on every dropdown already live on the site, since a dropdown row
-   is itself an <a> nested inside .pc-header__nav — rendering every dropdown's text
-   white-on-white against its white panel background, invisible but still clickable.
-   Pre-existing bug, not introduced by this rebuild; fixed here for every dropdown,
-   old and new, rather than leaving the already-shipped ones broken. */
 .pc-header__nav .pc-nav-dropdown__row { display: flex; align-items: center; padding: 11px 16px; border-left: 3px solid transparent; border-bottom: 1px solid rgba(16,33,75,0.06); font-family: 'Sora', sans-serif; font-size: 13.5px; color: var(--navy); text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
 .pc-header__nav .pc-nav-dropdown__row:last-child { border-bottom: none; }
 .pc-header__nav .pc-nav-dropdown__row:hover { background: rgba(16,33,75,0.05); color: var(--navy); border-left-color: var(--gold); }
@@ -572,22 +542,12 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
     <li><a href="/contact-us/">Contact</a></li>
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
-    <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
-         full context: no real account system exists yet, this is a temporary
-         local stand-in keyed on an email in localStorage, not a verified
-         session). Hidden by default; JS below reveals it only if a stub email
-         is already on this device. Do not build further on top of this — it's
-         meant to be replaced wholesale once real auth exists. -->
     <li style="display:none;" id="pcNotifyStubLi">
       <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
       </button>
     </li>
-    <!-- TASK-7a END (panel markup lives just before </header>, not inside this
-         li — this li sits inside .pc-header__nav, which is display:none at
-         mobile widths, which would collapse the panel to a 0x0 box with no
-         way to become visible; confirmed via Playwright rendering.) -->
   </ul>
   <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -619,24 +579,16 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
     <a href="/shipping/">Shipping</a>
     <a href="/contact-us/">Contact</a>
     <a href="/signin/">Sign Up</a>
-    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
-         icon stub above. Opens the same #pcNotifyStubPanel via the shared
-         script below. Hidden by default; shown only if a stub email exists. -->
     <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
       <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
-    <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
   </nav>
-  <!-- TASK-7a START — notification stub panel, a direct child of <header>
-       (never display:none at any width) so it works from both the desktop
-       button and the mobile-menu row above. -->
   <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
     <h4>Pet Match Updates</h4>
     <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
   </div>
-  <!-- TASK-7a END -->
 </header>
 
 <!-- HERO -->
@@ -677,42 +629,31 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
           <li><a href="/pets/birds/">Birds</a></li>
           <li><a href="/pets/reptiles/">Reptiles</a></li>
           <li><a href="/pets/small-mammals/">Small Mammals</a></li>
+          <!-- TASK-2 START — Livestocks & Aquariums added to footer Our Pets column -->
           <li><a href="/pets/livestocks/">Livestocks</a></li>
           <li><a href="/pets/aquariums/">Aquariums</a></li>
-          <li><a href="/pets/quiz/">Find Your Match</a></li>
-          <li><a href="/species-guide/">Species Care Guide</a></li>
+          <!-- TASK-2 END -->
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Information</h5>
         <ul>
-          <li><a href="/about/">About Us</a></li>
-          <li><a href="/partners/">Partners</a></li>
-          <li><a href="/services/">Our Services</a></li>
+          <li><a href="/">About Us</a></li>
           <li><a href="/blog/">Blog</a></li>
           <li><a href="/testimonials/">Testimonials</a></li>
-          <li><a href="/success-stories/">Success Stories</a></li>
           <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
           <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
-          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping &amp; Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
           <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
-          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data &amp; Security</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Support</h5>
         <ul>
-          <li><a href="/contact-us/">Contact Us</a></li>
-          <li><a href="/signin/">Sign Up</a></li>
-          <li><a href="/shipping/">Shipping Calculator</a></li>
-          <li><a href="/volunteer/">Volunteer</a></li>
-          <li><a href="/foster/">Foster a Pet</a></li>
-          <li><a href="/events/">Events &amp; Adoption Days</a></li>
-          <li><a href="/lost-and-found/">Lost &amp; Found Pets</a></li>
-          <li><a href="/rehoming-resources/">Can't Keep Your Pet?</a></li>
-          <li><a href="/sponsor-a-pet/">Sponsor a Pet</a></li>
-          <li><a href="/gift-my-adoption/">Gift My Adoption</a></li>
-          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns &amp; Refunds</a></li>
+          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
+          <li><a href="/rehome/">Sign Up</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
           <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
         </ul>
       </div>
@@ -733,583 +674,12 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
   </div>
 </footer>
 
-<script>
-'use strict';
-
-// ─── Header scroll effect ──────────────────────────────────────────────────
-(function () {
-  var hdr = document.getElementById('pcHeader');
-  if (!hdr) return;
-  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
-
-// ─── Mobile hamburger menu ─────────────────────────────────────────────────
-(function () {
-  var hamburger = document.getElementById('pcHamburger');
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  var links = mobileMenu.querySelectorAll('a');
-  links.forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
-
-
-// ─── Status Dashboard Logic ─────────────────────────────────────────────────
-function escapeHtml(str) {
-  if (str === null || str === undefined) return '';
-  return String(str).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-  });
-}
-
-function fmtDate(s) {
-  if (!s) return '\u2014';
-  var d = new Date(s.replace(' ', 'T'));
-  if (isNaN(d.getTime())) return s;
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) +
-    ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-}
-
-// TASK-10 START: "Approved on" needs the specific dd/mm/yy, hour:minute:second format
-// called out in the task spec — separate from fmtDate()'s longer, word-based format
-// used everywhere else, so the rest of the page's date rendering is untouched.
-function fmtApprovedDate(s) {
-  if (!s) return '\u2014';
-  var d = new Date(s.replace(' ', 'T'));
-  if (isNaN(d.getTime())) return s;
-  var pad = function (n) { return n < 10 ? '0' + n : String(n); };
-  var dd = pad(d.getDate());
-  var mm = pad(d.getMonth() + 1);
-  var yy = String(d.getFullYear()).slice(-2);
-  return dd + '/' + mm + '/' + yy + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-}
-// TASK-10 END
-
-function showDashState(html) {
-  document.getElementById('dashBody').innerHTML = '<div class="dash-state">' + html + '</div>';
-}
-
-function lookupStatus() {
-  var input = document.getElementById('codeInput');
-  var code = input.value.trim().toUpperCase();
-  if (!code) return;
-  if (!code.match(/^AD-\d{5}-\d{4}$/)) {
-    showDashState('<p style="color:var(--error);">Please enter a valid adoption code (e.g.\u00a0AD-47293-2026).</p>');
-    return;
-  }
-  // Reflect code in URL without reloading, so the page is shareable/bookmarkable
-  if (window.history && window.history.replaceState) {
-    var url = new URL(window.location.href);
-    url.searchParams.set('code', code);
-    window.history.replaceState({}, '', url);
-  }
-  fetchAndRender(code);
-}
-
-function fetchAndRender(code) {
-  showDashState('<p>Checking status&hellip;</p>');
-  fetch('/adoptions/applications/' + encodeURIComponent(code) + '/application.json', { cache: 'no-store' })
-    .then(function (r) {
-      if (!r.ok) throw new Error('not-found');
-      return r.json();
-    })
-    .then(function (d) { renderDashboard(d, code); })
-    .catch(function () {
-      showDashState('<p class="error" style="color:var(--error);">Code not found. Please check your adoption code and try again.</p>');
-    });
-}
-
-function renderDashboard(d, code) {
-  var status = (d.status || 'PENDING').toUpperCase();
-  var petImg = d.pet_image_url || '/assets/images/pet-placeholder.jpg';
-  var body = document.getElementById('dashBody');
-
-  var html = '<div class="dash-card"><div class="dash-card__top">';
-
-  if (status === 'APPROVED') {
-    html += '<div class="dash-checkmark"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0d7c4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>';
-    html += '<span class="dash-badge dash-badge--approved">Approved</span>';
-  } else if (status === 'REJECTED') {
-    html += '<span class="dash-badge dash-badge--rejected">Not Approved</span>';
-  } else {
-    html += '<span class="dash-badge dash-badge--pending">Pending</span>';
-  }
-
-  // Primary pet slide — always slide 0
-  html += '<div class="dash-pets-outer" id="dashPetsOuter">' +
-            '<div class="dash-pets-track" id="dashPetsTrack">' +
-              '<div class="dash-pets-slide">' +
-                '<div class="dash-pet-row">' +
-                  '<img src="' + escapeHtml(petImg) + '" alt="' + escapeHtml(d.pet_name || 'Pet') + '" onerror="this.src=\'/assets/images/pet-placeholder.jpg\'">' +
-                  '<div class="info"><h2>' + escapeHtml(d.pet_name || 'Pet') + '</h2>' +
-                  '<p>' + escapeHtml(d.pet_breed || '') + (d.pet_breed && d.pet_age ? ' \u00b7 ' : '') + escapeHtml(d.pet_age || '') + '</p></div>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          // Nav placeholder — shown by JS only if multiple pets
-          '<div class="dash-pets-nav" id="dashPetsNav" style="display:none;">' +
-            '<button class="dash-pets-arrow" id="dashPetsPrev" disabled>' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>' +
-            '</button>' +
-            '<div class="dash-pets-dots" id="dashPetsDots"></div>' +
-            '<button class="dash-pets-arrow" id="dashPetsNext">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>' +
-            '</button>' +
-          '</div>';
-
-  html += '<div class="dash-meta-row">' +
-            '<div class="item"><div class="label">Adoption Code</div><div class="value">' + escapeHtml(code) + '</div></div>' +
-            '<div class="item"><div class="label">Applicant</div><div class="value">' + escapeHtml(d.applicant_name || '\u2014') + '</div></div>' +
-          '</div>';
-
-  html += '</div>'; // .dash-card__top
-
-  // Detail grid
-  html += '<div class="dash-card__details"><div class="dash-detail-grid">';
-  html += detailItem('Applied On', fmtDate(d.applied_at));
-  html += '<div class="dash-detail-item" id="dashFeeItem"><div class="label">Adoption Fee</div><div class="value" id="dashFeeValue" style="transition:opacity 0.35s ease;">' + (d.adoption_fee ? '$' + d.adoption_fee : '\u2014') + '</div></div>';
-  html += detailItem('Email', d.applicant_email || '\u2014');
-  html += detailItem('Phone', d.applicant_phone || '\u2014');
-  // TASK-10 START: "Approved By" (name + position, position in small font under the name)
-  // and "Approved On" (dd/mm/yy, hour:minute:second) — replaces the old detailItem()
-  // call that read fmtDate(d.approved_at) and never actually rendered a value because
-  // update-adoption.php never wrote approved_at until this task's PHP-side fix.
-  if (status === 'APPROVED') {
-    html += '<div class="dash-detail-item"><div class="label">Approved By</div><div class="value">' +
-      escapeHtml(d.approved_by || '\u2014') +
-      (d.approved_position ? '<div style="font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;">' + escapeHtml(d.approved_position) + '</div>' : '') +
-      '</div></div>';
-    html += '<div class="dash-detail-item"><div class="label">Approved On</div><div class="value" style="font-family:\'Bitter\',serif;">' +
-      fmtApprovedDate(d.approved_at) + '</div></div>';
-  }
-  // TASK-10 END
-  html += '</div></div>';
-
-  // Status-specific messaging
-  if (status === 'PENDING') {
-    html += '<div class="dash-card__msg"><p>Your application is under review. Our adoption team carefully reviews every application — check back in 1&#8211;2 hours for an update. You\'ll also receive an email as soon as your status changes.</p></div>';
-  } else if (status === 'REJECTED') {
-    html += '<div class="dash-card__msg"><p><strong>Application not approved.</strong></p>' +
-            '<p style="margin-top:8px;">' + (d.rejection_notes ? escapeHtml(d.rejection_notes) : 'No additional reason was provided.') + '</p></div>';
-    html += '<div class="dash-contact-cta">Click on our floating contact button below if you have any questions.</div>';
-  } else if (status === 'APPROVED') {
-    html += '<div class="dash-payment-box">' +
-      '<h5>Congratulations! Your application has been approved!</h5>' +
-      '<p class="full-pay" style="margin-bottom:14px;">You are eligible for the following flexible payment options during checkout:</p>' +
-      '<ul>' +
-        '<li><strong>BNPL (Buy Now Pay Later):</strong> Select &ldquo;Apply for BNPL&rdquo; during checkout inside the card checkout option. It only takes about 2&#8211;5 minutes to apply and is reviewed within 24 hours. Once approved, your pet is usually shipped or delivered locally the same day.</li>' +
-        '<li><strong>Pay on Delivery:</strong> Adopt your pet and pay only when you receive them at home.</li>' +
-        '<li><strong>Installment Plans (Pay in 4 / In-House):</strong> Pay for your pet in 4 payments over the months via your PayPal account, or choose our in-house installment option for even more flexible terms. To set up either plan, contact our customer support team &mdash; they will help configure the plan for you.</li>' +
-      '</ul>' +
-      '<p class="full-pay">Prefer to pay in full now? At checkout just choose your preferred secured payment method available and checkout directly, hassle free.</p>' +
-      '<div class="notice">Notice: Shipping/delivery cost might vary for some pets or not be included at all for some pets. If not included during checkout, you will see just the allocated adoption fee to pay for. If included, a shipping and delivery cost will automatically be added to your total fee.<br><br>BNPL and other services also cover shipping and delivery cost &mdash; if selected, you will also be eligible to pay the shipping and delivery cost only when your pet is home. However, your BNPL application must have been approved and your selected preferred payment method choice to use and pay on delivery must have been verified too.</div>' +
-      '<p class="tip"><em>Tip: Always check your inbox/spam folder for email updates from us to stay up to date.</em></p>' +
-    '</div>';
-
-    if (d.checkout_url) {
-      html += '<a href="' + escapeHtml(d.checkout_url) + '" class="dash-checkout-btn">' +
-        'Proceed to Checkout ' +
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' +
-      '</a>';
-    }
-  }
-
-  html += '</div>'; // .dash-card
-
-  body.innerHTML = html;
-
-  // ── Pet carousel — wire only if additional_pet_ids exist ──────────────────
-  var additionalIds = Array.isArray(d.additional_pet_ids) ? d.additional_pet_ids.filter(Boolean) : [];
-  if (additionalIds.length > 0) {
-    var track   = document.getElementById('dashPetsTrack');
-    var nav     = document.getElementById('dashPetsNav');
-    var dotsEl  = document.getElementById('dashPetsDots');
-    var prevBtn = document.getElementById('dashPetsPrev');
-    var nextBtn = document.getElementById('dashPetsNext');
-    var current = 0;
-    var total   = 1 + additionalIds.length; // primary + additional
-
-    // TASK-2 START — Livestocks & Aquariums added (LVS/AQU), consistent with adoption-application.html's categoryMap
-    var catMap = { 'DOG': 'dogs', 'CAT': 'cats', 'BIRD': 'birds', 'REP': 'reptiles', 'SM': 'small-mammals', 'LVS': 'livestocks', 'AQU': 'aquariums' };
-    // TASK-2 END
-
-    function goTo(idx) {
-      current = idx;
-      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
-      prevBtn.disabled = idx === 0;
-      nextBtn.disabled = idx === total - 1;
-      dotsEl.querySelectorAll('.dash-pets-dot').forEach(function(dot, i) {
-        dot.classList.toggle('active', i === idx);
-      });
-      // Fade adoption fee to current pet's fee
-      var feeEl = document.getElementById('dashFeeValue');
-      if (feeEl) {
-        var slide = track.querySelectorAll('.dash-pets-slide')[idx];
-        var fee = slide ? (slide.dataset.fee || '\u2014') : '\u2014';
-        feeEl.style.opacity = '0';
-        setTimeout(function() {
-          feeEl.textContent = fee;
-          feeEl.style.opacity = '1';
-        }, 350);
-      }
-    }
-
-    function buildDots() {
-      dotsEl.innerHTML = '';
-      for (var i = 0; i < total; i++) {
-        var dot = document.createElement('span');
-        dot.className = 'dash-pets-dot' + (i === 0 ? ' active' : '');
-        (function(idx) { dot.addEventListener('click', function() { goTo(idx); }); })(i);
-        dotsEl.appendChild(dot);
-      }
-    }
-
-    function buildSlide(name, breed, age, imgUrl) {
-      var slide = document.createElement('div');
-      slide.className = 'dash-pets-slide';
-      var sub = (breed || '') + (breed && age ? ' \u00b7 ' : '') + (age || '');
-      slide.innerHTML = '<div class="dash-pet-row">' +
-        '<img src="' + escapeHtml(imgUrl || '/assets/images/pet-placeholder.jpg') + '" alt="' + escapeHtml(name || 'Pet') + '" onerror="this.src=\'/assets/images/pet-placeholder.jpg\'">' +
-        '<div class="info"><h2>' + escapeHtml(name || 'Pet') + '</h2>' +
-        '<p>' + escapeHtml(sub) + '</p></div>' +
-        '</div>';
-      return slide;
-    }
-
-    // Show nav and build initial dots
-    nav.style.display = 'flex';
-    buildDots();
-    prevBtn.addEventListener('click', function() { if (current > 0) goTo(current - 1); });
-    nextBtn.addEventListener('click', function() { if (current < total - 1) goTo(current + 1); });
-
-    // Store primary pet fee on slide 0
-    var slide0 = track.querySelector('.dash-pets-slide');
-    if (slide0) slide0.dataset.fee = d.adoption_fee ? '$' + d.adoption_fee : '\u2014';
-
-    // Touch swipe
-    var startX = 0;
-    var outer = document.getElementById('dashPetsOuter');
-    outer.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; }, { passive: true });
-    outer.addEventListener('touchend', function(e) {
-      var dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 40) {
-        if (dx < 0 && current < total - 1) goTo(current + 1);
-        if (dx > 0 && current > 0) goTo(current - 1);
-      }
-    }, { passive: true });
-
-    // Fetch each additional pet and inject its slide
-    additionalIds.forEach(function(petId) {
-      var prefix = petId.split('-')[0];
-      var cat = catMap[prefix];
-
-      // Append a loading placeholder slide immediately
-      var placeholder = buildSlide(petId, 'Loading\u2026', '', '');
-      track.appendChild(placeholder);
-
-      if (!cat) {
-        placeholder.querySelector('h2').textContent = petId;
-        placeholder.querySelector('p').textContent = 'Unknown pet type';
-        return;
-      }
-
-      fetch('/adoptions/pets/' + cat + '/' + encodeURIComponent(petId) + '/pet.json', { cache: 'no-store' })
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(pet) {
-          if (!pet) { placeholder.querySelector('p').textContent = 'Could not load details'; return; }
-          var ageText = pet.age_years ? (pet.age_years + (Number(pet.age_years) === 1 ? ' year' : ' years')) : '';
-          var slide = buildSlide(pet.name, pet.breed, ageText, pet.single_image_url);
-          var feeNum = parseFloat(pet.adoption_fee);
-          slide.dataset.fee = !isNaN(feeNum) ? '$' + feeNum.toLocaleString('en-US') : (pet.adoption_fee || '\u2014');
-          track.replaceChild(slide, placeholder);
-        })
-        .catch(function() { placeholder.querySelector('p').textContent = 'Could not load details'; });
-    });
-  }
-}
-
-function detailItem(label, value) {
-  return '<div class="dash-detail-item"><div class="label">' + escapeHtml(label) + '</div><div class="value">' + escapeHtml(value) + '</div></div>';
-}
-
-// ─── Auto-lookup from ?code= URL param on page load ────────────────────────
-(function () {
-  var params = new URLSearchParams(window.location.search);
-  var code = params.get('code');
-  if (code) {
-    code = code.trim().toUpperCase();
-    document.getElementById('codeInput').value = code;
-    if (code.match(/^AD-\d{5}-\d{4}$/)) {
-      fetchAndRender(code);
-    } else {
-      showDashState('<p style="color:var(--error);">Invalid adoption code in URL.</p>');
-    }
-  }
-  document.getElementById('codeInput').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') lookupStatus();
-  });
-})();
-</script>
-<script>
-'use strict';
-
-// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
-// clone of an element with none of its previously-bound listeners, and swaps
-// it into the DOM in the original's place. Used below for every toggle-based
-// control (hamburger, dropdown triggers, notify-stub buttons) so that this
-// script works safely even on a page whose OLD header JS (left in place
-// elsewhere in the file rather than hunted down and deleted, which would have
-// been far riskier to do mechanically across dozens of differently-structured
-// pages) already bound a listener to the same element by the same id/class.
-// Without this, a toggle-based listener bound twice cancels itself out on
-// click (open, then immediately close again) — a real, easy-to-miss bug,
-// not a hypothetical one. A scroll listener or an unconditional close() call
-// is idempotent even if duplicated, so this is only applied where it matters.
-function pcFreshNode(el) {
-  if (!el) return el;
-  var clone = el.cloneNode(true);
-  el.parentNode.replaceChild(clone, el);
-  return clone;
-}
-
-// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
-(function () {
-  var hdr = document.getElementById('pcHeader');
-  if (!hdr) return;
-  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 40); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
-
-// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
-// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
-// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
-(function () {
-  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
-  var pairs = [];
-  dropdowns.forEach(function (dd) {
-    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
-    var panel = dd.querySelector('.pc-nav-dropdown__panel');
-    pairs.push({ trigger: trigger, panel: panel });
-  });
-  function closeAll() {
-    pairs.forEach(function (p) {
-      p.trigger.classList.remove('active'); p.trigger.setAttribute('aria-expanded', 'false'); p.panel.classList.remove('open', 'flip-up');
-    });
-  }
-  pairs.forEach(function (p) {
-    p.trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var isOpen = p.panel.classList.contains('open');
-      closeAll();
-      if (!isOpen) {
-        var rect = p.trigger.getBoundingClientRect();
-        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) { p.panel.classList.add('flip-up'); }
-        p.panel.classList.add('open'); p.trigger.classList.add('active'); p.trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-  document.addEventListener('click', closeAll);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
-  window.addEventListener('scroll', closeAll, { passive: true });
-  window.addEventListener('resize', closeAll);
-})();
-
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
-(function () {
-  var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
-  var mobileMenu = document.getElementById('pcMobileMenu');
-  if (!hamburger || !mobileMenu) return;
-
-  function openMenu() {
-    hamburger.classList.add('active');
-    mobileMenu.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMenu() {
-    hamburger.classList.remove('active');
-    mobileMenu.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-  // TASK-7a: exposed so the notification stub's mobile trigger can close the
-  // mobile menu through the real function rather than duplicating its logic.
-  window.pcCloseMobileMenu = closeMenu;
-
-  hamburger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  mobileMenu.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', closeMenu);
-  });
-
-  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
-  // closeMenu() on every outside click (cats.html's original version)
-  // unconditionally resets body.style.overflow, which silently wipes out
-  // the sitewide accessibility widget's own scroll lock the instant its
-  // trigger is clicked, since the widget lives outside <header> too.
-  // Backported from the homepage's own independent fix for this same
-  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
-  // directly while its own overlay is open).
-  document.addEventListener('click', function (e) {
-    if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
-      closeMenu();
-    }
-  });
-})();
-</script>
-<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
-     and separate on purpose: this whole block is meant to be deleted in one
-     piece and replaced once the CEO's real account/auth system exists. It is
-     NOT a session — it only checks a plain email string a visitor's browser
-     remembered from the pet-match form, and asks the status-check endpoint
-     whether any Pet Match Request submitted under that email has a Matched
-     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
-     unmistakable in devtools/localStorage as temporary. -->
-<script>
-(function() {
-  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
-  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
-
-  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
-  var panel = document.getElementById('pcNotifyStubPanel');
-  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
-  var body  = document.getElementById('pcNotifyStubBody');
-  if (!btn || !panel || !dot || !body) return;
-
-  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
-  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
-
-  var stubEmail = null;
-  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
-  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
-
-  var li = document.getElementById('pcNotifyStubLi');
-  if (li) li.style.display = 'flex';
-  btn.style.display = 'inline-flex';
-  if (mobileBtn) mobileBtn.style.display = 'block';
-
-  function getSeen() {
-    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
-  }
-  function pmEscapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
-    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
-    .then(function(data) {
-      var matches = (data && data.matches) || [];
-      if (!matches.length) {
-        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
-        return;
-      }
-      var seen = getSeen();
-      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
-      if (unseenCount > 0) {
-        dot.style.display = 'block';
-        if (mobileDot) mobileDot.style.display = 'block';
-      }
-
-      body.innerHTML = matches.map(function(m) {
-        if (m.pet_name && m.pet_url) {
-          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
-            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
-          '</div>';
-        }
-        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
-        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-          '<strong style="color:#10214b;">Match found</strong><br>' +
-          '<span>' + note + '</span><br>' +
-          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
-        '</div>';
-      }).join('');
-    })
-    .catch(function() {
-      body.textContent = "Couldn't check for updates right now — try again shortly.";
-    });
-
-  btn.addEventListener('click', function() {
-    var isOpen = panel.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (isOpen) {
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    }
-  });
-  if (mobileBtn) {
-    mobileBtn.addEventListener('click', function() {
-      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
-      panel.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      mobileBtn.setAttribute('aria-expanded', 'true');
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    });
-  }
-  document.addEventListener('click', function(e) {
-    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
-      panel.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-})();
-</script>
-<!-- TASK-7a END -->
 
 <script src="/admin/chat-widget.js"></script>
 
 <script>
 'use strict';
 
-// INTEGRATION-FIX (header/footer rebuild) — shared helper: returns a fresh
-// clone of an element with none of its previously-bound listeners, and swaps
-// it into the DOM in the original's place. Used below for every toggle-based
-// control (hamburger, dropdown triggers, notify-stub buttons) so that this
-// script works safely even on a page whose OLD header JS (left in place
-// elsewhere in the file rather than hunted down and deleted, which would have
-// been far riskier to do mechanically across dozens of differently-structured
-// pages) already bound a listener to the same element by the same id/class.
-// Without this, a toggle-based listener bound twice cancels itself out on
-// click (open, then immediately close again) — a real, easy-to-miss bug,
-// not a hypothetical one. A scroll listener or an unconditional close() call
-// is idempotent even if duplicated, so this is only applied where it matters.
 function pcFreshNode(el) {
   if (!el) return el;
   var clone = el.cloneNode(true);
@@ -1317,7 +687,6 @@ function pcFreshNode(el) {
   return clone;
 }
 
-// ─── Header scroll ──────────────────────────────────────────────────────────────────────────────
 (function () {
   var hdr = document.getElementById('pcHeader');
   if (!hdr) return;
@@ -1326,9 +695,6 @@ function pcFreshNode(el) {
   onScroll();
 })();
 
-// TASK-2c / INTEGRATION-FIX — Section 24 dropdown controller: click to open, outside-click/Escape
-// to close, flips upward if there is no room below, closes on scroll/resize. Generic over every
-// .pc-nav-dropdown on the page, so the new About/Community dropdowns need no JS of their own.
 (function () {
   var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
   var pairs = [];
@@ -1360,12 +726,10 @@ function pcFreshNode(el) {
   window.addEventListener('resize', closeAll);
 })();
 
-// ─── Mobile hamburger menu ────────────────────────────────────────────────────────────────────
 (function () {
   var hamburger = pcFreshNode(document.getElementById('pcHamburger'));
   var mobileMenu = document.getElementById('pcMobileMenu');
   if (!hamburger || !mobileMenu) return;
-
   function openMenu() {
     hamburger.classList.add('active');
     mobileMenu.classList.add('open');
@@ -1378,27 +742,14 @@ function pcFreshNode(el) {
     hamburger.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }
-  // TASK-7a: exposed so the notification stub's mobile trigger can close the
-  // mobile menu through the real function rather than duplicating its logic.
   window.pcCloseMobileMenu = closeMenu;
-
   hamburger.addEventListener('click', function (e) {
     e.stopPropagation();
     mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
   });
-
   mobileMenu.querySelectorAll('a').forEach(function (link) {
     link.addEventListener('click', closeMenu);
   });
-
-  // INTEGRATION-FIX — only acts if the menu is actually open. A bare
-  // closeMenu() on every outside click (cats.html's original version)
-  // unconditionally resets body.style.overflow, which silently wipes out
-  // the sitewide accessibility widget's own scroll lock the instant its
-  // trigger is clicked, since the widget lives outside <header> too.
-  // Backported from the homepage's own independent fix for this same
-  // conflict (assets/js/accessibility-widget.js sets body.style.overflow
-  // directly while its own overlay is open).
   document.addEventListener('click', function (e) {
     if (mobileMenu.classList.contains('open') && !e.target.closest('header') && !e.target.closest('.pc-mobile-menu')) {
       closeMenu();
@@ -1406,107 +757,5 @@ function pcFreshNode(el) {
   });
 })();
 </script>
-<!-- TASK-7a START — Notification icon STUB script. Entirely self-contained
-     and separate on purpose: this whole block is meant to be deleted in one
-     piece and replaced once the CEO's real account/auth system exists. It is
-     NOT a session — it only checks a plain email string a visitor's browser
-     remembered from the pet-match form, and asks the status-check endpoint
-     whether any Pet Match Request submitted under that email has a Matched
-     pet attached. Storage key deliberately namespaced "pc_stub_" so it's
-     unmistakable in devtools/localStorage as temporary. -->
-<script>
-(function() {
-  var STUB_EMAIL_KEY = 'pc_stub_petmatch_email';
-  var STUB_SEEN_KEY  = 'pc_stub_petmatch_seen_matches'; // JSON array of request codes already viewed, so the dot only shows for NEW matches
-
-  var btn   = pcFreshNode(document.getElementById('pcNotifyStub'));
-  var panel = document.getElementById('pcNotifyStubPanel');
-  var dot   = btn ? btn.querySelector('#pcNotifyStubDot') : null;
-  var body  = document.getElementById('pcNotifyStubBody');
-  if (!btn || !panel || !dot || !body) return;
-
-  var mobileBtn = pcFreshNode(document.getElementById('pcNotifyStubMobile'));
-  var mobileDot = mobileBtn ? mobileBtn.querySelector('#pcNotifyStubMobileDot') : null;
-
-  var stubEmail = null;
-  try { stubEmail = localStorage.getItem(STUB_EMAIL_KEY); } catch (e) { /* localStorage unavailable — stub silently stays hidden */ }
-  if (!stubEmail) return; // No stub identity on this device — the notify icon's parent list item stays hidden
-
-  var li = document.getElementById('pcNotifyStubLi');
-  if (li) li.style.display = 'flex';
-  btn.style.display = 'inline-flex';
-  if (mobileBtn) mobileBtn.style.display = 'block';
-
-  function getSeen() {
-    try { return JSON.parse(localStorage.getItem(STUB_SEEN_KEY) || '[]'); } catch (e) { return []; }
-  }
-  function pmEscapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  fetch('/adoptions/check-pet-match-status.php?email=' + encodeURIComponent(stubEmail))
-    .then(function(res) { return res.ok ? res.json() : { matches: [] }; })
-    .then(function(data) {
-      var matches = (data && data.matches) || [];
-      if (!matches.length) {
-        body.textContent = "No updates yet on your Pet Match Request. We'll show your matched pet here as soon as one's found.";
-        return;
-      }
-      var seen = getSeen();
-      var unseenCount = matches.filter(function(m) { return seen.indexOf(m.request_code) === -1; }).length;
-      if (unseenCount > 0) {
-        dot.style.display = 'block';
-        if (mobileDot) mobileDot.style.display = 'block';
-      }
-
-      body.innerHTML = matches.map(function(m) {
-        if (m.pet_name && m.pet_url) {
-          return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-            '<strong style="color:#10214b;">' + pmEscapeHtml(m.pet_name) + '</strong> may be your match! ' +
-            '<a href="' + pmEscapeHtml(m.pet_url) + '">View ' + pmEscapeHtml(m.pet_name) + '</a>' +
-          '</div>';
-        }
-        var note = m.fulfilled_pet_note ? pmEscapeHtml(m.fulfilled_pet_note) : "We've found a potential match for your request!";
-        return '<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f7f4;">' +
-          '<strong style="color:#10214b;">Match found</strong><br>' +
-          '<span>' + note + '</span><br>' +
-          '<a href="/pets/' + encodeURIComponent(m.category) + '/">Browse ' + m.category + '</a>' +
-        '</div>';
-      }).join('');
-    })
-    .catch(function() {
-      body.textContent = "Couldn't check for updates right now — try again shortly.";
-    });
-
-  btn.addEventListener('click', function() {
-    var isOpen = panel.classList.toggle('open');
-    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (isOpen) {
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    }
-  });
-  if (mobileBtn) {
-    mobileBtn.addEventListener('click', function() {
-      if (window.pcCloseMobileMenu) window.pcCloseMobileMenu();
-      panel.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      mobileBtn.setAttribute('aria-expanded', 'true');
-      dot.style.display = 'none';
-      if (mobileDot) mobileDot.style.display = 'none';
-    });
-  }
-  document.addEventListener('click', function(e) {
-    if (!btn.contains(e.target) && !panel.contains(e.target) && !(mobileBtn && mobileBtn.contains(e.target))) {
-      panel.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-})();
-</script>
-<!-- TASK-7a END -->
 </body>
 </html>

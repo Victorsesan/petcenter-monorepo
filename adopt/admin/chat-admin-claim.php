@@ -63,7 +63,7 @@ if (!chatValidateAdminId($adminId)) {
 // it recovers on its own — and its purpose per the task brief is primarily
 // to leave an audit trail if a compromised token is used to rapidly claim
 // many chats, not to be the security boundary itself (the token is that).
-$clientIp = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+$clientIp = chatClientIp();
 $adminRateOk = chatCheckRateLimit("admin_claim:admin:$adminId", 20, 300); // 20 claims / 5 min per admin identity
 $ipRateOk    = chatCheckRateLimit("admin_claim:ip:$clientIp", 40, 300);   // 40 claims / 5 min per source IP (coarser, catches identity-rotation)
 if (!$adminRateOk || !$ipRateOk) {

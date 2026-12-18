@@ -36,11 +36,15 @@
  * records PIN verification outcomes through the shared audit log. It is not a
  * placeholder or always-allowed stub.
  *
- * chat_session_token TABLE — created by the standalone one-time setup
- * script chat-session-token-setup.php (same CREATE TABLE IF NOT EXISTS /
- * delete-after-running pattern as the existing chat-setup.php), not by
- * this file. This file only ever reads/writes rows, exactly like
- * chat-config.php never creates chat_threads itself.
+ * chat_session_token TABLE and chat_auth_audit_log TABLE — lazily ensured
+ * by pcw_session_token_table_ensure() / pcw_audit_log_table_ensure() below,
+ * called from issue_token()/verify_token()/invalidate_all_tokens() and
+ * log_audit() respectively. The standalone one-time setup script
+ * chat-session-token-setup.php (same CREATE TABLE IF NOT EXISTS /
+ * delete-after-running pattern as chat-setup.php) is NOT needed at runtime
+ * once this file is loaded; it must be removed from the public web root
+ * per main-report.md security guidance (one-time setup scripts are security
+ * exposures left reachable indefinitely).
  */
 
 // TASK-1 START — token lifetime constants
@@ -72,6 +76,7 @@ define('CHAT_TOKEN_TTL_ABSOLUTE_SECONDS', 60 * 60 * 24);  // 24 hour hard ceilin
  * valid-until-expiry by design.
  */
 function issue_token($principal_id) {
+    pcw_session_token_table_ensure();
     $db = chatDb();
     $raw = bin2hex(random_bytes(32)); // 64 hex chars — 256 bits of entropy, opaque and unguessable
     $hash = hash('sha256', $raw);     // see "Why SHA-256, not bcrypt/Argon2" note below verify_token()
@@ -120,10 +125,12 @@ function issue_token($principal_id) {
  */
 function verify_token($token_string, $principal_id) {
     if ($token_string === '' || $token_string === null || $principal_id === '' || $principal_id === null) {
+        pcw_audit_log_table_ensure();
         log_audit($principal_id ?: 'unknown', 'verify_token', 'missing_input');
         return false;
     }
 
+    pcw_session_token_table_ensure();
     $db = chatDb();
     $hash = hash('sha256', $token_string);
 
@@ -147,7 +154,16 @@ function verify_token($token_string, $principal_id) {
     $db->prepare("UPDATE chat_session_token SET expires_at = ? WHERE id = ?")
        ->execute([date('Y-m-d H:i:s', $newExpiry), $row['id']]);
 
-    log_audit($principal_id, 'verify_token', 'verified');
+    /* No audit row on the success path — pending item 5 of
+       Task-1-Completion.md. Every successful poll used to write one
+       chat_auth_audit_log row (~1,400/hour per open chat, with no
+       pruning). Only failures and state-changing events are logged now:
+       'missing_input'/'invalid_or_expired' below, plus issue/revoke/lock/
+       tier events via log_audit() in this file and the PIN/password
+       tiers. Legacy 'verified' rows may still exist in the table; Task 7's
+       chatFetchAuditBadges() excludes verify_token rows entirely, so they
+       are inert. To restore success logging, re-add the log_audit()
+       call for a 'verify_token'/'verified' result here. */
     return true;
 }
 // TASK-1 END
@@ -168,6 +184,7 @@ function verify_token($token_string, $principal_id) {
  * shape, with zero schema deviation to flag.
  */
 function invalidate_all_tokens($principal_id) {
+    pcw_session_token_table_ensure();
     $db = chatDb();
     $db->prepare("DELETE FROM chat_session_token WHERE principal_id = ?")
        ->execute([$principal_id]);
@@ -177,13 +194,17 @@ function invalidate_all_tokens($principal_id) {
 
 // TASK-1 START — log_audit()
 /**
- * Writes one audit row per verification attempt (called automatically by
- * issue_token()/verify_token()/invalidate_all_tokens() above — no other
- * file needs to call those three events manually), and is also available
- * for any later task to log its own auth-state changes through this same
+ * Writes one audit row per verification failure and per state-changing
+ * auth event (called automatically by issue_token()/
+ * invalidate_all_tokens() and by the PIN/password tier helpers above — no
+ * other file needs to call those events manually). A successful
+ * verify_token() poll deliberately writes no row: polling is
+ * high-frequency and would grow the table without bound (pending item 5
+ * of Task-1-Completion.md). This function is also available for any later
+ * task to log its own auth-state changes through this same
  * function (e.g. Task 3 logging a 'pin_set' result, Task 5a logging a
  * 'password_set' result, Task 4 logging a 'locked' result) so every
- * auth-related event in this project lands in one place.
+ * auth-related state change in this project lands in one place.
  *
  * This is what makes Task 7's admin-facing auth-state badge (none / PIN
  * set / password set / currently locked / verified-this-session) possible
@@ -196,6 +217,7 @@ function invalidate_all_tokens($principal_id) {
  * populated from day one — not something to add later once it's "needed."
  */
 function log_audit($principal_id, $endpoint, $result) {
+    pcw_audit_log_table_ensure();
     $db = chatDb();
     $db->prepare(
         "INSERT INTO chat_auth_audit_log (principal_id, endpoint, result, created_at) VALUES (?, ?, ?, NOW())"
@@ -251,6 +273,30 @@ function pcw_pin_table_ensure(): void {
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         UNIQUE KEY uniq_principal (principal_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function pcw_session_token_table_ensure(): void {
+    $db = chatDb();
+    $db->exec("CREATE TABLE IF NOT EXISTS chat_session_token (
+        id            INT AUTO_INCREMENT PRIMARY KEY,
+        token_hash    CHAR(64) NOT NULL,
+        principal_id  VARCHAR(20) NOT NULL,
+        issued_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        expires_at    TIMESTAMP NOT NULL,
+        INDEX (token_hash),
+        INDEX (principal_id),
+        INDEX (expires_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function pcw_audit_log_table_ensure(): void {
+    $db = chatDb();
+    $db->exec("CREATE TABLE IF NOT EXISTS chat_auth_audit_log (
+        id            INT AUTO_INCREMENT PRIMARY KEY,
+        principal_id  VARCHAR(20) NOT NULL,
+        endpoint      VARCHAR(100) NOT NULL,
+        result        VARCHAR(50) NOT NULL,
+        created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX (principal_id, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function chat_get_auth_row($principal_id) {
