@@ -126,16 +126,6 @@ function chatDeriveAuthBadge(array $auditRowsDesc) {
     // real lock or tier-verified event that happened earlier but isn't
     // chronologically last.
     $meaningful = array_values(array_filter($auditRowsDesc, function ($row) {
-        /* INTEGRATOR FIX (Task-1 integration): also exclude 'issue_token'
-           rows. issue_token() logs result 'issued' immediately AFTER the
-           tier check that logged 'tier_verified' (chat-start.php gate:
-           reset_pin_failures() then issue_token()), so 'issued' was
-           always the literal newest meaningful row after any successful
-           resume and permanently masked the verified_session state below
-           (proven live in sandbox audit trail: tier_verified id 52,
-           issued id 53, badge stuck on password_set). Session-token
-           issuance is token lifecycle, not an auth-state change — same
-           exclusion rationale as verify_token above. */
         return $row['endpoint'] !== 'verify_token' && $row['endpoint'] !== 'issue_token';
     }));
 
