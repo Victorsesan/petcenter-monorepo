@@ -217,7 +217,7 @@ p { color: var(--muted); }
 .pc-pet-card__adopted-badge {
   position: absolute;
   top: 12px;
-  left: 12px;
+  inset-inline-start: 12px;
   background: var(--navy);
   color: #fff;
   font-size: 11px;
@@ -356,7 +356,7 @@ p { color: var(--muted); }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a6d5f' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
-  padding-right: 36px;
+  padding-inline-end: 36px;
   outline: none;
   transition: box-shadow var(--transition);
 }
@@ -460,7 +460,7 @@ p { color: var(--muted); }
   width: 260px;
   background: linear-gradient(180deg, var(--navy) 0%, var(--navy-light) 100%);
   position: fixed;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   height: 100vh;
   overflow-y: auto;
@@ -506,7 +506,7 @@ p { color: var(--muted); }
   background: none; border: none; cursor: pointer; padding: 8px 12px;
   min-width: 44px; min-height: 44px;
 }
-/* TASK-4 (bug fix, live-test report): margin-left:auto removed — this is
+/* TASK-4 (bug fix, live-test report): margin-inline-start:auto removed — this is
    leftover from an earlier header layout where the hamburger wasn't the
    first flex child. Now that it IS the first child of .admin-topbar
    (see the header restructure comment near .admin-topbar's HTML), that
@@ -528,7 +528,7 @@ p { color: var(--muted); }
 /* TASK-4 (CEO task-list item 6, 2nd round): the mobile-only icon-menu
    drawer, filled by renderMobileIconMenu() (JS section) from the same
    .admin-icon-rail buttons desktop already uses. Previously a FULL-WIDTH
-   (left:0;right:0) dropdown that covered nearly the whole page — the
+   (left:0;inset-inline-end:0) dropdown that covered nearly the whole page — the
    bug the CEO flagged from live testing ("opens and covers the WHOLE
    page"). Rebuilt as a genuine partial-width slide-in drawer per Design
    System Section 13's "Side Menu" pattern (wide vertical panel sliding
@@ -546,7 +546,7 @@ p { color: var(--muted); }
    into or intercept touches while hidden. */
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: fixed; left: 0; top: var(--header-h, 68px); bottom: 0;
+  position: fixed; inset-inline-start: 0; top: var(--header-h, 68px); bottom: 0;
   width: 280px; max-width: 82vw;
   background: var(--surface); box-shadow: 0 12px 32px rgba(16,33,75,0.18);
   z-index: 199;
@@ -566,7 +566,7 @@ p { color: var(--muted); }
    large tap target to close (in addition to the hamburger toggle and the
    existing outside-click handler, which still both work unchanged). */
 .pc-mobile-menu__backdrop {
-  display: none; position: fixed; left: 0; right: 0; bottom: 0; top: var(--header-h, 68px);
+  display: none; position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; top: var(--header-h, 68px);
   background: rgba(16,33,75,0.35); z-index: 198;
   opacity: 0; transition: opacity 0.28s ease;
 }
@@ -590,7 +590,7 @@ p { color: var(--muted); }
 }
 .pc-mobile-menu__close:hover { color: var(--navy); }
 .pc-mobile-menu__item {
-  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: start;
   border: none; background: none; cursor: pointer; padding: 14px 24px;
   color: var(--navy); font-size: 14px; font-weight: 500; font-family: 'Sora', sans-serif;
   min-height: 44px;
@@ -613,9 +613,9 @@ p { color: var(--muted); }
      there for why a plain `.admin-sidebar` rule in THIS block doesn't
      work despite the matching viewport. */
   .pc-hamburger { display: flex; }
-  .admin-main { margin-left: 0; }
+  .admin-main { margin-inline-start: 0; }
 }
-.admin-main { margin-left: 260px; flex: 1; min-height: 100vh; }
+.admin-main { margin-inline-start: 260px; flex: 1; min-height: 100vh; }
 .admin-topbar {
   background: var(--surface);
   padding: 16px 32px;
@@ -655,7 +655,7 @@ p { color: var(--muted); }
 
 /* ─── Table ────────────────────────────────────────────────────────────────────── */
 .pc-table { width: 100%; border-collapse: collapse; }
-.pc-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 12px 16px; background: var(--bg); text-align: left; }
+.pc-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 12px 16px; background: var(--bg); text-align: start; }
 .pc-table td { padding: 16px; border-bottom: 1px solid var(--bg); vertical-align: middle; font-size: 14px; }
 .pc-table tr:last-child td { border-bottom: none; }
 .pc-table tr:hover td { background: var(--orange-light); }
@@ -717,7 +717,7 @@ p { color: var(--muted); }
 .pc-app-actions__dot.open { transform: rotate(90deg); color: var(--orange, #ED7624); }
 /* TASK-4 END (CEO task-list item 2, 2nd round, second half) */
 .pc-app-actions__panel {
-  display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+  display: none; position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 60;
   background: #fff; border: 1.5px solid rgba(16,33,75,0.10);
   border-radius: 14px 0 14px 14px; /* sharp top-right = Section 24's message-bubble notch */
   box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08);
@@ -771,7 +771,7 @@ p { color: var(--muted); }
   padding: 3px 10px; border-radius: 999px;
   font-family: 'Sora', sans-serif; font-weight: 600; font-size: 11px;
   background: rgba(245,158,11,0.1); color: #f59e0b;
-  margin-left: 8px; white-space: nowrap;
+  margin-inline-start: 8px; white-space: nowrap;
 }
 .pm-row__dupe-flag-pill i { font-size: 10px; }
 /* TASK-9 END */
@@ -810,7 +810,7 @@ p { color: var(--muted); }
   box-shadow: var(--shadow-sm);
 }
 .pet-form-card__number { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; color: var(--navy); margin-bottom: 20px; }
-.pet-form-card__delete { position: absolute; top: 16px; right: 16px; background: var(--error-bg); color: var(--error); border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--transition); }
+.pet-form-card__delete { position: absolute; top: 16px; inset-inline-end: 16px; background: var(--error-bg); color: var(--error); border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--transition); }
 .pet-form-card__delete:hover { background: #fca5a5; }
 
 /* ─── File Upload ────────────────────────────────────────────────────────────── */
@@ -832,7 +832,7 @@ p { color: var(--muted); }
 .pc-file-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-top: 12px; }
 .pc-file-preview__item { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-sm); }
 .pc-file-preview__item img { width: 100%; height: 100%; object-fit: cover; }
-.pc-file-preview__remove { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6); color: #fff; border: none; width: 20px; height: 20px; border-radius: 4px; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+.pc-file-preview__remove { position: absolute; top: 4px; inset-inline-end: 4px; background: rgba(0,0,0,0.6); color: #fff; border: none; width: 20px; height: 20px; border-radius: 4px; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; }
 
 /* ─── Pet Detail Page ────────────────────────────────────────────────────────── */
 .pc-pet-detail-hero { display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start; padding: 52px 0; }
@@ -908,7 +908,7 @@ p { color: var(--muted); }
 }
 .pc-warning-box {
   background: #fff8e6;
-  border-left: 4px solid #f59e0b;
+  border-inline-start: 4px solid #f59e0b;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   padding: 16px 20px;
   color: #92400e;
@@ -945,7 +945,7 @@ p { color: var(--muted); }
   .pc-pet-detail-hero { grid-template-columns: 1fr; }
   .pc-pet-detail-gallery { position: static; }
   .admin-sidebar { width: 220px; }
-  .admin-main { margin-left: 220px; }
+  .admin-main { margin-inline-start: 220px; }
 }
 @media (max-width: 768px) {
   .pc-pet-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -956,7 +956,7 @@ p { color: var(--muted); }
      rather than silently deleted so it's clear this is an intentional
      removal, not an oversight, if another task's diff touches this block
      later. */
-  .admin-main { margin-left: 0; }
+  .admin-main { margin-inline-start: 0; }
   .admin-content { padding: 20px 16px; }
   .pc-filters { flex-direction: column; }
   .pc-status-box { padding: 28px 20px; }
@@ -1013,7 +1013,7 @@ p { color: var(--muted); }
   width: 100%;
   height: 100%;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   z-index: -1;
 }
 .custom-select-trigger {
@@ -1068,11 +1068,11 @@ p { color: var(--muted); }
   display: none;
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: #fff;
   border: 1.5px solid rgba(16,33,75,0.10);
-  border-radius: 0 14px 14px 14px; /* TASK-4 (self-caught fix before shipping): sharp top-left corner — a panel that opens straight down from its trigger's top-left edge (this wrapper is left:0-anchored, not right-anchored like the header dropdowns) should have its "message bubble" notch there, nearest the trigger it emerged from, mirroring the top-right notch used on the right-anchored header dropdowns. */
+  border-radius: 0 14px 14px 14px; /* TASK-4 (self-caught fix before shipping): sharp top-left corner — a panel that opens straight down from its trigger's top-left edge (this wrapper is inset-inline-start:0-anchored, not right-anchored like the header dropdowns) should have its "message bubble" notch there, nearest the trigger it emerged from, mirroring the top-right notch used on the right-anchored header dropdowns. */
   box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08);
   z-index: 1000;
   max-height: 225px;
@@ -1202,7 +1202,7 @@ p { color: var(--muted); }
    stops exactly flush under the header rather than guessed pixel math).
    .admin-body-row takes over the old row-flex behavior; gap:0 on it
    (unchanged from before) because the sidebar-to-main gap is still
-   handled by .admin-main's own padding-left, not a flex gap. */
+   handled by .admin-main's own padding-inline-start, not a flex gap. */
 /* TASK-4 (bug fix, live-test report — the actual full root cause):
    min-height:100vh was here too. .admin-body-row has flex:1 (grows to
    fill leftover space within .admin-layout's column), so even after
@@ -1314,10 +1314,10 @@ p { color: var(--muted); }
    Overridden to 0 here, scoped to the theme that's actually active, so
    .admin-main (and everything that stretches to match it) now sizes to
    its REAL content height instead. */
-[data-dash-theme="suite"] .admin-main { margin-left: 0; padding-left: 14px; min-height: 0; }
+[data-dash-theme="suite"] .admin-main { margin-inline-start: 0; padding-inline-start: 14px; min-height: 0; }
 [data-dash-theme="suite"] .admin-topbar { border-radius: 18px; margin-bottom: 14px; background: var(--surface); box-shadow: var(--shadow-sm); }
 [data-dash-theme="suite"] .admin-panel { border-radius: 18px; background: linear-gradient(180deg, #ffffff 0%, #fbfaff 100%); }
-[data-dash-theme="suite"] .admin-stat-card { border-radius: 18px !important; background: linear-gradient(155deg, #ffffff 0%, #f7f4ff 100%) !important; border-left: 4px solid var(--lm-lavender) !important; box-shadow: var(--shadow-sm); }
+[data-dash-theme="suite"] .admin-stat-card { border-radius: 18px !important; background: linear-gradient(155deg, #ffffff 0%, #f7f4ff 100%) !important; border-inline-start: 4px solid var(--lm-lavender) !important; box-shadow: var(--shadow-sm); }
 [data-dash-theme="suite"] .pc-app-avatar { background: linear-gradient(135deg, var(--lm-lavender), var(--navy)); }
 [data-dash-theme="suite"] .pc-app-row--selected { background: var(--lm-pale) !important; }
 [data-dash-theme="suite"] .pc-admin-profile-card { border-radius: 18px !important; border: none !important; background: linear-gradient(155deg, #ffffff 0%, #f7f4ff 100%) !important; box-shadow: var(--shadow-sm); }
@@ -1357,7 +1357,7 @@ p { color: var(--muted); }
    ════════════════════════════════════════════════════════════════════════════ */
 
 /* ── Profile dropdown trigger (avatar + name + chevron) ─────────────────── */
-/* TASK-4 (mobile header reorganization, live-test report): margin-left:auto
+/* TASK-4 (mobile header reorganization, live-test report): margin-inline-start:auto
    removed — this used to shove the profile menu away from whatever
    came before it (historically useful when there were more flex
    siblings in the header). Now that hamburger + profile menu are
@@ -1373,7 +1373,7 @@ p { color: var(--muted); }
 .dash-profile-menu__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .dash-profile-menu__name { display: flex; flex-direction: column; align-items: flex-start; font-size: 13px; font-weight: 700; color: var(--navy); line-height: 1.3; }
 .dash-profile-menu__name small { font-weight: 500; color: var(--muted); font-size: 11px; }
-.dash-profile-menu__name .dash-profile-menu__check { color: #1d9bf0; font-size: 12px; margin-left: 4px; }
+.dash-profile-menu__name .dash-profile-menu__check { color: #1d9bf0; font-size: 12px; margin-inline-start: 4px; }
 .dash-profile-menu__chevron { font-size: 10px; color: var(--muted); transition: transform 0.2s ease; }
 .dash-profile-menu.open .dash-profile-menu__chevron { transform: rotate(180deg); }
 
@@ -1386,7 +1386,7 @@ p { color: var(--muted); }
    panel and (nested inside it) the Variant D Admins submenu below. */
 .dash-profile-menu__card {
   display: flex; flex-direction: column; gap: 2px;
-  position: absolute; top: calc(100% + 6px); right: 0; min-width: 230px;
+  position: absolute; top: calc(100% + 6px); inset-inline-end: 0; min-width: 230px;
   background: #ffffff; border: 1.5px solid rgba(16,33,75,0.10);
   border-radius: 14px 0 14px 14px; /* sharp top-right = message-bubble notch, Section 24 */
   box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08);
@@ -1397,7 +1397,7 @@ p { color: var(--muted); }
 }
 .dash-profile-menu.open .dash-profile-menu__card { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0) scale(1); }
 .dash-profile-menu__card button, .dash-profile-menu__card .dash-profile-menu__row {
-  display: flex; align-items: center; gap: 10px; border: none; background: none; text-align: left;
+  display: flex; align-items: center; gap: 10px; border: none; background: none; text-align: start;
   padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: var(--text); cursor: pointer;
   font-family: 'Sora', sans-serif; width: 100%; min-height: 44px;
 }
@@ -1408,7 +1408,7 @@ p { color: var(--muted); }
 .dash-profile-menu__signout i { color: #c0392b !important; }
 /* "Admins" row's own chevron, pointing at the nested submenu */
 .dash-profile-menu__row--admins { justify-content: space-between; }
-.dash-profile-menu__row--admins .dash-profile-menu__row-chevron { margin-left: auto; font-size: 11px; color: var(--muted); }
+.dash-profile-menu__row--admins .dash-profile-menu__row-chevron { margin-inline-start: auto; font-size: 11px; color: var(--muted); }
 
 /* ── Variant D — Nested Submenu (Section 24, structurally locked) ─────────
    The "Admins" row opens a second scrollable pane BESIDE the main panel,
@@ -1420,7 +1420,7 @@ p { color: var(--muted); }
    there also isn't room on the left on a small screen, its max-width is
    clamped to the remaining viewport space instead of overflowing. */
 .dash-admins-submenu {
-  position: absolute; top: 0; right: calc(100% + 6px); width: 240px;
+  position: absolute; top: 0; inset-inline-end: calc(100% + 6px); width: 240px;
   background: var(--lm-pale); border: 1.5px solid rgba(16,33,75,0.10);
   border-radius: 14px 14px 0 14px; /* sharp corner mirrored to the side facing the main panel */
   box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08);
@@ -1429,15 +1429,15 @@ p { color: var(--muted); }
   transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.4,0,.2,1);
 }
 .dash-admins-submenu.open { display: flex; opacity: 1; transform: translateY(0) scale(1); }
-.dash-admins-submenu.dash-admins-submenu--flip-right { right: auto; left: calc(100% + 6px); border-radius: 14px 14px 14px 0; transform-origin: top left; }
+.dash-admins-submenu.dash-admins-submenu--flip-right { inset-inline-end: auto; inset-inline-start: calc(100% + 6px); border-radius: 14px 14px 14px 0; transform-origin: top left; }
 .dash-admins-submenu__scroll { max-height: 225px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .dash-admins-submenu__row {
   display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
-  cursor: pointer; border-left: 3px solid transparent; min-height: 44px;
+  cursor: pointer; border-inline-start: 3px solid transparent; min-height: 44px;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .dash-admins-submenu__row:hover { background: rgba(255,255,255,0.55); }
-.dash-admins-submenu__row.selected { background: rgba(255,255,255,0.75); border-left-color: var(--gold, #d7bd88); font-weight: 700; }
+.dash-admins-submenu__row.selected { background: rgba(255,255,255,0.75); border-inline-start-color: var(--gold, #d7bd88); font-weight: 700; }
 .dash-admins-submenu__avatar { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; overflow: hidden; background: #10214b; color: #d7bd88; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .dash-admins-submenu__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .dash-admins-submenu__label { font-size: 13px; color: var(--navy); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1445,7 +1445,7 @@ p { color: var(--muted); }
 .dash-admins-submenu__empty { padding: 10px 12px; font-size: 12px; color: var(--muted); }
 
 /* ── Icon-only utility buttons (notification + message) ────────────────── */
-.dash-icon-utils { display: flex; align-items: center; gap: 6px; margin-left: 10px; margin-right: 6px; }
+.dash-icon-utils { display: flex; align-items: center; gap: 6px; margin-inline-start: 10px; margin-inline-end: 6px; }
 .dash-icon-util-btn { width: 40px; height: 40px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 1px solid rgba(16,33,75,0.08); background: var(--surface); color: var(--navy); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; transition: background 0.15s ease; }
 .dash-icon-util-btn:hover { background: var(--lm-pale); border-color: var(--lm-orchid); }
 .dash-notif-wrap { position: relative; }
@@ -1457,7 +1457,7 @@ p { color: var(--muted); }
    icon button instead of inline after text. display:none by default;
    updateNavBadge() (JS, untouched) toggles it same as before. */
 .dash-icon-util-badge {
-  display: none; position: absolute; top: -2px; right: -2px;
+  display: none; position: absolute; top: -2px; inset-inline-end: -2px;
   background: var(--orange); color: #fff; font-size: 10px; font-weight: 700;
   min-width: 16px; height: 16px; border-radius: 8px; align-items: center;
   justify-content: center; padding: 0 4px; border: 1.5px solid var(--surface);
@@ -1472,7 +1472,7 @@ p { color: var(--muted); }
    header's other dropdowns in this file — the reference image governs
    the panel's INTERNAL layout, Section 24 governs the shell it sits in. */
 .dash-notif-panel {
-  display: none; position: absolute; top: calc(100% + 10px); right: 0; width: 380px;
+  display: none; position: absolute; top: calc(100% + 10px); inset-inline-end: 0; width: 380px;
   background: var(--surface); border: 1.5px solid rgba(16,33,75,0.10);
   border-radius: 14px 0 14px 14px;
   box-shadow: 0 12px 32px rgba(16,33,75,0.18), 0 2px 8px rgba(16,33,75,0.08);
@@ -1491,7 +1491,7 @@ p { color: var(--muted); }
 .dash-notif-panel__tab.active { background: var(--navy); color: #fff; }
 .dash-notif-panel__tab-count { background: rgba(255,255,255,0.25); color: inherit; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
 .dash-notif-panel__tab:not(.active) .dash-notif-panel__tab-count { background: rgba(16,33,75,0.1); }
-.dash-notif-panel__icon-btn { margin-left: auto; border: none; background: none; color: var(--muted); cursor: pointer; width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.dash-notif-panel__icon-btn { margin-inline-start: auto; border: none; background: none; color: var(--muted); cursor: pointer; width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
 .dash-notif-panel__icon-btn:hover, .dash-notif-panel__icon-btn.active { background: var(--lm-pale, #FED5FF); color: var(--navy); }
 /* Select-mode bulk action bar — appears when the gear toggles select
    mode on (CEO spec: settings icon supports select-all/select-some then
@@ -1536,7 +1536,7 @@ p { color: var(--muted); }
 /* TASK-4 START (CEO task-list item 1, 2nd round): mobile notification panel overlap fix.
    DIAGNOSIS — the old rule just below this comment (now removed) only
    changed the panel's WIDTH and nudged `right` by -8px, while leaving
-   `position: absolute; right: 0` anchored to `.dash-notif-wrap` (the
+   `position: absolute; inset-inline-end: 0` anchored to `.dash-notif-wrap` (the
    bell button itself). The bell button sits well inside the header, not
    at the true right edge of the viewport (Delete/View Site/etc. share
    that header). Because the panel's mobile width is nearly the full
@@ -1564,8 +1564,8 @@ p { color: var(--muted); }
   .dash-notif-panel {
     position: fixed;
     top: 76px;
-    left: 50%;
-    right: auto;
+    inset-inline-start: 50%;
+    inset-inline-end: auto;
     width: calc(100vw - 32px);
     max-width: 400px;
     transform: translateX(-50%) translateY(-8px) scale(0.98);
@@ -1583,7 +1583,7 @@ p { color: var(--muted); }
      applying "wherever in our dashboard", not just Applications):
      container-width expansion. Measured via Playwright at a real 390px
      viewport BEFORE this change: cumulative padding from
-     .admin-layout(14px) + .admin-main padding-left(14px, a gap meant to
+     .admin-layout(14px) + .admin-main padding-inline-start(14px, a gap meant to
      separate the icon rail from content — meaningless now that the rail
      is display:none on mobile per item 2) + .admin-content(20px/16px) +
      .admin-panel(28px) left only 260px of USABLE width out of the 390px
@@ -1600,7 +1600,7 @@ p { color: var(--muted); }
      rounded-corner panels don't visually clip flush against the true
      screen edge, rather than dropping to 0 padding everywhere. */
   [data-dash-theme="suite"] .admin-layout { padding: 8px; }
-  [data-dash-theme="suite"] .admin-main { padding-left: 0; }
+  [data-dash-theme="suite"] .admin-main { padding-inline-start: 0; }
   .admin-content { padding: 12px 8px; }
   .admin-panel { padding: 16px 12px; }
 
@@ -1622,7 +1622,7 @@ p { color: var(--muted); }
   [data-dash-theme="suite"] .admin-sidebar { display: none; }
   .dash-profile-menu__name { display: none; }
   /* TASK-4 (bug fix, caught via Playwright screenshot at 390px): the
-     dropdown card is position:absolute + right:-8px relative to its
+     dropdown card is position:absolute + inset-inline-end:-8px relative to its
      .dash-profile-menu parent. On mobile the trigger's name/position text
      is hidden (rule above), leaving only a ~44px avatar — but the parent
      doesn't sit flush against the viewport's right edge (dash-icon-utils
@@ -1630,7 +1630,7 @@ p { color: var(--muted); }
      narrow trigger ran its LEFT edge past x:0, clipping "Admins" to
      "dmins" in the screenshot. Pinned to the viewport instead, same fix
      pattern as the submenu below. */
-  .dash-profile-menu__card { position: fixed; left: 12px; right: 12px; top: 68px; width: auto; min-width: 0; }
+  .dash-profile-menu__card { position: fixed; inset-inline-start: 12px; inset-inline-end: 12px; top: 68px; width: auto; min-width: 0; }
   /* TASK-4: on mobile there isn't room for the Variant D submenu to open
      BESIDE the main card the way it does on desktop (side-by-side nesting
      needs width neither panel has at 390px) — it replaces the main card's
@@ -1647,8 +1647,8 @@ p { color: var(--muted); }
      constant used by the hamburger drawer in Design System Section 27) —
      same slot the main card now uses, since it replaces rather than
      stacks on mobile (see .admins-open rule above). */
-  .dash-admins-submenu { position: fixed; left: 12px; right: 12px; top: 68px; width: auto; max-width: none; }
-  .dash-admins-submenu.dash-admins-submenu--flip-right { left: 12px; right: 12px; }
+  .dash-admins-submenu { position: fixed; inset-inline-start: 12px; inset-inline-end: 12px; top: 68px; width: auto; max-width: none; }
+  .dash-admins-submenu.dash-admins-submenu--flip-right { inset-inline-start: 12px; inset-inline-end: 12px; }
 
   /* Live Chat's two-column layout (#chatThreadList fixed at 300px beside
      #chatThreadDetail) had NO responsive handling at all in the original,
@@ -1736,7 +1736,7 @@ p { color: var(--muted); }
      will dropdown". The chevron sits at its side, per that same
      instruction, and rotates to show open/closed state. */
   .pc-app-applicant { cursor: pointer; }
-  .pc-app-applicant__chevron { display: inline-block; margin-left: auto; font-size: 11px; color: var(--muted); transition: transform 0.2s ease; flex-shrink: 0; }
+  .pc-app-applicant__chevron { display: inline-block; margin-inline-start: auto; font-size: 11px; color: var(--muted); transition: transform 0.2s ease; flex-shrink: 0; }
   .pc-app-row--expanded .pc-app-applicant__chevron { transform: rotate(180deg); }
 
   /* The dropdown itself: Pet Requested / Applied Date / Status, each
@@ -2006,19 +2006,19 @@ p { color: var(--muted); }
              this is purely additive and does not change any existing
              behavior. No other line in this panel was touched by Task 4. -->
         <div class="admin-stat-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:40px;">
-          <div class="admin-stat-card" style="background:#f9f7f2;padding:20px;border-radius:8px;border-left:4px solid #d7bd88;">
+          <div class="admin-stat-card" style="background:#f9f7f2;padding:20px;border-radius:8px;border-inline-start:4px solid #d7bd88;">
             <div style="font-size:12px;color:#999;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Available Pets</div>
             <div id="statAvailable" style="font-size:32px;font-weight:700;color:#10214b;">0</div>
           </div>
-          <div class="admin-stat-card" style="background:#f9f7f2;padding:20px;border-radius:8px;border-left:4px solid #d7bd88;">
+          <div class="admin-stat-card" style="background:#f9f7f2;padding:20px;border-radius:8px;border-inline-start:4px solid #d7bd88;">
             <div style="font-size:12px;color:#999;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Pending Applications</div>
             <div id="statPending" style="font-size:32px;font-weight:700;color:#d7bd88;">0</div>
           </div>
-          <div class="admin-stat-card" style="background:#f9f7f2;padding:20px;border-radius:8px;border-left:4px solid #d7bd88;">
+          <div class="admin-stat-card" style="background:#f9f7f2;padding:20px;border-radius:8px;border-inline-start:4px solid #d7bd88;">
             <div style="font-size:12px;color:#999;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Approved Applications</div>
             <div id="statApproved" style="font-size:32px;font-weight:700;color:#0d7c4a;">0</div>
           </div>
-          <div class="admin-stat-card" style="background:#f9f7f2;padding:20px;border-radius:8px;border-left:4px solid #d7bd88;">
+          <div class="admin-stat-card" style="background:#f9f7f2;padding:20px;border-radius:8px;border-inline-start:4px solid #d7bd88;">
             <div style="font-size:12px;color:#999;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Total Adopted</div>
             <div id="statAdopted" style="font-size:32px;font-weight:700;color:#10214b;">0</div>
           </div>
@@ -2215,7 +2215,7 @@ p { color: var(--muted); }
 
         <div id="appBulkActionBar" style="display:none;align-items:center;gap:10px;margin-bottom:12px;padding:8px 12px;background:#fff8f2;border:1px solid rgba(237,118,36,0.25);border-radius:8px;">
           <span id="appBulkSelectedCount" style="font-size:12px;color:#7a6d5f;font-weight:600;"></span>
-          <button onclick="deleteApplicationsBulk()" class="pc-btn" style="margin-left:auto;padding:6px 12px;font-size:12px;background:linear-gradient(135deg,#c0392b,#a93226);">Delete Permanently</button>
+          <button onclick="deleteApplicationsBulk()" class="pc-btn" style="margin-inline-start:auto;padding:6px 12px;font-size:12px;background:linear-gradient(135deg,#c0392b,#a93226);">Delete Permanently</button>
         </div>
 
         <!-- TASK-4 (attribute-only edit): wrapped the header row + list + empty
@@ -2404,7 +2404,7 @@ p { color: var(--muted); }
 
       <div id="chatBulkActionBar" style="display:none;align-items:center;gap:10px;margin-bottom:12px;padding:8px 12px;background:#fff8f2;border:1px solid rgba(237,118,36,0.25);border-radius:8px;">
         <span id="chatBulkSelectedCount" style="font-size:12px;color:#7a6d5f;font-weight:600;"></span>
-        <div style="margin-left:auto;display:flex;gap:8px;">
+        <div style="margin-inline-start:auto;display:flex;gap:8px;">
           <button id="chatBulkUnarchiveBtn" onclick="chatBulkAction('unarchive')" class="pc-btn pc-btn--ghost" style="display:none;padding:6px 12px;font-size:12px;">Unarchive</button>
           <button id="chatBulkArchiveBtn" onclick="chatBulkAction('archive')" class="pc-btn pc-btn--ghost" style="padding:6px 12px;font-size:12px;">Archive</button>
           <button onclick="chatBulkAction('delete')" class="pc-btn" style="padding:6px 12px;font-size:12px;background:linear-gradient(135deg,#c0392b,#a93226);">Delete Permanently</button>
@@ -2461,7 +2461,7 @@ p { color: var(--muted); }
       </div>
 
       <div style="background:#fff8f2;border:1px solid rgba(237,118,36,0.2);border-radius:10px;padding:12px 16px;margin-bottom:24px;font-size:13px;color:#7a6d5f;">
-        <i class="fas fa-circle-info" style="color:#ED7624;margin-right:6px;"></i>
+        <i class="fas fa-circle-info" style="color:#ED7624;margin-inline-end:6px;"></i>
         In any message below, type <code style="background:#fff;border:1px solid rgba(237,118,36,0.25);border-radius:4px;padding:1px 6px;color:#ED7624;font-weight:600;">{name}</code> anywhere you'd say the customer's name — it's automatically replaced with the real first name they entered before the message is sent. Example: <em>"Hi {name}, welcome to the live chat!"</em> becomes <em>"Hi Sarah, welcome to the live chat!"</em> for a customer named Sarah.
       </div>
 
@@ -2471,7 +2471,7 @@ p { color: var(--muted); }
             <img id="chatBotPhotoPreview" src="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #d7bd88;display:none;">
             <div id="chatBotPhotoPlaceholder" style="width:76px;height:76px;border-radius:50%;background:#10214b;color:#d7bd88;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;">PB</div>
             <label style="display:block;margin-top:8px;font-size:11px;color:#ED7624;cursor:pointer;">
-              <i class="fas fa-camera" style="margin-right:4px;"></i>Change photo
+              <i class="fas fa-camera" style="margin-inline-end:4px;"></i>Change photo
               <input type="file" id="chatBotPhotoInput" accept="image/jpeg,image/png" style="display:none;">
             </label>
           </div>
@@ -2536,7 +2536,7 @@ p { color: var(--muted); }
 .chat-tab-btn.active { color: #10214b; border-bottom-color: #ED7624; }
 .chat-tab-count {
   display: inline-block; background: #f4f1ea; color: #7a6d5f; font-size: 10.5px; font-weight: 700;
-  border-radius: 9px; padding: 1px 7px; margin-left: 4px;
+  border-radius: 9px; padding: 1px 7px; margin-inline-start: 4px;
 }
 .chat-thread-card {
   background: #fff; border: 1.5px solid rgba(16,33,75,0.1); border-radius: 10px; padding: 12px;
@@ -2544,7 +2544,7 @@ p { color: var(--muted); }
 }
 .chat-thread-card:hover { border-color: #ED7624; }
 .chat-thread-card.selected { border-color: #ED7624; background: #fff8f2; }
-.chat-thread-card.stale { border-left: 3px solid #ED7624; }
+.chat-thread-card.stale { border-inline-start: 3px solid #ED7624; }
 .chat-thread-name { font-weight: 600; font-size: 13px; color: #10214b; }
 .chat-thread-preview { font-size: 11.5px; color: #888; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-thread-meta { font-size: 10px; color: #a89c8a; margin-top: 5px; display: flex; align-items: center; gap: 5px; }
@@ -2645,7 +2645,7 @@ p { color: var(--muted); }
 .cad-msg-fail-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #ef4444; }
 .cad-retry-btn {
   border: none; background: #ef4444; color: #fff; border-radius: 6px; padding: 3px 8px;
-  font-size: 10.5px; cursor: pointer; display: flex; align-items: center; gap: 4px; margin-left: auto;
+  font-size: 10.5px; cursor: pointer; display: flex; align-items: center; gap: 4px; margin-inline-start: auto;
 }
 .cad-retry-btn:hover { background: #dc2626; }
 
@@ -2726,7 +2726,7 @@ p { color: var(--muted); }
      .pc-modal__scroll zone so only that scrolls. closeViewApplicationModal()
      is untouched — still just toggles style.display, nothing about how
      it opens/closes was changed, only the box's internal structure. -->
-<div id="viewApplicationModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+<div id="viewApplicationModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
   <div class="pc-modal-box" style="width:100%;max-width:680px;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 26px;background:#fff;border-bottom:2px solid #d7bd88;flex-shrink:0;">
       <h2 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0;">Application Details</h2>
@@ -2756,7 +2756,7 @@ p { color: var(--muted); }
      confirmation modals below; Remove uses a two-step confirm
      (its submit button stays disabled until the confirmation
      checkbox is checked) because permanent delete has no undo. -->
-<div id="viewPetMatchModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+<div id="viewPetMatchModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
   <div class="pc-modal-box" style="width:100%;max-width:680px;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 26px;background:#fff;border-bottom:2px solid #d7bd88;flex-shrink:0;">
       <h2 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0;">Pet Match Request Details</h2>
@@ -2774,7 +2774,7 @@ p { color: var(--muted); }
      per Worker 13 Fix 3 + Task 7a (main-report.md): the optional matched-pet
      note is a TEXT input #pmFulfillPetNote, followed by the optional
      structured #pmFulfillPetId that links to a real pet listing. -->
-<div id="pmFulfillModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
+<div id="pmFulfillModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
   <div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
     <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0 0 8px;">Mark this request as fulfilled?</h3>
     <p style="color:#7a6d5f;font-size:14px;margin-bottom:20px;">Record who fulfilled this pet-match request and, optionally, which pet was matched.</p>
@@ -2806,7 +2806,7 @@ p { color: var(--muted); }
 <!-- TASK-6b END (fulfill modal) -->
 
 <!-- TASK-6b START — Close Unfulfilled confirmation modal -->
-<div id="pmCloseModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
+<div id="pmCloseModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
   <div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
     <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0 0 8px;">Close this request as unfulfilled?</h3>
     <p style="color:#7a6d5f;font-size:14px;margin-bottom:20px;">This request will be marked closed. You can add an optional note explaining the decision.</p>
@@ -2826,7 +2826,7 @@ p { color: var(--muted); }
      checked, so a single misclick can never silently discard a
      visitor's submission. Permanent delete only — no archive option,
      matching delete-application.php's precedent for applications. -->
-<div id="pmRemoveModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
+<div id="pmRemoveModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
   <div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
     <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0 0 8px;">Remove this request permanently?</h3>
     <p style="color:#7a6d5f;font-size:14px;margin-bottom:20px;">This will permanently delete the visitor's pet-match request and any reference image it carries. This cannot be undone.</p>
@@ -2850,7 +2850,7 @@ p { color: var(--muted); }
      still needs its OWN overflow-y:auto + max-height directly on the box
      as a safety net for a genuinely short mobile viewport, which this box
      previously had neither of. */ -->
-<div id="approveModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
+<div id="approveModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
   <div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
     <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0 0 8px;">Approve this application?</h3>
     <p style="color:#7a6d5f;font-size:14px;margin-bottom:20px;">The applicant will be marked as approved and a checkout link can be sent to them.</p>
@@ -2884,7 +2884,7 @@ p { color: var(--muted); }
 <!-- REJECT MODAL -->
 <!-- TASK-4 (CEO task-list item 6): same Use A safety-net fix as
      approveModal above. -->
-<div id="rejectModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
+<div id="rejectModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px;">
   <div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
     <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#10214b;margin:0 0 8px;">Reject this application?</h3>
     <p style="color:#7a6d5f;font-size:14px;margin-bottom:20px;">This application will be marked as rejected. You can add an optional note explaining the decision.</p>
@@ -2904,7 +2904,7 @@ p { color: var(--muted); }
      could scroll the Close button out of reach — the same bug class as
      viewApplicationModal, just less visible on typical short previews.
      Rebuilt with the same real sticky-header split for consistency. -->
-<div id="uploadPreviewModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+<div id="uploadPreviewModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
   <div class="pc-modal-box" style="width:100%;max-width:600px;background:#fff;border-radius:10px;">
     <div style="display:flex;justify-content:flex-end;padding:10px 14px 0;flex-shrink:0;">
       <button onclick="PC.modal.close('uploadPreviewModal')" style="background:none;border:none;font-size:24px;cursor:pointer;line-height:1;">×</button>
@@ -2926,7 +2926,7 @@ p { color: var(--muted); }
      inside one shared .pc-modal__scroll zone (only one of the two is ever
      visible at a time, per the existing display:none/block toggle in the
      JS below — untouched). -->
-<div id="editPetModal" class="pc-modal-shell" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+<div id="editPetModal" class="pc-modal-shell" style="position:fixed;inset-inline-start:0;top:0;width:100%;height:100%;background:rgba(16,33,75,0.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
   <div class="pc-modal-box" style="width:100%;max-width:780px;background:#f9f7f2;border-radius:14px;box-shadow:0 20px 60px rgba(16,33,75,0.25);">
 
     <!-- Modal header -->
@@ -3779,8 +3779,8 @@ initDashboardTheme();
   const DEBUG_Z = 999999; // must stay above every modal in this dashboard (highest existing is 99999)
 
   const html = `
-    <button type="button" id="debugToggle" title="Tap to turn debugger on/off" style="position:fixed;bottom:90px;right:14px;z-index:${DEBUG_Z};width:46px;height:46px;border-radius:50%;background:#10214b;color:#fff;border:2px solid #444;font-size:11px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;letter-spacing:0.3px;">DBG</button>
-    <div id="debugPanel" style="position:fixed;bottom:0;left:0;right:0;max-height:55vh;background:#0d1117;color:#d1d5da;z-index:${DEBUG_Z};display:none;flex-direction:column;font-family:monospace;box-shadow:0 -4px 24px rgba(0,0,0,0.4);border-top:2px solid #ED7624;">
+    <button type="button" id="debugToggle" title="Tap to turn debugger on/off" style="position:fixed;bottom:90px;inset-inline-end:14px;z-index:${DEBUG_Z};width:46px;height:46px;border-radius:50%;background:#10214b;color:#fff;border:2px solid #444;font-size:11px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;letter-spacing:0.3px;">DBG</button>
+    <div id="debugPanel" style="position:fixed;bottom:0;inset-inline-start:0;inset-inline-end:0;max-height:55vh;background:#0d1117;color:#d1d5da;z-index:${DEBUG_Z};display:none;flex-direction:column;font-family:monospace;box-shadow:0 -4px 24px rgba(0,0,0,0.4);border-top:2px solid #ED7624;">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#161b22;border-bottom:1px solid #30363d;font-size:13px;font-weight:700;color:#fff;">
         <span>DASHBOARD DEBUGGER</span>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -3822,7 +3822,7 @@ initDashboardTheme();
       const colors = { info: '#79c0ff', ok: '#56d364', warn: '#e3b341', error: '#f85149' };
       line.style.color = colors[level] || colors.info;
       if (level === 'error') line.style.fontWeight = '700';
-      line.innerHTML = `<span style="color:#6e7681;margin-right:6px;">[${time}]</span>${typeof msg === 'string' ? msg : JSON.stringify(msg)}`;
+      line.innerHTML = `<span style="color:#6e7681;margin-inline-end:6px;">[${time}]</span>${typeof msg === 'string' ? msg : JSON.stringify(msg)}`;
       logEl.appendChild(line);
       logEl.scrollTop = logEl.scrollHeight;
     };
@@ -3898,7 +3898,7 @@ const PC = window.PC = {
   fmt: n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
   toast: (msg, type = 'success') => {
     const div = document.createElement('div');
-    div.style.cssText = `position:fixed;bottom:20px;right:20px;z-index:9999;background:${type === 'success' ? '#0d7c4a' : '#c0392b'};color:#fff;padding:15px 20px;border-radius:8px;font-size:14px;font-weight:500;max-width:320px;word-wrap:break-word;`;
+    div.style.cssText = `position:fixed;bottom:20px;inset-inline-end:20px;z-index:9999;background:${type === 'success' ? '#0d7c4a' : '#c0392b'};color:#fff;padding:15px 20px;border-radius:8px;font-size:14px;font-weight:500;max-width:320px;word-wrap:break-word;`;
     div.textContent = msg;
     document.body.appendChild(div);
     setTimeout(() => { div.style.opacity = '0'; div.style.transition = 'opacity 0.3s'; setTimeout(() => div.remove(), 300); }, 3500);
@@ -4070,7 +4070,7 @@ function initUploadField(key, dropElem, listElem, singleOnly) {
   inp.type = 'file';
   inp.accept = 'image/jpeg,image/jpg,image/png';
   inp.multiple = !singleOnly;
-  inp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px;';
+  inp.style.cssText = 'position:fixed;inset-inline-start:-9999px;top:-9999px;opacity:0;width:1px;height:1px;';
   document.body.appendChild(inp);
   field.input = inp;
 
@@ -4195,7 +4195,7 @@ function initVideoField(dropElem, listElem, key = 'edit_video') {
   inp.type = 'file';
   inp.accept = 'video/*,.mp4,.webm,.mov,.avi,.mkv,.flv,.wmv,.m4v,.3gp,.ogv,.ts,.m2ts,.mts,.vob,.f4v';
   inp.multiple = false;
-  inp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px;';
+  inp.style.cssText = 'position:fixed;inset-inline-start:-9999px;top:-9999px;opacity:0;width:1px;height:1px;';
   document.body.appendChild(inp);
   field.input = inp;
 
@@ -4339,7 +4339,7 @@ function renderVideoField(key = 'edit_video') {
 
 function showVideoPreview(item) {
   const modal = document.createElement('div');
-  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:99999;';
+  modal.style.cssText = 'position:fixed;top:0;inset-inline-start:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:99999;';
   const video = document.createElement('video');
   video.src = item.url;
   video.controls = true;
@@ -4379,7 +4379,7 @@ async function validateToken() {
       if (json.code === 'SESSION_EXPIRED' || json.action === 'logout') {
         // Show warning and force logout immediately
         const warning = document.createElement('div');
-        warning.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#c0392b;color:#fff;padding:30px;border-radius:12px;z-index:99999;text-align:center;font-size:16px;box-shadow:0 10px 40px rgba(0,0,0,0.3);';
+        warning.style.cssText = 'position:fixed;top:50%;inset-inline-start:50%;transform:translate(-50%,-50%);background:#c0392b;color:#fff;padding:30px;border-radius:12px;z-index:99999;text-align:center;font-size:16px;box-shadow:0 10px 40px rgba(0,0,0,0.3);';
         warning.innerHTML = '<strong>Session Expired</strong><br>Admin token has been invalidated.<br>Please login again.<br><br><small>Page will refresh in 2 seconds...</small>';
         document.body.appendChild(warning);
         
@@ -4769,7 +4769,7 @@ function addPetForm() {
   const container = document.getElementById('petFormsList');
   const form = document.createElement('div');
   form.id = key;
-  form.style.cssText = 'background:#f9f7f2;padding:22px;border-radius:10px;border-left:4px solid #d7bd88;margin-bottom:20px;';
+  form.style.cssText = 'background:#f9f7f2;padding:22px;border-radius:10px;border-inline-start:4px solid #d7bd88;margin-bottom:20px;';
   form.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
       <h3 style="margin:0;font-family:'Cormorant Garamond',serif;color:#10214b;">Pet ${petFormCount}</h3>
@@ -4962,7 +4962,7 @@ async function loadPetsForCategory(bustCache) {
     
     data.forEach(pet => {
       const card = document.createElement('div');
-      card.style.cssText = 'padding:16px;background:#f9f7f2;border-radius:8px;border-left:4px solid #d7bd88;display:flex;gap:16px;align-items:flex-start;margin-bottom:12px;';
+      card.style.cssText = 'padding:16px;background:#f9f7f2;border-radius:8px;border-inline-start:4px solid #d7bd88;display:flex;gap:16px;align-items:flex-start;margin-bottom:12px;';
       
       const imageHTML = pet.single_image_url ? 
         `<img src="${pet.single_image_url}" style="width:80px;height:80px;object-fit:cover;border-radius:6px;">` : 
@@ -5489,7 +5489,7 @@ function renderThreadList() {
     // wrong default.
     const authCfg = t.auth_badge ? chatAuthBadgeConfig(t.auth_badge) : null;
     const authBadgeHtml = authCfg
-      ? `<span title="${escapeHtml(authCfg.label)}" style="margin-left:6px;background:${authCfg.color};color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;"><i class="fas ${authCfg.icon}"></i> ${escapeHtml(authCfg.label)}</span>`
+      ? `<span title="${escapeHtml(authCfg.label)}" style="margin-inline-start:6px;background:${authCfg.color};color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;"><i class="fas ${authCfg.icon}"></i> ${escapeHtml(authCfg.label)}</span>`
       : '';
     // <!-- TASK-7 END -->
 
@@ -5504,7 +5504,7 @@ function renderThreadList() {
         ${authBadgeHtml}
       </div>`;
     body.style.paddingLeft = '26px';
-    checkbox.style.cssText = 'position:absolute;top:12px;left:10px;width:16px;height:16px;cursor:pointer;';
+    checkbox.style.cssText = 'position:absolute;top:12px;inset-inline-start:10px;width:16px;height:16px;cursor:pointer;';
 
     card.appendChild(checkbox);
     card.appendChild(body);
@@ -5661,15 +5661,15 @@ function buildAdminBanner(chatId, thread) {
   // graceful-degradation approach as the list card badge above.
   const authCfg = thread.auth_badge ? chatAuthBadgeConfig(thread.auth_badge) : null;
   const authBadgeHtml = authCfg
-    ? `<span style="margin-left:6px;background:${authCfg.color};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;"><i class="fas ${authCfg.icon}"></i> ${escapeHtml(authCfg.label)}</span>`
+    ? `<span style="margin-inline-start:6px;background:${authCfg.color};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;"><i class="fas ${authCfg.icon}"></i> ${escapeHtml(authCfg.label)}</span>`
     : '';
   // <!-- TASK-7 END -->
   header.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
       <div>
         <strong style="color:#10214b;font-size:14px;">${escapeHtml(thread.full_name)}</strong>
-        <span style="font-size:11px;color:#7a6d5f;margin-left:8px;">${escapeHtml(thread.email)}</span>
-        <span style="margin-left:8px;background:${statusBadge};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;">${thread.status}</span>
+        <span style="font-size:11px;color:#7a6d5f;margin-inline-start:8px;">${escapeHtml(thread.email)}</span>
+        <span style="margin-inline-start:8px;background:${statusBadge};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;">${thread.status}</span>
         ${authBadgeHtml}
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
@@ -5897,7 +5897,7 @@ function renderAdminMessage(msg) {
     nameEl.style.cssText = 'font-size:10.5px;font-weight:600;color:#10214b;margin-bottom:2px;';
     nameEl.textContent = msg.admin_name;
     if (msg.admin_blue_check) {
-      nameEl.appendChild(Object.assign(document.createElement('i'), { className: 'fas fa-circle-check', style: 'color:#1d9bf0;font-size:10px;margin-left:4px;' }));
+      nameEl.appendChild(Object.assign(document.createElement('i'), { className: 'fas fa-circle-check', style: 'color:#1d9bf0;font-size:10px;margin-inline-start:4px;' }));
     }
     col.appendChild(nameEl);
   }
@@ -6919,7 +6919,7 @@ function showAdminFailedBubble(payload, errorText, chatId) {
       ${escapeHtml(payload.text || '(attachment)')}
       <div style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11px;color:#ef4444;">
         <i class="fas fa-triangle-exclamation"></i> Not sent — ${escapeHtml(errorText)}
-        <button style="border:none;background:#ef4444;color:#fff;border-radius:6px;padding:2px 8px;font-size:10.5px;cursor:pointer;margin-left:auto;">
+        <button style="border:none;background:#ef4444;color:#fff;border-radius:6px;padding:2px 8px;font-size:10.5px;cursor:pointer;margin-inline-start:auto;">
           <i class="fas fa-rotate-right"></i> Retry
         </button>
       </div>
@@ -6978,8 +6978,8 @@ function renderAdminProfileCards(profiles) {
         </div>
       </div>
       <div style="display:flex;gap:8px;">
-        <button onclick="openAdminProfileForm(${p.id})" class="pc-btn pc-btn--ghost" style="flex:1;font-size:12px;padding:6px;"><i class="fas fa-pen" style="font-size:10px;margin-right:5px;"></i>Edit</button>
-        <button onclick="deleteAdminProfile(${p.id},'${escapeHtml(p.name)}')" class="pc-btn" style="flex:1;font-size:12px;padding:6px;background:linear-gradient(135deg,#c0392b,#a93226);"><i class="fas fa-trash" style="font-size:10px;margin-right:5px;"></i>Delete</button>
+        <button onclick="openAdminProfileForm(${p.id})" class="pc-btn pc-btn--ghost" style="flex:1;font-size:12px;padding:6px;"><i class="fas fa-pen" style="font-size:10px;margin-inline-end:5px;"></i>Edit</button>
+        <button onclick="deleteAdminProfile(${p.id},'${escapeHtml(p.name)}')" class="pc-btn" style="flex:1;font-size:12px;padding:6px;background:linear-gradient(135deg,#c0392b,#a93226);"><i class="fas fa-trash" style="font-size:10px;margin-inline-end:5px;"></i>Delete</button>
       </div>`;
     list.appendChild(card);
   });
@@ -7152,8 +7152,8 @@ async function loadChatReviews() {
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div>
             <i class="fas ${face.icon}" style="font-size:20px;color:${face.color};"></i>
-            <strong style="color:#10214b;margin-left:6px;">${escapeHtml(labelMap[rev.rating] || String(rev.rating))}</strong>
-            ${rev.adminName ? `<span style="color:#7a6d5f;font-size:12px;margin-left:8px;">for ${escapeHtml(rev.adminName)}</span>` : ''}
+            <strong style="color:#10214b;margin-inline-start:6px;">${escapeHtml(labelMap[rev.rating] || String(rev.rating))}</strong>
+            ${rev.adminName ? `<span style="color:#7a6d5f;font-size:12px;margin-inline-start:8px;">for ${escapeHtml(rev.adminName)}</span>` : ''}
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <span style="font-size:11px;color:#a89c8a;">${escapeHtml(rev.createdAt || '')}</span>
@@ -8352,7 +8352,7 @@ async function viewApplication(code) {
 
       <!-- Pet info -->
       ${app.pet_name ? `
-      <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#f9f7f2;border-radius:10px;border-left:4px solid #d7bd88;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#f9f7f2;border-radius:10px;border-inline-start:4px solid #d7bd88;margin-bottom:20px;">
         ${petImgHtml}
         <div>
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8b7d6b;margin-bottom:4px;">Pet Requested</div>

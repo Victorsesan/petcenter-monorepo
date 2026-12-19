@@ -161,7 +161,7 @@ p { color: var(--muted); }
 .pc-svc-banner::before {
   content: '';
   position: absolute;
-  top: -40%; right: -10%;
+  top: -40%; inset-inline-end: -10%;
   width: 480px; height: 480px;
   background: radial-gradient(circle, rgba(215,189,136,0.14) 0%, transparent 70%);
   pointer-events: none;
@@ -292,7 +292,7 @@ p { color: var(--muted); }
   margin-top: 18px;
   padding: 14px 18px;
   background: var(--orange-light);
-  border-left: 3px solid var(--orange);
+  border-inline-start: 3px solid var(--orange);
   border-radius: var(--radius-sm);
   font-size: 13.5px;
   color: var(--chocolate);
@@ -321,7 +321,7 @@ p { color: var(--muted); }
 /* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
 .pc-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -374,7 +374,7 @@ p { color: var(--muted); }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -419,8 +419,8 @@ p { color: var(--muted); }
   flex-direction: column;
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   max-height: 0;
