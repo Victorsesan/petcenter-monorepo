@@ -97,7 +97,7 @@ if ($thread['status'] === 'waiting') {
     // guarded block, no new file, no shared-structure change): only
     // enforced on the actual claim transition, never on an ordinary reply
     // to an already-assigned thread.
-    $clientIp = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $clientIp = chatClientIp();
     $adminRateOk = chatCheckRateLimit("admin_claim:admin:$adminId", 20, 300);
     $ipRateOk    = chatCheckRateLimit("admin_claim:ip:$clientIp", 40, 300);
     if (!$adminRateOk || !$ipRateOk) {
