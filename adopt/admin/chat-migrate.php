@@ -55,9 +55,15 @@ $migrations = [
         "ALTER TABLE chat_typing MODIFY who ENUM('user','admin','user_recording','admin_recording') NOT NULL",
     // BUGFIX-1 END
 
-    // TASK-admin234-1a START — Add transcript column for voice message transcriptions
+    // TASK-admin234-1a START — Add transcript columns for voice message transcriptions
     "Add transcript column to chat_messages for voice transcriptions" =>
         "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS transcript TEXT NULL",
+    "Add transcript_status column to chat_messages" =>
+        "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS transcript_status VARCHAR(20) NULL DEFAULT 'pending'",
+    "Add transcript_confidence column to chat_messages" =>
+        "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS transcript_confidence FLOAT NULL",
+    "Add transcript_started_at column to chat_messages" =>
+        "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS transcript_started_at TIMESTAMP NULL",
     // TASK-admin234-1a END
 
     // TASK-admin234-3 (Task 3) — Add preferred_chat_language column for language preference
