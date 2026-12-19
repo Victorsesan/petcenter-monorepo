@@ -60,7 +60,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 
 /* ─── Global Header (identical to index.html) ─────────────────────────────── */
 .pc-header {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000; padding: 0 24px; height: 68px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
@@ -93,7 +93,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 .pc-header__nav .nav-signup a { border: 1px solid rgba(215,189,136,0.5); color: #d7bd88; }
 .pc-header__nav .nav-signup a:hover { background: rgba(215,189,136,0.12); }
 .pc-header__nav .has-drop > ul {
-  display: none; position: absolute; top: calc(100% + 4px); left: 0;
+  display: none; position: absolute; top: calc(100% + 4px); inset-inline-start: 0;
   background: #10214b; border-radius: 8px; list-style: none;
   min-width: 168px; box-shadow: 0 8px 32px rgba(0,0,0,0.22);
   padding: 6px 0; z-index: 100;
@@ -114,7 +114,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 .pc-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
 .pc-mobile-menu {
   display: flex; flex-direction: column;
-  position: absolute; top: 100%; left: 0; right: 0;
+  position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0;
   background: rgba(16,33,75,0.98); z-index: 999;
   max-height: 0; overflow: hidden; opacity: 0; pointer-events: none;
   transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -228,7 +228,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 
 .dash-pet-row { display: flex; align-items: center; gap: 16px; justify-content: center; margin-bottom: 6px; flex-wrap: wrap; }
 .dash-pet-row img { width: 88px; height: 88px; object-fit: cover; border-radius: 12px; background: #eee; }
-.dash-pet-row .info { text-align: left; }
+.dash-pet-row .info { text-align: start; }
 .dash-pet-row h2 { font-size: 1.5rem; margin-bottom: 2px; }
 .dash-pet-row .info p { font-size: 13px; color: var(--muted); }
 
@@ -262,13 +262,13 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
   display: grid; grid-template-columns: 1fr 1fr; gap: 0;
   border: 1px solid #f0ebe4; border-radius: var(--radius-md); overflow: hidden;
 }
-.dash-detail-item { padding: 14px 18px; border-bottom: 1px solid #f0ebe4; border-right: 1px solid #f0ebe4; }
-.dash-detail-item:nth-child(2n) { border-right: none; }
+.dash-detail-item { padding: 14px 18px; border-bottom: 1px solid #f0ebe4; border-inline-end: 1px solid #f0ebe4; }
+.dash-detail-item:nth-child(2n) { border-inline-end: none; }
 .dash-detail-item .label { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 .dash-detail-item .value { font-size: 14px; color: var(--text); font-weight: 600; }
 @media (max-width: 480px) {
   .dash-detail-grid { grid-template-columns: 1fr; }
-  .dash-detail-item { border-right: none; }
+  .dash-detail-item { border-inline-end: none; }
 }
 
 .dash-card__msg { padding: 24px 28px; border-top: 1px solid #f0ebe4; }
@@ -277,8 +277,8 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; colo
 .dash-payment-box { margin: 0 28px 28px; background: var(--bg); border-radius: var(--radius-md); padding: 22px; }
 .dash-payment-box h5 { font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--navy); margin-bottom: 14px; }
 .dash-payment-box ul { list-style: none; display: flex; flex-direction: column; gap: 13px; margin-bottom: 14px; }
-.dash-payment-box ul li { font-size: 13.5px; color: var(--chocolate); line-height: 1.65; padding-left: 20px; position: relative; }
-.dash-payment-box ul li::before { content: ''; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; background: var(--orange); border-radius: 50%; }
+.dash-payment-box ul li { font-size: 13.5px; color: var(--chocolate); line-height: 1.65; padding-inline-start: 20px; position: relative; }
+.dash-payment-box ul li::before { content: ''; position: absolute; inset-inline-start: 0; top: 7px; width: 8px; height: 8px; background: var(--orange); border-radius: 50%; }
 .dash-payment-box ul li strong { color: var(--navy); }
 .dash-payment-box .full-pay { font-size: 13.5px; color: var(--chocolate); line-height: 1.6; margin-bottom: 12px; }
 .dash-payment-box .notice { font-size: 12.5px; color: var(--muted); line-height: 1.6; background: #fff; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }

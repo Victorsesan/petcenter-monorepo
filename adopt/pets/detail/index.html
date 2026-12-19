@@ -167,7 +167,7 @@ p { color: var(--muted); }
    element (only .pc-rec-card, in the "You Might Also Like" section, which
    already carries the correct adopted-badge strip style). The old
    .pc-pet-card__adopted-badge rule that lived here (rounded pill,
-   left:12px) was leftover/unused and has been removed rather than fixed,
+   inset-inline-start:12px) was leftover/unused and has been removed rather than fixed,
    to avoid a second badge style existing in the codebase with nothing
    ever rendering it.
    For this page's *own* pet, the adopted state is instead shown via the
@@ -227,7 +227,7 @@ p { color: var(--muted); }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a6d5f' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
-  padding-right: 36px;
+  padding-inline-end: 36px;
   outline: none;
   transition: box-shadow var(--transition);
 }
@@ -287,7 +287,7 @@ p { color: var(--muted); }
 
 /* ─── Table ────────────────────────────────────────────────────────────────────── */
 .pc-table { width: 100%; border-collapse: collapse; }
-.pc-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 12px 16px; background: var(--bg); text-align: left; }
+.pc-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 12px 16px; background: var(--bg); text-align: start; }
 .pc-table td { padding: 16px; border-bottom: 1px solid var(--bg); vertical-align: middle; font-size: 14px; }
 .pc-table tr:last-child td { border-bottom: none; }
 .pc-table tr:hover td { background: var(--orange-light); }
@@ -316,7 +316,7 @@ p { color: var(--muted); }
   box-shadow: var(--shadow-sm);
 }
 .pet-form-card__number { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; color: var(--navy); margin-bottom: 20px; }
-.pet-form-card__delete { position: absolute; top: 16px; right: 16px; background: var(--error-bg); color: var(--error); border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--transition); }
+.pet-form-card__delete { position: absolute; top: 16px; inset-inline-end: 16px; background: var(--error-bg); color: var(--error); border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background var(--transition); }
 .pet-form-card__delete:hover { background: #fca5a5; }
 
 /* ─── File Upload ────────────────────────────────────────────────────────────── */
@@ -338,7 +338,7 @@ p { color: var(--muted); }
 .pc-file-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-top: 12px; }
 .pc-file-preview__item { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-sm); }
 .pc-file-preview__item img { width: 100%; height: 100%; object-fit: cover; }
-.pc-file-preview__remove { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6); color: #fff; border: none; width: 20px; height: 20px; border-radius: 4px; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+.pc-file-preview__remove { position: absolute; top: 4px; inset-inline-end: 4px; background: rgba(0,0,0,0.6); color: #fff; border: none; width: 20px; height: 20px; border-radius: 4px; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; }
 
 /* ─── Pet Detail Page ────────────────────────────────────────────────────────── */
 .pc-pet-detail-breadcrumb {
@@ -404,7 +404,7 @@ p { color: var(--muted); }
 .pc-hero-adopted-badge {
   position: absolute;
   top: 16px;
-  left: 0;
+  inset-inline-start: 0;
   background: var(--navy, #10214b);
   color: #fff;
   font-family: 'Sora', sans-serif;
@@ -694,7 +694,7 @@ p { color: var(--muted); }
   font-weight: 600;
   line-height: 1;
   color: var(--muted);
-  margin-left: 1px;
+  margin-inline-start: 1px;
 }
 
 .pc-match-ring__caption {
@@ -788,7 +788,7 @@ p { color: var(--muted); }
 .pc-lightbox-close {
   position: absolute;
   top: -40px;
-  right: 0;
+  inset-inline-end: 0;
   width: 40px;
   height: 40px;
   background: none;
@@ -831,11 +831,11 @@ p { color: var(--muted); }
 }
 
 .pc-lightbox-prev {
-  left: 10px;
+  inset-inline-start: 10px;
 }
 
 .pc-lightbox-next {
-  right: 10px;
+  inset-inline-end: 10px;
 }
 
 .pc-lightbox-thumbs {
@@ -964,7 +964,7 @@ p { color: var(--muted); }
   border-radius: 12px;
   padding: 18px 20px 30px;
   background: linear-gradient(135deg, var(--gold) 0%, #e9dcc0 100%);
-  border-left: 5px solid var(--gold-dark);
+  border-inline-start: 5px solid var(--gold-dark);
   box-shadow: 0 6px 20px rgba(184,153,104,0.28);
   min-height: 62px;
   box-sizing: border-box;
@@ -976,7 +976,7 @@ p { color: var(--muted); }
 .pc-tips-banner__quote {
   position: absolute;
   bottom: -6px;
-  right: 10px;
+  inset-inline-end: 10px;
   width: 54px;
   height: 54px;
   color: #fff;
@@ -987,7 +987,7 @@ p { color: var(--muted); }
 .pc-tips-banner__counter {
   position: absolute;
   top: 12px;
-  right: 14px;
+  inset-inline-end: 14px;
   font-family: 'Sora', sans-serif;
   font-size: 10px;
   font-weight: 700;
@@ -1017,8 +1017,8 @@ p { color: var(--muted); }
   z-index: 2;
 }
 .pc-tips-banner__nav:hover { background: rgba(16,33,75,0.28); }
-.pc-tips-banner__nav--prev { left: 8px; }
-.pc-tips-banner__nav--next { right: 8px; }
+.pc-tips-banner__nav--prev { inset-inline-start: 8px; }
+.pc-tips-banner__nav--next { inset-inline-end: 8px; }
 
 .pc-tips-banner__text-wrap {
   position: relative;
@@ -1038,8 +1038,8 @@ p { color: var(--muted); }
   opacity: 0;
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   height: 100%;
   overflow-y: auto;
   scrollbar-width: none; /* Firefox */
@@ -1059,7 +1059,7 @@ p { color: var(--muted); }
 
 .pc-tips-banner__dots {
   position: absolute;
-  left: 20px;
+  inset-inline-start: 20px;
   bottom: 12px;
   display: flex;
   gap: 5px;
@@ -1169,7 +1169,7 @@ p { color: var(--muted); }
 .pc-info-row__val {
   font-weight: 600;
   color: var(--navy);
-  text-align: right;
+  text-align: end;
 }
 
 /* Rows with long values (Specify Starter Kits, Personality): label sits
@@ -1185,7 +1185,7 @@ p { color: var(--muted); }
 }
 #petKitSpecifyRow #petKitSpecify,
 #petPersonalityRow #petPersonality {
-  text-align: left;
+  text-align: start;
   margin-top: 6px;
 }
 
@@ -1218,13 +1218,13 @@ p { color: var(--muted); }
   font-family: monospace;
   color: var(--navy);
   font-size: 13px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 /* ─── Fixed Bottom Bar ───────────────────────────────────────────────────────── */
 .pc-bottom-bar {
   position: fixed;
-  bottom: 0; left: 0; right: 0;
+  bottom: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 2000;
   background: #fff;
   box-shadow: 0 -4px 24px rgba(16,33,75,0.12);
@@ -1235,7 +1235,7 @@ p { color: var(--muted); }
 }
 .pc-bottom-bar__adopt { flex: 1; max-width: 320px; }
 .pc-bottom-bar__adopt .pc-btn { width: 100%; justify-content: center; }
-.pc-bottom-bar__icons { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.pc-bottom-bar__icons { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
 .pc-bottom-bar__icon-btn {
   display: flex;
   align-items: center;
@@ -1271,14 +1271,14 @@ body { padding-bottom: 84px; }
   flex-shrink: 0;
 }
 .pc-bottom-bar__icons .pcw-launcher-btn:hover { transform: none; box-shadow: 0 4px 14px rgba(16,33,75,0.20); }
-.pc-bottom-bar__icons .pcw-launcher-btn .pcw-badge { top: -3px; right: -3px; }
-.pc-bottom-bar__icons .pcw-launcher-btn .pcw-active-dot { bottom: 0; right: 0; }
+.pc-bottom-bar__icons .pcw-launcher-btn .pcw-badge { top: -3px; inset-inline-end: -3px; }
+.pc-bottom-bar__icons .pcw-launcher-btn .pcw-active-dot { bottom: 0; inset-inline-end: 0; }
 
 /* Panel opens anchored above the bottom bar, near the docked launcher, instead of
    the widget's default bottom-right screen corner. */
-.pcw-panel { bottom: 100px !important; right: 24px !important; }
+.pcw-panel { bottom: 100px !important; inset-inline-end: 24px !important; }
 @media (max-width: 640px) {
-  .pcw-panel { right: 16px !important; }
+  .pcw-panel { inset-inline-end: 16px !important; }
 }
 
 /* ─── Apply Button Paw Burst (v2 experiment) ────────────────────────────────
@@ -1327,8 +1327,8 @@ body { padding-bottom: 84px; }
 .pc-sticky-mini {
   position: fixed;
   top: 68px;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   z-index: 999;
   background: #fff;
   box-shadow: 0 4px 20px rgba(16,33,75,0.12);
@@ -1437,7 +1437,7 @@ body { padding-bottom: 84px; }
 .pc-rec-card__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
 .pc-rec-card:hover .pc-rec-card__img { transform: scale(1.05); }
 .pc-rec-card__adopted-badge {
-  position: absolute; top: 10px; left: 0;
+  position: absolute; top: 10px; inset-inline-start: 0;
   background: var(--navy); color: #fff;
   font-family: 'Sora', sans-serif; font-size: 10px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase;
@@ -1508,7 +1508,7 @@ body { padding-bottom: 84px; }
 }
 .pc-warning-box {
   background: #fff8e6;
-  border-left: 4px solid #f59e0b;
+  border-inline-start: 4px solid #f59e0b;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   padding: 16px 20px;
   color: #92400e;
@@ -1594,7 +1594,7 @@ body { padding-bottom: 84px; }
   width: 100%;
   height: 100%;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   z-index: -1;
 }
 .custom-select-trigger {
@@ -1636,8 +1636,8 @@ body { padding-bottom: 84px; }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: #fff;
   border: 1.5px solid rgba(215,189,136,.5);
   border-radius: 9px;
@@ -1668,7 +1668,7 @@ body { padding-bottom: 84px; }
 /* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
 .pc-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -1721,7 +1721,7 @@ body { padding-bottom: 84px; }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -1766,8 +1766,8 @@ body { padding-bottom: 84px; }
   flex-direction: column;
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   max-height: 0;
@@ -2066,7 +2066,7 @@ body { padding-bottom: 84px; }
 @media (max-width: 480px) {
   .pc-grid-4 { grid-template-columns: 1fr; }
   .pc-testi-card { padding: 22px 18px; }
-  .pc-testi-reply { padding-left: 0; }
+  .pc-testi-reply { padding-inline-start: 0; }
 
   /* Footer */
   .pc-footer__bottom { flex-direction: column; text-align: center; }
@@ -2131,10 +2131,10 @@ body { padding-bottom: 84px; }
   content: '';
   width: 8px;
   height: 8px;
-  border-right: 2px solid #10214b;
+  border-inline-end: 2px solid #10214b;
   border-bottom: 2px solid #10214b;
   transform: rotate(45deg) translateY(-2px);
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .custom-select-wrapper.open .custom-select-trigger {
@@ -2149,8 +2149,8 @@ body { padding-bottom: 84px; }
 .custom-select-options {
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   display: none;
   list-style: none;
   margin: 4px 0 0 0;
@@ -2199,7 +2199,7 @@ body { padding-bottom: 84px; }
 /* ─── Preload Overlay ───────────────────────────────────────────────────────────────────────── */
 /* ─── Preloader ─── */
 #petcenter-preloader {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  position: fixed; top: 0; inset-inline-start: 0; width: 100%; height: 100%;
   background: #10214b; z-index: 9999;
   display: flex; flex-direction: column;
   justify-content: center; align-items: center;
@@ -2252,20 +2252,20 @@ body { padding-bottom: 84px; }
   animation-name is set separately below (direction-scoped) so the correct
   rightward/leftward-facing keyframe is used depending on walk-right/walk-left.
 */
-#petcenter-preloader.walk-right .paw:nth-child(1) { left: 0px;   top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
-#petcenter-preloader.walk-right .paw:nth-child(2) { left: 32px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
-#petcenter-preloader.walk-right .paw:nth-child(3) { left: 64px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
-#petcenter-preloader.walk-right .paw:nth-child(4) { left: 96px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
-#petcenter-preloader.walk-right .paw:nth-child(5) { left: 128px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
-#petcenter-preloader.walk-right .paw:nth-child(6) { left: 158px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
+#petcenter-preloader.walk-right .paw:nth-child(1) { inset-inline-start: 0px;   top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
+#petcenter-preloader.walk-right .paw:nth-child(2) { inset-inline-start: 32px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
+#petcenter-preloader.walk-right .paw:nth-child(3) { inset-inline-start: 64px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
+#petcenter-preloader.walk-right .paw:nth-child(4) { inset-inline-start: 96px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
+#petcenter-preloader.walk-right .paw:nth-child(5) { inset-inline-start: 128px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
+#petcenter-preloader.walk-right .paw:nth-child(6) { inset-inline-start: 158px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
 
 /* walk-left: identical two-lane shape, mirrored so it stamps right→left */
-#petcenter-preloader.walk-left .paw:nth-child(1) { left: 158px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
-#petcenter-preloader.walk-left .paw:nth-child(2) { left: 128px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
-#petcenter-preloader.walk-left .paw:nth-child(3) { left: 96px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
-#petcenter-preloader.walk-left .paw:nth-child(4) { left: 64px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
-#petcenter-preloader.walk-left .paw:nth-child(5) { left: 32px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
-#petcenter-preloader.walk-left .paw:nth-child(6) { left: 0px;   top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
+#petcenter-preloader.walk-left .paw:nth-child(1) { inset-inline-start: 158px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
+#petcenter-preloader.walk-left .paw:nth-child(2) { inset-inline-start: 128px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
+#petcenter-preloader.walk-left .paw:nth-child(3) { inset-inline-start: 96px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
+#petcenter-preloader.walk-left .paw:nth-child(4) { inset-inline-start: 64px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
+#petcenter-preloader.walk-left .paw:nth-child(5) { inset-inline-start: 32px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
+#petcenter-preloader.walk-left .paw:nth-child(6) { inset-inline-start: 0px;   top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
 
 /*
   Two stamp keyframes per direction (odd = left-foot tilt, even = right-foot tilt).
@@ -2949,7 +2949,7 @@ body { padding-bottom: 84px; }
 </div>
 
 <!-- Share toast -->
-<div id="shareToast" style="display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#10214b;color:#fff;padding:12px 24px;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.2);">
+<div id="shareToast" style="display:none;position:fixed;bottom:28px;inset-inline-start:50%;transform:translateX(-50%);background:#10214b;color:#fff;padding:12px 24px;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.2);">
   Link copied to clipboard!
 </div>
 
@@ -3877,7 +3877,7 @@ body { padding-bottom: 84px; }
   function openVideoPlayer(videoUrl) {
     var modal = document.createElement('div');
     modal.id = 'videoPlayerModal';
-    modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;';
+    modal.style.cssText = 'position:fixed;top:0;inset-inline-start:0;width:100%;height:100%;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;';
 
     var container = document.createElement('div');
     container.style.cssText = 'position:relative;width:100%;max-width:900px;max-height:90vh;overflow:hidden;border-radius:8px;';
@@ -3896,7 +3896,7 @@ body { padding-bottom: 84px; }
 
     var closeBtn = document.createElement('button');
     closeBtn.innerHTML = '×';
-    closeBtn.style.cssText = 'position:absolute;top:-40px;right:0;background:none;border:none;color:#fff;font-size:40px;cursor:pointer;padding:0;width:40px;height:40px;line-height:1;z-index:1;';
+    closeBtn.style.cssText = 'position:absolute;top:-40px;inset-inline-end:0;background:none;border:none;color:#fff;font-size:40px;cursor:pointer;padding:0;width:40px;height:40px;line-height:1;z-index:1;';
     closeBtn.onclick = function() { modal.remove(); };
 
     container.appendChild(video);

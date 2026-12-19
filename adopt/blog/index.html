@@ -185,7 +185,7 @@ p { color: var(--muted); }
 /* ─── Preload Overlay ───────────────────────────────────────────────────────────────────────── */
 /* ─── Preloader ─── */
 #petcenter-preloader {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  position: fixed; top: 0; inset-inline-start: 0; width: 100%; height: 100%;
   background: #10214b; z-index: 9999;
   display: flex; flex-direction: column;
   justify-content: center; align-items: center;
@@ -238,20 +238,20 @@ p { color: var(--muted); }
   animation-name is set separately below (direction-scoped) so the correct
   rightward/leftward-facing keyframe is used depending on walk-right/walk-left.
 */
-#petcenter-preloader.walk-right .paw:nth-child(1) { left: 0px;   top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
-#petcenter-preloader.walk-right .paw:nth-child(2) { left: 32px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
-#petcenter-preloader.walk-right .paw:nth-child(3) { left: 64px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
-#petcenter-preloader.walk-right .paw:nth-child(4) { left: 96px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
-#petcenter-preloader.walk-right .paw:nth-child(5) { left: 128px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
-#petcenter-preloader.walk-right .paw:nth-child(6) { left: 158px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
+#petcenter-preloader.walk-right .paw:nth-child(1) { inset-inline-start: 0px;   top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
+#petcenter-preloader.walk-right .paw:nth-child(2) { inset-inline-start: 32px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
+#petcenter-preloader.walk-right .paw:nth-child(3) { inset-inline-start: 64px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
+#petcenter-preloader.walk-right .paw:nth-child(4) { inset-inline-start: 96px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
+#petcenter-preloader.walk-right .paw:nth-child(5) { inset-inline-start: 128px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
+#petcenter-preloader.walk-right .paw:nth-child(6) { inset-inline-start: 158px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
 
 /* walk-left: identical two-lane shape, mirrored so it stamps right→left */
-#petcenter-preloader.walk-left .paw:nth-child(1) { left: 158px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
-#petcenter-preloader.walk-left .paw:nth-child(2) { left: 128px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
-#petcenter-preloader.walk-left .paw:nth-child(3) { left: 96px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
-#petcenter-preloader.walk-left .paw:nth-child(4) { left: 64px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
-#petcenter-preloader.walk-left .paw:nth-child(5) { left: 32px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
-#petcenter-preloader.walk-left .paw:nth-child(6) { left: 0px;   top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
+#petcenter-preloader.walk-left .paw:nth-child(1) { inset-inline-start: 158px; top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.0s; }
+#petcenter-preloader.walk-left .paw:nth-child(2) { inset-inline-start: 128px; top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 0.7s; }
+#petcenter-preloader.walk-left .paw:nth-child(3) { inset-inline-start: 96px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 1.4s; }
+#petcenter-preloader.walk-left .paw:nth-child(4) { inset-inline-start: 64px;  top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.1s; }
+#petcenter-preloader.walk-left .paw:nth-child(5) { inset-inline-start: 32px;  top: 42px; animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 2.8s; }
+#petcenter-preloader.walk-left .paw:nth-child(6) { inset-inline-start: 0px;   top: 0px;  animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: 3.5s; }
 
 /*
   Two stamp keyframes per direction (odd = left-foot tilt, even = right-foot tilt).
@@ -304,7 +304,7 @@ p { color: var(--muted); }
 /* ─── Global Header (pc-header) ─────────────────────────────────────────────── */
 .pc-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0; inset-inline-start: 0; inset-inline-end: 0;
   z-index: 1000;
   padding: 0 24px;
   height: 68px;
@@ -358,7 +358,7 @@ p { color: var(--muted); }
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   background: #10214b;
   border-radius: 8px;
   list-style: none;
@@ -386,8 +386,8 @@ p { color: var(--muted); }
 .pc-mobile-menu {
   position: fixed;
   top: 68px;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   background: rgba(16,33,75,0.98);
   z-index: 999;
   padding: 16px 0 24px;
@@ -454,7 +454,7 @@ p { color: var(--muted); }
    column ("Visit Us") to wrap back onto the grid's first track and render
    stacked on top of .pc-footer__brand instead of appearing after "Support".
    Confirmed via rendered bounding-box measurement before this fix: both the
-   brand column and the Visit Us column had left:40 — i.e. literally
+   brand column and the Visit Us column had inset-inline-start:40 — i.e. literally
    overlapping. Corrected to the canonical 5-track ratio from Section 8,
    already in use on index.html's own footer. */
 .pc-footer__top {
@@ -588,7 +588,7 @@ p { color: var(--muted); }
   color: rgba(255,255,255,0.5);
   align-self: center;
   white-space: nowrap;
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }
 .pc-blog-tag-pill {
   font-family: 'Sora', sans-serif;
@@ -790,10 +790,10 @@ p { color: var(--muted); }
   content: '';
   width: 8px;
   height: 8px;
-  border-right: 2px solid #10214b;
+  border-inline-end: 2px solid #10214b;
   border-bottom: 2px solid #10214b;
   transform: rotate(45deg) translateY(-2px);
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .custom-select-wrapper.open .custom-select-trigger {
@@ -808,8 +808,8 @@ p { color: var(--muted); }
 .custom-select-options {
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   display: none;
   list-style: none;
   margin: 4px 0 0 0;
@@ -1377,11 +1377,11 @@ p { color: var(--muted); }
         <div class="pc-sidebar-widget">
           <h5>Categories</h5>
           <ul class="pc-sidebar-link-list">
-            <li><a href="#">Adoption Guides <span style="float:right;color:#9a8e82;">4</span></a></li>
-            <li><a href="#">Pet Care <span style="float:right;color:#9a8e82;">3</span></a></li>
-            <li><a href="#">Training <span style="float:right;color:#9a8e82;">2</span></a></li>
-            <li><a href="#">Success Stories <span style="float:right;color:#9a8e82;">2</span></a></li>
-            <li><a href="#">Health &amp; Wellness <span style="float:right;color:#9a8e82;">2</span></a></li>
+            <li><a href="#">Adoption Guides <span style="float:inline-end;color:#9a8e82;">4</span></a></li>
+            <li><a href="#">Pet Care <span style="float:inline-end;color:#9a8e82;">3</span></a></li>
+            <li><a href="#">Training <span style="float:inline-end;color:#9a8e82;">2</span></a></li>
+            <li><a href="#">Success Stories <span style="float:inline-end;color:#9a8e82;">2</span></a></li>
+            <li><a href="#">Health &amp; Wellness <span style="float:inline-end;color:#9a8e82;">2</span></a></li>
           </ul>
         </div>
 
