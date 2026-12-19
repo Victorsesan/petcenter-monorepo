@@ -770,17 +770,6 @@
      it safe for both this copy and the external one to run together (the
      normal, server-hosted case) -- whichever executes first wins and the
      second becomes a no-op. -->
-<!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
-     duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
-     request so this page can be opened directly from disk (file://) without
-     a server -- a root-relative src like "/assets/js/..." above can't resolve
-     under file://, so the external script silently fails to load there. This
-     inline copy is NOT a second implementation: keep it identical to
-     assets/js/accessibility-widget.js every time that file changes. The
-     window.__pcA11yWidgetLoaded guard at the top of the widget itself makes
-     it safe for both this copy and the external one to run together (the
-     normal, server-hosted case) -- whichever executes first wins and the
-     second becomes a no-op. -->
 <script>
 /*
   PetCenter Accessibility Widget
@@ -1111,13 +1100,13 @@
     // against.
     + '.pc-a11y-widget[data-vzone="bottom"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"] .pc-a11y-statement{bottom:calc(100% + 12px);top:auto;}'
     + '.pc-a11y-widget[data-vzone="top"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"] .pc-a11y-statement{top:calc(100% + 12px);bottom:auto;}'
-    + '.pc-a11y-widget[data-vzone="bottom"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"][data-hside="right"] .pc-a11y-statement,.pc-a11y-widget[data-vzone="top"][data-hside="right"] .pc-a11y-statement{right:0;inset-inline-start:auto;}'
-    + '.pc-a11y-widget[data-vzone="bottom"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"][data-hside="left"] .pc-a11y-statement,.pc-a11y-widget[data-vzone="top"][data-hside="left"] .pc-a11y-statement{left:0;inset-inline-end:auto;}'
+    + '.pc-a11y-widget[data-vzone="bottom"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"][data-hside="right"] .pc-a11y-statement,.pc-a11y-widget[data-vzone="top"][data-hside="right"] .pc-a11y-statement{right:0;left:auto;}'
+    + '.pc-a11y-widget[data-vzone="bottom"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"][data-hside="left"] .pc-a11y-statement,.pc-a11y-widget[data-vzone="top"][data-hside="left"] .pc-a11y-statement{left:0;right:auto;}'
     // Middle zone, DESKTOP only (the mobile media query below overrides
     // this for <=600px to the centered-overlay case instead): opens to the
     // side, exactly as the previous (always-middle) build did.
-    + '.pc-a11y-widget[data-vzone="middle"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"][data-hside="right"] .pc-a11y-statement{right:calc(100% + 12px);inset-inline-start:auto;top:50%;bottom:auto;transform:translateY(-50%);}'
-    + '.pc-a11y-widget[data-vzone="middle"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"][data-hside="left"] .pc-a11y-statement{left:calc(100% + 12px);inset-inline-end:auto;top:50%;bottom:auto;transform:translateY(-50%);}'
+    + '.pc-a11y-widget[data-vzone="middle"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"][data-hside="right"] .pc-a11y-statement{right:calc(100% + 12px);left:auto;top:50%;bottom:auto;transform:translateY(-50%);}'
+    + '.pc-a11y-widget[data-vzone="middle"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"][data-hside="left"] .pc-a11y-statement{left:calc(100% + 12px);right:auto;top:50%;bottom:auto;transform:translateY(-50%);}'
     + '.pc-a11y-widget[data-vzone="middle"] .pc-a11y-panel.open,.pc-a11y-widget[data-vzone="middle"] .pc-a11y-statement.open{transform:translateY(-50%);}'
     // TASK (Widget Positioning) END
     + '.pc-a11y-panel__header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-weight:700;font-size:15px;border-bottom:1px solid rgba(255,255,255,0.1);}'
@@ -2375,7 +2364,29 @@
     });
   }
 
-// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) START
+// TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) START -- CEO-directed,
+// outside this script's original task scope; documented as such in
+// Task-2-Completion.md rather than folded in silently.
+//
+// Task 2's root .htaccess redirects a genuine first-time visitor straight
+// to their browser-preferred language folder via a real HTTP 302, entirely
+// server-side, before any JS on this page has run. It intentionally never
+// touches localStorage (Apache can't read or write it) -- it only sets a
+// one-year "pc_lang_checked" cookie so the same visitor isn't re-evaluated
+// on every future homepage load. Left alone, that means a visitor who was
+// auto-redirected this way has a `preferences.lang` that was simply never
+// written -- the page still displays correctly (i18n-core.js falls back to
+// the URL's own language segment when no preference is saved), but this
+// widget's own language picker would show "English" regardless, since it
+// reads only `preferences.lang`, not the URL. This closes that gap by
+// seeding `preferences.lang` from the URL once, the first time this script
+// runs for such a visitor.
+//
+// SEGMENT_TO_LANG below is copied verbatim from lang-redirect.js's own
+// map of the same name, not re-derived -- reusing the project's one
+// existing source of truth for "URL segment -> preferences.lang value"
+// rather than inventing a second one that could drift out of sync with it
+// (in particular "zh" -> "zh-Hans", per Task 8's CEO-confirmed decision).
 var SEGMENT_TO_LANG = { es: 'es', pt: 'pt', fr: 'fr', ar: 'ar', zh: 'zh-Hans' };
 
 function readCookie(name) {
@@ -2390,10 +2401,18 @@ function getUrlLangSegment() {
   return (parts.length && SEGMENT_TO_LANG.hasOwnProperty(parts[0])) ? parts[0] : '';
 }
 
+// Gated on `lang` being truly ABSENT from a freshly-read `preferences`
+// object (never saved before, not even as an explicit "en") -- so a
+// visitor who has ever actually made a language choice through this
+// widget, English included, is never silently overridden. This is a
+// one-time seed, not an ongoing sync: once it writes, `parsed.lang` is no
+// longer absent, so this is a no-op on every later run for that visitor,
+// same as how Task 2's own cookie only lets the .htaccess redirect itself
+// fire once.
 function seedLangFromAutoDetect() {
-  if (!readCookie('pc_lang_checked')) return;
+  if (!readCookie('pc_lang_checked')) return; // Task 2 never evaluated this visitor at all (e.g. local file:// testing, or they landed on a non-homepage page first) -- nothing to sync
   var seg = getUrlLangSegment();
-  if (!seg) return;
+  if (!seg) return; // on the English root -- nothing to correct
   try {
     var raw = localStorage.getItem(PREFS_KEY);
     var parsed = raw ? JSON.parse(raw) : {};
@@ -2401,7 +2420,7 @@ function seedLangFromAutoDetect() {
     var merged = getPreferences();
     merged.lang = SEGMENT_TO_LANG[seg];
     localStorage.setItem(PREFS_KEY, JSON.stringify(merged));
-  } catch (e) { /* storage unavailable */ }
+  } catch (e) { /* storage unavailable -- nothing to seed; the page still renders correctly via i18n-core.js's own URL-segment fallback, this widget's picker just won't reflect it */ }
 }
 // TASK-2 FOLLOWUP (Accept-Language Auto-Detect Sync) END
 
@@ -2416,17 +2435,6 @@ function init() {
   seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
   applyAll(getPreferences());
 }
-  function init() {
-    injectCSS();
-    injectColorFilterDefs();
-    wrapPageContent();
-    buildWidgetHTML();
-    wireAccordion();
-    wireProfiles();
-    wireControls();
-    seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
-    applyAll(getPreferences());
-  }
 
   // Wraps everything already in <body> (before the widget is injected) in
   // one element, so page-level visual effects (filter, zoom, cursor) can
@@ -2500,7 +2508,6 @@ function init() {
   }
 })();
 </script>
-
 
 </body>
 </html>
