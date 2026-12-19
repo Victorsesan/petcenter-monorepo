@@ -100,18 +100,23 @@ foreach ($chatIds as $chatId) {
             $db->prepare("DELETE FROM chat_threads WHERE id = ?")->execute([$threadId]);
 
             // INTEGRATOR FIX (Admin-Project-1 Task 3/4/5/6): orphaned-row
-            // cleanup on permanent delete. These five auth-adjacent tables
+            // cleanup on permanent delete. These four auth-adjacent tables
             // are keyed by principal_id (which equals chat_id in this
             // project) and have no FK back to chat_threads, so they would
             // leak orphan rows if not explicitly cleaned up here. This
-            // matches Worker 24's Fix 4 (broader version covering all five
-            // tables) and Worker 16's narrower version (chat_auth,
-            // chat_lock_prefs, chat_password_resets). Both agree on the
-            // pattern — delete inside the same transaction so it either all
-            // succeeds or all rolls back.
+            // matches Worker 16's narrower version (chat_auth,
+            // chat_lock_prefs, chat_password_resets). chat_auth_audit_log is
+            // DELIBERATELY NOT deleted here — per Worker 16 Fix D / Task 7,
+            // it is preserved as historical evidence of auth events.
+            // chat_remember_device is checked via SHOW-TABLES guard below
+            // since it may not exist on fresh installs (lazy creation).
             $db->prepare("DELETE FROM chat_auth WHERE principal_id = ?")->execute([$chatId]);
-            $db->prepare("DELETE FROM chat_auth_audit_log WHERE principal_id = ?")->execute([$chatId]);
-            $db->prepare("DELETE FROM chat_remember_device WHERE principal_id = ?")->execute([$chatId]);
+            // chat_remember_device may not exist on fresh installs (lazy
+            // creation via chat-setup.php) — guard with SHOW TABLES to avoid
+            // a fatal on a missing table (SYNC FIX from Task 2 sweep).
+            if ($db->query("SHOW TABLES LIKE 'chat_remember_device'")->fetch()) {
+                $db->prepare("DELETE FROM chat_remember_device WHERE principal_id = ?")->execute([$chatId]);
+            }
             $db->prepare("DELETE FROM chat_lock_prefs WHERE principal_id = ?")->execute([$chatId]);
             $db->prepare("DELETE FROM chat_password_resets WHERE principal_id = ?")->execute([$chatId]);
 

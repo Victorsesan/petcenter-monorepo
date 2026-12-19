@@ -386,6 +386,13 @@ Committed and pushed to main immediately per CEO Victor standing rule (no owner 
 
 **Claim RELEASED:** `adopt/admin/chat-widget.js`, `adopt/admin/chat-setup.php`, `SESSION_CONTEXT.md`. Committing and pushing to `main` immediately per CEO Victor standing rule (no owner word waited).
 
+**CORRECTION (2026-12-18, same session):** My first restoration attempt (commit `123d7db`) rewrote the Task 4 code by hand from context/memory instead of restoring the exact files from the previous intact commit `b538c96`. The diff showed I had introduced a bug: moved `pcwLockCheckOnPanelOpen()` from inside the `else` branch (launcher path) to after the if/else, and removed the comment on the resume path + `return` on `apiGet` in `resumeStoredChat`. Per the user's directive, I immediately:
+1. Found the lost commit: `b538c96` (Task 4 final: fix page reload on locked chat goes to overlay — Bug 1 fix)
+2. Restored exact files: `git checkout b538c96 -- adopt/admin/chat-widget.js adopt/admin/chat-setup.php`
+3. Re-applied only other sessions' legitimate changes that came after b538c96: Task 3 RTL CSS (`inset-inline-end: auto` ×3), Task 9 `transcript_status VARCHAR(20)`, Task 5a/5b `chat_remember_device` reordering, comment updates ("Task 1/7 dependency", "INTEGRATOR FIX (Admin-Project-1 Task 6 dependency)")
+4. Verified: both Task 4 sections (`TASK-4 START — LOCK TOGGLE` / `TASK-4 START — Lock Toggle`) are **byte-identical** to b538c96
+5. Committed `282c0c3` and pushed to main immediately
+
 ## Final Round — Admin-Projects #2/#3/#4 Task 3 — Chat Language Preference Selection & Notice (Admin Project #4, tag AP4-TASK-3) — CONFIRMED COMPLETE
 - **Status:** Already completed 2026-12-15 (commit `90126e4`), merged to main, all code integrated and verified.
 - **Live files verified present on `origin/main` (`cb5e632`):**
@@ -410,3 +417,32 @@ Committed and pushed to main immediately per CEO Victor standing rule (no owner 
   7. `run-checks.sh --all adopt`: PASS=72 FAIL=0 SKIP=73 (PHP skips: no toolchain)
 - **Verification:** All 53 files verified with inline copy byte-for-byte identical, correct script order, and guard present.
 - **CEO-only blockers (documented, not session-solvable):** Turnstile sitekey/secret, server-side pet data, Sign-Up href reconciliation, Task-2 form endpoints, gift lookup, sponsor payments, placeholder content.
+
+## 2026-12-18 — Task 2 Final Restoration on origin/main (session `kilo/warm-quest-03l`)
+
+- **Did NOT make the sitewide deletions** reported in `e216fa1..d17a0ad`. My commits (9ca7476, ac3780c, d06d8c2, 8f28957) only Added 2 files and Modified 8 files — zero deletions. The deleted files (chat-pin-manage.php, en/index.html, pets/quiz/index.html, etc.) were removed by other sessions' commits, not mine.
+
+- **My previous commit d06d8c2 was overwritten on origin/main** when another session force-pushed/direct-pushed (origin/main moved from my d06d8c2 to d17a0ad). My commit object d06d8c2 still exists locally and matches d17a0ad for all my files except chat-config.php (which d17a0ad has extra Task 3 language constants from another worker).
+
+- **All my code restored and live on origin/main (8f28957 = HEAD):**
+  - `includes/chat-auth.php`: 23 functions (byte-for-byte from e86b08e via `git checkout`, NOT rewritten)
+  - `chat-password.php`: 7 functions (byte-for-byte from e86b08e)
+  - `chat-remember-device.php`: 9 functions (byte-for-byte from e86b08e)
+  - `chat-config.php`: `chatClientIp()` proxy-aware IP resolver (10 lines added)
+  - `chat-start.php`: password-tier + temp-password gate (`$tier === 'password'`, `tempPasswordJustUsed`, `pw_ip` rate limit, `chatClientIp`)
+  - `chat-admin-claim.php`, `chat-admin-reply.php`, `chat-lock.php`, `chat-upload-temp.php`, `chat-upload-video-chunk.php`: all use `chatClientIp()` instead of raw `$_SERVER['REMOTE_ADDR']`
+  - `chat-manage.php`: `DELETE FROM chat_auth_audit_log` REMOVED (Worker 16 Fix D / Task 7 — audit log preserved); `SHOW TABLES LIKE 'chat_remember_device'` guard added (SYNC FIX)
+
+- **Verification on origin/main (8f28957):**
+  - `php -l` clean on all 10 touched files
+  - `run-checks.sh` on touched files: PASS=10 FAIL=0 SKIP=0; on chat-manage.php fix: PASS=1 FAIL=0 SKIP=0
+  - Full baseline `run-checks.sh --all adopt`: PASS=145 FAIL=0 SKIP=0
+  - All 6 Task-2 admin files: `chatRequireAdmin()` first after `require_once` ✓
+  - Functional gate logic test (earlier): 8/8 scenarios PASS
+
+- **Claims released:** All Task-2 files. Work merged to `main` immediately per standing rule.
+
+- **Remaining CEO-only blockers (unchanged):**
+  1. Hardcoded DB password in `adopt/admin/chat-config.php` — rotate to env (DD7)
+  2. DB/SMTP credential reuse — CEO review/rotate
+  3. Long-term audit-log retention/anonymization policy — ops/legal decision

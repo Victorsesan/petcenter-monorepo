@@ -145,24 +145,6 @@ $statements = [
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ",
 
-    /* TASK-5a: chat_remember_device table — previously created only by the
-       standalone one-time chat-remember-device-setup.php, which must not
-       stay publicly exposed; folded in here so the single installer covers
-       every chat table. Column shape copied verbatim from that script. */
-    'chat_remember_device' => "
-        CREATE TABLE IF NOT EXISTS chat_remember_device (
-            id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            principal_id       VARCHAR(191)    NOT NULL,
-            device_fingerprint CHAR(64)        NOT NULL,
-            label              VARCHAR(120)    NOT NULL DEFAULT '',
-            last_used_at       DATETIME        NOT NULL,
-            created_at         DATETIME        NOT NULL,
-            PRIMARY KEY (id),
-            UNIQUE KEY uq_principal_device (principal_id, device_fingerprint),
-            KEY idx_principal (principal_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-    ",
-
     /* INTEGRATOR FIX (filed under Admin-Project-1-Task-4 verification):
        added here per Task 3's AND Task 4's own completion docs, both of
        which flagged this table as self-created-on-first-use inside
@@ -204,6 +186,24 @@ $statements = [
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ",
 
+    /* TASK-5a: chat_remember_device table — previously created only by the
+       standalone one-time chat-remember-device-setup.php, which must not
+       stay publicly exposed; folded in here so the single installer covers
+       every chat table. Column shape copied verbatim from that script. */
+    'chat_remember_device' => "
+        CREATE TABLE IF NOT EXISTS chat_remember_device (
+            id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            principal_id       VARCHAR(191)    NOT NULL,
+            device_fingerprint CHAR(64)        NOT NULL,
+            label              VARCHAR(120)    NOT NULL DEFAULT '',
+            last_used_at       DATETIME        NOT NULL,
+            created_at         DATETIME        NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_principal_device (principal_id, device_fingerprint),
+            KEY idx_principal (principal_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ",
+
     /* INTEGRATOR FIX (Admin-Project-1 Task 1/7 dependency): add the two
        tables that Task 1's includes/chat-auth.php writes to and Task 7's
        chatFetchAuditBadges() reads from, so a fresh install gets them
@@ -234,25 +234,6 @@ $statements = [
             created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             INDEX (principal_id, created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ",
-
-    /* INTEGRATOR FIX (Admin-Project-1 Task 5a/5b dependency): add the
-       chat_remember_device table that Task 5a's chat-remember-device.php
-       and chat-password-auth.php read/write, so a fresh install gets it
-       upfront. Column shapes copied verbatim from
-       Workers zip files/Admin-Project-1-Task-5a-5b/admin/chat-remember-device-setup.php. */
-    'chat_remember_device' => "
-        CREATE TABLE IF NOT EXISTS chat_remember_device (
-            id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            principal_id       VARCHAR(191)    NOT NULL,
-            device_fingerprint CHAR(64)        NOT NULL,
-            label              VARCHAR(120)    NOT NULL DEFAULT '',
-            last_used_at       DATETIME        NOT NULL,
-            created_at         DATETIME        NOT NULL,
-            PRIMARY KEY (id),
-            UNIQUE KEY uq_principal_device (principal_id, device_fingerprint),
-            KEY idx_principal (principal_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ",
 
     /* INTEGRATOR FIX (Admin-Project-1 Task 6 dependency): add the
