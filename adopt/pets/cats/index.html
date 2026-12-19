@@ -2668,7 +2668,7 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
       // second value on it), for a pet that fulfilled a Pet Match Request
       // per Task 6b's admin action.
       var matchedBadge = p.status === 'Matched'
-        ? '<div class="pc-pet-card__matched-badge" aria-live="polite">MATCHED</div>'
+        ? '<div class="pc-pet-card__matched-badge" aria-live="polite" aria-atomic="true">MATCHED</div>'
         : '';
       // TASK-7a END
       
