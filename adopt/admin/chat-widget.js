@@ -147,6 +147,35 @@
     return res.json();
   }
 
+  // TASK-1b START — read-aloud playback (Admin-Project #2 Task 1b).
+  // Uses the browser's native SpeechSynthesis API rather than a cloud TTS
+  // service, per this task's instructions: it's been standard across all
+  // major browsers since 2018, runs fully offline once the page has
+  // loaded, has no character cap, and needs no account or API key — no
+  // cloud fallback is used here since a usable on-device voice is the
+  // common case for the languages this widget deals with. Applies to
+  // whatever text is currently on-screen (a plain message or a
+  // transcript), same function either way.
+  function pcwSpeak(text) {
+    if (!('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel(); // stop any speech already in progress first
+    const utterance = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Small reusable speaker-icon button that reads the given text aloud on
+  // click. Built once per call site rather than shared/cloned, since each
+  // needs its own closure over its own message's text.
+  function buildReadAloudButton(getText) {
+    const btn = el('button', { type: 'button', class: 'pcw-readaloud-btn', title: 'Read aloud' }, [
+      el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+        '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>' }),
+    ]);
+    btn.addEventListener('click', () => pcwSpeak(getText()));
+    return btn;
+  }
+  // TASK-1b END
+
   function initials(name) {
     if (!name) return '?';
     const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -693,6 +722,75 @@
   }
   @keyframes pcwSpin { to { transform: rotate(360deg); } }
   /* TASK-admin234-1a END */
+
+  /* TASK-1a START — transcript control CSS (Admin-Project #2 Task 1a).
+     Mirrors the admin dashboard's .cad-transcript-* rules under this
+     widget's own .pcw- namespace. Low-confidence tag uses this project's
+     established warning convention (#fff8e6 bg, #92400e text,
+     #f59e0b left border) for cross-page consistency. */
+  .pcw-transcript-wrap { margin-top: 6px; }
+  .pcw-transcript-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: transparent; border: 1px solid rgba(16,33,75,0.2); color: #10214b;
+    border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .pcw-transcript-btn:hover { background: rgba(16,33,75,0.06); }
+  .pcw-transcript-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .pcw-transcript-box {
+    margin-top: 6px; background: #f4f1ea; border-radius: 8px; padding: 8px 10px;
+    font-size: 12.5px; line-height: 1.5; color: #2c2416; user-select: text;
+  }
+  .pcw-transcript-lang {
+    font-size: 10.5px; color: #7a6d5f; margin-top: 4px; font-style: italic;
+  }
+  /* TASK-1a REVISED (design-system compliance pass) — color/shape/icon
+     corrected against PETCENTER_DESIGN_SYSTEM_v1.0.md, Section 18 (Status
+     & Feedback Systems), now that the doc has been supplied (it was
+     flagged as never-provided in this task's "Bugs Found Outside Task
+     Scope" section — this closes that out). The prior version matched
+     admin-dashboard.html's existing-but-undocumented .pc-alert--warning /
+     .pc-warning-box convention (#fff8e6 background, #92400e text,
+     #f59e0b left-border), which turns out not to be this project's actual
+     documented system. Section 18's real, mandatory Warning convention
+     (the PENDING status-badge color and the WARNING toast color are the
+     same pair): color #f59e0b on a ~10% opacity tint of that same color
+     (rgba(245,158,11,0.1)), pill-shaped (border-radius:999px, matching
+     .status-badge), Sora font — not a solid cream fill with a dark-amber
+     left border, which isn't part of either documented component. Section
+     2's Warning Amber entry also requires an SVG warning icon paired with
+     the text rather than color alone (never a bare color swatch); the
+     icon markup is added at the call site below, using Section 11's own
+     "INFO/ALERT ICON (Warning Box)" SVG via currentColor so it inherits
+     this exact color. Kept visually distinct from the red used for an
+     outright transcription failure below (different functional color,
+     Error Red vs Warning Amber, per Section 2). */
+  .pcw-transcript-lowconf-tag {
+    display: inline-flex; align-items: center; gap: 6px; font-family: 'Sora', sans-serif;
+    font-size: 11px; font-weight: 600; color: #f59e0b; background: rgba(245,158,11,0.1);
+    border-radius: 999px; padding: 4px 10px; margin-top: 6px;
+  }
+  .pcw-transcript-lowconf-tag svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .pcw-transcript-copy {
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
+    background: transparent; border: none; color: #ED7624; font-size: 11px;
+    font-weight: 600; cursor: pointer; padding: 0; font-family: inherit;
+  }
+  .pcw-transcript-copy svg { width: 11px; height: 11px; }
+  .pcw-transcript-error { color: #c0392b; font-style: italic; }
+  /* TASK-1a END */
+
+  /* TASK-1b START — read-aloud button, shared look for both a plain text
+     bubble and a transcript box (Admin-Project #2 Task 1b). */
+  .pcw-readaloud-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%; border: none;
+    background: transparent; color: #7a6d5f; cursor: pointer; padding: 0;
+    flex-shrink: 0; vertical-align: middle;
+  }
+  .pcw-readaloud-btn:hover { background: rgba(0,0,0,0.06); color: #10214b; }
+  .pcw-readaloud-btn svg { width: 13px; height: 13px; }
+  /* TASK-1b END */
 
   .pcw-typing-dots { display: flex; gap: 3px; padding: 9px 13px; align-self: flex-start; }
   .pcw-typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: #a89c8a; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
@@ -3196,6 +3294,15 @@
     if (msg.msg_type === 'text') {
       bodyTextEl.textContent = msg.body;
       bubble.appendChild(bodyTextEl);
+      // TASK-1b START — read-aloud only makes sense for messages the
+      // customer is reading, i.e. from the admin/bot side (!isUser) —
+      // there'd be nothing useful in reading the customer's own words
+      // back to them. Also skips empty/deleted bodies implicitly since
+      // pcwSpeak() no-ops on falsy text.
+      if (!isUser && msg.body) {
+        bubble.appendChild(buildReadAloudButton(() => msg.body));
+      }
+      // TASK-1b END
     } else if (msg.msg_type === 'image') {
       const p = msg.media_path ? '/admin/' + msg.media_path : '';
       const img = el('img', { src: p, style: 'max-width:220px;border-radius:8px;display:block;cursor:pointer;' });
@@ -3209,6 +3316,15 @@
       bubble.appendChild(buildAudioBar('/admin/' + msg.media_path, msg));
     }
     col.appendChild(bubble);
+    // TASK-1a START — transcript control only applies to this task's
+    // direction: an admin's own voice message, viewed by the customer.
+    // 'bot' never sends audio (text-only, per v2.1), so admin-only here
+    // is the complete set for this task's scope. Placed after the bubble
+    // so it renders directly beneath the audio player, not above it.
+    if (msg.msg_type === 'audio' && msg.from_type === 'admin') {
+      col.appendChild(buildTranscriptControl(msg));
+    }
+    // TASK-1a END
 
     // ── Meta row: timestamp + persistent "Edited" tag (clickable to reveal
     //    the original pre-edit text). This row fades out and is replaced by
@@ -3571,27 +3687,6 @@
     audioEl.controls = true;
     audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
     wrap.appendChild(audioEl);
-
-    /* TASK-admin234-1a START — Transcript button for voice messages */
-    if (msg && msg.id) {
-      const transcriptBtn = el('button', {
-        type: 'button',
-        class: 'pcw-transcript-btn' + (msg.transcript ? ' transcribed' : ''),
-        'data-message-id': msg.id,
-        'data-media-path': src,
-        'data-has-transcript': msg.transcript ? '1' : '0'
-      }, [
-        el('i', { class: 'fas fa-file-alt' }),
-        ' View Transcript'
-      ]);
-      transcriptBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        handleTranscriptClick(transcriptBtn, msg, state.chatId, state.sessionToken);
-      });
-      wrap.appendChild(transcriptBtn);
-    }
-    /* TASK-admin234-1a END */
-
     return wrap;
   }
 
@@ -3614,6 +3709,132 @@
     ]);
     return chip;
   }
+
+  // TASK-1a START — "View transcript" control for an admin's voice message,
+  // shown to the customer. Fetches (and server-side caches) a text
+  // transcription via chat-transcribe.php. Read-only and self-contained:
+  // per Directive 17, this never translates anything — it just presents
+  // the admin's own English speech as readable, selectable/copyable text,
+  // since a human still has to manually translate it for the customer.
+  function buildTranscriptControl(msg) {
+    const wrap = el('div', { class: 'pcw-transcript-wrap' });
+    const btn = el('button', { type: 'button', class: 'pcw-transcript-btn' }, [
+      el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+        '<path d="M4 6h16M4 12h10M4 18h7"/>' }),
+      document.createTextNode('View transcript'),
+    ]);
+    wrap.appendChild(btn);
+
+    let box = null; // built lazily on first click, then just toggled
+    // TASK-1a REVISED (second verification round, part 2) — handle to the
+    // most recent failure message, so a retry can remove it first. Before
+    // this, every failed attempt appended a fresh error box that nothing
+    // ever removed, so three failed clicks left three stacked error boxes.
+    let errBox = null;
+
+    btn.addEventListener('click', async () => {
+      if (box) {
+        // Already fetched once — just toggle visibility, no re-fetch.
+        const showing = box.style.display !== 'none';
+        box.style.display = showing ? 'none' : '';
+        btn.textContent = '';
+        btn.appendChild(el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+          '<path d="M4 6h16M4 12h10M4 18h7"/>' }));
+        btn.appendChild(document.createTextNode(showing ? 'View transcript' : 'Hide transcript'));
+        return;
+      }
+
+      if (errBox) { errBox.remove(); errBox = null; } // TASK-1a REVISED — clear the previous failure first
+
+      btn.disabled = true;
+      btn.textContent = 'Transcribing...';
+
+      try {
+        const json = await apiPost('chat-transcribe.php', { chatId: state.chatId, messageId: msg.id });
+        btn.disabled = false;
+
+        if (!json.success) {
+          errBox = el('div', { class: 'pcw-transcript-box pcw-transcript-error' },
+            'Could not transcribe this voice message: ' + (json.error || 'unknown error'));
+          wrap.appendChild(errBox);
+          btn.textContent = '';
+          btn.appendChild(document.createTextNode('Try again'));
+          // box stays null on purpose: a failure is never cached client-side, so the next click is a real retry
+          return;
+        }
+
+        box = el('div', { class: 'pcw-transcript-box' });
+        const textEl = el('div', {}, json.transcript);
+        box.appendChild(textEl);
+
+        // TASK-1a REVISED — low-confidence warning, shown only when the
+        // backend actually computed a heuristic (see chat-config.php) and
+        // it came back under 0.5. Absent/null confidence (e.g. no usable
+        // segments) shows nothing here rather than a false "low confidence"
+        // claim — this is "uncertain," not "known to be inaccurate."
+        if (typeof json.confidence === 'number' && json.confidence < 0.5) {
+          // TASK-1a REVISED (design-system compliance pass) — icon added
+          // alongside the matching CSS fix above; see that comment for why.
+          // Section 11's "INFO/ALERT ICON (Warning Box)" SVG, via
+          // currentColor so it inherits the tag's #f59e0b text color.
+          box.appendChild(el('div', { class: 'pcw-transcript-lowconf-tag' }, [
+            el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+              '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' }),
+            document.createTextNode('This transcript may be inaccurate — the audio was hard to make out clearly.'),
+          ]));
+        }
+
+        // TASK-1b START — read-aloud on top of the transcribed text, same
+        // as this task adds to plain text bubbles above. Placed here too
+        // since the task explicitly asks for read-aloud "on top of
+        // whatever text is on-screen (transcribed or eventually
+        // translated)" — a transcript is exactly that.
+        box.appendChild(buildReadAloudButton(() => json.transcript));
+        // TASK-1b END
+
+        if (json.preferredChatLanguage) {
+          box.appendChild(el('div', { class: 'pcw-transcript-lang' },
+            'Your selected chat language: ' + json.preferredChatLanguage));
+        }
+
+        const copyBtn = el('button', { type: 'button', class: 'pcw-transcript-copy' }, [
+          el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
+            '<rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>' }),
+          document.createTextNode('Copy'),
+        ]);
+        // TASK-1a REVISED (second verification round) — added .catch(),
+        // matching this project's own existing clipboard-copy pattern
+        // (the debug-log copy button in admin-dashboard.html already pairs
+        // every navigator.clipboard.writeText() with a .catch()). Without
+        // it, a denied clipboard permission or an insecure (non-HTTPS)
+        // context throws an unhandled promise rejection and the button
+        // silently does nothing — the person clicking "Copy" never finds
+        // out it didn't work.
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard.writeText(json.transcript).then(() => {
+            copyBtn.lastChild.textContent = 'Copied';
+            setTimeout(() => { copyBtn.lastChild.textContent = 'Copy'; }, 1500);
+          }).catch(() => {
+            dlog('transcript copy to clipboard failed', 'warn');
+            copyBtn.lastChild.textContent = 'Copy failed';
+            setTimeout(() => { copyBtn.lastChild.textContent = 'Copy'; }, 1500);
+          });
+        });
+        box.appendChild(copyBtn);
+
+        wrap.appendChild(box);
+        btn.textContent = '';
+        btn.appendChild(document.createTextNode('Hide transcript'));
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Try again';
+        dlog('transcript fetch failed: ' + err, 'error');
+      }
+    });
+
+    return wrap;
+  }
+  // TASK-1a END
 
   function formatTime(isoStr) {
     if (!isoStr) return '';
