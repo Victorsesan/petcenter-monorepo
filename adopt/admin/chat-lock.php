@@ -309,7 +309,7 @@ switch ($action) {
            endpoints cannot double an attacker's budget. REMOTE_ADDR is used
            because chat-start.php's own $ip derivation is not visible to this
            task — see Task-4-Completion.md, Bugs Found Outside Task Scope. */
-        $pcwIp = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $pcwIp = chatClientIp();
         if (!chatCheckRateLimit('pin_ip:' . $pcwIp, 20, 600)) {
             echo json_encode(['success' => false, 'reason' => 'ip_throttled', 'error' => 'Too many PIN attempts from this connection. Please wait a few minutes and try again.']);
             break;

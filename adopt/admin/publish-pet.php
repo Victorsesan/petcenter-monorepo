@@ -165,11 +165,6 @@ foreach ($pets as $pet_input) {
         'description_short'    => $pet_input['description_short']  ?? '',
         'description_full'     => $pet_input['description_full']   ?? '',
         'health_info'          => $pet_input['health_info']        ?? '',
-        // TASK-3-INTEGRATION-FIX — location was never written here, so every pet
-        // published through this form silently had no location data, dropping it
-        // out of the Task 3/3b/3c location & "near me" distance filter entirely.
-        // Flagged in Task-3-Completion.md's "Bugs Found Outside Task Scope".
-        'location'             => $pet_input['location']            ?? '',
         'personality'          => !empty($pet_input['personality'])
             ? array_values(array_filter(array_map('trim', explode(',', $pet_input['personality']))))
             : [],
