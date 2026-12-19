@@ -446,3 +446,21 @@ Committed and pushed to main immediately per CEO Victor standing rule (no owner 
   1. Hardcoded DB password in `adopt/admin/chat-config.php` — rotate to env (DD7)
   2. DB/SMTP credential reuse — CEO review/rotate
   3. Long-term audit-log retention/anonymization policy — ops/legal decision
+
+## 2026-12-19 — Task 6 Password Reset Flow Restoration (this session, branch `kilo/ivory-laser-s8k`)
+
+**Issue found:** `adopt/admin/chat-widget.js` was missing the TASK-6 forgot-password trigger (deleted by the sitewide revert `e216fa1..ac3780c` / PR #19). `chat-setup.php` already had the `chat_password_resets` table (as integrator fix, lines 239-254). `chat-password-reset-request.php` was byte-identical to `e027548`. All 6 Task 6 functions present in `includes/chat-auth.php`. Temp-password consume logic present in `chat-start.php`.
+
+**Action:** Surgically restored the missing TASK-6 code in `adopt/admin/chat-widget.js` (adapted to HEAD's inlined input structure — no `chatIdInput`/`emailInput` variables):
+- Added forgot-password hint link (`pcw-forgot-password-link`) inside `chatIdField` after the existing hint (lines 2785-2791)
+- Added forgot-password click handler POSTing `{ chatId, email }` to `chat-password-reset-request.php` with generic anti-enumeration response (lines 2936-2965)
+- Did NOT do full `git checkout be3e1b4 -- chat-widget.js` — would have destroyed Task 3 RTL conversions (`right: auto` → `inset-inline-end: auto`) and the `emailInput` refactoring from other workers
+
+**Verification:**
+- `node --check adopt/admin/chat-widget.js` → PASS
+- `php -l` on chat-password-reset-request.php, includes/chat-auth.php, chat-start.php, chat-setup.php → all PASS
+- `run-checks.sh` on all 5 Task 6 files → PASS=5 FAIL=0 SKIP=0
+- TASK-6 START/END markers present (2 pairs) in chat-widget.js
+- `chat_password_resets` table present in chat-setup.php (lines 243-254)
+
+**Next:** Commit and push to `main` immediately per CEO Victor standing rule (no owner word waited).
