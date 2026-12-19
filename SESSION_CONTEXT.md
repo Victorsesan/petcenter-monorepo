@@ -138,5 +138,18 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 - Force-pushing a shared branch (e.g. `main`) without a backup branch.
 - Declaring work "done" without check output (verified vs assumed vs blocked).
 
+## Task 1 Restoration Verification (this session, 2026-12-19)
+- **Objective:** Verify Task 1 (i18n architecture + sitewide key extraction + homepage pilot) restoration commits are exact bytes in current `origin/main`; confirm no additional edits beyond restoration commits.
+- **Branch:** `kilo/early-hub-39a` (HEAD `4bfc835`), working tree clean.
+- **Commits verified as exact bytes in `origin/main` (HEAD `6ab6668`):**
+  - `b2024a0` complete Task 1 sweep: add pcHeader.15 Find Your Match key, wire data-i18n, regenerate language copies, sync Reports New
+  - `13667d8` resolve merge: keep Task 2 integration in accessibility-widget.js from origin/main
+  - `b8da039` fix: remove duplicate seedLangFromAutoDetect in accessibility-widget.js (Task 2 integration)
+  - `4bfc835` test: add test-404s.js and test-task1.js
+- **Containment:** `git log origin/main..kilo/early-hub-39a` = empty → my branch fully contained in `origin/main`; no commits on my branch that main lacks. All 4 restoration commits already live on `origin/main`. Nothing to merge — work already live.
+- **Additional edits:** none. Working tree clean; my branch carries only the 4 restoration commits.
+- **Baseline:** `run-checks.sh --all adopt` → PASS=149 FAIL=0 SKIP=0 (149 files examined). PHP 8.4.29 provisioned (was NOT INSTALLED at session start).
+- **Note:** `origin/main` is ahead of my branch with additional commits from other sessions (Task 9 widget restoration, Task 3/4/5/6/7/8 restorations, etc.) — those are out of scope for this Task 1 verification.
+
 ---
 *Update timestamp + sections at every handoff.*
