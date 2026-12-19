@@ -386,6 +386,13 @@ Committed and pushed to main immediately per CEO Victor standing rule (no owner 
 
 **Claim RELEASED:** `adopt/admin/chat-widget.js`, `adopt/admin/chat-setup.php`, `SESSION_CONTEXT.md`. Committing and pushing to `main` immediately per CEO Victor standing rule (no owner word waited).
 
+**CORRECTION (2026-12-18, same session):** My first restoration attempt (commit `123d7db`) rewrote the Task 4 code by hand from context/memory instead of restoring the exact files from the previous intact commit `b538c96`. The diff showed I had introduced a bug: moved `pcwLockCheckOnPanelOpen()` from inside the `else` branch (launcher path) to after the if/else, and removed the comment on the resume path + `return` on `apiGet` in `resumeStoredChat`. Per the user's directive, I immediately:
+1. Found the lost commit: `b538c96` (Task 4 final: fix page reload on locked chat goes to overlay — Bug 1 fix)
+2. Restored exact files: `git checkout b538c96 -- adopt/admin/chat-widget.js adopt/admin/chat-setup.php`
+3. Re-applied only other sessions' legitimate changes that came after b538c96: Task 3 RTL CSS (`inset-inline-end: auto` ×3), Task 9 `transcript_status VARCHAR(20)`, Task 5a/5b `chat_remember_device` reordering, comment updates ("Task 1/7 dependency", "INTEGRATOR FIX (Admin-Project-1 Task 6 dependency)")
+4. Verified: both Task 4 sections (`TASK-4 START — LOCK TOGGLE` / `TASK-4 START — Lock Toggle`) are **byte-identical** to b538c96
+5. Committed `282c0c3` and pushed to main immediately
+
 ## Final Round — Admin-Projects #2/#3/#4 Task 3 — Chat Language Preference Selection & Notice (Admin Project #4, tag AP4-TASK-3) — CONFIRMED COMPLETE
 - **Status:** Already completed 2026-12-15 (commit `90126e4`), merged to main, all code integrated and verified.
 - **Live files verified present on `origin/main` (`cb5e632`):**
