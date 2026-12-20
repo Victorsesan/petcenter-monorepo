@@ -2534,11 +2534,11 @@
     // Resume an existing session if one exists (Tier 1 item 22), otherwise show the launcher
     const storedChatId = localStorage.getItem(CONFIG.storageKeyChatId);
     if (storedChatId && state.mode !== 'live') {
-      resumeStoredChat(storedChatId);
+      resumeStoredChat(storedChatId); // TASK-4 FIX: now returns Promise; lock check runs inside after openLiveThread
     } else if (!state.mode) {
       renderLauncher();
+      pcwLockCheckOnPanelOpen(); // TASK-4 — launcher path (no stored chat)
     }
-    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
   }
 
   function rebuildLiveView() {
@@ -2709,7 +2709,7 @@
     ]);
     const emailField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Email'),
-      el('input', { type: 'email', name: 'email', required: 'required' }),
+      emailInput,
     ]);
     // TASK-9 START
     // TASK-9b: phone number field, optional, added to the pre-chat gate.
@@ -2778,11 +2778,23 @@
       el('label', {}, 'Reason for contacting us'),
       dropdownWrap,
     ]);
+    const chatIdInput = el('input', { type: 'text', name: 'chatId', placeholder: 'e.g. PC-7F3A1B2C' });
+    const emailInput = el('input', { type: 'email', name: 'email', required: 'required' });
     const chatIdField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Already have a chat ID? (optional)'),
-      el('input', { type: 'text', name: 'chatId', placeholder: 'e.g. PC-7F3A1B2C' }),
+      chatIdInput,
       el('div', { class: 'pcw-field-hint' }, "Leave blank if you're not sure — we'll also check by your email."),
+      // TASK-6 START — forgot-password trigger: posts { chatId, email } to
+      // chat-password-reset-request.php, which always returns the identical
+      // generic success shape regardless of match (anti-enumeration — see
+      // admin/chat-password-reset-request.php). Endpoint contract verified
+      // live; wiring the UI trigger here completes Task 6's customer-facing
+      // recovery path.
+      el('div', { class: 'pcw-field-hint pcw-forgot-password-hint' }, [
+        el('a', { href: '#', class: 'pcw-forgot-password-link' }, 'Forgot your password?'),
+      ]),
     ]);
+    // TASK-6 END
 
     // TASK-3 START — pre-chat PIN section (own field, collapsed by default so
     // the already-packed form isn't overwhelmed; expands to set/confirm a new
@@ -2926,6 +2938,36 @@
     // TASK-9 END
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
+    // TASK-6 START — forgot-password click handler: posts { chatId, email }
+    // to chat-password-reset-request.php, which always returns the identical
+    // generic success shape regardless of match (anti-enumeration). Shows the
+    // server's generic message on success, or an error on network failure.
+    chatIdField.querySelector('.pcw-forgot-password-link').addEventListener('click', async (e) => {
+      e.preventDefault();
+      errorMsg.classList.remove('show');
+      errorMsg.className = 'pcw-error-msg';
+      const chatIdVal = chatIdInput.value.trim();
+      const emailVal = emailInput.value.trim();
+      if (chatIdVal === '' || emailVal === '') {
+        errorMsg.textContent = 'Please enter both your chat ID and email to request a password reset.';
+        errorMsg.classList.add('show');
+        return;
+      }
+      try {
+        const json = await apiPost('chat-password-reset-request.php', { chatId: chatIdVal, email: emailVal });
+        if (json.success) {
+          errorMsg.textContent = json.message || 'If that chat ID and contact information are on file, a temporary password has been sent to the contact on file.';
+          errorMsg.classList.add('show');
+        } else {
+          errorMsg.textContent = json.error || 'Unable to process reset request. Please try again.';
+          errorMsg.classList.add('show');
+        }
+      } catch (err) {
+        errorMsg.textContent = 'Network error. Please try again.';
+        errorMsg.classList.add('show');
+      }
+    });
+    // TASK-6 END
     // TASK-3 START — pinField appended to form after chatIdField, before errorMsg
     form.appendChild(pinField);
     // TASK-3 END
@@ -3443,7 +3485,7 @@
     // Always fetch from message 0 on resume so the full history loads —
     // using the stored lastMessageId would skip all existing messages and
     // show an empty panel, which is the bug that was reported.
-    apiGet('chat-poll.php', { chatId: storedChatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
+    return apiGet('chat-poll.php', { chatId: storedChatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
       if (json.success) {
         const storedName = localStorage.getItem('pc_chat_name') || '';
         const storedEmail = localStorage.getItem('pc_chat_email') || '';
@@ -3452,6 +3494,12 @@
         // set above, and openLiveThread() only overwrites it when a real
         // one is passed (see that function's own TASK-1 comment).
         openLiveThread(storedChatId, storedName, storedEmail, json.status, false);
+        /* TASK-4 FIX — after openLiveThread() sets state.chatId and
+           pcwLockSyncFromServer() reconciles prefs, run the authoritative
+           lock check so a full page reload on a locked chat goes straight
+           to the overlay instead of the pre-chat gate (Task-4-Completion.md
+           Bugs Found Outside Task Scope #1). */
+        pcwLockCheckOnPanelOpen();
       } else {
         // Stored chat no longer resolves — either genuinely deleted by an
         // admin, or (TASK-1) the stored session token was missing/expired.
