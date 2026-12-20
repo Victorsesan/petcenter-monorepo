@@ -159,6 +159,38 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 - Force-pushing a shared branch (e.g. `main`) without a backup branch.
 - Declaring work "done" without check output (verified vs assumed vs blocked).
 
+## 2026-12-20 — Task 6 Dec 16-17 Byte-for-Byte Restoration on origin/main (this session, kilo/ivory-laser-s8k)
+
+### Problem found
+TASK-6 forgot-password trigger was MISSING from main's `adopt/admin/chat-widget.js` (0 TASK-6 markers). It had been removed by commit `675cc27` ("restore exact Dec 16-17 bytes for all touched files") which restored from commits `b79373f, c97acb5, f7a118d, 1a61a14, 135eda50` — but NOT `be3e1b4` (the Dec 17 commit that originally added the TASK-6 UI trigger).
+
+### Action taken
+Surgically restored the TASK-6 trigger to `adopt/admin/chat-widget.js`, adapted to HEAD's inlined input structure (no `chatIdInput`/`emailInput` variables):
+- Forgot-password hint link (`pcw-forgot-password-link`) inside `chatIdField` pre-chat gate
+- Click handler POSTs `{ chatId, email }` to `chat-password-reset-request.php` with generic anti-enumeration response
+- Did NOT full-checkout `be3e1b4` — would destroy Task 3 RTL conversions and other workers' changes
+
+### Byte-for-byte verification (all 5 Task 6 files vs original Dec 16-17 commits)
+| File | Original commit | Result |
+|------|----------------|--------|
+| `adopt/admin/chat-password-reset-request.php` | `e027548` / `1a61a14` | BYTE-IDENTICAL |
+| `adopt/admin/chat-setup.php` (`chat_password_resets` table) | `ec24cb0` | BYTE-IDENTICAL |
+| `adopt/admin/includes/chat-auth.php` (6 Task 6 functions) | Dec 16-17 | All 6 PRESENT |
+| `adopt/admin/chat-start.php` (temp-password consume) | Dec 16-17 | Both PRESENT |
+| `adopt/admin/chat-widget.js` (TASK-6 trigger) | `be3e1b4` | 4 markers (2 pairs) PRESENT |
+
+### Dec 18 changes check
+Dec 18 commits touching Task 6 files (`e00f6ac`, `64cb095`, `0806ba8`, `421b868`, `ebbea4e`) are ancestors of origin/main, but none modify my Task 6 code — `e00f6ac` restored byte-identical Task 6 files; the others are Task 7/Task 9 changes to other tables/sections.
+
+### Verification
+- `node --check adopt/admin/chat-widget.js` → PASS
+- `php -l` on all 4 Task 6 PHP files → PASS
+- `run-checks.sh` on all 5 Task 6 files → PASS=5 FAIL=0 SKIP=0
+- Committed `bf3e311`, merged origin/main, pushed to `main` as `7ea2807` immediately per CEO Victor standing rule (no owner word waited)
+
+### Claims released
+`adopt/admin/chat-widget.js` (TASK-6 restoration only). All other Task 6 files unchanged from original Dec 16-17 bytes.
+
 ---
 *Update timestamp + sections at every handoff.*
 
