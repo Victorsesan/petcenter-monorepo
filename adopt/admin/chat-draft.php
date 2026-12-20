@@ -25,17 +25,8 @@ require_once __DIR__ . '/chat-config.php';
 require_once __DIR__ . '/includes/chat-auth.php';
 /* TASK-1 END */
 
-/* INTEGRATOR FIX (Task-1 integration): the widget sends every draft call
-   as JSON (apiPost(), and saveUnreadCount()'s direct fetch), but this
-   file read action/draftKey from $_REQUEST only — so every widget save
-   400'd on "A valid draftKey is required" and silently never persisted
-   (the save branch below already fell back to chatJsonInput() for body,
-   which proves JSON was always the intended wire format here). Fall
-   back to the JSON body when the field isn't in $_REQUEST; form/query
-   callers are unaffected. */
-$jsonInput = chatJsonInput();
-$action = $_REQUEST['action'] ?? ($jsonInput['action'] ?? '');
-$draftKey = trim($_REQUEST['draftKey'] ?? ($jsonInput['draftKey'] ?? ''));
+$action = $_REQUEST['action'] ?? '';
+$draftKey = trim($_REQUEST['draftKey'] ?? '');
 
 if ($draftKey === '' || mb_strlen($draftKey) > 64) {
     chatRespond(['success' => false, 'error' => 'A valid draftKey is required'], 400);
@@ -75,9 +66,7 @@ $draftKeyThreadCheck->execute([$draftKeyPrincipal]);
 $draftKeyIsRealChatId = (bool)$draftKeyThreadCheck->fetchColumn();
 
 if ($draftKeyIsRealChatId) {
-    /* INTEGRATOR FIX: same JSON fallback as action/draftKey above — the
-       widget's apiPost() attaches sessionToken into the JSON body. */
-    $draftSessionToken = trim($_REQUEST['sessionToken'] ?? ($jsonInput['sessionToken'] ?? ''));
+    $draftSessionToken = trim($_REQUEST['sessionToken'] ?? '');
     chatRequireSessionToken($draftKeyPrincipal, $draftSessionToken);
 }
 /* TASK-1 END */

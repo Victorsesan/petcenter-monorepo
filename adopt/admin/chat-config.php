@@ -227,6 +227,16 @@ function chatValidateAdminId($adminId) {
     return (bool)$stmt->fetch();
 }
 
+function chatClientIp() {
+    foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'] as $key) {
+        if (!empty($_SERVER[$key])) {
+            $ip = trim(explode(',', $_SERVER[$key])[0]);
+            if (filter_var($ip, FILTER_VALIDATE_IP)) return $ip;
+        }
+    }
+    return 'unknown';
+}
+
 // ============================================
 // HELPERS
 // ============================================
@@ -582,7 +592,6 @@ function chatValidLanguage($lang) {
     return array_key_exists($lang, CHAT_SUPPORTED_LANGUAGES);
 }
 // AP4-TASK-3 END
-
 // ============================================
 // RATE LIMITING — sliding window backed by chat_rate_limits
 // ============================================

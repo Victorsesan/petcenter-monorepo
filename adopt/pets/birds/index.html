@@ -1276,6 +1276,59 @@ p { color: var(--muted); }
     <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
   </div>
   <!-- TASK-7a END -->
+</header>, not inside this
+         li — this li sits inside .pc-header__nav, which is display:none at
+         mobile widths, which would collapse the panel to a 0x0 box with no
+         way to become visible; confirmed via Playwright rendering.) -->
+  </ul>
+  <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="pc-mobile-menu" id="pcMobileMenu" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/pets/dogs/">Dogs</a>
+    <a href="/pets/cats/">Cats</a>
+    <a href="/pets/birds/">Birds</a>
+    <a href="/pets/reptiles/">Reptiles</a>
+    <a href="/pets/small-mammals/">Small Mammals</a>
+    <a href="/pets/livestocks/">Livestocks</a>
+    <a href="/pets/aquariums/">Aquariums</a>
+    <a href="/pets/quiz/">Find Your Match</a>
+    <a href="/about/">About Us</a>
+    <a href="/services/">Our Services</a>
+    <a href="/species-guide/">Species Care Guide</a>
+    <a href="/partners/">Vet &amp; Rescue Partners</a>
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a href="/gift-my-adoption/">Gift My Adoption</a>
+    <a href="/blog/">Blog</a>
+    <a href="/testimonials/">Testimonials</a>
+    <a href="/success-stories/">Success Stories</a>
+    <a href="/shipping/">Shipping</a>
+    <a href="/contact-us/">Contact</a>
+    <a href="/signin/">Sign Up</a>
+    <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
+         icon stub above. Opens the same #pcNotifyStubPanel via the shared
+         script below. Hidden by default; shown only if a stub email exists. -->
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+      Pet Match Updates
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+    </button>
+    <!-- TASK-7a END -->
+    <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
+  </nav>
+  <!-- TASK-7a START — notification stub panel, a direct child of <header>
+       (never display:none at any width) so it works from both the desktop
+       button and the mobile-menu row above. -->
+  <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
+    <h4>Pet Match Updates</h4>
+    <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
+  </div>
+  <!-- TASK-7a END -->
 </header>
 
 <section class="pc-cat-banner">
@@ -3250,13 +3303,13 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
     // against.
     + '.pc-a11y-widget[data-vzone="bottom"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"] .pc-a11y-statement{bottom:calc(100% + 12px);top:auto;}'
     + '.pc-a11y-widget[data-vzone="top"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"] .pc-a11y-statement{top:calc(100% + 12px);bottom:auto;}'
-    + '.pc-a11y-widget[data-vzone="bottom"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"][data-hside="right"] .pc-a11y-statement,.pc-a11y-widget[data-vzone="top"][data-hside="right"] .pc-a11y-statement{right:0;left:auto;}'
-    + '.pc-a11y-widget[data-vzone="bottom"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"][data-hside="left"] .pc-a11y-statement,.pc-a11y-widget[data-vzone="top"][data-hside="left"] .pc-a11y-statement{left:0;right:auto;}'
+    + '.pc-a11y-widget[data-vzone="bottom"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"][data-hside="right"] .pc-a11y-statement,.pc-a11y-widget[data-vzone="top"][data-hside="right"] .pc-a11y-statement{right:0;inset-inline-start:auto;}'
+    + '.pc-a11y-widget[data-vzone="bottom"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="top"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="bottom"][data-hside="left"] .pc-a11y-statement,.pc-a11y-widget[data-vzone="top"][data-hside="left"] .pc-a11y-statement{left:0;inset-inline-end:auto;}'
     // Middle zone, DESKTOP only (the mobile media query below overrides
     // this for <=600px to the centered-overlay case instead): opens to the
     // side, exactly as the previous (always-middle) build did.
-    + '.pc-a11y-widget[data-vzone="middle"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"][data-hside="right"] .pc-a11y-statement{right:calc(100% + 12px);left:auto;top:50%;bottom:auto;transform:translateY(-50%);}'
-    + '.pc-a11y-widget[data-vzone="middle"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"][data-hside="left"] .pc-a11y-statement{left:calc(100% + 12px);right:auto;top:50%;bottom:auto;transform:translateY(-50%);}'
+    + '.pc-a11y-widget[data-vzone="middle"][data-hside="right"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"][data-hside="right"] .pc-a11y-statement{right:calc(100% + 12px);inset-inline-start:auto;top:50%;bottom:auto;transform:translateY(-50%);}'
+    + '.pc-a11y-widget[data-vzone="middle"][data-hside="left"] .pc-a11y-panel,.pc-a11y-widget[data-vzone="middle"][data-hside="left"] .pc-a11y-statement{left:calc(100% + 12px);inset-inline-end:auto;top:50%;bottom:auto;transform:translateY(-50%);}'
     + '.pc-a11y-widget[data-vzone="middle"] .pc-a11y-panel.open,.pc-a11y-widget[data-vzone="middle"] .pc-a11y-statement.open{transform:translateY(-50%);}'
     // TASK (Widget Positioning) END
     + '.pc-a11y-panel__header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-weight:700;font-size:15px;border-bottom:1px solid rgba(255,255,255,0.1);}'

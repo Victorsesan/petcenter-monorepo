@@ -47,7 +47,7 @@ if (!in_array($category, $validCategories, true) || $lat === null || $lng === nu
     exit;
 }
 
-$categoryDir = __DIR__ . '/' . $category . '/'; // TASK-3 path fix: this file lives IN /adoptions/pets/, so the category folders are its direct children (it previously looked in /adoptions/pets/pets/{category}/ and always returned no pets)
+$categoryDir = __DIR__ . '/pets/' . $category . '/';
 $indexFile   = $categoryDir . 'index.json';
 
 if (!file_exists($indexFile)) {
