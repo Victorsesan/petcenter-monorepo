@@ -251,7 +251,7 @@ All 20 files. Work merged to main immediately per CEO Victor standing rule.
 
 ## Task 5a/5b Byte-Exactness Verification (2026-12-20, kilo/keen-tensor-zdc)
 
-- **origin/main includes:** `224a5a3` (merge containing `3388b75`, the exact auth restoration; a docs commit for this handoff sits on top).
+- **origin/main includes:** `224a5a3` (merge containing `3388b75`, the exact auth restoration); current tip at verification was `bcbc6a4` (merge with `6ab5e54`). A later docs commit may sit on top.
 - **Regression found and fixed:** `675cc27` (Task 2, 2026-12-20) restored an older `chat-password-auth.php` that dropped the four TASK-5A `chatRequireSessionToken` gates and the post-verification `record_pin_failure`/`reset_pin_failures` calls. Before the fix: gates=0, throttle=2, dummy hash=2, include=3. Restoration commit `3388b75` (pushed via `224a5a3`) restored blob `532677f` exactly — a byte-exact duplicate of the already-committed fixed version, not new code.
 - **Marker counts (final main):** include chat-auth=3, `CHAT_PASSWORD_DUMMY_HASH`=2, gate calls=4, throttle calls=4. Dec 17 `c0247bb` had gates=4 but throttle=0 and dummy hash=0; Dec 18 `182b15c` completed the fix. Restoring `c0247bb`'s exact blob would reintroduce the throttle/dummy-hash gaps, so `532677f` is the correct final fix.
 - **Verifier:** `/tmp/kilo2/verify_commit.sh` (copy: `/artifacts/task5a-byte-verification/verify_commit.sh`) — blob-level comparison of every file changed by a commit vs `origin/main` (first-parent diff; merges handled). Full 62-commit Dec 16-17 scan: 3 fully exact (`4bfc835`, `c97acb5`, `f7a118d`), 59 with mismatches — all traced to later workers' Dec 18-20 changes to shared files/merges, not new code by this session.
