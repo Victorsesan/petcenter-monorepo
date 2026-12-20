@@ -206,3 +206,13 @@ From 135eda50: chat-config.php, chat-session-token-setup.php, index.html, publis
 
 ### Claims released
 All 20 files. Work merged to main immediately per CEO Victor standing rule.
+
+## Task 1 Byte-Exactness Verification (2026-12-20, kilo/digital-disk-tge)
+
+- **Final origin/main:** `2beb0fd98d00960ca0e1b57140a89fea30c5787b` (HEAD == origin/main, tree clean).
+- **Restorations pushed:** `57f6830` (chat-draft.php + chat-rate.php from 48f373a; includes/.htaccess from b79373f), `56cf280` (chat-admin-list.php 48f373a comment), `2beb0fd` (re-restored chat-admin-list.php from 48f373a after 9873744 overwrote it with the pre-final-round b79373f comment).
+- **Verification script:** `/tmp/kilo2/verify_task1_bytes.sh` (copy: `/artifacts/task1-byte-verification/verify_task1_bytes.sh`, report: `REPORT.md`). It extracts every line added by b79373f/48f373a and greps it verbatim in origin/main; deleted files checked absent. **Final: PASS=15 FAIL=0 REFACTORED=2** (exit 0).
+- **The 2 REFACTORED lines:** b79373f's unguarded `DELETE FROM chat_remember_device` + two-table foreach were replaced by the guarded three-table loop (commit 1a61a14, Dec 16, another worker's sync fix). Same cleanup incl. chat_auth_audit_log; the exact originals would reintroduce a fatal rollback when the lazy table is absent. Intentionally not reverted (another worker's bug fix).
+- **Full checks:** php -l clean on all 12 Task 1 PHP files; `run-checks.sh --all adopt` → `PASS=145 FAIL=0 SKIP=0`; `self-audit.sh` → 0 changed files (clean).
+- **Race note:** 9873744 (another session) re-restored chat-admin-list.php from b79373f, losing the 48f373a final-round comment; 2beb0fd re-applied 48f373a exactly. If overwritten again, re-run the script and re-apply `git checkout 48f373a -- adopt/admin/chat-admin-list.php`.
+- **Claims released:** all Task 1 code files. No new logic added this session — only exact restorations of my Dec 16–17 bytes plus the chat-admin-list comment correction. The chat-manage guard refactor is another worker's earlier fix, left intact.
