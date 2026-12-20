@@ -161,3 +161,48 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 
 ---
 *Update timestamp + sections at every handoff.*
+
+## 2026-12-20 — Task 2 Dec 16-17 Byte-for-Boot Restoration on origin/main (session kilo/warm-quest-03l)
+
+### Action taken
+Restored all 20 adopt/ files from my 8 Dec 16-17 commits byte-for-byte onto origin/main (now at 675cc27 = local HEAD). Zero new code added — exact restoration only.
+
+### My Dec 16-17 commits (8 total, all on kilo/warm-quest-03l)
+| Commit | Date (UTC) | Message |
+|---|---|---|
+| 07a22332 | 12-16 03:17:40 | Merge origin/main into kilo/plasma-beaver-bws |
+| f7a118d | 12-16 03:27:58 | Task 7a: Add matched badge to all 7 category pages + aria-live |
+| 135eda50 | 12-16 03:28:10 | Merge remote-tracking branch 'origin/main' into kilo/joyful-bond-x85 |
+| 51a63e5 | 12-16 03:29:01 | SESSION_CONTEXT.md: Record Task 7a final completion |
+| b79373f | 12-16 03:37:16 | Task 1: session-token base layer + endpoint hardening |
+| c97acb5 | 12-16 04:30:11 | Task 3: install missing chat-pin-manage.php endpoint |
+| cc625ed | 12-16 04:31:17 | Merge origin/main into Task 2 sweep branch |
+| 1a61a14 | 12-16 04:37:43 | Sync sweep: guard lazy remember-device delete + wire temp-password gate |
+
+### Files restored byte-for-byte (20 unique files)
+From b79373f: chat-admin-list.php, chat-draft.php, chat-password-auth.php, chat-password.php, chat-pin-manage.php, chat-rate.php, chat-remember-device.php, chat-widget.js, includes/.htaccess
+From c97acb5: chat-pin-manage.php
+From f7a118d: 8 pets index.html files (aquariums, birds, cats, detail, dogs, livestocks, reptiles, small-mammals)
+From 1a61a14: chat-manage.php, chat-password-reset-request.php, chat-start.php, chat-widget.js
+From 135eda50: chat-config.php, chat-session-token-setup.php, index.html, publish-pet.php, update-pet.php
+
+### Verification on origin/main (675cc27)
+- All 20 files byte-for-byte identical to their latest Dec 16-17 commit ✅
+- php -l clean on all 10 PHP files ✅
+- node --check clean on chat-widget.js ✅
+- run-checks.sh --all adopt: PASS=145 FAIL=0 SKIP=0 ✅
+- chat-auth.php: 23 functions ✅
+- chat-password.php: 7 functions ✅
+- chat-remember-device.php: 9 functions ✅
+- chat-pin-manage.php: exists ✅
+- chat-password-reset-request.php: exists ✅
+- Tree clean, HEAD == origin/main ✅
+
+### Notes
+- chat-manage.php retains `DELETE FROM chat_auth_audit_log` (count: 1) — this is my Dec 16-17 code; the removal was a Dec 18 fix (commit 8f28957), outside the Dec 16-17 scope
+- chat-config.php does NOT have chatClientIp() — that was added Dec 18 (commit d06d8c2), outside the Dec 16-17 scope
+- Pets pages restored to f7a118d version (physical CSS properties, matched badges + aria-live) — Task 3 logical-property conversions and Worker 22 shell rebuild (Dec 17-19) were reverted on these files per byte-for-byte restoration requirement
+- No Dec 18+ code introduced; all changes are exact restoration from Dec 16-17 commits only
+
+### Claims released
+All 20 files. Work merged to main immediately per CEO Victor standing rule.
