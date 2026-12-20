@@ -69,66 +69,6 @@
     tl: 'Filipino',
     ru: 'Русский',
   };
-  // ============================================
-  // COMMON ICON SVGS (inline, no Font Awesome dependency)
-  // ============================================
-  const arrowLeftSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"19\" y1=\"12\" x2=\"5\" y2=\"12\"></line><polyline points=\"12 19 5 12 12 5\"></polyline></svg>";
-  const bellSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9\"></path><path d=\"M13.73 21a2 2 0 0 1-3.46 0\"></path></svg>";
-  const boltSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"></polygon></svg>";
-  const checkSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"></polyline></svg>";
-  const chevronDownSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"6 9 12 15 18 9\"></polyline></svg>";
-  const circleCheckSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"></path><polyline points=\"22 4 12 14.01 9 11.01\"></polyline></svg>";
-  const commentDotsSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"></path></svg>";
-  const commentsSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"></path></svg>";
-  const copySvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\" ry=\"2\"></rect><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"></path></svg>";
-  const downloadSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"></line></svg>";
-  const ellipsisVerticalSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"1\"></circle><circle cx=\"12\" cy=\"5\" r=\"1\"></circle><circle cx=\"12\" cy=\"19\" r=\"1\"></circle></svg>";
-  const envelopeSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z\"></path><polyline points=\"22,6 12,13 2,6\"></polyline></svg>";
-  const eyeSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle></svg>";
-  const eyeSlashSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle><line x1=\"1\" y1=\"1\" x2=\"23\" y2=\"23\"></line></svg>";
-  const faceFrownSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M15.5 17a4.5 4.5 0 0 0-7 0\"></path><line x1=\"9\" y1=\"9\" x2=\"9.01\" y2=\"9\"></line><line x1=\"15\" y1=\"9\" x2=\"15.01\" y2=\"9\"></line></svg>";
-  const faceGrinBeamSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"></path><line x1=\"9\" y1=\"9\" x2=\"9.01\" y2=\"9\"></line><line x1=\"15\" y1=\"9\" x2=\"15.01\" y2=\"9\"></line><path d=\"M7 10c0-1.1.9-2 2-2s2 .9 2 2\"></path></svg>";
-  const faceMehSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><line x1=\"8\" y1=\"15\" x2=\"16\" y2=\"15\"></line><line x1=\"9\" y1=\"9\" x2=\"9.01\" y2=\"9\"></line><line x1=\"15\" y1=\"9\" x2=\"15.01\" y2=\"9\"></line></svg>";
-  const faceSmileSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"></path><line x1=\"9\" y1=\"9\" x2=\"9.01\" y2=\"9\"></line><line x1=\"15\" y1=\"9\" x2=\"15.01\" y2=\"9\"></line></svg>";
-  const faceTiredSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M17 18a5 5 0 0 0-10 0\"></path><line x1=\"9\" y1=\"9\" x2=\"9.01\" y2=\"9\"></line><line x1=\"15\" y1=\"9\" x2=\"15.01\" y2=\"9\"></line></svg>";
-  const fileAltSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"></path><polyline points=\"14 2 14 8 20 8\"></polyline><line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\"></line><line x1=\"16\" y1=\"17\" x2=\"8\" y2=\"17\"></line><polyline points=\"10 9 9 9 8 9\"></polyline></svg>";
-  const hourglassHalfSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 2l6 6\"></path><path d=\"M6 10l6-6\"></path><path d=\"M12 18l6-6\"></path><path d=\"M12 14l6 6\"></path></svg>";
-  const imageSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" ry=\"2\"></rect><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"></circle><polyline points=\"21 15 16 10 5 21\"></polyline></svg>";
-  const languageSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16\"></path><path d=\"M4 8h6\"></path><path d=\"M4 16h10\"></path></svg>";
-  const linkSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-1.41-6.54 5 5 0 0 0-7.07-1.41l-2.37 2.37a1 1 0 0 0 0 1.41z\"></path><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 1.41 6.54 5 5 0 0 0 7.07 1.41l2.37-2.37a1 1 0 0 0 0-1.41z\"></path></svg>";
-  const lockSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\"></rect><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path></svg>";
-  const microphoneSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"></path><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"></path><line x1=\"12\" y1=\"19\" x2=\"12\" y2=\"23\"></line><line x1=\"8\" y1=\"23\" x2=\"16\" y2=\"23\"></line></svg>";
-  const paperPlaneSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"></polyline></svg>";
-  const penSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"></path><path d=\"M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z\"></path></svg>";
-  const rotateLeftSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 4v6h6\"></path><path d=\"M15 4v6h-6\"></path><path d=\"M7 4h9a5 5 0 0 1 5 5v3\"></path><path d=\"M17 14h-9a5 5 0 0 1-5-5v-3\"></path></svg>";
-  const rotateRightSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M23 4v6h-6\"></path><path d=\"M9 4v6h6\"></path><path d=\"M17 4h-9a5 5 0 0 0-5 5v3\"></path><path d=\"M7 14h9a5 5 0 0 0 5-5v-3\"></path></svg>";
-  const spinnerSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"pcw-spin\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 2a10 10 0 0 1 10 10\"></path></svg>";
-  const timesSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"></line><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"></line></svg>";
-  const trashSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"3 6 5 6 21 6\"></polyline><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"></path><line x1=\"10\" y1=\"11\" x2=\"10\" y2=\"17\"></line><line x1=\"14\" y1=\"11\" x2=\"14\" y2=\"17\"></line></svg>";
-  const triangleExclamationSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg>";
-  const universalAccessSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 6v6l4 2\"></path></svg>";
-  const videoSvg = "<svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"23 7 16 12 23 17 23 7\"></polygon><polyline points=\"1 5 1 4 1 10 23 10 23 7 1 7\"></polyline></svg>";
-  // Dynamic SVG resolver for accessibility widget options (icon name -> SVG string)
-  function a11yIconSvg(iconName) {
-    const map = {
-      'fa-text-height': textHeightSvg,
-      'fa-adjust': adjustSvg,
-      'fa-volume-up': volumeUpSvg,
-      'fa-hand-pointer': handPointerSvg,
-    };
-    return map[iconName] || '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>';
-  };
-  const faceSvgMap = {
-    'far fa-face-tired':    faceTiredSvg,
-    'far fa-face-frown':    faceFrownSvg,
-    'far fa-face-meh':      faceMehSvg,
-    'far fa-face-smile':    faceSmileSvg,
-    'far fa-face-grin-beam': faceGrinBeamSvg,
-  };
-
-
-
-
   const DEFAULT_LANGUAGE = 'en';
   const LANGUAGE_STORAGE_KEY = 'pc_chat_preferred_language'; // last explicit customer choice, this browser only
 
@@ -267,35 +207,6 @@
     });
     return res.json();
   }
-
-  // TASK-1b START — read-aloud playback (Admin-Project #2 Task 1b).
-  // Uses the browser's native SpeechSynthesis API rather than a cloud TTS
-  // service, per this task's instructions: it's been standard across all
-  // major browsers since 2018, runs fully offline once the page has
-  // loaded, has no character cap, and needs no account or API key — no
-  // cloud fallback is used here since a usable on-device voice is the
-  // common case for the languages this widget deals with. Applies to
-  // whatever text is currently on-screen (a plain message or a
-  // transcript), same function either way.
-  function pcwSpeak(text) {
-    if (!('speechSynthesis' in window) || !text) return;
-    window.speechSynthesis.cancel(); // stop any speech already in progress first
-    const utterance = new SpeechSynthesisUtterance(text);
-    window.speechSynthesis.speak(utterance);
-  }
-
-  // Small reusable speaker-icon button that reads the given text aloud on
-  // click. Built once per call site rather than shared/cloned, since each
-  // needs its own closure over its own message's text.
-  function buildReadAloudButton(getText) {
-    const btn = el('button', { type: 'button', class: 'pcw-readaloud-btn', title: 'Read aloud' }, [
-      el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
-        '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>' }),
-    ]);
-    btn.addEventListener('click', () => pcwSpeak(getText()));
-    return btn;
-  }
-  // TASK-1b END
 
   function initials(name) {
     if (!name) return '?';
@@ -853,75 +764,6 @@
   @keyframes pcwSpin { to { transform: rotate(360deg); } }
   /* TASK-admin234-1a END */
 
-  /* TASK-1a START — transcript control CSS (Admin-Project #2 Task 1a).
-     Mirrors the admin dashboard's .cad-transcript-* rules under this
-     widget's own .pcw- namespace. Low-confidence tag uses this project's
-     established warning convention (#fff8e6 bg, #92400e text,
-     #f59e0b left border) for cross-page consistency. */
-  .pcw-transcript-wrap { margin-top: 6px; }
-  .pcw-transcript-btn {
-    display: inline-flex; align-items: center; gap: 5px;
-    background: transparent; border: 1px solid rgba(16,33,75,0.2); color: #10214b;
-    border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600;
-    cursor: pointer; font-family: inherit;
-  }
-  .pcw-transcript-btn:hover { background: rgba(16,33,75,0.06); }
-  .pcw-transcript-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
-  .pcw-transcript-box {
-    margin-top: 6px; background: #f4f1ea; border-radius: 8px; padding: 8px 10px;
-    font-size: 12.5px; line-height: 1.5; color: #2c2416; user-select: text;
-  }
-  .pcw-transcript-lang {
-    font-size: 10.5px; color: #7a6d5f; margin-top: 4px; font-style: italic;
-  }
-  /* TASK-1a REVISED (design-system compliance pass) — color/shape/icon
-     corrected against PETCENTER_DESIGN_SYSTEM_v1.0.md, Section 18 (Status
-     & Feedback Systems), now that the doc has been supplied (it was
-     flagged as never-provided in this task's "Bugs Found Outside Task
-     Scope" section — this closes that out). The prior version matched
-     admin-dashboard.html's existing-but-undocumented .pc-alert--warning /
-     .pc-warning-box convention (#fff8e6 background, #92400e text,
-     #f59e0b left-border), which turns out not to be this project's actual
-     documented system. Section 18's real, mandatory Warning convention
-     (the PENDING status-badge color and the WARNING toast color are the
-     same pair): color #f59e0b on a ~10% opacity tint of that same color
-     (rgba(245,158,11,0.1)), pill-shaped (border-radius:999px, matching
-     .status-badge), Sora font — not a solid cream fill with a dark-amber
-     left border, which isn't part of either documented component. Section
-     2's Warning Amber entry also requires an SVG warning icon paired with
-     the text rather than color alone (never a bare color swatch); the
-     icon markup is added at the call site below, using Section 11's own
-     "INFO/ALERT ICON (Warning Box)" SVG via currentColor so it inherits
-     this exact color. Kept visually distinct from the red used for an
-     outright transcription failure below (different functional color,
-     Error Red vs Warning Amber, per Section 2). */
-  .pcw-transcript-lowconf-tag {
-    display: inline-flex; align-items: center; gap: 6px; font-family: 'Sora', sans-serif;
-    font-size: 11px; font-weight: 600; color: #f59e0b; background: rgba(245,158,11,0.1);
-    border-radius: 999px; padding: 4px 10px; margin-top: 6px;
-  }
-  .pcw-transcript-lowconf-tag svg { width: 13px; height: 13px; flex-shrink: 0; }
-  .pcw-transcript-copy {
-    display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
-    background: transparent; border: none; color: #ED7624; font-size: 11px;
-    font-weight: 600; cursor: pointer; padding: 0; font-family: inherit;
-  }
-  .pcw-transcript-copy svg { width: 11px; height: 11px; }
-  .pcw-transcript-error { color: #c0392b; font-style: italic; }
-  /* TASK-1a END */
-
-  /* TASK-1b START — read-aloud button, shared look for both a plain text
-     bubble and a transcript box (Admin-Project #2 Task 1b). */
-  .pcw-readaloud-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 20px; height: 20px; border-radius: 50%; border: none;
-    background: transparent; color: #7a6d5f; cursor: pointer; padding: 0;
-    flex-shrink: 0; vertical-align: middle;
-  }
-  .pcw-readaloud-btn:hover { background: rgba(0,0,0,0.06); color: #10214b; }
-  .pcw-readaloud-btn svg { width: 13px; height: 13px; }
-  /* TASK-1b END */
-
   .pcw-typing-dots { display: flex; gap: 3px; padding: 9px 13px; align-self: flex-start; }
   .pcw-typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: #a89c8a; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
   .pcw-typing-dots span:nth-child(2) { animation-delay: 0.15s; }
@@ -1240,7 +1082,7 @@
     backdropEl = el('div', { class: 'pcw-backdrop' });
     backdropEl.addEventListener('click', (e) => { if (e.target === backdropEl) closePanel(); });
 
-    const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options' }, el('span', { 'aria-hidden': 'true', html: ellipsisVerticalSvg }));
+    const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options' }, el('i', { class: 'fas fa-ellipsis-vertical' }));
     optionsBtn.addEventListener('click', openOptionsSheet);
 
     panelEl = el('div', { class: 'pcw-panel' }, [
@@ -1256,7 +1098,7 @@
     ]);
 
     const closeBtn = panelEl.querySelector('.pcw-header-close');
-    closeBtn.innerHTML = timesSvg;
+    closeBtn.innerHTML = '<i class="fas fa-times"></i>';
     closeBtn.addEventListener('click', closePanel);
 
     launcherBtn.addEventListener('click', togglePanel);
@@ -1503,11 +1345,11 @@
 
     const inputRow = el('div', { class: 'pcw-pw-input-row' });
     const input = el('input', { type: 'password', class: 'pcw-pw-input', placeholder: 'At least 12 characters', autocomplete: 'new-password' });
-    const visBtn = el('button', { type: 'button', class: 'pcw-pw-visibility-btn', title: 'Show password' }, el('span', { 'aria-hidden': 'true', html: eyeSvg }));
+    const visBtn = el('button', { type: 'button', class: 'pcw-pw-visibility-btn', title: 'Show password' }, el('i', { class: 'fas fa-eye' }));
     visBtn.addEventListener('click', () => {
       const showing = input.type === 'text';
       input.type = showing ? 'password' : 'text';
-      visBtn.querySelector('span').innerHTML = showing ? eyeOpenSvg : eyeSlashSvg;
+      visBtn.querySelector('i').className = showing ? 'fas fa-eye' : 'fas fa-eye-slash';
     });
     inputRow.appendChild(input);
     inputRow.appendChild(visBtn);
@@ -1614,7 +1456,7 @@
     // TASK-5B START (Per-Device Management, additive)
     const deviceToggle = el('button', { type: 'button', class: 'pcw-device-list-toggle' }, [
       el('span', {}, 'Manage individual devices'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg }),
+      el('i', { class: 'fas fa-chevron-down' }),
     ]);
     const deviceBody = el('div', { class: 'pcw-device-list-body' });
     const deviceEmpty = el('p', { class: 'pcw-device-empty' }, 'No remembered devices.');
@@ -1714,21 +1556,21 @@
     });
 
     const soundRow = el('div', { class: 'pcw-option-row' }, [
-      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: bellSvg })),
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-bell' })),
       el('div', { class: 'pcw-option-label' }, 'Play the sounds'),
       soundToggle,
     ]);
 
     const transcriptRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: downloadSvg })),
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-download' })),
       el('div', { class: 'pcw-option-label' }, 'Download transcript'),
     ]);
     transcriptRow.addEventListener('click', downloadTranscript);
 
     const accessibilityRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: universalAccessSvg })),
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-universal-access' })),
       el('div', { class: 'pcw-option-label' }, 'Accessibility'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-option-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
     ]);
     const accessibilityPanel = el('div', { class: 'pcw-accessibility-panel' });
 
@@ -1766,7 +1608,7 @@
     A11Y_OPTIONS.forEach(opt => {
       const isOn = !!a11yPrefs[opt.key];
       applyA11yPref(opt, isOn); // apply saved state immediately on build, not just on click
-      const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, el('span', { 'aria-hidden': 'true', html: a11yIconSvg(opt.icon) }));
+      const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, el('i', { class: 'fas ' + opt.icon }));
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const nowOn = !btn.classList.contains('active');
@@ -1789,9 +1631,9 @@
 
     // TASK-3 START — PIN Protection section in options panel
     const pinRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: lockSvg })),
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-lock' })),
       el('div', { class: 'pcw-option-label' }, 'PIN Protection'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-option-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
     ]);
     const pinPanel = el('div', { class: 'pcw-pin-panel' });
 
@@ -1886,7 +1728,7 @@
     // TASK-3 END
 
     const endSessionRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;' }, el('span', { 'aria-hidden': 'true', html: rotateLeftSvg })),
+      el('div', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;' }, el('i', { class: 'fas fa-rotate-left' })),
       el('div', { class: 'pcw-option-label' }, 'End chat session'),
     ]);
     endSessionRow.addEventListener('click', endChatSession);
@@ -1913,9 +1755,9 @@
     // tier, so it reads naturally after PIN and Lock. Whoever merges
     // Task 3/4 should confirm or override this.
     const passwordRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: lockSvg })),
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-lock' })),
       el('div', { class: 'pcw-option-label' }, 'Password Protection'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-option-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
     ]);
     const passwordPanel = buildPasswordPanel();
     passwordRow.addEventListener('click', () => {
@@ -1935,9 +1777,9 @@
     // chat-update-language.php, a new small endpoint, since chat-start.php
     // only ever runs from the pre-chat gate before a thread/session exists.
     const languageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: languageSvg })),
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-language' })),
       el('div', { class: 'pcw-option-label' }, 'Chat language'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-option-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
     ]);
     const languagePanel = el('div', { class: 'pcw-accessibility-panel ap4-lang-panel', style: 'flex-direction:column;align-items:stretch;gap:10px;' });
 
@@ -1945,7 +1787,7 @@
     const optLangDropdownWrap = el('div', { class: 'pcw-dropdown' });
     const optLangDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
       el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[optionsSelectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-dropdown-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
     ]);
     const optLangDropdownList = el('div', { class: 'pcw-dropdown-list' });
     const langSavedMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#10b981;' }, 'Language updated.');
@@ -2170,7 +2012,7 @@
 
     return el('div', { class: 'pcw-option-row' }, [
       // Distinct icon: Task 3's PIN row already uses fa-lock right above this row
-      el('div', { class: 'pcw-option-icon' }, el('span', { 'aria-hidden': 'true', html: hourglassHalfSvg })),
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-hourglass-half' })),
       el('div', {}, [
         el('div', { class: 'pcw-option-label' }, 'Lock this conversation'),
         lockDescEl,
@@ -2188,7 +2030,7 @@
     // immediate/aggressive option", not a 0-second entry in the delay list)
     lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch' + (prefs.mode === 'immediate' ? ' on' : '') });
     const immediateRow = el('div', { class: 'pcw-option-row', style: 'border-bottom:none;padding:6px 4px;' }, [
-      el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('span', { 'aria-hidden': 'true', html: boltSvg })),
+      el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('i', { class: 'fas fa-bolt' })),
       el('div', {}, [
         el('div', { class: 'pcw-option-label', style: 'font-size:12.5px;' }, 'Lock immediately'),
         el('div', { class: 'pcw-lock-desc' }, 'No delay \u2014 locks the instant the chat is closed.'),
@@ -2318,14 +2160,8 @@
     } catch (err) {
       dlog('lock check failed: ' + err.message, 'error');
     }
-    /* TASK-4 SYNC FIX — don't fire panel_opened when locked: locking already
-       invalidated every token, so this token-gated call can only 401, and
-       clearing the idle clock is meaningless while the lock stands. When not
-       locked it resets the idle clock for this open session (check_lock has
-       already read panel_closed_at by now — the race the completion doc
-       fixed by sequencing these two calls). */
-    if (!locked) apiPost('chat-lock.php', { action: 'panel_opened', principalId }).catch(() => {});
-    if (locked) pcwShowLockedOverlay(principalId);
+    apiPost('chat-lock.php', { action: 'panel_opened', principalId }).catch(() => {});
+    if (locked) pcwShowLockedOverlay();
   }
 
   let lockPollCheckBusy = false;
@@ -2346,16 +2182,11 @@
   // ============================================
   // TASK-4 START — Locked overlay + idle clock + background poll integration
   // ============================================
-  let lockedOverlayEl;
+  let lockedOverlayEl, lockCheckTimer = null;
+  let lockSuppressedUntil = 0; // timestamp until which we suppress auto-lock checks (e.g. during a manual unlock)
 
-  function pcwShowLockedOverlay(principalIdOverride) {
-    if (lockedOverlayEl) return; // already showing (built with this thread's principal — the overlay blocks any in-panel thread switch)
-    /* TASK-4 SYNC FIX — thread the principal through from the check that
-       found the lock. pcwLockCheckOnPanelOpen() may resolve the chatId from
-       localStorage while resumeStoredChat() is still async, so state.chatId
-       can be null here; the old code read state.chatId directly and built a
-       gate (and unlock call) against a null principal on that path. */
-    const lockedPrincipalId = principalIdOverride || state.chatId;
+  function pcwShowLockedOverlay() {
+    if (lockedOverlayEl) return; // already showing
     // Build the overlay DOM (fade-in via CSS class)
     lockedOverlayEl = el('div', { class: 'pcw-locked-overlay' }, [
       el('button', { class: 'pcw-locked-close', type: 'button', title: 'Close (returns to launcher)' }, '\u00d7'),
@@ -2363,35 +2194,12 @@
       el('p', {}, 'Enter your PIN to unlock and continue.'),
       el('div', { class: 'pcw-locked-gate' }, pcwRenderAuthGate({
         tier: 'pin',
-        principalId: lockedPrincipalId,
-        /* TASK-4 SYNC FIX — completion-doc design (Task-4 Block 3 + Task-3
-           §B2): the gate verifies against chat-lock.php's `unlock` action,
-           which clears the server `locked` flag and reissues a fresh token
-           (locking invalidated the old one). The previous code passed no
-           `verify`, so the gate first posted the PIN to chat-start.php
-           (issuing a resume token) and only then did pcwDoUnlock() post it
-           AGAIN to chat-lock.php — a double verification whose first leg
-           also dead-ended the button on a wrong PIN (see pcwRenderAuthGate).
-           onVerifySuccess below is pcwUpdateSessionToken(json.sessionToken)
-           from the Task-3 doc, inlined the same way openLiveThread() does. */
-        verify: (pin) => apiPost('chat-lock.php', { action: 'unlock', principalId: lockedPrincipalId, secret: pin }),
-        onVerifySuccess: (pin, json) => {
-          if (json && json.sessionToken) {
-            state.sessionToken = json.sessionToken;
-            localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
-          }
-          pcwHideLockedOverlay(); // fade out — CSS .show transition, Task 4 fade requirement
-          // Reconcile the local lock-pref mirror with the server (token is
-          // fresh now, so the token-gated get_preference will pass).
-          apiPost('chat-lock.php', { action: 'get_preference', principalId: lockedPrincipalId })
-            .then(prefsJson => {
-              if (prefsJson && prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
-              pcwSyncLockDelayPanelVisibility();
-            })
-            .catch(() => {});
+        principalId: state.chatId,
+        onVerifySuccess: (pin) => {
+          pcwDoUnlock(pin);
         },
         onVerifyFail: (errMsg, throttled, delaySeconds) => {
-          // Show error in the overlay's gate area (gate button is re-enabled by pcwRenderAuthGate, so retry works)
+          // Show error in the overlay's gate area
           const errEl = lockedOverlayEl.querySelector('.pcw-unlock-err');
           if (errEl) errEl.textContent = errMsg;
           if (throttled && delaySeconds) {
@@ -2403,13 +2211,10 @@
       el('div', { class: 'pcw-unlock-err' }),
     ]);
     lockedOverlayEl.querySelector('.pcw-locked-close').addEventListener('click', () => {
-      /* TASK-4 SYNC FIX — close the panel (completion-doc behavior). The old
-         handler called stopPolling()+renderLauncher(), but renderLauncher()
-         only clears bodyEl — this overlay is a panelEl child, so it stayed
-         visible on top of the launcher with the panel still open: trapped.
-         closePanel() hides the whole panel; reopening re-runs the lock
-         check and this same overlay (still .show) greets the customer. */
-      closePanel();
+      // Return to launcher — clears the session
+      stopPolling();
+      state.mode = null;
+      renderLauncher();
     });
     // Mount at the top of the panel (above messages/composer)
     panelEl.insertBefore(lockedOverlayEl, panelEl.firstChild);
@@ -2427,19 +2232,85 @@
     }, 300); // matches CSS transition duration
   }
 
-  /* TASK-4 SYNC FIX — pcwDoUnlock() removed: its unlock call + token persist
-     + overlay hide now live in pcwShowLockedOverlay()'s gate `verify` /
-     onVerifySuccess (single chat-lock.php verification; see there). Keeping
-     both paths meant the PIN was verified twice (chat-start.php, then
-     chat-lock.php) for every unlock. */
+  async function pcwDoUnlock(pin) {
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'unlock', principalId: state.chatId, secret: pin });
+      if (json.success) {
+        if (json.sessionToken) {
+          // TASK-1/3/4 contract: server reissues a fresh token after unlock
+          state.sessionToken = json.sessionToken;
+          localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
+        }
+        pcwHideLockedOverlay();
+        lockSuppressedUntil = Date.now() + 2000; // brief grace period so a poll tick doesn't immediately re-lock
+        // Refresh the lock preference from server so local mirror is in sync
+        const prefsJson = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
+        if (prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
+        pcwSyncLockDelayPanelVisibility();
+      } else {
+        const errEl = lockedOverlayEl?.querySelector('.pcw-unlock-err');
+        if (errEl) errEl.textContent = json.error || 'Unlock failed. Please try again.';
+      }
+    } catch (err) {
+      const errEl = lockedOverlayEl?.querySelector('.pcw-unlock-err');
+      if (errEl) errEl.textContent = 'Network error. Please try again.';
+      dlog('unlock error: ' + err.message, 'error');
+    }
+  }
 
-  // INTEGRATOR FIX (Task 4 sync): Removed duplicate wrapper/timer implementation.
-  // The completion-document approach (hooks in openPanel/closePanel/openLiveThread/pollOnce
-  // calling pcwLockCheckOnPanelOpen/pcwLockOnPanelClosed/pcwLockSyncFromServer/
-  // pcwLockBackgroundCheck/pcwLockOnPollRejected) is now the single source of truth.
-  // The previous wrapper (`openLiveThread`/`stopPolling` monkey-patches) and setInterval
-  // timer (`pcwStartLockIdleChecker`) caused duplicate API calls (panel_closed fired twice,
-  // lock checked twice on open, background check ran on both timer AND poll).
+  async function pcwMaybeShowLockedOverlayOnOpen() {
+    if (!state.chatId) return;
+    // Ask server whether this thread is locked (server re-checks idle time)
+    const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+    if (json.success && json.locked) {
+      pcwShowLockedOverlay();
+    }
+  }
+
+  // Background idle check — runs from the existing poll loop (see pollOnce below)
+  // We don't add a new timer; we hook into the existing poll cadence.
+  function pcwStartLockIdleChecker() {
+    if (lockCheckTimer) return;
+    lockCheckTimer = setInterval(() => {
+      if (!state.chatId || state.mode !== 'live') return;
+      if (Date.now() < lockSuppressedUntil) return;
+      apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId })
+        .then(json => {
+          if (json.success && json.locked && !lockedOverlayEl) {
+            pcwShowLockedOverlay();
+          }
+        })
+        .catch(() => {}); // swallow — non-fatal
+    }, 15000); // every 15s is plenty for an idle-window check
+  }
+
+  function pcwStopLockIdleChecker() {
+    if (lockCheckTimer) { clearInterval(lockCheckTimer); lockCheckTimer = null; }
+  }
+
+  // Hook into panel open/close to notify server of the idle clock
+  const originalOpenLiveThread = openLiveThread;
+  openLiveThread = function(...args) {
+    const result = originalOpenLiveThread.apply(this, args);
+    pcwStartLockIdleChecker();
+    pcwMaybeShowLockedOverlayOnOpen();
+    // Notify server that panel is now open (resets idle clock)
+    if (state.chatId) {
+      apiPost('chat-lock.php', { action: 'panel_opened', principalId: state.chatId }).catch(() => {});
+    }
+    return result;
+  };
+
+  const originalStopPolling = stopPolling;
+  stopPolling = function() {
+    const result = originalStopPolling.apply(this, arguments);
+    pcwStopLockIdleChecker();
+    // Notify server that panel is now closed (starts idle clock)
+    if (state.chatId) {
+      apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
+    }
+    return result;
+  };
   // TASK-4 END — Locked overlay + idle clock + background poll integration
   // TASK-4 END — LOCK TOGGLE (Live Chat Security & Session Overhaul, Task 4)
 
@@ -2534,11 +2405,11 @@
     // Resume an existing session if one exists (Tier 1 item 22), otherwise show the launcher
     const storedChatId = localStorage.getItem(CONFIG.storageKeyChatId);
     if (storedChatId && state.mode !== 'live') {
-      resumeStoredChat(storedChatId); // TASK-4 FIX: now returns Promise; lock check runs inside after openLiveThread
+      resumeStoredChat(storedChatId);
     } else if (!state.mode) {
       renderLauncher();
-      pcwLockCheckOnPanelOpen(); // TASK-4 — launcher path (no stored chat)
     }
+    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
   }
 
   function rebuildLiveView() {
@@ -2615,7 +2486,7 @@
     const choices = el('div', { class: 'pcw-launcher-choices' });
 
     const emailChoice = el('button', { class: 'pcw-choice-btn', type: 'button' }, [
-      el('div', { class: 'pcw-choice-icon' }, el('span', { 'aria-hidden': 'true', html: envelopeSvg })),
+      el('div', { class: 'pcw-choice-icon' }, el('i', { class: 'fas fa-envelope' })),
       el('div', {}, [
         el('div', { class: 'pcw-choice-title' }, 'Chat by Email'),
         el('div', { class: 'pcw-choice-desc' }, 'Send a message, get a reply by email'),
@@ -2624,7 +2495,7 @@
     emailChoice.addEventListener('click', renderEmailForm);
 
     const liveChoice = el('button', { class: 'pcw-choice-btn', type: 'button' }, [
-      el('div', { class: 'pcw-choice-icon' }, el('span', { 'aria-hidden': 'true', html: commentsSvg })),
+      el('div', { class: 'pcw-choice-icon' }, el('i', { class: 'fas fa-comments' })),
       el('div', {}, [
         el('div', { class: 'pcw-choice-title' }, 'Chat Live'),
         el('div', { class: 'pcw-choice-desc' }, 'Real-time conversation, saved to your chat ID'),
@@ -2641,7 +2512,7 @@
 
   function renderBackToLauncher() {
     const back = el('button', { class: 'pcw-back-link', type: 'button' }, [
-      el('span', { 'aria-hidden': 'true', html: arrowLeftSvg }), ' Back',
+      el('i', { class: 'fas fa-arrow-left' }), ' Back',
     ]);
     back.addEventListener('click', renderLauncher);
     return back;
@@ -2709,7 +2580,7 @@
     ]);
     const emailField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Email'),
-      emailInput,
+      el('input', { type: 'email', name: 'email', required: 'required' }),
     ]);
     // TASK-9 START
     // TASK-9b: phone number field, optional, added to the pre-chat gate.
@@ -2730,7 +2601,7 @@
     const dropdownWrap = el('div', { class: 'pcw-dropdown' });
     const dropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger' }, [
       el('span', { class: 'pcw-dropdown-label' }, 'Select a reason...'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-dropdown-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
     ]);
     const dropdownList = el('div', { class: 'pcw-dropdown-list' });
 
@@ -2778,30 +2649,18 @@
       el('label', {}, 'Reason for contacting us'),
       dropdownWrap,
     ]);
-    const chatIdInput = el('input', { type: 'text', name: 'chatId', placeholder: 'e.g. PC-7F3A1B2C' });
-    const emailInput = el('input', { type: 'email', name: 'email', required: 'required' });
     const chatIdField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Already have a chat ID? (optional)'),
-      chatIdInput,
+      el('input', { type: 'text', name: 'chatId', placeholder: 'e.g. PC-7F3A1B2C' }),
       el('div', { class: 'pcw-field-hint' }, "Leave blank if you're not sure — we'll also check by your email."),
-      // TASK-6 START — forgot-password trigger: posts { chatId, email } to
-      // chat-password-reset-request.php, which always returns the identical
-      // generic success shape regardless of match (anti-enumeration — see
-      // admin/chat-password-reset-request.php). Endpoint contract verified
-      // live; wiring the UI trigger here completes Task 6's customer-facing
-      // recovery path.
-      el('div', { class: 'pcw-field-hint pcw-forgot-password-hint' }, [
-        el('a', { href: '#', class: 'pcw-forgot-password-link' }, 'Forgot your password?'),
-      ]),
     ]);
-    // TASK-6 END
 
     // TASK-3 START — pre-chat PIN section (own field, collapsed by default so
     // the already-packed form isn't overwhelmed; expands to set/confirm a new
     // PIN, or to re-enter an existing one on resume).
     const pinToggle = el('div', { class: 'pcw-prechat-pin-toggle' }, [
       el('span', {}, 'Set up or enter a PIN'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg }),
+      el('i', { class: 'fas fa-chevron-down' }),
     ]);
     const pinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: '6-digit PIN', name: 'pcwPin' });
     const pinConfirmInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Confirm PIN', name: 'pcwPinConfirm' });
@@ -2858,7 +2717,7 @@
     const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
     const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
       el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-dropdown-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
     ]);
     const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
 
@@ -2938,36 +2797,6 @@
     // TASK-9 END
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
-    // TASK-6 START — forgot-password click handler: posts { chatId, email }
-    // to chat-password-reset-request.php, which always returns the identical
-    // generic success shape regardless of match (anti-enumeration). Shows the
-    // server's generic message on success, or an error on network failure.
-    chatIdField.querySelector('.pcw-forgot-password-link').addEventListener('click', async (e) => {
-      e.preventDefault();
-      errorMsg.classList.remove('show');
-      errorMsg.className = 'pcw-error-msg';
-      const chatIdVal = chatIdInput.value.trim();
-      const emailVal = emailInput.value.trim();
-      if (chatIdVal === '' || emailVal === '') {
-        errorMsg.textContent = 'Please enter both your chat ID and email to request a password reset.';
-        errorMsg.classList.add('show');
-        return;
-      }
-      try {
-        const json = await apiPost('chat-password-reset-request.php', { chatId: chatIdVal, email: emailVal });
-        if (json.success) {
-          errorMsg.textContent = json.message || 'If that chat ID and contact information are on file, a temporary password has been sent to the contact on file.';
-          errorMsg.classList.add('show');
-        } else {
-          errorMsg.textContent = json.error || 'Unable to process reset request. Please try again.';
-          errorMsg.classList.add('show');
-        }
-      } catch (err) {
-        errorMsg.textContent = 'Network error. Please try again.';
-        errorMsg.classList.add('show');
-      }
-    });
-    // TASK-6 END
     // TASK-3 START — pinField appended to form after chatIdField, before errorMsg
     form.appendChild(pinField);
     // TASK-3 END
@@ -3125,14 +2954,7 @@
 
   // Shared AuthGate renderer — called by renderPreChatAuthGate() above and
   // by Task 4/5a for lock/password overlays. Returns a DOM element.
-  function pcwRenderAuthGate({ tier, principalId, originalPayload, verify, onVerifySuccess, onVerifyFail }) {
-    /* TASK-4 SYNC FIX — optional `verify(secret)` callback (Task-4-Completion.md
-       Block 3 / Task-3-Completion.md §B2 design: the gate posts to whatever
-       endpoint the caller owns). When supplied, the gate calls it instead of
-       posting to chat-start.php — the locked overlay uses this to unlock via
-       chat-lock.php directly (single PIN verification, clears the server-side
-       `locked` flag, reissues the session token). When omitted (pre-chat
-       resume gate), behavior is exactly the previous chat-start.php path. */
+  function pcwRenderAuthGate({ tier, principalId, originalPayload, onVerifySuccess, onVerifyFail }) {
     const wrapper = el('div', { class: 'pcw-authgate' });
     const title = el('h3', { class: 'pcw-authgate-title' }, tier === 'pin' ? 'Enter your PIN' : 'Enter your password');
     const msg = el('div', { class: 'pcw-authgate-msg' });
@@ -3175,42 +2997,17 @@
         const gateBody = originalPayload
           ? { ...originalPayload, [secretField]: secret }
           : { chatId: principalId, [secretField]: secret };
-        const json = typeof verify === 'function' ? await verify(secret) : await apiPost('chat-start.php', gateBody);
+        const json = await apiPost('chat-start.php', gateBody);
         /* TASK-1 END */
-        /* TASK-4 SYNC FIX — re-enable the submit button + clear `submitted`
-           before every failure callback. Previously neither failure branch
-           reset them: the pre-chat caller survives only because its
-           onVerifyFail re-renders the whole form, but the lock overlay's
-           onVerifyFail merely writes an error line, leaving the gate stuck
-           on "Verifying..." (disabled) after a single wrong PIN — a dead
-           end with no retry possible. Harmless for the pre-chat caller
-           (its re-rendered form is a fresh gate either way). */
-        const resetSubmit = () => {
-          submitted = false;
-          submitBtn.disabled = false;
-          submitBtn.textContent = tier === 'pin' ? 'Verify PIN' : 'Verify';
-        };
-        if (typeof verify === 'function') {
-          if (json && json.success) {
-            onVerifySuccess(secret, json);
-          } else {
-            resetSubmit();
-            onVerifyFail((json && json.error) || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json && json.throttled, json && json.delaySeconds);
-          }
-        } else if (json.authRequired) {
+        if (json.authRequired) {
           // Still needs verification — wrong secret or throttled
-          resetSubmit();
           onVerifyFail(json.error || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json.throttled, json.delaySeconds);
         } else if (json.success) {
           onVerifySuccess(secret, json);
         } else {
-          resetSubmit();
           onVerifyFail(json.error || 'Verification failed.');
         }
       } catch (err) {
-        submitted = false;
-        submitBtn.disabled = false;
-        submitBtn.textContent = tier === 'pin' ? 'Verify PIN' : 'Verify';
         onVerifyFail('Network error. Please try again.');
       }
     }
@@ -3251,7 +3048,7 @@
     const dropdownWrap = el('div', { class: 'pcw-dropdown' });
     const dropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger' + (selectedReason ? ' has-value' : '') }, [
       el('span', { class: 'pcw-dropdown-label' }, selectedReason ? REASONS.find(r => r.value === selectedReason)?.label || 'Select a reason...' : 'Select a reason...'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-dropdown-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
     ]);
     const dropdownList = el('div', { class: 'pcw-dropdown-list' });
     REASONS.forEach(r => {
@@ -3291,7 +3088,7 @@
     const pinVal = payload.pin || '';
     const pinToggle = el('div', { class: 'pcw-prechat-pin-toggle' + (pinVal ? ' open' : '') }, [
       el('span', {}, 'Set up or enter a PIN'),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: pinVal ? 'pcw-chevron-open' : '' }),
+      el('i', { class: 'fas fa-chevron-down' + (pinVal ? ' open' : '') }),
     ]);
     const pinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: '6-digit PIN', name: 'pcwPin', value: pinVal });
     const pinConfirmInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Confirm PIN', name: 'pcwPinConfirm', value: pinVal });
@@ -3322,7 +3119,7 @@
     const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
     const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
       el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
-      el('span', { 'aria-hidden': 'true', html: chevronDownSvg, class: 'pcw-dropdown-chevron' }),
+      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
     ]);
     const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
 
@@ -3485,7 +3282,7 @@
     // Always fetch from message 0 on resume so the full history loads —
     // using the stored lastMessageId would skip all existing messages and
     // show an empty panel, which is the bug that was reported.
-    return apiGet('chat-poll.php', { chatId: storedChatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
+    apiGet('chat-poll.php', { chatId: storedChatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
       if (json.success) {
         const storedName = localStorage.getItem('pc_chat_name') || '';
         const storedEmail = localStorage.getItem('pc_chat_email') || '';
@@ -3494,12 +3291,6 @@
         // set above, and openLiveThread() only overwrites it when a real
         // one is passed (see that function's own TASK-1 comment).
         openLiveThread(storedChatId, storedName, storedEmail, json.status, false);
-        /* TASK-4 FIX — after openLiveThread() sets state.chatId and
-           pcwLockSyncFromServer() reconciles prefs, run the authoritative
-           lock check so a full page reload on a locked chat goes straight
-           to the overlay instead of the pre-chat gate (Task-4-Completion.md
-           Bugs Found Outside Task Scope #1). */
-        pcwLockCheckOnPanelOpen();
       } else {
         // Stored chat no longer resolves — either genuinely deleted by an
         // admin, or (TASK-1) the stored session token was missing/expired.
@@ -3597,7 +3388,7 @@
     const existingBackBtn = panelEl.querySelector('.pcw-header-back');
     if (existingBackBtn) existingBackBtn.remove();
     const backBtn = el('button', { class: 'pcw-icon-btn pcw-header-back', type: 'button', title: 'Back to options / Start different chat' });
-    backBtn.innerHTML = arrowLeftSvg;
+    backBtn.innerHTML = '<i class="fas fa-arrow-left"></i>';
     backBtn.addEventListener('click', () => {
       // Clear stored session so the launcher shows fresh choices
       if (confirm('Go back to the start? Your current chat will still be saved under your chat ID — you can return to it anytime.')) {
@@ -3663,12 +3454,12 @@
       avatarNode(state.fullName, null, true),
       el('span', {}, state.fullName || 'You'),
     ]);
-    const linkIcon = el('span', { 'aria-hidden': 'true', html: linkSvg, class: 'pcw-jb-link-icon' });
+    const linkIcon = el('i', { class: 'fas fa-link pcw-jb-link-icon' });
     const adminPerson = el('div', { class: 'pcw-jb-person' }, [
       avatarNode(adminName, adminPhoto, false),
       el('span', {}, [
         adminName,
-        blueCheck ? el('span', { 'aria-hidden': 'true', html: circleCheckSvg, class: 'pcw-jb-bluecheck' }) : null,
+        blueCheck ? el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck' }) : null,
       ]),
       el('span', { class: 'pcw-jb-position' }, `· ${adminPosition}`),
     ]);
@@ -3780,7 +3571,7 @@
       const senderRow = el('div', { class: 'pcw-msg-sender' });
       senderRow.appendChild(document.createTextNode(msg.admin_name));
       if (msg.admin_blue_check) {
-        senderRow.appendChild(el('span', { 'aria-hidden': 'true', html: circleCheckSvg, class: 'pcw-jb-bluecheck', style: 'margin-inline-start:4px;font-size:11px;' }));
+        senderRow.appendChild(el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck', style: 'margin-inline-start:4px;font-size:11px;' }));
       }
       col.appendChild(senderRow);
     }
@@ -3790,15 +3581,6 @@
     if (msg.msg_type === 'text') {
       bodyTextEl.textContent = msg.body;
       bubble.appendChild(bodyTextEl);
-      // TASK-1b START — read-aloud only makes sense for messages the
-      // customer is reading, i.e. from the admin/bot side (!isUser) —
-      // there'd be nothing useful in reading the customer's own words
-      // back to them. Also skips empty/deleted bodies implicitly since
-      // pcwSpeak() no-ops on falsy text.
-      if (!isUser && msg.body) {
-        bubble.appendChild(buildReadAloudButton(() => msg.body));
-      }
-      // TASK-1b END
     } else if (msg.msg_type === 'image') {
       const p = msg.media_path ? '/admin/' + msg.media_path : '';
       const img = el('img', { src: p, style: 'max-width:220px;border-radius:8px;display:block;cursor:pointer;' });
@@ -3812,15 +3594,6 @@
       bubble.appendChild(buildAudioBar('/admin/' + msg.media_path, msg));
     }
     col.appendChild(bubble);
-    // TASK-1a START — transcript control only applies to this task's
-    // direction: an admin's own voice message, viewed by the customer.
-    // 'bot' never sends audio (text-only, per v2.1), so admin-only here
-    // is the complete set for this task's scope. Placed after the bubble
-    // so it renders directly beneath the audio player, not above it.
-    if (msg.msg_type === 'audio' && msg.from_type === 'admin') {
-      col.appendChild(buildTranscriptControl(msg));
-    }
-    // TASK-1a END
 
     // ── Meta row: timestamp + persistent "Edited" tag (clickable to reveal
     //    the original pre-edit text). This row fades out and is replaced by
@@ -3858,8 +3631,8 @@
     //    desktop (no time window — can edit/delete anytime, per decision).
     if (isUser && msg.msg_type === 'text' && !msg.deleted_at) {
       const actions = el('div', { class: 'pcw-msg-actions' });
-      const editBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('span', { 'aria-hidden': 'true', html: penSvg }), ' Edit']);
-      const deleteBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('span', { 'aria-hidden': 'true', html: trashSvg }), ' Delete']);
+      const editBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('i', { class: 'fas fa-pen' }), ' Edit']);
+      const deleteBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('i', { class: 'fas fa-trash' }), ' Delete']);
       editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleActionsVisible(false);
@@ -3983,7 +3756,7 @@
 
     // Otherwise, fetch from server (might have been generated by admin side)
     btn.disabled = true;
-    btn.innerHTML = spinnerSvg + ' Loading...';;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
 
     try {
       const r = await apiGet('chat-transcript.php', {
@@ -3996,19 +3769,19 @@
         msg.transcript = r.transcript;
         btn.dataset.hasTranscript = '1';
         btn.classList.add('transcribed');
-        btn.innerHTML = fileAltSvg + ' View Transcript';
+        btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
         btn.disabled = false;
         showTranscriptPanel(btn, r.transcript, r.preferred_chat_language || 'en');
       } else if (r.success && !r.transcript) {
         // No transcript yet - generate it client-side using Transformers.js
-        btn.innerHTML = spinnerSvg + ' Transcribing...';;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transcribing...';
         await generateTranscriptClientSide(btn, msg, mediaPath, chatId, sessionToken);
       } else {
         throw new Error(r.error || 'Failed to load transcript');
       }
     } catch (e) {
       dlog('Transcript load failed: ' + e.message, 'error');
-      btn.innerHTML = fileAltSvg + ' View Transcript';
+      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
       btn.disabled = false;
       alert('Could not load transcript: ' + e.message);
     }
@@ -4017,7 +3790,7 @@
   async function generateTranscriptClientSide(btn, msg, mediaPath, chatId, sessionToken) {
     // Load Transformers.js dynamically
     if (!window.TransformersLoaded) {
-      btn.innerHTML = spinnerSvg + ' Loading AI model...';;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading AI model...';
       try {
         // Load Transformers.js from CDN - exposes global pipeline()
         const script = document.createElement('script');
@@ -4030,7 +3803,7 @@
           script.onerror = reject;
         });
       } catch (e) {
-        btn.innerHTML = fileAltSvg + ' View Transcript';
+        btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
         btn.disabled = false;
         alert('Failed to load transcription engine. Please try again.');
         return;
@@ -4040,7 +3813,7 @@
     // Use global pipeline function exposed by Transformers.js CDN script
     const pipeline = window.pipeline;
     if (!pipeline) {
-      btn.innerHTML = fileAltSvg + ' View Transcript';
+      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
       btn.disabled = false;
       alert('Transcription engine not available.');
       return;
@@ -4092,7 +3865,7 @@
       msg.transcript = transcript;
       btn.dataset.hasTranscript = '1';
       btn.classList.add('transcribed');
-      btn.innerHTML = fileAltSvg + ' View Transcript';
+      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
       btn.disabled = false;
 
       // Show transcript panel
@@ -4100,7 +3873,7 @@
 
     } catch (e) {
       dlog('Transcription failed: ' + e.message, 'error');
-      btn.innerHTML = fileAltSvg + ' View Transcript';
+      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
       btn.disabled = false;
       alert('Transcription failed: ' + e.message);
     }
@@ -4122,10 +3895,10 @@
       <div class="pcw-transcript-panel__text">${escapeHtml(transcript)}</div>
       <div class="pcw-transcript-panel__actions">
         <button type="button" class="pcw-transcript-panel__btn" data-action="copy">
-          ${copySvg} Copy
+          <i class="fas fa-copy"></i> Copy
         </button>
         <button type="button" class="pcw-transcript-panel__btn secondary" data-action="close">
-          ${timesSvg} Close
+          <i class="fas fa-times"></i> Close
         </button>
       </div>
     `;
@@ -4135,7 +3908,7 @@
       navigator.clipboard.writeText(transcript).then(() => {
         const copyBtn = panel.querySelector('[data-action="copy"]');
         const originalText = copyBtn.innerHTML;
-        copyBtn.innerHTML = checkSvg + ' Copied!';
+        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
         copyBtn.disabled = true;
         setTimeout(() => {
           copyBtn.innerHTML = originalText;
@@ -4183,6 +3956,27 @@
     audioEl.controls = true;
     audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
     wrap.appendChild(audioEl);
+
+    /* TASK-admin234-1a START — Transcript button for voice messages */
+    if (msg && msg.id) {
+      const transcriptBtn = el('button', {
+        type: 'button',
+        class: 'pcw-transcript-btn' + (msg.transcript ? ' transcribed' : ''),
+        'data-message-id': msg.id,
+        'data-media-path': src,
+        'data-has-transcript': msg.transcript ? '1' : '0'
+      }, [
+        el('i', { class: 'fas fa-file-alt' }),
+        ' View Transcript'
+      ]);
+      transcriptBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleTranscriptClick(transcriptBtn, msg, state.chatId, state.sessionToken);
+      });
+      wrap.appendChild(transcriptBtn);
+    }
+    /* TASK-admin234-1a END */
+
     return wrap;
   }
 
@@ -4199,138 +3993,12 @@
       class: 'pcw-download-chip',
       target: '_blank',
     }, [
-      el('span', { 'aria-hidden': 'true', html: a11yIconSvg(iconClass) }),
+      el('i', { class: 'fas ' + iconClass }),
       el('span', { class: 'pcw-download-name' }, filename),
-      el('span', { 'aria-hidden': 'true', html: downloadSvg, class: 'pcw-download-arrow' }),
+      el('i', { class: 'fas fa-download pcw-download-arrow' }),
     ]);
     return chip;
   }
-
-  // TASK-1a START — "View transcript" control for an admin's voice message,
-  // shown to the customer. Fetches (and server-side caches) a text
-  // transcription via chat-transcribe.php. Read-only and self-contained:
-  // per Directive 17, this never translates anything — it just presents
-  // the admin's own English speech as readable, selectable/copyable text,
-  // since a human still has to manually translate it for the customer.
-  function buildTranscriptControl(msg) {
-    const wrap = el('div', { class: 'pcw-transcript-wrap' });
-    const btn = el('button', { type: 'button', class: 'pcw-transcript-btn' }, [
-      el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
-        '<path d="M4 6h16M4 12h10M4 18h7"/>' }),
-      document.createTextNode('View transcript'),
-    ]);
-    wrap.appendChild(btn);
-
-    let box = null; // built lazily on first click, then just toggled
-    // TASK-1a REVISED (second verification round, part 2) — handle to the
-    // most recent failure message, so a retry can remove it first. Before
-    // this, every failed attempt appended a fresh error box that nothing
-    // ever removed, so three failed clicks left three stacked error boxes.
-    let errBox = null;
-
-    btn.addEventListener('click', async () => {
-      if (box) {
-        // Already fetched once — just toggle visibility, no re-fetch.
-        const showing = box.style.display !== 'none';
-        box.style.display = showing ? 'none' : '';
-        btn.textContent = '';
-        btn.appendChild(el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
-          '<path d="M4 6h16M4 12h10M4 18h7"/>' }));
-        btn.appendChild(document.createTextNode(showing ? 'View transcript' : 'Hide transcript'));
-        return;
-      }
-
-      if (errBox) { errBox.remove(); errBox = null; } // TASK-1a REVISED — clear the previous failure first
-
-      btn.disabled = true;
-      btn.textContent = 'Transcribing...';
-
-      try {
-        const json = await apiPost('chat-transcribe.php', { chatId: state.chatId, messageId: msg.id });
-        btn.disabled = false;
-
-        if (!json.success) {
-          errBox = el('div', { class: 'pcw-transcript-box pcw-transcript-error' },
-            'Could not transcribe this voice message: ' + (json.error || 'unknown error'));
-          wrap.appendChild(errBox);
-          btn.textContent = '';
-          btn.appendChild(document.createTextNode('Try again'));
-          // box stays null on purpose: a failure is never cached client-side, so the next click is a real retry
-          return;
-        }
-
-        box = el('div', { class: 'pcw-transcript-box' });
-        const textEl = el('div', {}, json.transcript);
-        box.appendChild(textEl);
-
-        // TASK-1a REVISED — low-confidence warning, shown only when the
-        // backend actually computed a heuristic (see chat-config.php) and
-        // it came back under 0.5. Absent/null confidence (e.g. no usable
-        // segments) shows nothing here rather than a false "low confidence"
-        // claim — this is "uncertain," not "known to be inaccurate."
-        if (typeof json.confidence === 'number' && json.confidence < 0.5) {
-          // TASK-1a REVISED (design-system compliance pass) — icon added
-          // alongside the matching CSS fix above; see that comment for why.
-          // Section 11's "INFO/ALERT ICON (Warning Box)" SVG, via
-          // currentColor so it inherits the tag's #f59e0b text color.
-          box.appendChild(el('div', { class: 'pcw-transcript-lowconf-tag' }, [
-            el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
-              '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' }),
-            document.createTextNode('This transcript may be inaccurate — the audio was hard to make out clearly.'),
-          ]));
-        }
-
-        // TASK-1b START — read-aloud on top of the transcribed text, same
-        // as this task adds to plain text bubbles above. Placed here too
-        // since the task explicitly asks for read-aloud "on top of
-        // whatever text is on-screen (transcribed or eventually
-        // translated)" — a transcript is exactly that.
-        box.appendChild(buildReadAloudButton(() => json.transcript));
-        // TASK-1b END
-
-        if (json.preferredChatLanguage) {
-          box.appendChild(el('div', { class: 'pcw-transcript-lang' },
-            'Your selected chat language: ' + json.preferredChatLanguage));
-        }
-
-        const copyBtn = el('button', { type: 'button', class: 'pcw-transcript-copy' }, [
-          el('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', html:
-            '<rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>' }),
-          document.createTextNode('Copy'),
-        ]);
-        // TASK-1a REVISED (second verification round) — added .catch(),
-        // matching this project's own existing clipboard-copy pattern
-        // (the debug-log copy button in admin-dashboard.html already pairs
-        // every navigator.clipboard.writeText() with a .catch()). Without
-        // it, a denied clipboard permission or an insecure (non-HTTPS)
-        // context throws an unhandled promise rejection and the button
-        // silently does nothing — the person clicking "Copy" never finds
-        // out it didn't work.
-        copyBtn.addEventListener('click', () => {
-          navigator.clipboard.writeText(json.transcript).then(() => {
-            copyBtn.lastChild.textContent = 'Copied';
-            setTimeout(() => { copyBtn.lastChild.textContent = 'Copy'; }, 1500);
-          }).catch(() => {
-            dlog('transcript copy to clipboard failed', 'warn');
-            copyBtn.lastChild.textContent = 'Copy failed';
-            setTimeout(() => { copyBtn.lastChild.textContent = 'Copy'; }, 1500);
-          });
-        });
-        box.appendChild(copyBtn);
-
-        wrap.appendChild(box);
-        btn.textContent = '';
-        btn.appendChild(document.createTextNode('Hide transcript'));
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = 'Try again';
-        dlog('transcript fetch failed: ' + err, 'error');
-      }
-    });
-
-    return wrap;
-  }
-  // TASK-1a END
 
   function formatTime(isoStr) {
     if (!isoStr) return '';
@@ -4565,7 +4233,7 @@
       if (!typingEl || isRecordingUI !== wantsRecordingUI) {
         const replacement = wantsRecordingUI
           ? el('div', { class: 'pcw-typing-dots pcw-typing-dots--recording' }, [
-              el('span', { 'aria-hidden': 'true', html: microphoneSvg }),
+              el('i', { class: 'fas fa-microphone' }),
               el('span', {}, 'Recording a voice message...'),
             ])
           : el('div', { class: 'pcw-typing-dots' }, [el('span'), el('span'), el('span')]);
@@ -4606,7 +4274,7 @@
     const wrap = el('div', { class: 'pcw-ticket-closed' });
 
     const closedNotice = el('div', { class: 'pcw-ticket-closed-notice' }, [
-      el('span', { 'aria-hidden': 'true', html: circleCheckSvg, style: 'color:#10b981;margin-inline-end:7px;' }),
+      el('i', { class: 'fas fa-circle-check', style: 'color:#10b981;margin-inline-end:7px;' }),
       el('strong', {}, 'Ticket Closed'),
       el('span', { style: 'color:#7a6d5f;font-size:12px;margin-inline-start:6px;' },
         'This conversation has been marked resolved, you can start a new chat below'),
@@ -4644,7 +4312,7 @@
     const form = el('div', { class: 'pcw-rating-form' });
 
     const closeBtn = el('button', { type: 'button', class: 'pcw-rating-form-close', title: 'Close' },
-      el('span', { 'aria-hidden': 'true', html: timesSvg }));
+      el('i', { class: 'fas fa-times' }));
     closeBtn.addEventListener('click', () => form.remove());
     form.appendChild(closeBtn);
     form.appendChild(el('div', { class: 'pcw-rating-form-title' }, 'Share your experience'));
@@ -4663,7 +4331,7 @@
     const faceRow = el('div', { class: 'pcw-rating-faces' });
     const faceBtns = faces.map(f => {
       const btn = el('button', { type: 'button', class: 'pcw-rating-face', 'data-score': f.score });
-      btn.appendChild(el('span', { 'aria-hidden': 'true', html: faceSvgMap[f.icon], class: 'pcw-face-icon' }));
+      btn.appendChild(el('i', { class: f.icon + ' pcw-face-icon' }));
       btn.appendChild(el('span', { class: 'pcw-face-label' }, f.label));
       btn.addEventListener('click', () => {
         selectedRating = f.score;
@@ -4709,7 +4377,7 @@
         });
         const json = await res.json();
         if (json.success) {
-          form.innerHTML = '<div style="text-align:center;padding:16px;color:#10b981;">' + circleCheckSvg + '<strong>Thank you for your feedback!</strong></div>';
+          form.innerHTML = '<div style="text-align:center;padding:16px;color:#10b981;"><i class="fas fa-circle-check" style="font-size:28px;display:block;margin-bottom:8px;"></i><strong>Thank you for your feedback!</strong></div>';
           setTimeout(() => form.remove(), 3000);
           // TASK-8 START (8c — rating-notification persistence bug)
           // Task 8c: a submitted rating genuinely resolves this prompt —
@@ -4796,7 +4464,7 @@
     composerInputEl.addEventListener('input', onComposerInput);
     // Enter adds a newline — only the Send button sends (removed Enter-to-send per user request)
 
-    const imageBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach images (max 10)' }, el('span', { 'aria-hidden': 'true', html: imageSvg }));
+    const imageBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach images (max 10)' }, el('i', { class: 'fas fa-image' }));
     const imageInput = el('input', { type: 'file', accept: 'image/jpeg,image/png', multiple: 'multiple', style: 'display:none' });
     imageInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
@@ -4807,7 +4475,7 @@
     });
     imageBtn.addEventListener('click', () => imageInput.click());
 
-    const videoBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach videos (max 5)' }, el('span', { 'aria-hidden': 'true', html: videoSvg }));
+    const videoBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach videos (max 5)' }, el('i', { class: 'fas fa-video' }));
     const videoInput = el('input', { type: 'file', accept: 'video/*', multiple: 'multiple', style: 'display:none' });
     videoInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
@@ -4818,10 +4486,10 @@
     });
     videoBtn.addEventListener('click', () => videoInput.click());
 
-    micBtnEl = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Record voice message' }, el('span', { 'aria-hidden': 'true', html: microphoneSvg }));
+    micBtnEl = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Record voice message' }, el('i', { class: 'fas fa-microphone' }));
     micBtnEl.addEventListener('click', toggleRecording);
 
-    sendBtnEl = el('button', { type: 'button', class: 'pcw-send-btn', title: 'Send' }, el('span', { 'aria-hidden': 'true', html: paperPlaneSvg }));
+    sendBtnEl = el('button', { type: 'button', class: 'pcw-send-btn', title: 'Send' }, el('i', { class: 'fas fa-paper-plane' }));
     sendBtnEl.addEventListener('click', sendComposedMessage);
 
     const row = el('div', { class: 'pcw-composer-row' }, [
@@ -4850,7 +4518,7 @@
   // ── Attach an image or video: stage immediately, show chip, block Send until ready ──
   async function handleAttach(kind, file) {
     const chip = el('div', { class: 'pcw-attach-chip uploading' }, [
-      el('span', { 'aria-hidden': 'true', html: kind === 'image' ? imageSvg : videoSvg }),
+      el('i', { class: kind === 'image' ? 'fas fa-image' : 'fas fa-video' }),
       el('span', {}, file.name.length > 18 ? file.name.slice(0, 15) + '...' : file.name),
       el('span', { class: 'pcw-chip-status' }, 'Uploading...'),
     ]);
@@ -4865,7 +4533,7 @@
       chip.insertBefore(thumb, chip.firstChild);
     }
 
-    const removeBtn = el('button', { type: 'button' }, el('span', { 'aria-hidden': 'true', html: timesSvg }));
+    const removeBtn = el('button', { type: 'button' }, el('i', { class: 'fas fa-times' }));
     chip.appendChild(removeBtn);
     attachRowEl.appendChild(chip);
 
@@ -5105,7 +4773,7 @@
     audioEl.controls = true;
     audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
 
-    const reRecordBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Re-record' }, el('span', { 'aria-hidden': 'true', html: rotateLeftSvg }));
+    const reRecordBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Re-record' }, el('i', { class: 'fas fa-rotate-left' }));
     reRecordBtn.addEventListener('click', () => {
       URL.revokeObjectURL(url);
       voicePreviewEl.classList.remove('active');
@@ -5113,7 +4781,7 @@
       recordedBlob = null;
       toggleRecording();
     });
-    const discardBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Discard' }, el('span', { 'aria-hidden': 'true', html: trashSvg }));
+    const discardBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Discard' }, el('i', { class: 'fas fa-trash' }));
     discardBtn.addEventListener('click', () => {
       URL.revokeObjectURL(url);
       voicePreviewEl.classList.remove('active');
@@ -5238,9 +4906,9 @@
     const bubble = el('div', { class: 'pcw-msg-bubble pcw-msg-failed' });
     bubble.appendChild(el('div', {}, payload.text || '(attachment)'));
     const failRow = el('div', { class: 'pcw-msg-fail-row' });
-    failRow.appendChild(el('span', { 'aria-hidden': 'true', html: triangleExclamationSvg }));
+    failRow.appendChild(el('i', { class: 'fas fa-triangle-exclamation' }));
     failRow.appendChild(el('span', {}, 'Not sent — ' + errorText));
-    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('span', { 'aria-hidden': 'true', html: rotateRightSvg }), ' Retry']);
+    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('i', { class: 'fas fa-rotate-right' }), ' Retry']);
     retryBtn.addEventListener('click', () => {
       row.remove();
       sendComposedMessage(payload);

@@ -5,6 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin Dashboard — Pet Center</title>
+  <!-- TASK-admin234-2 START — Blocking theme initializer (Light / Dark / System)
+       Runs in <head> before any stylesheet loads so the theme class is on
+       <html> immediately, preventing a flash of the wrong theme. Generic/
+       portable names: localStorage key `theme`, root classes `.light`/`.dark`,
+       CSS custom properties --color-*. Reads saved preference, falls back to
+       system; a manual Light/Dark choice always wins over the OS default. -->
+  <script>
+  (function () {
+    var html = document.documentElement;
+    var KEY = 'theme';
+    var LIGHT = 'light';
+    var DARK = 'dark';
+    var SYSTEM = 'system';
+    var saved = SYSTEM;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    if (saved !== LIGHT && saved !== DARK && saved !== SYSTEM) {
+      saved = SYSTEM;
+    }
+    function apply(theme) {
+      html.classList.remove(LIGHT, DARK);
+      var effective = theme;
+      if (theme === SYSTEM) {
+        effective = window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? DARK : LIGHT;
+      }
+      html.classList.add(effective);
+    }
+    apply(saved);
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        if (localStorage.getItem(KEY) === SYSTEM) {
+          apply(SYSTEM);
+        }
+      });
+    }
+  })();
+  </script>
+  <!-- TASK-admin234-2 END -->
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
   <!-- TASK-4 START (CEO task-list item 2, 2nd round, follow-up): Phosphor Icons —
@@ -58,6 +97,7 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --transition: 0.25s ease;
+  --color-border: rgba(16,33,75,0.5);
 
   /* ── Lavender Mist accent set (Design System Section 20, Palette B) ──────────
      Admin dashboard / internal tool pages use this palette by fixed assignment,
@@ -1366,6 +1406,99 @@ p { color: var(--muted); }
    margin had no free space left to consume and was dead weight rather
    than doing anything harmful — removed for clarity, not because it
    was actively broken. */
+/* TASK-admin234-2 START — Dark mode theme (Light / Dark / System)
+   Concept-named custom properties and root class `html.dark`, applied by the
+   blocking head script. Not admin-prefixed so the merchant dashboard can copy
+   this verbatim. WCAG AA: dark text #F2F2F2 / muted #a39b91 on #121212 bg
+   exceed 4.5:1; navy #6d85c4 border exceeds 3:1. No emojis — SVG/icons only. */
+html.dark {
+  --bg: #121212;
+  --surface: #1c1c1c;
+  --text: #F2F2F2;
+  --muted: #a39b91;
+  --navy: #6d85c4;
+  --gold: #d7bd88;
+  --orange: #f0925a;
+  --success: #4ade80;
+  --error: #f87171;
+  --warning: #fbbf24;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.6);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.45);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.55);
+  --color-border: rgba(255,255,255,0.4);
+}
+html.dark,
+html.dark body {
+  background: var(--bg);
+  color: var(--text);
+}
+html.dark .admin-topbar,
+html.dark .admin-panel,
+html.dark .admin-stat-card,
+html.dark .pc-card {
+  background: var(--surface);
+  color: var(--text);
+}
+html.dark .admin-stat-card__label,
+html.dark .admin-stat-card__value,
+html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5, html.dark h6 {
+  color: var(--navy);
+}
+
+/* Theme toggle control — horizontal segmented switch, Light / Dark / System.
+   Section 19 pattern (Navy fill / muted text, 0.3s cubic-bezier), extended
+   to a three-state cycle per Task 2. Active = Navy fill in light mode; in
+   dark mode brand is an accent (Navy bottom border) per Section 19 Rule 5. */
+.dash-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.dash-theme-toggle__seg {
+  flex: 1 1 0;
+  text-align: center;
+  padding: 6px 10px;
+  font-family: 'Sora', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  line-height: 1;
+}
+.dash-theme-toggle__seg.active {
+  background: var(--navy);
+  color: #fff;
+}
+html.dark .dash-theme-toggle__seg.active {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 3px solid var(--navy);
+  padding-bottom: 3px;
+}
+.dash-theme-toggle__seg:not(.active):hover {
+  opacity: 0.8;
+}
+.dash-theme-toggle__seg:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-theme-toggle__seg {
+    transition: none !important;
+  }
+}
+/* TASK-admin234-2 END */
 .dash-profile-menu { display: block; position: relative; }
 .dash-profile-menu__trigger { display: flex; align-items: center; gap: 10px; border: none; background: none; cursor: pointer; padding: 6px 10px 6px 6px; border-radius: 999px; transition: background 0.15s ease; min-height: 44px; }
 .dash-profile-menu__trigger:hover { background: var(--bg); }
@@ -1834,6 +1967,13 @@ p { color: var(--muted); }
         <div class="dash-admins-submenu__scroll" id="dashAdminsSubmenuScroll"></div>
       </div>
     </div>
+    <!-- TASK-admin234-2 START — Theme toggle (Light / Dark / System) -->
+    <div class="dash-theme-toggle" id="dashThemeToggle" role="group" aria-label="Interface theme">
+      <button type="button" class="dash-theme-toggle__seg" data-theme="light" aria-pressed="true" title="Light mode">Light</button>
+      <button type="button" class="dash-theme-toggle__seg" data-theme="dark" aria-pressed="false" title="Dark mode">Dark</button>
+      <button type="button" class="dash-theme-toggle__seg" data-theme="system" aria-pressed="false" title="System default">System</button>
+    </div>
+    <!-- TASK-admin234-2 END -->
     </div>
     <!-- /.dash-header-left -->
     <!-- TASK-4: icon-only utility buttons — matches the MatDash /
@@ -2598,119 +2738,48 @@ p { color: var(--muted); }
 }
 .cad-voice-preview.active { display: flex; }
 
-/* TASK-1a START — transcript control CSS (Admin-Project #2 Task 1a).
-   Mirrors chat-widget.js's .pcw-transcript-* rules under this page's
-   own .cad- namespace. Low-confidence tag uses this project's design
-   system warning convention (#f59e0b text on rgba(245,158,11,0.1) bg,
-   pill-shaped, per Section 18). */
-.cad-transcript-wrap { margin-top: 6px; }
+/* TASK-admin234-1a START — Voice message transcription UI */
 .cad-transcript-btn {
-  display: inline-flex; align-items: center; gap: 5px;
-  background: transparent; border: 1px solid rgba(16,33,75,0.2); color: #10214b;
-  border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600;
-  cursor: pointer; font-family: inherit;
+  border: none; background: none; cursor: pointer; font-size: 10px; color: #10214b;
+  text-decoration: underline; text-underline-offset: 2px; padding: 0;
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
 }
-.cad-transcript-btn:hover { background: rgba(16,33,75,0.06); }
-.cad-transcript-box {
-  margin-top: 6px; background: #f4f1ea; border-radius: 8px; padding: 8px 10px;
-  font-size: 12.5px; line-height: 1.5; color: #2c2416; user-select: text;
-}
-.cad-transcript-lang {
-  font-size: 10.5px; color: #7a6d5f; margin-top: 4px; font-style: italic;
-}
-/* TASK-1a REVISED (design-system compliance pass) — color/shape/icon
-   corrected against PETCENTER_DESIGN_SYSTEM_v1.0.md, Section 18 (Status
-   & Feedback Systems). Section 18's real, mandatory Warning convention:
-   color #f59e0b on a ~10% opacity tint of that same color
-   (rgba(245,158,11,0.1)), pill-shaped (border-radius:999px, matching
-   .status-badge), Sora font — not a solid cream fill with a dark-amber
-   left border. Section 2's Warning Amber entry also requires an SVG
-   warning icon paired with the text rather than color alone; the icon
-   markup is added at the call site in buildAdminTranscriptControl(),
-   using Section 11's own "INFO/ALERT ICON (Warning Box)" SVG via
-   currentColor so it inherits the tag's #f59e0b text color. */
-.cad-transcript-lowconf-tag {
-  display: inline-flex; align-items: center; gap: 6px; font-family: 'Sora', sans-serif;
-  font-size: 11px; font-weight: 600; color: #f59e0b; background: rgba(245,158,11,0.1);
-  border-radius: 999px; padding: 4px 10px; margin-top: 6px;
-}
-.cad-transcript-lowconf-tag svg { width: 13px; height: 13px; flex-shrink: 0; }
-.cad-transcript-copy {
-  display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
-  background: transparent; border: none; color: #ED7624; font-size: 11px;
-  font-weight: 600; cursor: pointer; padding: 0; font-family: inherit;
-}
-.cad-transcript-copy svg { width: 11px; height: 11px; }
-.cad-transcript-error { color: #c0392b; font-style: italic; }
-/* TASK-1a END */
+.cad-transcript-btn:hover { color: #ED7624; }
+.cad-transcript-btn.transcribed { color: #1d9bf0; }
 
-/* TASK-1b START — read-aloud button style (Admin-Project #2 Task 1b). */
-.cad-readaloud-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; border-radius: 50%; border: none;
-  background: transparent; color: #7a6d5f; cursor: pointer; padding: 0;
-  flex-shrink: 0; vertical-align: middle;
+.cad-transcript-panel {
+  background: #f8f6f2; border: 1px solid #e8e0d4; border-radius: 8px;
+  padding: 10px 12px; margin-top: 6px; font-size: 12px; line-height: 1.5;
+  color: #2c2416; position: relative;
 }
-.cad-readaloud-btn:hover { background: rgba(0,0,0,0.06); color: #10214b; }
-.cad-readaloud-btn svg { width: 13px; height: 13px; }
-/* TASK-1b END */
-
-/* TASK-1a START — transcript control CSS, admin dashboard's own
-   cad- namespace (Admin-Project #2 Task 1a). This page doesn't load
-   chat-widget.js's stylesheet, so these mirror its .pcw-transcript-*
-   rules under this page's own naming convention rather than depending
-   on classes that don't exist here. */
-.cad-transcript-wrap { margin-top: 6px; }
-.cad-transcript-btn {
-  display: inline-flex; align-items: center; gap: 5px;
-  background: transparent; border: 1px solid rgba(16,33,75,0.2); color: #10214b;
-  border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600;
-  cursor: pointer; font-family: inherit;
+.cad-transcript-panel__header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px; font-size: 10px; color: #a89c8a;
 }
-.cad-transcript-btn:hover { background: rgba(16,33,75,0.06); }
-.cad-transcript-box {
-  margin-top: 6px; background: #f4f1ea; border-radius: 8px; padding: 8px 10px;
-  font-size: 12.5px; line-height: 1.5; color: #2c2416; user-select: text;
+.cad-transcript-panel__lang { font-weight: 600; color: #10214b; }
+.cad-transcript-panel__text {
+  white-space: pre-wrap; word-break: break-word;
+  background: #fff; border: 1px solid #e8e0d4; border-radius: 6px;
+  padding: 8px 10px; min-height: 40px;
 }
-.cad-transcript-lang { font-size: 10.5px; color: #7a6d5f; margin-top: 4px; font-style: italic; }
-/* TASK-1a REVISED (design-system compliance pass) — low-confidence warning
-   tag, this page's own cad- namespace. Originally used an amber I
-   invented myself; on review, this project already has an established
-   warning convention right on this page — .pc-alert--warning and
-   .pc-warning-box both use #fff8e6 background / #92400e text, and
-   .pc-warning-box adds a #f59e0b left border as an accent — so this now
-   matches those exact values instead of a close-but-different amber of
-   my own choosing. TASK-1a REVISED (design-system compliance pass) —
-   corrected against PETCENTER_DESIGN_SYSTEM_v1.0.md, Section 18 (Status
-   & Feedback Systems): color #f59e0b on a ~10% opacity tint
-   (rgba(245,158,11,0.1)), pill-shaped (border-radius:999px), Sora font,
-   with SVG warning icon via currentColor. */
-.cad-transcript-lowconf-tag {
-  display: inline-flex; align-items: center; gap: 6px; font-family: 'Sora', sans-serif;
-  font-size: 11px; font-weight: 600; color: #f59e0b; background: rgba(245,158,11,0.1);
-  border-radius: 999px; padding: 4px 10px; margin-top: 6px;
+.cad-transcript-panel__actions { display: flex; gap: 6px; margin-top: 6px; }
+.cad-transcript-panel__btn {
+  border: none; background: #10214b; color: #fff; font-size: 10px;
+  border-radius: 4px; padding: 4px 8px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
 }
-.cad-transcript-lowconf-tag svg { width: 13px; height: 13px; flex-shrink: 0; }
-.cad-transcript-copy {
-  display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
-  background: transparent; border: none; color: #ED7624; font-size: 11px;
-  font-weight: 600; cursor: pointer; padding: 0; font-family: inherit;
+.cad-transcript-panel__btn:hover { background: #ED7624; }
+.cad-transcript-panel__btn.secondary { background: #a89c8a; }
+.cad-transcript-panel__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cad-transcript-loading {
+  display: inline-flex; align-items: center; gap: 6px; color: #a89c8a; font-size: 11px;
 }
-/* TASK-1a END */
-
-/* TASK-1b START — read-aloud button, this page's own cad- namespace
-   (Admin-Project #2 Task 1b). Same look-and-feel intent as
-   chat-widget.js's .pcw-readaloud-btn, kept separate since this page
-   doesn't load that stylesheet. */
-.cad-readaloud-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; border-radius: 50%; border: none;
-  background: transparent; color: #7a6d5f; cursor: pointer; padding: 0;
-  flex-shrink: 0; vertical-align: middle;
+.cad-transcript-loading__spinner {
+  width: 14px; height: 14px; border: 2px solid #e8e0d4; border-top-color: #ED7624;
+  border-radius: 50%; animation: cadSpin 0.8s linear infinite;
 }
-.cad-readaloud-btn:hover { background: rgba(0,0,0,0.06); color: #10214b; }
-.cad-readaloud-btn i { font-size: 11px; }
-/* TASK-1b END */
+@keyframes cadSpin { to { transform: rotate(360deg); } }
+/* TASK-admin234-1a END */
 
 .cad-msg-bubble-failed { background: #fef2f2; border: 1px solid rgba(239,68,68,0.3); }
 .cad-msg-fail-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #ef4444; }
@@ -2970,7 +3039,7 @@ p { color: var(--muted); }
 
 <!-- TASK-4 (CEO task-list item 6): upload/file preview modal — was Use B
      already (single-item preview) but its Close button floated INSIDE
-     the scrolling content (`float:inline-end` on the button itself, sharing
+     the scrolling content (`float:right` on the button itself, sharing
      the same scroll container as the preview), meaning a long preview
      could scroll the Close button out of reach — the same bug class as
      viewApplicationModal, just less visible on typical short previews.
@@ -3056,6 +3125,16 @@ p { color: var(--muted); }
           <label class="pc-form-label">Adoption Fee *</label>
           <input type="number" id="editPetFee" class="pc-form-input" placeholder="150" min="0">
         </div>
+      </div>
+      <!-- TASK-3-INTEGRATION-FIX — Location field added (placed after the Adoption Fee grid row,
+           not inside it, so the 2-column fee/size layout above is untouched). update-pet.php now
+           accepts 'location' (see its $text_fields list); this is the only way to add or correct
+           location on a pet published before that fix existed, or to add it when it was left blank.
+           Format matches what the Task 3/3b/3c location/"near me" distance filter already parses:
+           "City, State". -->
+      <div class="pc-form-group" style="margin-top:14px;margin-bottom:0;">
+        <label class="pc-form-label">Location <span style="font-weight:400;text-transform:none;font-size:11px;color:#9a8a7a;">(City, State — powers the site's location filter)</span></label>
+        <input type="text" id="editPetLocation" class="pc-form-input" placeholder="e.g., Austin, TX">
       </div>
 
       <!-- Section: Descriptions -->
@@ -3243,6 +3322,62 @@ let allApplications = [];
 function initDashboardTheme() {
   document.documentElement.setAttribute('data-dash-theme', 'suite');
 }
+
+// TASK-admin234-2 START — Theme toggle control (Light / Dark / System)
+// Wires the segmented toggle in the admin topbar. Cycles Light → Dark →
+// System → Light on click, persists the choice to localStorage (key `theme`)
+// and applies the root class read by the blocking head script / CSS. Manual
+// choice is always respected over the OS default ("System" follows the OS
+// only while no manual choice is saved).
+function initThemeToggle() {
+  var KEY = 'theme';
+  var LIGHT = 'light';
+  var DARK = 'dark';
+  var SYSTEM = 'system';
+  var CYCLE = [LIGHT, DARK, SYSTEM];
+  var html = document.documentElement;
+  var container = document.getElementById('dashThemeToggle');
+  if (!container) return;
+
+  function savedTheme() {
+    var v = localStorage.getItem(KEY);
+    return CYCLE.indexOf(v) !== -1 ? v : SYSTEM;
+  }
+
+  function applyTheme(theme, persist) {
+    html.classList.remove(LIGHT, DARK);
+    var effective = theme;
+    if (theme === SYSTEM) {
+      effective = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? DARK : LIGHT;
+    }
+    html.classList.add(effective);
+    if (persist !== false) {
+      try { localStorage.setItem(KEY, theme); } catch (e) {}
+    }
+    renderSegments(theme);
+  }
+
+  function renderSegments(activeTheme) {
+    container.querySelectorAll('.dash-theme-toggle__seg').forEach(function (seg) {
+      var active = seg.dataset.theme === activeTheme;
+      seg.setAttribute('aria-pressed', String(active));
+      seg.classList.toggle('active', active);
+    });
+  }
+
+  container.addEventListener('click', function (e) {
+    var btn = e.target.closest('.dash-theme-toggle__seg');
+    if (!btn) return;
+    applyTheme(btn.dataset.theme, true);
+  });
+
+  // Sync UI from saved preference (theme class already applied by the
+  // blocking head script; this just highlights the active segment).
+  applyTheme(savedTheme(), false);
+}
+// TASK-admin234-2 END
 
 // ── Admins "who are you replying as" state, shared with Live Chat's
 //    existing #chatActingAdminSelect (see initChatPanel() further down) ──
@@ -3832,6 +3967,7 @@ dashPanelObserver.observe(document.body, { attributes: true, attributeFilter: ['
 // profile data for the header dropdown loads separately, after login,
 // once an admin token exists (see handleLogin()).
 initDashboardTheme();
+initThemeToggle();
 
 /* TASK-4 END (JS — v3. One more single-line call to loadDashAdminProfiles()
    lives inside handleLogin(), marked separately at its own location) */
@@ -4864,6 +5000,11 @@ function addPetForm() {
       <div class="pc-form-group" style="margin-bottom:0;"><label class="pc-form-label">Spayed / Neutered?</label><select class="pc-form-input" data-field="spayed_neutered" style="cursor:pointer;"><option value="no">No</option><option value="yes">Yes</option></select></div>
       <div class="pc-form-group" style="margin-bottom:0;"><label class="pc-form-label">Vaccinated?</label><select class="pc-form-input" data-field="vaccinated" style="cursor:pointer;"><option value="no">No</option><option value="yes">Yes</option></select></div>
     </div>
+    <!-- TASK-3-INTEGRATION-FIX — Location field added. publish-pet.php now writes this through
+         to pet.json, where it is the only source of truth the Task 3/3b/3c location/"near me"
+         distance filter reads from (see pet.location usage on the category pages and in
+         geo-filter.php). Format matches what those features already parse: "City, State". -->
+    <div class="pc-form-group"><label class="pc-form-label">Location <span style="font-weight:400;text-transform:none;font-size:11px;color:#9a8a7a;">(City, State — powers the site's location filter)</span></label><input type="text" class="pc-form-input" data-field="location" placeholder="e.g., Austin, TX"></div>
     <div class="pc-form-group"><label class="pc-form-label">Short Description</label><input type="text" class="pc-form-input" data-field="description_short" placeholder="Brief one-liner"></div>
     <div class="pc-form-group"><label class="pc-form-label">Full Description</label><textarea class="pc-form-input" data-field="description_full" placeholder="Detailed information" style="min-height:80px;resize:vertical;"></textarea></div>
     <div class="pc-form-group"><label class="pc-form-label">Health Info</label><textarea class="pc-form-input" data-field="health_info" placeholder="Vaccinations, medical history, microchip..." style="min-height:56px;resize:vertical;"></textarea></div>
@@ -5105,6 +5246,8 @@ async function openEditPetModal(petId, category) {
     document.getElementById('editPetSize').value        = pet.size || '';
     document.getElementById('editPetGender').value      = pet.gender || '';
     document.getElementById('editPetFee').value         = pet.adoption_fee != null ? pet.adoption_fee : '';
+    // TASK-3-INTEGRATION-FIX — prefill location (see editPetLocation markup comment above)
+    document.getElementById('editPetLocation').value    = pet.location || '';
     document.getElementById('editPetDescShort').value   = pet.description_short || '';
     document.getElementById('editPetDescFull').value    = pet.description_full || '';
     document.getElementById('editPetHealth').value      = pet.health_info || '';
@@ -5218,6 +5361,8 @@ async function savePetChanges() {
   fd.append('size',                  size);
   fd.append('gender',                document.getElementById('editPetGender').value);
   fd.append('adoption_fee',          document.getElementById('editPetFee').value   || '0');
+  // TASK-3-INTEGRATION-FIX — send location to update-pet.php (see editPetLocation markup comment above)
+  fd.append('location',              document.getElementById('editPetLocation').value.trim());
   fd.append('description_short',     document.getElementById('editPetDescShort').value.trim());
   fd.append('description_full',      document.getElementById('editPetDescFull').value.trim());
   fd.append('health_info',           document.getElementById('editPetHealth').value.trim());
@@ -6040,14 +6185,6 @@ function renderAdminMessage(msg) {
   } else if (msg.msg_type === 'text') {
     bodyTextEl.textContent = msg.body || '';
     bubble.appendChild(bodyTextEl);
-    /* TASK-1b START — read-aloud only makes sense for the admin reading
-       the CUSTOMER's own words (!isAdmin) — reading the admin's own
-       message back to them serves no purpose. Skips empty bodies
-       implicitly since cadSpeak() no-ops on falsy text. */
-    if (!isAdmin && msg.body) {
-      bubble.appendChild(buildAdminReadAloudButton(() => msg.body));
-    }
-    /* TASK-1b END */
   } else if (msg.msg_type === 'image' || msg.msg_type === 'video' || msg.msg_type === 'audio') {
     const p = msg.media_path ? '/admin/' + msg.media_path : '';
     if (msg.msg_type === 'image') {
@@ -6063,26 +6200,23 @@ function renderAdminMessage(msg) {
       const aud = document.createElement('audio');
       aud.src = p; aud.controls = true; aud.style.cssText = 'max-width:220px;height:36px;';
       bubble.appendChild(aud);
-      /* TASK-1a START — transcript control for the admin's OWN sent voice
-         message (Admin-Project #2 Task 1a: admin -> customer transcription).
-         The admin needs their own transcript too, since they're the one who
-         has to manually translate it (Directive 17 — this never translates
-         anything itself, it only presents readable/selectable text). */
-      if (isAdmin) {
-        bubble.appendChild(buildAdminTranscriptControl(msg));
-      }
-      /* TASK-1a END */
-      /* TASK-1b START — transcript control for a CUSTOMER's sent voice
-         message (Admin-Project #2 Task 1b: customer -> admin
-         transcription). Reuses the exact same buildAdminTranscriptControl()
-         function as Task 1a above — chat-transcribe.php itself branches on
-         the message's from_type to pick the right transcription
-         model/path, so this call site doesn't need its own duplicate
-         function or need to know which direction it's in. */
-      if (!isAdmin) {
-        bubble.appendChild(buildAdminTranscriptControl(msg));
-      }
-      /* TASK-1b END */
+
+      /* TASK-admin234-1a START — Transcript button for voice messages */
+      const transcriptBtn = document.createElement('button');
+      transcriptBtn.type = 'button';
+      transcriptBtn.className = 'cad-transcript-btn';
+      transcriptBtn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
+      transcriptBtn.dataset.messageId = msg.id;
+      transcriptBtn.dataset.mediaPath = p;
+      transcriptBtn.dataset.hasTranscript = msg.transcript ? '1' : '0';
+      if (msg.transcript) transcriptBtn.classList.add('transcribed');
+      transcriptBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleTranscriptClick(transcriptBtn, msg, chatAdmin.activeThreadId, chatAdmin.adminId);
+      });
+      bubble.appendChild(document.createElement('br'));
+      bubble.appendChild(transcriptBtn);
+      /* TASK-admin234-1a END */
     }
 
     // Admin-only: delete button under their own sent media
@@ -6470,168 +6604,6 @@ async function deleteAdminMessage(msg, row) {
     alert('Network error — could not delete message.');
   }
 }
-
-/* TASK-1b START — read-aloud playback (Admin-Project #2 Task 1b). Uses
-   the browser's native SpeechSynthesis API rather than a cloud TTS
-   service, per this task's instructions: standard across all major
-   browsers since 2018, runs fully offline once the page has loaded, no
-   character cap, no account or API key needed. Mirrors chat-widget.js's
-   pcwSpeak()/buildReadAloudButton() on the customer side — kept as its
-   own copy here rather than a shared import, since this page doesn't
-   load chat-widget.js. */
-function cadSpeak(text) {
-  if (!('speechSynthesis' in window) || !text) return;
-  window.speechSynthesis.cancel(); // stop any speech already in progress first
-  const utterance = new SpeechSynthesisUtterance(text);
-  window.speechSynthesis.speak(utterance);
-}
-
-// Small reusable speaker-icon button that reads the given text aloud on
-// click. Uses the dashboard's existing Font Awesome icon set (this page's
-// established icon convention) rather than inline SVG, matching the
-// pattern already used by delBtn/copyBtn above.
-function buildAdminReadAloudButton(getText) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'cad-readaloud-btn';
-  btn.title = 'Read aloud';
-  btn.innerHTML = '<i class="fas fa-volume-up"></i>';
-  btn.addEventListener('click', () => cadSpeak(getText()));
-  return btn;
-}
-/* TASK-1b END */
-
-/* TASK-1a START — "View transcript" control for the admin's own voice
-   message (Admin-Project #2 Task 1a: admin -> customer transcription).
-   Mirrors chat-widget.js's buildTranscriptControl on the customer side —
-   same endpoint, same cached server-side result, so both sides always see
-   identical text for the same message. The admin needs this because they
-   are the one who has to manually translate the transcript (Directive 17
-   — this control never translates anything itself). */
-function buildAdminTranscriptControl(msg) {
-  const wrap = document.createElement('div');
-  wrap.className = 'cad-transcript-wrap';
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'cad-transcript-btn';
-  btn.textContent = 'View transcript';
-  wrap.appendChild(btn);
-
-  let box = null;
-
-  btn.addEventListener('click', async () => {
-    if (box) {
-      const showing = box.style.display !== 'none';
-      box.style.display = showing ? 'none' : '';
-      btn.textContent = showing ? 'View transcript' : 'Hide transcript';
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = 'Transcribing...';
-
-    try {
-      const token = getAdminToken();
-      const r = await fetch('chat-transcribe.php', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-        body: JSON.stringify({ chatId: chatAdmin.activeThreadId, messageId: msg.id })
-      });
-      const json = await r.json();
-      btn.disabled = false;
-
-      if (!json.success) {
-        btn.textContent = 'Try again';
-        alert('Could not transcribe this voice message: ' + (json.error || 'unknown error'));
-        return;
-      }
-
-      box = document.createElement('div');
-      box.className = 'cad-transcript-box';
-
-      const textEl = document.createElement('div');
-      textEl.textContent = json.transcript;
-      box.appendChild(textEl);
-
-      /* TASK-1a REVISED — low-confidence warning, shown only when the
-         backend actually computed a heuristic (see chatTranscribeAudioFile()
-         in chat-config.php) and it came back under 0.5. Absent/null
-         confidence (a customer-authored message, Task 1b's direction, or an
-         admin one with no usable segments) shows nothing here — this is
-         "uncertain," not "known to be inaccurate." Admin sees this because
-         they're the one deciding whether to trust it enough to translate. */
-      if (typeof json.confidence === 'number' && json.confidence < 0.5) {
-        const lowConfTag = document.createElement('div');
-        lowConfTag.className = 'cad-transcript-lowconf-tag';
-        /* TASK-1a REVISED (design-system compliance pass) — icon added
-           alongside the matching CSS fix above; see that comment for why.
-           Section 11's "INFO/ALERT ICON (Warning Box)" SVG, via
-           currentColor so it inherits the tag's #f59e0b text color.
-           innerHTML here is safe: both pieces are static, developer-
-           authored markup/text, not user input. */
-        lowConfTag.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Low confidence — please verify before translating</span>';
-        box.appendChild(lowConfTag);
-      }
-
-      /* TASK-1b START — read-aloud on top of the transcribed text, same
-         helper this task adds to plain text bubbles elsewhere in this
-         file. The task asks for read-aloud "on top of whatever text is
-         on-screen (transcribed or eventually translated)" — a transcript
-         is exactly that. */
-      box.appendChild(buildAdminReadAloudButton(() => json.transcript));
-      /* TASK-1b END */
-
-      /* TASK-1b START — chat-transcribe.php now omits the
-         preferredChatLanguage key entirely for a customer-authored
-         message (Task 1b's direction has no language concept — the
-         target is always English). Checking for the key's presence
-         rather than truthiness of its value tells "not applicable"
-         (Task 1b, key absent) apart from "applicable but not set yet"
-         (Task 1a, key present with a null value). */
-      if ('preferredChatLanguage' in json) {
-        const langEl = document.createElement('div');
-        langEl.className = 'cad-transcript-lang';
-        langEl.textContent = json.preferredChatLanguage
-          ? 'Customer\u2019s selected chat language: ' + json.preferredChatLanguage
-          : 'Customer\u2019s chat language preference: not set yet';
-        box.appendChild(langEl);
-      }
-      /* TASK-1b END */
-
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'cad-transcript-copy';
-      copyBtn.textContent = 'Copy';
-      /* TASK-1a REVISED (second verification round) — added .catch(),
-         matching this exact page's own existing clipboard-copy pattern
-         (the debug-log copy button a few thousand lines up already pairs
-         navigator.clipboard.writeText() with a .catch() + window.dlog()).
-         Without it, a denied clipboard permission throws an unhandled
-         promise rejection and the admin never finds out the copy failed. */
-      copyBtn.addEventListener('click', () => {
-        navigator.clipboard.writeText(json.transcript).then(() => {
-          copyBtn.textContent = 'Copied';
-          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
-        }).catch(() => {
-          window.dlog('Chat admin: transcript copy to clipboard failed', 'warn');
-          copyBtn.textContent = 'Copy failed';
-          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
-        });
-      });
-      box.appendChild(copyBtn);
-
-      wrap.appendChild(box);
-      btn.textContent = 'Hide transcript';
-    } catch (e) {
-      btn.disabled = false;
-      btn.textContent = 'Try again';
-      window.dlog('Chat admin: transcript fetch failed — ' + e, 'error');
-    }
-  });
-
-  return wrap;
-}
-/* TASK-1a END */
 
 function startAdminPolling(chatId) {
   stopAdminPolling();

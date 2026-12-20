@@ -19,22 +19,6 @@
  * The system auto-response (Section 8 reason map) is inserted as the first
  * message at the moment of creation, so it's real thread history, not a
  * client-side illusion.
- *
- * TASK-3 (PIN System) note: this file is also where PIN gating lives.
- * email+chatID lookup itself is NEVER blocked or throttled — Paths 1 & 2
- * below always resolve who the thread belongs to and always respond
- * success. What's gated is TOKEN ISSUANCE: if the resolved thread is
- * auth_tier='pin', a valid `pin` must also be present in this same
- * request before issue_token() is called — otherwise the response comes
- * back with authRequired=true and no sessionToken, and the widget must
- * re-submit this same endpoint with the PIN included once the customer
- * enters it (see AuthGate in chat-widget.js). This keeps the PIN gate
- * entirely inside chat-start.php (the only file Task 3 owns here) without
- * touching chat-poll.php or the chat_session_token table shape — a
- * caller can never get a session token for a PIN-protected thread
- * without the PIN, and every other hardened endpoint already refuses to
- * do anything without a valid token, so this one gate covers the whole
- * thread.
  */
 
 header('Content-Type: application/json');
@@ -75,22 +59,8 @@ $email     = trim($input['email'] ?? '');
 $reason    = trim($input['reason'] ?? '');
 $chatId    = trim($input['chatId'] ?? '');
 $petContext = $input['petContext'] ?? null; // { name, petId, thumbUrl, pageUrl } or null, Section 7b
-/* TASK-3 START — optional PIN input
-   Dual-purpose depending on which path resolves below: on Path 1/2
-   (resume) this is treated as a VERIFICATION attempt against an existing
-   PIN; on Path 3 (brand-new thread) this is treated as the INITIAL PIN
-   the customer is choosing to set, if they opted in on the pre-chat form.
-   Never required — a thread with no PIN configured ignores this field
-   entirely on every path. */
 $pin = trim((string)($input['pin'] ?? ''));
-/* TASK-3 END */
-/* TASK-3 START — PIN format validation (only when one was actually submitted)
-   6-digit numeric, fixed length — see "Enhancement Decisions" below for why
-   6 over 4 (more guess-resistant given the throttle below has a finite
-   free-attempt budget, still short enough to enter on a phone keypad
-   without friction). */
 if ($pin !== '' && !preg_match('/^\d{6}$/', $pin)) chatRespond(['success'=>false,'error'=>'PIN must be exactly 6 digits.']);
-/* TASK-3 END */
 // INTEGRATOR FIX (merge-conflict resolution — CRITICAL SECURITY FIX):
 // this copy's chat_gate_and_issue_token() only ever checked
 // chat_requires_pin($chatId) — a thread with auth_tier='password'
@@ -123,19 +93,9 @@ if (!chatCheckRateLimit('start_ip:' . $ip, 10, 600)) { // 10 attempts / 10 minut
     chatRespond(['success' => false, 'error' => 'Too many attempts. Please wait a few minutes and try again.'], 429);
 }
 
-/* TASK-3 START — coarse per-IP throttle on PIN attempts specifically
-   (Recommended Enhancement from the task brief, adopted). check_pin_throttle()
-   above is per-principal_id (one specific chat thread) and is the primary,
-   required defense; this is a second, coarser layer catching an attacker
-   who spreads guesses across MANY different chat IDs from one IP rather
-   than hammering a single one — reuses the exact existing chatCheckRateLimit()
-   helper (already required via chat-config.php), nothing new invented. Only
-   consulted when a PIN is actually being submitted, so it never affects
-   the plain lookup case. */
 if ($pin !== '' && !chatCheckRateLimit('pin_ip:' . $ip, 20, 600)) {
     chatRespond(['success'=>false,'error'=>'Too many PIN attempts from this connection. Please wait a few minutes and try again.'],429);
 }
-/* TASK-3 END */
 // INTEGRATOR FIX — same coarse per-IP throttle, for the password tier's
 // entry-point attempts specifically.
 if ($password !== '' && !chatCheckRateLimit('pw_ip:' . $ip, 20, 600)) {
@@ -216,17 +176,13 @@ function chat_gate_and_issue_token($thread) {
         chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'password','chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Incorrect password. Please try again.']);
     }
 
-    /* TASK-3 START — PIN tier of the shared gate helper
-       $tier === 'pin' from here on — unchanged from this file's existing
-       PIN logic (Task 3). The password tier above (lines 122-177) is
-       Task 5a's contribution and is NOT part of this block. */
+    // $tier === 'pin' from here on — unchanged from this file's existing logic.
     global $pin;
     if ($pin==='') return ['token'=>null,'authRequired'=>true,'authTier'=>'pin'];
     $throttle=check_pin_throttle($chatId);
     if (!$throttle['allowed']) chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'pin','throttled'=>true,'delaySeconds'=>$throttle['delay_seconds'],'chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Too many attempts. Please wait before trying again.']);
     if (verify_pin($chatId,$pin)) return ['token'=>issue_token($chatId),'authRequired'=>false];
     chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'pin','chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Incorrect PIN. Please try again.']);
-    /* TASK-3 END */
 }
 
 // ── Path 1: explicit chat ID given ──────────────────────────────────────
@@ -263,11 +219,9 @@ if ($chatId !== '') {
            simpler, and it means a customer resuming on a new device/browser
            naturally gets their own valid token without needing to reason
            about whether an old one is still around. */
-        /* TASK-3 START — PIN gate before token issuance (Path 1) */
         $gate=chat_gate_and_issue_token($thread);
         if ($gate['authRequired']) chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>$gate['authTier'] ?? 'pin','chatId'=>$thread['chat_id'],'status'=>$thread['status']]);
         $sessionToken=$gate['token'];
-        /* TASK-3 END */
         /* TASK-1 END */
     if ($preferredLanguage !== ($thread['preferred_chat_language'] ?? null)) {
         $db->prepare("UPDATE chat_threads SET preferred_chat_language = ? WHERE id = ?")
@@ -323,11 +277,9 @@ if ($existing) {
 
     /* TASK-1 START — issue a fresh session token on every successful
        resume (Path 2: email match). Same reasoning as Path 1 above. */
-    /* TASK-3 START — PIN gate before token issuance (Path 2) */
     $gate=chat_gate_and_issue_token($existing);
     if ($gate['authRequired']) chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>$gate['authTier'] ?? 'pin','chatId'=>$existing['chat_id'],'status'=>$existing['status']]);
     $sessionToken=$gate['token'];
-    /* TASK-3 END */
     /* TASK-1 END */
     if ($preferredLanguage !== ($existing['preferred_chat_language'] ?? null)) {
         $db->prepare("UPDATE chat_threads SET preferred_chat_language = ? WHERE id = ?")
@@ -367,18 +319,7 @@ $stmt->execute([
 
 $threadId = $db->lastInsertId();
 
-/* TASK-3 START — optional initial PIN on a brand-new thread
-   Only meaningful here on Path 3: a fresh thread has no prior PIN to
-   verify against, so any `pin` present at this point is the customer's
-   own choice to set one up right now (surfaced by the pre-chat form's
-   optional PIN section — see chat-widget.js). Placed after the thread
-   row exists (needs the real chat_id) but before notification/response,
-   same "only after the thing it depends on is committed" ordering the
-   rest of this path already follows. */
-if ($pin !== '') {
-    set_pin($newChatId, $pin);
-}
-/* TASK-3 END */
+if ($pin !== '') set_pin($newChatId, $pin);
 
 // Insert the reason-aware automated first response as real thread history
 // (Section 8 — content-aware per reason, not generic).
