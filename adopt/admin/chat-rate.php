@@ -43,32 +43,14 @@ if ($action === 'submit' && $_SERVER['REQUEST_METHOD'] === 'POST') {
        actual email) could post a fake rating attributed to a real admin
        for a real conversation that wasn't theirs. A valid session token
        for this exact chatId is now required, same as every other
-       customer-facing write in this task. The separate pre-existing
-       gap that $email isn't cross-checked against the thread's stored
-       email (logged under "Bugs Found Outside Task Scope" in
-       Task-1-Completion.md) is closed by the INTEGRATOR FIX block
-       immediately below, added during Task-1 integration. */
+       customer-facing write in this task. Note: this does NOT fix the
+       separate pre-existing gap that $email isn't cross-checked against
+       the thread's stored email — that's unrelated to session-token
+       enforcement and out of this task's scope; logged under "Bugs Found
+       Outside Task Scope" in Task-1-Completion.md. */
     $sessionToken = trim($input['sessionToken'] ?? '');
     chatRequireSessionToken($chatId, $sessionToken);
     /* TASK-1 END */
-
-    /* INTEGRATOR FIX START — Task-1-Completion.md "Bugs Found Outside
-       Task Scope," item 1: the submitted email was never cross-checked
-       against the thread's stored email, so a rating could be filed
-       under any syntactically valid email once a token was held. The
-       token proves possession of the session; this proves the rating
-       is attributed to the thread's own customer address. Comparison
-       is case-insensitive on trimmed values (the widget sends
-       state.email, the address the thread was created/resumed with).
-       A token for a since-deleted thread also lands here and is
-       rejected the same way. */
-    $rateThreadStmt = chatDb()->prepare("SELECT email FROM chat_threads WHERE chat_id = ? LIMIT 1");
-    $rateThreadStmt->execute([$chatId]);
-    $rateThreadEmail = $rateThreadStmt->fetchColumn();
-    if ($rateThreadEmail === false || mb_strtolower(trim((string)$rateThreadEmail)) !== mb_strtolower($email)) {
-        chatRespond(['success' => false, 'error' => 'Email does not match this chat.'], 403);
-    }
-    /* INTEGRATOR FIX END */
 
     $file = $reviewsDir . preg_replace('/[^A-Za-z0-9\-]/', '', $chatId) . '.json';
     $reviews = [];

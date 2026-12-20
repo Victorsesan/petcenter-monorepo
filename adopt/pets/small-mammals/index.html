@@ -189,30 +189,6 @@ p { color: var(--muted); }
   box-shadow: 0 2px 8px rgba(0,0,0,0.25);
 }
 
-/* TASK-7a START — "Matched" badge. Exact same flag-strip shell as the
-   Adopted badge above (position/shape/typography all copied verbatim, per
-   the rule to reuse the existing badge implementation rather than build a
-   new one) with only the background color swapped to gold, so a Matched
-   pet is visually distinct from an Adopted one if a visitor ever sees both
-   in the same grid. Driven by pet.status === 'Matched' — the same status
-   field the Adopted badge already reads, just a second value on it. */
-.pc-pet-card__matched-badge {
-  position: absolute;
-  top: 12px;
-  inset-inline-start: 0;
-  background: #d7bd88;
-  color: #10214b;
-  font-family: 'Sora', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 6px 14px;
-  border-radius: 0 4px 4px 0;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-}
-/* TASK-7a END */
-
 /* Card body */
 .pc-pet-card__body {
   padding: 16px 18px 18px;
@@ -2643,20 +2619,10 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
         ? '<div class="pc-pet-card__adopted-badge">ADOPTED</div>'
         : '';
       
-      // TASK-7a START — "Matched" badge, same pattern as the Adopted badge
-      // directly above (reads the same pet.json status field, just a
-      // second value on it), for a pet that fulfilled a Pet Match Request
-      // per Task 6b's admin action.
-      var matchedBadge = p.status === 'Matched'
-        ? '<div class="pc-pet-card__matched-badge" aria-live="polite">MATCHED</div>'
-        : '';
-      // TASK-7a END
-      
       return '<a href="' + url + '" class="pc-pet-card">' +
         '<div class="pc-pet-card__img-wrap">' +
           '<img src="' + img + '" alt="' + petName + '" class="pc-pet-card__img" loading="lazy">' +
           adoptedBadge +
-          matchedBadge +
         '</div>' +
         '<div class="pc-pet-card__body">' +
           '<h3 class="pc-pet-card__name">' + petName + '</h3>' +

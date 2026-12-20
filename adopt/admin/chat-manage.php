@@ -94,32 +94,32 @@ foreach ($chatIds as $chatId) {
     } else { // delete — permanent, cannot be undone
         try {
             $db->beginTransaction();
-            // INTEGRATOR FIX START (Worker 24 Fix 4, main-report.md —
-            // applied verbatim during Task-1 integration because it owns
-            // the chat_auth_audit_log orphan): none of the five
-            // auth-adjacent tables below has any FK to chat_threads, so
-            // the cascade comment below never covered them — permanent
-            // delete orphaned their rows forever. chat_lock_prefs /
-            // chat_password_resets are guarded because those tables are
-            // created lazily by their own features and may not exist.
-            $db->prepare("DELETE FROM chat_auth WHERE principal_id = ?")->execute([$chatId]);
-            $db->prepare("DELETE FROM chat_auth_audit_log WHERE principal_id = ?")->execute([$chatId]);
-            // SYNC FIX (live-test 2026-12-15): chat_remember_device joins the
-            // guarded lazy list below — it is created lazily by
-            // chat-remember-device.php, so on a database where no device was
-            // ever remembered the unguarded DELETE threw, rolled back, and
-            // made EVERY permanent thread delete fail. Guarded identically.
-            foreach (['chat_remember_device', 'chat_lock_prefs', 'chat_password_resets'] as $lazyTable) {
-                $tableExists = $db->query("SHOW TABLES LIKE " . $db->quote($lazyTable))->fetch();
-                if ($tableExists) {
-                    $db->prepare("DELETE FROM {$lazyTable} WHERE principal_id = ?")->execute([$chatId]);
-                }
-            }
-            // INTEGRATOR FIX END
             // chat_messages and chat_events both have ON DELETE CASCADE on
             // thread_id, so deleting the thread row removes all of its
             // messages and events automatically at the database level.
             $db->prepare("DELETE FROM chat_threads WHERE id = ?")->execute([$threadId]);
+
+            // INTEGRATOR FIX (Admin-Project-1 Task 3/4/5/6): orphaned-row
+            // cleanup on permanent delete. These four auth-adjacent tables
+            // are keyed by principal_id (which equals chat_id in this
+            // project) and have no FK back to chat_threads, so they would
+            // leak orphan rows if not explicitly cleaned up here. This
+            // matches Worker 16's narrower version (chat_auth,
+            // chat_lock_prefs, chat_password_resets). chat_auth_audit_log is
+            // DELIBERATELY NOT deleted here — per Worker 16 Fix D / Task 7,
+            // it is preserved as historical evidence of auth events.
+            // chat_remember_device is checked via SHOW-TABLES guard below
+            // since it may not exist on fresh installs (lazy creation).
+            $db->prepare("DELETE FROM chat_auth WHERE principal_id = ?")->execute([$chatId]);
+            // chat_remember_device may not exist on fresh installs (lazy
+            // creation via chat-setup.php) — guard with SHOW TABLES to avoid
+            // a fatal on a missing table (SYNC FIX from Task 2 sweep).
+            if ($db->query("SHOW TABLES LIKE 'chat_remember_device'")->fetch()) {
+                $db->prepare("DELETE FROM chat_remember_device WHERE principal_id = ?")->execute([$chatId]);
+            }
+            $db->prepare("DELETE FROM chat_lock_prefs WHERE principal_id = ?")->execute([$chatId]);
+            $db->prepare("DELETE FROM chat_password_resets WHERE principal_id = ?")->execute([$chatId]);
+
             $db->commit();
 
             // Clean up the media folder and any saved review file — these
