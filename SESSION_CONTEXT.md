@@ -33,6 +33,7 @@
 
 ## Session Claims (file ownership)
 - none (BIRD-00032 pet.json released at handoff, 2026-12-15 — merged immediately per standing rule)
+- **Current session (Task 7a byte-for-byte verification, kilo/joyful-bond-x85):** claiming verification of commits f7a118d and 51a63e5 against HEAD; files in scope: adopt/pets/{dogs,birds,reptiles,small-mammals,livestocks,aquariums,cats,detail}/index.html, adopt/admin/update-pet-match-request.php, adopt/adoptions/check-pet-match-status.php, SESSION_CONTEXT.md
 - **Current session (HTML audit):** COMPLETE — committed `a1b1691` + merge `4a53eae`, pushed to `main` (4a53eae). Fixed: `adopt/contact-us/index.html` (`→` → `</header>`, unclosed header tag), `adopt/pets/cats/index.html` (removed duplicated header block causing 6 duplicate IDs). Not fixed (ambiguous): empty src on img/iframe (correct values unknown), buttons without type (widespread, some may be intentional submit), raw & in HTML content (pre-existing, minor). Already resolved in prior commits: viewport meta, title tags, duplicate IDs in other files, raw & in original-adoption-application.html. Claims released.
 - **Task 2 / Admin-Project-1 integration claim RELEASED 2026-12-15 (session kilo/warm-quest-03l; landed 99c715a, baseline PASS=122) — full scope in git history.**
 - **Owner words RECEIVED 2026-12-12:** `set` + `enable all` + `merge` — all executed (see Activation). Honest history: `GITHUB_TOKEN` presence-check FAILED in this cloud shell on 2026-12-12 despite owner's profile env setting (profile env vars did not propagate into that shell at that time), so `github` MCP was initially left `disabled: true`. **Owner then said "enable the github" (2026-12-12) and the switch was flipped** — `disabled` removed in `.kilo/kilo.json`; GitHub MCP tools (26) went live in-session on reload and fail gracefully (unauthenticated rate-limit on read smoke test in this token-less cloud shell — sessions never stop); authenticated use occurs in profile-launched sessions where the owner's env var is injected. Pushes/PRs worked via platform bot credentials throughout regardless (`gh auth status` text said invalid while operations succeeded — trust execution results).
@@ -152,6 +153,19 @@ Live-test evidence (Playwright browser, static server on http://localhost:8123 s
 - **VERIFIED:** All 52 adopt/*.html pages (excluding admin/, about.html, contact.html, vendor/Old) now have complete widget integration with byte-for-byte identical inline copies, correct script order, and double-init guard.
 - **Checks:** `node --check` on `adopt/admin/chat-widget.js` and `adopt/assets/js/accessibility-widget.js` → OK; `run-checks.sh --all adopt` → PASS=75 FAIL=0 SKIP=74.
 - **Commit:** `6f810bb` pushed to `main` — merged immediately per standing rule.
+
+## Final Round — Task 7a Byte-for-Byte Verification (session `kilo/joyful-bond-x85`, 2026-12-20)
+- **Orientation:** skill `session-foundation` invoked; explicit `read(AGENTS.md)`; `read(SESSION_CONTEXT.md)`; `read(Main-Prompt.txt)`; `board_read` (no peers); `git status` clean on `kilo/joyful-bond-x85`; `git fetch origin main` (up to date); detect-stack executed → js 40, php 163, py 0, sh 4; node v24.24.0; **PHP 8.4.29 installed** (was NOT INSTALLED — provisioned per mandatory protocol rule); python3 NOT INSTALLED; baseline `run-checks.sh --all adopt` → **PASS=149 FAIL=0 SKIP=0** (149 files).
+- **VERIFIED:** Both Task 7a commits are in HEAD's ancestry:
+  - `f7a118d` (2026-12-16 03:27:58 UTC) — Task 7a: matched badge + aria-live on 7 category pages + detail page
+  - `51a63e5` (2026-12-16 03:29:01 UTC) — SESSION_CONTEXT.md: Task 7a final completion record
+- **VERIFIED:** Zero commits by kiloconnect[bot] after Dec 16 03:29 UTC; all Dec 18–19 commits were by other sessions.
+- **VERIFIED — Byte-for-byte Task 7a markers in HEAD (all files):**
+  - 7 category pages (dogs, birds, reptiles, small-mammals, livestocks, aquariums, cats): `.pc-pet-card__matched-badge {` (1), `background: #d7bd88;` (1), `aria-live="polite"` (4), `inset-inline-start: 0;` (8–9), `matchedBadge +` JS (1) — all present
+  - Detail page: `heroMatchedBadge` (2), `pc-rec-card__matched-badge` (2), `aria-live="polite"` (3), `matchedBadge` JS (2), `pc-hero-matched-badge` CSS (2) — all present
+- **VERIFIED — No post-Dec-17 modifications to Task 7a code:** No `aria-atomic` on any matched badge in `adopt/pets/`; commit `77a7081` (Dec 19 aria-atomic fix) is NOT in HEAD's ancestry. Diffs f7a118d→HEAD show only unrelated Worker 22 shell RTL conversions (no Task 7a code touched).
+- **VERIFIED — PHP lint clean:** `adopt/admin/update-pet-match-request.php` → "No syntax errors detected"; `adopt/adoptions/check-pet-match-status.php` → "No syntax errors detected".
+- **CONCLUSION:** All Task 7a changes from commits f7a118d and 51a63e5 are byte-for-byte intact in HEAD. No stray modifications from Dec 18+ were introduced. No additional new code beyond restoration commits.
 
 ## Forbidden State
 - Editing files claimed by another session without coordinating first.
