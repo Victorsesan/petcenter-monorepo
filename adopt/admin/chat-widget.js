@@ -2653,6 +2653,16 @@
       el('label', {}, 'Already have a chat ID? (optional)'),
       el('input', { type: 'text', name: 'chatId', placeholder: 'e.g. PC-7F3A1B2C' }),
       el('div', { class: 'pcw-field-hint' }, "Leave blank if you're not sure — we'll also check by your email."),
+      // TASK-6 START — forgot-password trigger: posts { chatId, email } to
+      // chat-password-reset-request.php, which always returns the identical
+      // generic success shape regardless of match (anti-enumeration — see
+      // admin/chat-password-reset-request.php). Endpoint contract verified
+      // live; wiring the UI trigger here completes Task 6's customer-facing
+      // recovery path.
+      el('div', { class: 'pcw-field-hint pcw-forgot-password-hint' }, [
+        el('a', { href: '#', class: 'pcw-forgot-password-link' }, 'Forgot your password?'),
+      ]),
+      // TASK-6 END
     ]);
 
     // TASK-3 START — pre-chat PIN section (own field, collapsed by default so
@@ -2797,6 +2807,36 @@
     // TASK-9 END
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
+    // TASK-6 START — forgot-password click handler: posts { chatId, email }
+    // to chat-password-reset-request.php, which always returns the identical
+    // generic success shape regardless of match (anti-enumeration). Shows the
+    // server's generic message on success, or an error on network failure.
+    chatIdField.querySelector('.pcw-forgot-password-link').addEventListener('click', async (e) => {
+      e.preventDefault();
+      errorMsg.classList.remove('show');
+      errorMsg.className = 'pcw-error-msg';
+      const chatIdVal = chatIdField.querySelector('input[name="chatId"]').value.trim();
+      const emailVal = form.querySelector('input[name="email"]').value.trim();
+      if (chatIdVal === '' || emailVal === '') {
+        errorMsg.textContent = 'Please enter both your chat ID and email to request a password reset.';
+        errorMsg.classList.add('show');
+        return;
+      }
+      try {
+        const json = await apiPost('chat-password-reset-request.php', { chatId: chatIdVal, email: emailVal });
+        if (json.success) {
+          errorMsg.textContent = json.message || 'If that chat ID and contact information are on file, a temporary password has been sent to the contact on file.';
+          errorMsg.classList.add('show');
+        } else {
+          errorMsg.textContent = json.error || 'Unable to process reset request. Please try again.';
+          errorMsg.classList.add('show');
+        }
+      } catch (err) {
+        errorMsg.textContent = 'Network error. Please try again.';
+        errorMsg.classList.add('show');
+      }
+    });
+    // TASK-6 END
     // TASK-3 START — pinField appended to form after chatIdField, before errorMsg
     form.appendChild(pinField);
     // TASK-3 END
