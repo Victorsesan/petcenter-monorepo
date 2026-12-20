@@ -12,6 +12,8 @@ I'm Claude, running this project for **Pet Center**, an animal rescue and adopti
 
 This project builds **`status.petcenterco.com`**, a new standalone subdomain where visitors check adoption and BNPL application status, and where the CEO manages uptime status for Pet Center's domains — plus, as of this version, the security hardening and notification infrastructure the enhancement research surfaced.
 
+**Related tasks are listed on every task.** Right before each task's Recommended Enhancements section, a "STRICTLY RELATED TASKS" block names every task that must be integrated together with it. Groups: **Group A (Tasks 2, 4, 5, 6, 7 — starting point Task 4)**, **Group B (Tasks 8, 9, 10 — starting point Task 8)**. Tasks 1, 3, 11, and 12 are standalone.
+
 **Read every task in two parts, not one.** Each task below has its required scope (Complexity/What/Where/Files/Read first) *and*, right after it, a "Recommended Enhancements" section with its own warning. The required scope is exactly that — required. The Recommended Enhancements section is a headstart, not a second set of requirements — read the warning inside it before you decide what to do with it.
 
 ---
@@ -162,6 +164,10 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 
 **Read first:** `adoption-website-project-summary.md` in full, `PETCENTER_DESIGN_SYSTEM_v1.0.md`.
 
+### STRICTLY RELATED TASKS
+
+**None. This task is not strictly related to any other task and is integrated on its own.** Tasks 2, 7, 8, and 9 build pages on top of its finished output (header/footer chrome, subscriber list), but that is a one-way prerequisite, not a joint-integration need.
+
 ### Recommended Enhancements (Not Mandatory)
 
 - Consider a small "last checked/updated" timestamp on the homepage, so visitors trust the data is current rather than a stale cache.
@@ -187,6 +193,16 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 
 **Read first:** `adoption-website-project-summary.md` Section 7, `PETCENTER_DESIGN_SYSTEM_v1.0.md` (this task makes UI decisions on the checker page).
 
+### STRICTLY RELATED TASKS — MUST INTEGRATE TOGETHER
+
+**This task is strictly related to Task 4, Task 5, Task 6, and Task 7. These tasks must be integrated together, in one pass, by the same integrator. Do not integrate this task on its own.** Together they form one BNPL status ecosystem (one end-to-end feature: backend record, admin review, notification trigger, public checker, plus the shared proxy file).
+
+**Starting point of this group: Task 4.** Begin integration there, then bring this task in.
+
+When integrating, read the completion material for every task in this group before you start, build one combined to-do list, and confirm field names, IDs, status values, endpoints, and shared files match exactly across all of them (see Shared Data Contracts).
+
+**Why:** Task 7 directly extends this task's proxy file. This task is likely already completed and merged — if so, treat its existing code as the baseline Task 7 extends, and read it before integrating Task 7.
+
 ### Recommended Enhancements (Not Mandatory)
 
 - A brief server-side cache (30–60 seconds) on successful proxy lookups could reduce repeat load on `adopt.petcenterco.com` if someone refreshes rapidly — worth considering, not required.
@@ -210,6 +226,10 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 **Files:** no CEO hand-off needed — in the repo on `main`: `adopt/adoptions/status/index.html` and `adopt/apply/adoption-application.php` (for the exact `application.json` shape) — not the decoy copy in `adopt/apply/Old/`.
 
 **Read first:** `adoption-website-project-summary.md` Section 7, `PETCENTER_DESIGN_SYSTEM_v1.0.md` (even though this preserves existing UX, any code touching the rendered page falls under Rule 9).
+
+### STRICTLY RELATED TASKS
+
+**None. This task is not strictly related to any other task and is integrated on its own.** It is fully standalone — different domain and file scope from every other task here.
 
 ### Recommended Enhancements (Not Mandatory)
 
@@ -235,6 +255,14 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 
 **Read first:** `ADMIN_DASHBOARD_PROJECT_SUMMARY.md` in full.
 
+### STRICTLY RELATED TASKS — MUST INTEGRATE TOGETHER
+
+**This task is strictly related to Task 2, Task 5, Task 6, and Task 7. These tasks must be integrated together, in one pass, by the same integrator. Do not integrate this task on its own.** Together they form one BNPL status ecosystem (one end-to-end feature: backend record, admin review, notification trigger, public checker, plus the shared proxy file).
+
+**STARTING POINT: Task 4.** This is the gateway of the group — integrate it first; every other task in the group is built against its output.
+
+When integrating, read the completion material for every task in this group before you start, build one combined to-do list, and confirm field names, IDs, status values, endpoints, and shared files match exactly across all of them (see Shared Data Contracts).
+
 ### Recommended Enhancements (Not Mandatory)
 
 - Task 11's research may propose other payment-adjacent categories (Pay on Delivery, Pay-in-4). Worth a moment's thought on whether the schema you're building here is generic enough to extend later without a rebuild — not a requirement to design for hypothetical categories now, just worth not painting yourself into an unnecessarily BNPL-specific corner if it costs nothing to avoid.
@@ -256,6 +284,14 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 **Files:** `adopt/admin/index.html`, from the repo on `main`, plus `ADMIN_DASHBOARD_PROJECT_SUMMARY.md` Section 9. For Task 4: its merged code on `main` once approved, or if not yet merged, read it with `git diff origin/main...origin/task/status-4` plus `reports/task-status-4.md`.
 
 **Read first:** `ADMIN_DASHBOARD_PROJECT_SUMMARY.md` in full, `PETCENTER_DESIGN_SYSTEM_v1.0.md` (this task makes UI decisions for the new panel).
+
+### STRICTLY RELATED TASKS — MUST INTEGRATE TOGETHER
+
+**This task is strictly related to Task 2, Task 4, Task 6, and Task 7. These tasks must be integrated together, in one pass, by the same integrator. Do not integrate this task on its own.** Together they form one BNPL status ecosystem (one end-to-end feature: backend record, admin review, notification trigger, public checker, plus the shared proxy file).
+
+**Starting point of this group: Task 4.** Begin integration there, then bring this task in.
+
+When integrating, read the completion material for every task in this group before you start, build one combined to-do list, and confirm field names, IDs, status values, endpoints, and shared files match exactly across all of them (see Shared Data Contracts).
 
 ### Recommended Enhancements (Not Mandatory)
 
@@ -280,6 +316,16 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 
 **Read first:** the same — this is a focused, self-contained piece, nothing else needed.
 
+### STRICTLY RELATED TASKS — MUST INTEGRATE TOGETHER
+
+**This task is strictly related to Task 2, Task 4, Task 5, and Task 7. These tasks must be integrated together, in one pass, by the same integrator. Do not integrate this task on its own.** Together they form one BNPL status ecosystem (one end-to-end feature: backend record, admin review, notification trigger, public checker, plus the shared proxy file).
+
+**Starting point of this group: Task 4.** Begin integration there, then bring this task in.
+
+When integrating, read the completion material for every task in this group before you start, build one combined to-do list, and confirm field names, IDs, status values, endpoints, and shared files match exactly across all of them (see Shared Data Contracts).
+
+**Note (not part of this group):** Task 9 and Task 12 call this task's email helper, but they are separate features that only consume its finished interface. Read the helper's signature before integrating them; they do not need to be integrated jointly with this group.
+
 ### Recommended Enhancements (Not Mandatory)
 
 - No additional recommendations beyond what's already required above — this task is small and focused enough that there isn't more to layer on. (Brevo's own dashboard happens to log what it sends, which is a nice side benefit for the CEO's own visibility, but that's just worth knowing exists, not something to build.)
@@ -302,6 +348,16 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 **Files:** Task 2's and Task 4's merged code on `main` once approved, or if either isn't merged yet, `git diff origin/main...origin/task/status-2` / `...task/status-4` plus their `reports/task-status-N.md` files.
 
 **Read first:** `adoption-website-project-summary.md` Section 7, `PETCENTER_DESIGN_SYSTEM_v1.0.md` (this task makes UI decisions on the checker page).
+
+### STRICTLY RELATED TASKS — MUST INTEGRATE TOGETHER
+
+**This task is strictly related to Task 2, Task 4, Task 5, and Task 6. These tasks must be integrated together, in one pass, by the same integrator. Do not integrate this task on its own.** Together they form one BNPL status ecosystem (one end-to-end feature: backend record, admin review, notification trigger, public checker, plus the shared proxy file).
+
+**Starting point of this group: Task 4.** Begin integration there, then bring this task in.
+
+When integrating, read the completion material for every task in this group before you start, build one combined to-do list, and confirm field names, IDs, status values, endpoints, and shared files match exactly across all of them (see Shared Data Contracts).
+
+**Why:** This task directly extends Task 2's proxy file and reads Task 4's exact record schema.
 
 ### Recommended Enhancements (Not Mandatory)
 
@@ -326,6 +382,14 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 
 **Read first:** `PETCENTER_DESIGN_SYSTEM_v1.0.md`.
 
+### STRICTLY RELATED TASKS — MUST INTEGRATE TOGETHER
+
+**This task is strictly related to Task 9, and Task 10. These tasks must be integrated together, in one pass, by the same integrator. Do not integrate this task on its own.** Together they form one uptime dashboard ecosystem (one feature built in layers on the same files and the same uptime status record).
+
+**STARTING POINT: Task 8.** This is the gateway of the group — integrate it first; every other task in the group is built against its output.
+
+When integrating, read the completion material for every task in this group before you start, build one combined to-do list, and confirm field names, IDs, status values, endpoints, and shared files match exactly across all of them (see Shared Data Contracts).
+
 ### Recommended Enhancements (Not Mandatory)
 
 - Another team is building a separate Rehoming Platform that may eventually get its own subdomain. If/when it does, it could be worth adding to this dashboard's domain list later — nothing to build now, just worth keeping the domain list easy to extend rather than hard-coded to a fixed set.
@@ -347,6 +411,16 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 **Files:** Task 8's, Task 1's, and Task 6's merged code on `main` once approved, or for any not yet merged, `git diff origin/main...origin/task/status-N` plus that task's `reports/task-status-N.md`.
 
 **Read first:** the same three, plus `PETCENTER_DESIGN_SYSTEM_v1.0.md` (the banner and badge are new UI elements).
+
+### STRICTLY RELATED TASKS — MUST INTEGRATE TOGETHER
+
+**This task is strictly related to Task 8, and Task 10. These tasks must be integrated together, in one pass, by the same integrator. Do not integrate this task on its own.** Together they form one uptime dashboard ecosystem (one feature built in layers on the same files and the same uptime status record).
+
+**Starting point of this group: Task 8.** Begin integration there, then bring this task in.
+
+When integrating, read the completion material for every task in this group before you start, build one combined to-do list, and confirm field names, IDs, status values, endpoints, and shared files match exactly across all of them (see Shared Data Contracts).
+
+**Note (not part of this group):** This task also calls Task 6's email helper and reads Task 1's subscriber list. Read both interfaces before integrating, but they are prerequisites, not group members.
 
 ### Recommended Enhancements (Not Mandatory)
 
@@ -370,6 +444,16 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 
 **Read first:** the same — nothing else needed.
 
+### STRICTLY RELATED TASKS — MUST INTEGRATE TOGETHER
+
+**This task is strictly related to Task 8, and Task 9. These tasks must be integrated together, in one pass, by the same integrator. Do not integrate this task on its own.** Together they form one uptime dashboard ecosystem (one feature built in layers on the same files and the same uptime status record).
+
+**Starting point of this group: Task 8.** Begin integration there, then bring this task in.
+
+When integrating, read the completion material for every task in this group before you start, build one combined to-do list, and confirm field names, IDs, status values, endpoints, and shared files match exactly across all of them (see Shared Data Contracts).
+
+**Sequencing:** integrate after Task 9, per this task's own sequencing note.
+
 ### Recommended Enhancements (Not Mandatory)
 
 - No additional recommendations beyond what's already required above.
@@ -391,6 +475,10 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 **Files to request from the CEO:** none required to start.
 
 **Read first:** `adoption-website-project-summary.md` in full, `ADMIN_DASHBOARD_PROJECT_SUMMARY.md` in full.
+
+### STRICTLY RELATED TASKS
+
+**None. This task is not strictly related to any other task and is integrated on its own.** It is a research/proposal deliverable with no code to integrate.
 
 ### Recommended Enhancements (Not Mandatory)
 
@@ -414,6 +502,10 @@ Use **Claude Sonnet 5** (free tier is the practical ceiling). Turn on **extended
 **Files:** `adopt/admin/update-adoption.php`, from the repo on `main`. **Confirm with the CEO this is actually the live file before starting** — `adopt/admin/` also has an `update-adoption8.php` that differs from it meaningfully (found while scoping Task 4), and this tracker doesn't know which one the admin dashboard actually calls. Also: Task 6's merged code on `main` once approved, or if not yet merged, `git diff origin/main...origin/task/status-6` plus `reports/task-status-6.md`.
 
 **Read first:** the same, for the exact helper interface, plus `ADMIN_DASHBOARD_PROJECT_SUMMARY.md` Section 9 (`update-adoption.php` documentation).
+
+### STRICTLY RELATED TASKS
+
+**None. This task is not strictly related to any other task and is integrated on its own.** It depends on Task 6's email helper (read its interface first) but is otherwise a self-contained feature on a file no other task touches.
 
 ### Recommended Enhancements (Not Mandatory)
 
