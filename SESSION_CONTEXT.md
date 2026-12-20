@@ -259,3 +259,46 @@ All 20 files. Work merged to main immediately per CEO Victor standing rule.
 - **chat-widget.js:** the exact `7a4c065` text (`8a792db`) is not live; current `e7ec83b` contains the functionally equivalent tier-aware fix (`gateTier` line 2932, `secretField`/`gateBody` lines 2996-3000, tier-aware error line 3004) from other workers' later commits (blame: `3e7c755`/`675cc27`/`b79373f`). Not reverted — reverting would delete other workers' Task 1 payload-merging/Task 6 code, against the "don't touch outside your commit" rule. 11 TASK-5A/5B anchors + password row/panel intact.
 - **Checks:** `php -l` PASS on auth; `node --check` PASS on widget; `run-checks.sh --all adopt` → `PASS=144 FAIL=0 SKIP=0` at run time (other workers continue adding files).
 - **Claims released:** `chat-password-auth.php` (exact `532677f`), `chat-password.php`, `chat-remember-device.php`, and the chat-widget.js functional fix (exact text superseded by later equivalent code). No new logic added this session — only the exact `532677f` restoration.
+
+## Final Round — 2026-12-18 (this session, `kilo/leafy-hatch-d21`) — RE-ADDED after shared-file rewrite
+
+> NOTE: this section was present in commit f671886 (2026-12-18) but was dropped when
+> other sessions rewrote SESSION_CONTEXT.md on 2026-12-20. Re-added for the record.
+> The CODE it documents (check-pet-match-status.php rate limiter) is live and verified
+> exact on main via commit 8b5c04a (restored after ee4aba1 reverted it).
+
+**My commits (both 2026-12-18, NOT Dec 16-17 — I made zero commits Dec 16-17):**
+- `cb5e632` (2026-12-18 05:03) — fix(security): re-enable rate limiter on check-pet-match-status.php
+- `f671886` (2026-12-18 05:12) — docs: final-round sweep 2026-12-18
+
+**Rate-limiter fix (live code, verified exact on main via 8b5c04a):**
+- Was commented out behind a TODO (require path unconfirmed). Re-enabled with correct
+  path `__DIR__ . '/../admin/chat-config.php'` (file in `/adoptions/`, config in `/admin/`)
+  + fail-open wrapper (if limiter backend unavailable, read-only flat-file lookup is
+  allowed + logged instead of 500). ee4aba1 later reverted it to the commented-out old
+  version; 8b5c04a restored cb5e632's exact bytes (sha256 ff068358… == cb5e632).
+- Functional evidence (SQLite-stubbed config, separate processes, seeded FULFILLED request):
+  20 allowed → 429 from #21; 429 body clean `{"matches":[],"message":"Too many requests…"}`
+  (no data leak); fail-open returns the match when backend throws; invalid/empty email
+  → `{"matches":[]}`. php -l clean.
+
+**Account-system gap (Worker 06 "Account 1", main-report.md ~2959) — BLOCKED, documented:**
+- Live `adopt/signup/signup-submit.php:22` + `verify-email.php` fatally require missing
+  `../signin/account-config.php`. Canonical files exist in `Reports New/new-files-account1/signin/`
+  (all lint clean) but canonical `account-config.php:28` unguardedly requires
+  `adopt/apply/config.php`, which NEVER existed (not in git/Reports New/Workers).
+- Hard rule: did NOT create apply/config.php (would need SMTP creds from contact-config.php;
+  committing secrets forbidden / single-source warning). Did NOT deploy endpoint set (would
+  500 on every hit, linked from no live page). Did NOT swap live signup/index.html (target
+  fatals; canonical page differs — no shared header). Needs Worker 06/CEO: supply
+  apply/config.php (or fix require to contact-us/contact-config.php), re-deliver real
+  signin/index.html login page, then one-time account-setup.php (live-DB, CEO/ops).
+- Latent (no action): `adopt/admin/Old/*` require missing Old/chat-config.php but Old/ unlinked;
+  `adopt/apply/adoption-application.php`+`upload-temp.php` require config.php but are GUARDED
+  with fallbacks (not breaks).
+- Security flag (CEO/owner, no change): plaintext SMTP creds in tracked live
+  `adopt/contact-us/contact-config.php` — recommend rotate + move to .env (value not printed).
+
+**Verification script:** `/tmp/kilo2/rt/verify_my_commits.sh` — blob-level sha256 of every file
+changed by my commits vs origin/main. Current: check-pet-match-status.php = EXACT MATCH;
+SESSION_CONTEXT.md diverges only because other sessions rewrote it (doc, not code).
