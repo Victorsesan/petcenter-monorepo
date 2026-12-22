@@ -5718,6 +5718,12 @@ function renderThreadList() {
     // <!-- TASK-7 END -->
 
     const body = document.createElement('div');
+    /* TASK-admin234-3 START — Display preferred_chat_language in thread list */
+    const langCode = t.preferred_chat_language || 'en';
+    const langNames = { 'en': 'English', 'es': 'Español', 'fr': 'Français', 'de': 'Deutsch', 'zh-Hans': '简体中文', 'pt': 'Português', 'it': 'Italiano', 'ru': 'Русский', 'ja': '日本語', 'ko': '한국어', 'ar': 'العربية', 'hi': 'हिन्दी', 'nl': 'Nederlands', 'pl': 'Polski', 'tr': 'Türkçe', 'vi': 'Tiếng Việt', 'th': 'ไทย' };
+    const langLabel = langNames[langCode] || langCode;
+    const langBadge = `<span style="background:var(--navy);color:#fff;font-size:9px;font-weight:600;padding:1px 6px;border-radius:8px;margin-left:4px;"><i class="fas fa-globe" style="margin-right:3px;"></i>${escapeHtml(langLabel)}</span>`;
+    /* TASK-admin234-3 END */
     body.innerHTML = `
       <div class="chat-thread-name">${escapeHtml(t.full_name)}</div>
       <div class="chat-thread-preview">${chatMsgPreviewIcon(t.last_msg_type)} ${escapeHtml(t.last_msg_body || '—')}</div>
@@ -5725,6 +5731,7 @@ function renderThreadList() {
         <span>${escapeHtml(t.chat_id)}</span>
         ${t.is_stale ? '<span style="color:#ED7624;font-weight:700;">· Stale</span>' : ''}
         ${t.unread_for_admin && t.status !== 'done' ? '<span style="color:#ED7624;">· New</span>' : ''}
+        ${langBadge}
         ${authBadgeHtml}
       </div>`;
     body.style.paddingLeft = '26px';
@@ -5911,6 +5918,12 @@ function buildAdminBanner(chatId, thread) {
     ? `<span style="margin-inline-start:6px;background:${authCfg.color};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;"><i class="fas ${authCfg.icon}"></i> ${escapeHtml(authCfg.label)}</span>`
     : '';
   // <!-- TASK-7 END -->
+  /* TASK-admin234-3 START — Display preferred_chat_language in thread detail */
+  const langCode = thread.preferred_chat_language || 'en';
+  const langNames = { 'en': 'English', 'es': 'Español', 'fr': 'Français', 'de': 'Deutsch', 'zh-Hans': '简体中文', 'pt': 'Português', 'it': 'Italiano', 'ru': 'Русский', 'ja': '日本語', 'ko': '한국어', 'ar': 'العربية', 'hi': 'हिन्दी', 'nl': 'Nederlands', 'pl': 'Polski', 'tr': 'Türkçe', 'vi': 'Tiếng Việt', 'th': 'ไทย' };
+  const langLabel = langNames[langCode] || langCode;
+  const langBadge = `<span style="background:var(--navy);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;"><i class="fas fa-globe" style="margin-right:4px;"></i>${escapeHtml(langLabel)}</span>`;
+  /* TASK-admin234-3 END */
   header.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
       <div>
@@ -5920,6 +5933,7 @@ function buildAdminBanner(chatId, thread) {
         ${authBadgeHtml}
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
+        ${langBadge}
         ${thread.pet_context ? `<span title="Asking about: ${escapeHtml(thread.pet_context?.name || '')}" style="font-size:11px;color:#7a6d5f;"><i class="fas fa-paw"></i> ${escapeHtml(thread.pet_context?.name || '')}</span>` : ''}
         ${thread.status !== 'done' ? `<button onclick="claimOrDone('${chatId}','${thread.status}')" class="pc-btn" style="padding:5px 12px;font-size:12px;">${thread.status === 'waiting' ? 'Claim' : 'Mark Done'}</button>` : ''}
         ${thread.archived
@@ -6400,21 +6414,24 @@ async function generateTranscriptClientSide(btn, msg, mediaPath, chatId, adminId
     const audioBlob = await audioResponse.blob();
     const audioArrayBuffer = await audioBlob.arrayBuffer();
 
-    // Create Whisper pipeline (English model)
+    /* TASK-admin234-1b START — Multi-language Whisper model for customer→admin direction */
+    // Create Whisper pipeline (multi-language model — customers may speak any language)
     btn.innerHTML = '<span class="cad-transcript-loading"><span class="cad-transcript-loading__spinner"></span> Loading Whisper model...</span>';
-    const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
+    const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
       progress_callback: (progress) => {
         if (progress.status === 'downloading') {
           btn.innerHTML = `<span class="cad-transcript-loading"><span class="cad-transcript-loading__spinner"></span> Downloading model: ${Math.round(progress.progress * 100)}%</span>`;
         }
       }
     });
+    /* TASK-admin234-1b END */
 
     btn.innerHTML = '<span class="cad-transcript-loading"><span class="cad-transcript-loading__spinner"></span> Transcribing...</span>';
+    /* TASK-admin234-1b START — Auto-detect language (no hardcoded 'english') */
     const result = await transcriber(audioArrayBuffer, {
-      language: 'english',
       task: 'transcribe'
     });
+    /* TASK-admin234-1b END */
 
     const transcript = result.text?.trim() || '';
 
@@ -6479,6 +6496,11 @@ function showTranscriptPanel(btn, transcript, preferredLanguage) {
       <button type="button" class="cad-transcript-panel__btn" data-action="copy">
         <i class="fas fa-copy"></i> Copy
       </button>
+      /* TASK-admin234-1b START — Read-aloud via SpeechSynthesis */
+      <button type="button" class="cad-transcript-panel__btn" data-action="speak">
+        <i class="fas fa-volume-up"></i> Read Aloud
+      </button>
+      /* TASK-admin234-1b END */
       <button type="button" class="cad-transcript-panel__btn secondary" data-action="close">
         <i class="fas fa-times"></i> Close
       </button>
@@ -6498,7 +6520,35 @@ function showTranscriptPanel(btn, transcript, preferredLanguage) {
       }, 1500);
     });
   });
+  /* TASK-admin234-1b START — SpeechSynthesis read-aloud */
+  let speechUtterance = null;
+  panel.querySelector('[data-action="speak"]').addEventListener('click', (e) => {
+    const speakBtn = e.currentTarget;
+    if (speechUtterance && window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      speakBtn.innerHTML = '<i class="fas fa-volume-up"></i> Read Aloud';
+      speakBtn.disabled = false;
+      return;
+    }
+    speechUtterance = new SpeechSynthesisUtterance(transcript);
+    speechUtterance.lang = 'en-US'; // Admin side: transcript is in English (translated)
+    speechUtterance.rate = 1.0;
+    speechUtterance.onstart = () => {
+      speakBtn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+    };
+    speechUtterance.onend = () => {
+      speakBtn.innerHTML = '<i class="fas fa-volume-up"></i> Read Aloud';
+    };
+    speechUtterance.onerror = () => {
+      speakBtn.innerHTML = '<i class="fas fa-volume-up"></i> Read Aloud';
+    };
+    window.speechSynthesis.speak(speechUtterance);
+  });
+  /* TASK-admin234-1b END */
   panel.querySelector('[data-action="close"]').addEventListener('click', () => {
+    if (speechUtterance && window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+    }
     panel.remove();
   });
 
@@ -8856,6 +8906,12 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+
+<!-- TASK-admin234-2 START — Load Accessibility Widget (includes Dark Mode, Color Vision, etc.)
+     Single embeddable script per Task-AccessibilityWidget-Completion-4.md architecture decision.
+     Replaces the custom dark mode toggle previously built for Task 2. -->
+<script src="/assets/js/accessibility-widget.js" defer></script>
+<!-- TASK-admin234-2 END -->
 
 </body>
 </html>

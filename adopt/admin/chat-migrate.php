@@ -75,7 +75,6 @@ $migrations = [
     // TASK-admin234-3 (Task 3) — Add preferred_chat_language column for language preference
     "Add preferred_chat_language column to chat_threads" =>
         "ALTER TABLE chat_threads ADD COLUMN IF NOT EXISTS preferred_chat_language VARCHAR(10) NULL",
-    // TASK-admin234-3 END
 ];
 
 foreach ($migrations as $desc => $sql) {
