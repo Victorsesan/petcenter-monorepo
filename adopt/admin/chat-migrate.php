@@ -55,9 +55,21 @@ $migrations = [
         "ALTER TABLE chat_typing MODIFY who ENUM('user','admin','user_recording','admin_recording') NOT NULL",
     // BUGFIX-1 END
 
-    // TASK-admin234-1a START — Add transcript column for voice message transcriptions
+    // TASK-admin234-1a START — Add transcript columns for voice message transcriptions
+    // Plain ADD COLUMN (not IF NOT EXISTS): works on both MySQL and MariaDB.
+    // Safe to re-run — a repeat run raises "duplicate column name", which the
+    // existing catch block reports as [SKIP].
     "Add transcript column to chat_messages for voice transcriptions" =>
-        "ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS transcript TEXT NULL",
+        "ALTER TABLE chat_messages ADD COLUMN transcript TEXT NULL",
+
+    "Add transcript_status column to chat_messages for voice transcriptions" =>
+        "ALTER TABLE chat_messages ADD COLUMN transcript_status ENUM('none','pending','done','failed') NOT NULL DEFAULT 'none'",
+
+    "Add transcript_confidence column to chat_messages for voice transcriptions" =>
+        "ALTER TABLE chat_messages ADD COLUMN transcript_confidence DECIMAL(4,3) NULL",
+
+    "Add transcript_started_at column to chat_messages for voice transcriptions" =>
+        "ALTER TABLE chat_messages ADD COLUMN transcript_started_at TIMESTAMP NULL",
     // TASK-admin234-1a END
 
     // TASK-admin234-3 (Task 3) — Add preferred_chat_language column for language preference
