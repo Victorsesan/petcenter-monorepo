@@ -1,0 +1,12 @@
+# Server-only files: real secrets and customer data. Never commit these.
+admin/.env
+admin/chat-config.php
+admin/contact-config.php
+contact-us/contact-config.php
+admin/chat-media/
+apply/uploads/
+contact-us/logs/
+contact-us/uploads/
+config.php
+pet.json
+applications/
