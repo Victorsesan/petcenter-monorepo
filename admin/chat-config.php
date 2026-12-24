@@ -90,6 +90,16 @@ if (!defined('TURNSTILE_SECRET_KEY')) {
     define('TURNSTILE_SECRET_KEY', 'REPLACE_WITH_YOUR_TURNSTILE_SECRET_KEY');
 }
 
+// ============================================
+// GROQ SPEECH-TO-TEXT (Task 1a + 1b — Voice Transcription)
+// Free-tier Whisper transcription via Groq's hosted endpoint.
+// https://console.groq.com/keys
+// ============================================
+define('GROQ_API_KEY', 'gsk_ldNXaDOZ9ZVorBZkuvPYWGdyb3FYfgQmcB6kNVdH7G6j RCRTO1h|');
+define('GROQ_STT_MODEL', 'whisper-large-v3-turbo');
+define('GROQ_STT_ENDPOINT', 'https://api.groq.com/openai/v1/audio/transcriptions');
+define('GROQ_MULTILINGUAL_STT_MODEL', 'whisper-large-v3');
+
 define('CHAT_NO_ANSWER_MINUTES', 15);          // "we typically reply within a few hours" threshold
 define('CHAT_STALE_CLAIM_HOURS', 24);          // staleness resurfacing threshold
 define('CHAT_EDIT_DELETE_WINDOW_MINUTES', 0);  // 0 = unlimited, no time restriction on editing/deleting own messages
