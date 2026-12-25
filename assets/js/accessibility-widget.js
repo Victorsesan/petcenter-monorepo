@@ -44,6 +44,28 @@
 (function () {
   'use strict';
 
+  // TASK-FIX (embedded-iframe self-skip) START -- every page includes this
+  // script directly, including /contact-us/. The chat widget's "Chat by
+  // Email" option loads /contact-us/ inside an iframe so its form can be
+  // shown without leaving the chat panel; without this guard, that nested
+  // copy of the page still runs this entire script, building a second
+  // floating gear-icon trigger button and settings panel INSIDE the chat
+  // widget's iframe, on top of the embedded contact form. That is the
+  // floating gear button confirmed sitting over the "Phone Number" field in
+  // testing, and it (and the layout/CSS it injects into that document) is
+  // part of why the embedded form's height came out wrong. Bail out
+  // immediately whenever this script detects it is running inside another
+  // window (an iframe) rather than as the top-level page -- chat-widget.js
+  // now has the identical guard for the same reason.
+  try {
+    if (window.self !== window.top) {
+      return;
+    }
+  } catch (e) {
+    return;
+  }
+  // TASK-FIX (embedded-iframe self-skip) END
+
   // Guard against double-initialization: index.html also carries this
   // exact code inline (byte-for-byte copy, kept in sync whenever this
   // file changes) as a fallback for local file:// testing, where the
