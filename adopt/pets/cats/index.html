@@ -1066,56 +1066,92 @@ p { color: var(--muted); }
 <body>
 
 <header class="pc-header pc-header--solid" id="pcHeader">
-  <a href="/" class="pc-header__logo pc-header__logo--desktop">
+  <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
   </a>
-  <a href="/" class="pc-header__logo pc-header__logo--mobile">
+  <a class="pc-header__logo pc-header__logo--mobile" href="/">
     <img src="/assets/images/logo-petcenter-icon.png" alt="Pet Center">
   </a>
   <ul class="pc-header__nav">
     <li><a href="/">Home</a></li>
-    <li class="has-drop"><a href="#">Our Pets</a>
-      <ul>
-        <li><a href="/pets/dogs/">Dogs</a></li>
-        <li><a href="/pets/cats/">Cats</a></li>
-        <li><a href="/pets/birds/">Birds</a></li>
-        <li><a href="/pets/reptiles/">Reptiles</a></li>
-        <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-        <!-- TASK-2 START — Livestocks & Aquariums added to Our Pets dropdown -->
-        <li><a href="/pets/livestocks/">Livestocks</a></li>
-        <li><a href="/pets/aquariums/">Aquariums</a></li>
-        <!-- TASK-2 END -->
-      </ul>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Our Pets
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/pets/dogs/">Dogs</a>
+          <a class="pc-nav-dropdown__row" href="/pets/cats/">Cats</a>
+          <a class="pc-nav-dropdown__row" href="/pets/birds/">Birds</a>
+          <a class="pc-nav-dropdown__row" href="/pets/reptiles/">Reptiles</a>
+          <a class="pc-nav-dropdown__row" href="/pets/small-mammals/">Small Mammals</a>
+          <a class="pc-nav-dropdown__row" href="/pets/livestocks/">Livestocks</a>
+          <a class="pc-nav-dropdown__row" href="/pets/aquariums/">Aquariums</a>
+          <a class="pc-nav-dropdown__row" href="/pets/quiz/">Find Your Match</a>
+        </div>
+      </div>
     </li>
-    <li><a href="/blog/">Blog</a></li>
-    <li><a href="/testimonials/">Testimonials</a></li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">About
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/about/">About Us</a>
+          <a class="pc-nav-dropdown__row" href="/services/">Our Services</a>
+          <a class="pc-nav-dropdown__row" href="/species-guide/">Species Care Guide</a>
+          <a class="pc-nav-dropdown__row" href="/partners/">Vet &amp; Rescue Partners</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Get Involved
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/volunteer/">Volunteer</a>
+          <a class="pc-nav-dropdown__row" href="/foster/">Foster a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/events/">Events &amp; Adoption Days</a>
+          <a class="pc-nav-dropdown__row" href="/lost-and-found/">Lost &amp; Found Pets</a>
+          <a class="pc-nav-dropdown__row" href="/rehoming-resources/">Can't Keep Your Pet?</a>
+          <a class="pc-nav-dropdown__row" href="/sponsor-a-pet/">Sponsor a Pet</a>
+          <a class="pc-nav-dropdown__row" href="/gift-my-adoption/">Gift My Adoption</a>
+        </div>
+      </div>
+    </li>
+    <li class="pc-nav-dropdown">
+      <button class="pc-nav-dropdown__trigger" aria-expanded="false" aria-haspopup="true">Community
+        <svg class="pc-nav-dropdown__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="pc-nav-dropdown__panel">
+        <div class="pc-nav-dropdown__scroll">
+          <a class="pc-nav-dropdown__row" href="/blog/">Blog</a>
+          <a class="pc-nav-dropdown__row" href="/testimonials/">Testimonials</a>
+          <a class="pc-nav-dropdown__row" href="/success-stories/">Success Stories</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="/shipping/">Shipping</a></li>
     <li class="nav-donate"><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
-    <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a></li>
-    <!-- TASK-1 START -->
-    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <li><a href="/contact-us/">Contact</a></li>
     <li class="nav-signup"><a href="/signin/">Sign Up</a></li>
-    <!-- TASK-1 END -->
-    <!-- TASK-7a START — Notification icon STUB (see the CSS comment above
-         for full context: no real account system exists yet, this is a
-         temporary local stand-in keyed on an email in localStorage, not a
-         verified session). Hidden by default; JS below reveals it only if
-         a stub email is already on this device. Do not build further on
-         top of this — it's meant to be replaced wholesale once real auth
-         exists. -->
+    <!-- TASK-7a START — Notification icon STUB (see the CSS comment above for
+         full context: no real account system exists yet, this is a temporary
+         local stand-in keyed on an email in localStorage, not a verified
+         session). Hidden by default; JS below reveals it only if a stub email
+         is already on this device. Do not build further on top of this — it's
+         meant to be replaced wholesale once real auth exists. -->
     <li style="display:none;" id="pcNotifyStubLi">
       <button class="pc-header__notify-stub" id="pcNotifyStub" type="button" aria-label="Pet match notifications" aria-haspopup="true" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="pc-header__notify-stub__dot" id="pcNotifyStubDot"></span>
       </button>
     </li>
-    <!-- TASK-7a END (panel markup moved to just before </header> — see
-         comment there for why: it used to live inside this li, but this
-         li sits inside .pc-header__nav, which the page sets to
-         display:none at mobile widths, collapsing the panel to a 0x0 box
-         with no way to become visible even when its own .open class was
-         toggled — confirmed via actual Playwright rendering during the
-         self-audit pass, not just code inspection. Moving it to a
-         never-hidden location fixes this for both triggers.) -->
+    <!-- TASK-7a END (panel markup lives just before </header>, not inside this
+         li — this li sits inside .pc-header__nav, which is display:none at
+         mobile widths, which would collapse the panel to a 0x0 box with no
+         way to become visible; confirmed via Playwright rendering.) -->
   </ul>
   <button class="pc-hamburger" id="pcHamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -1127,30 +1163,29 @@ p { color: var(--muted); }
     <a href="/pets/birds/">Birds</a>
     <a href="/pets/reptiles/">Reptiles</a>
     <a href="/pets/small-mammals/">Small Mammals</a>
-    <!-- TASK-2 START — Livestocks & Aquariums added to mobile menu -->
     <a href="/pets/livestocks/">Livestocks</a>
     <a href="/pets/aquariums/">Aquariums</a>
-    <!-- TASK-2 END -->
+    <a href="/pets/quiz/">Find Your Match</a>
+    <a href="/about/">About Us</a>
+    <a href="/services/">Our Services</a>
+    <a href="/species-guide/">Species Care Guide</a>
+    <a href="/partners/">Vet &amp; Rescue Partners</a>
+    <a href="/volunteer/">Volunteer</a>
+    <a href="/foster/">Foster a Pet</a>
+    <a href="/events/">Events &amp; Adoption Days</a>
+    <a href="/lost-and-found/">Lost &amp; Found Pets</a>
+    <a href="/rehoming-resources/">Can't Keep Your Pet?</a>
+    <a href="/sponsor-a-pet/">Sponsor a Pet</a>
+    <a href="/gift-my-adoption/">Gift My Adoption</a>
     <a href="/blog/">Blog</a>
     <a href="/testimonials/">Testimonials</a>
-    <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact</a>
-    <!-- TASK-1 START -->
-    <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+    <a href="/success-stories/">Success Stories</a>
+    <a href="/shipping/">Shipping</a>
+    <a href="/contact-us/">Contact</a>
     <a href="/signin/">Sign Up</a>
-    <!-- TASK-1 END -->
     <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
-         icon stub above. FIX (self-audit pass): the original delivery only
-         added the stub to the desktop pc-header__nav list, never to this
-         separate #pcMobileMenu list the canonical pattern (Section 2.1 of
-         adoption-website-project-summary.md) requires to stay in sync — a
-         visitor on mobile with a saved stub email previously had no way to
-         see the notification icon at all. This button is styled like the
-         existing mobile-menu rows (not the desktop popover button, which
-         wouldn't fit this list's plain-row pattern) and opens the exact
-         same #pcNotifyStubPanel the desktop button does, via the shared
-         script below — one panel, two possible triggers, so the content
-         never has to be duplicated or kept in sync separately. Hidden by
-         default, same as the desktop li; shown only if a stub email exists. -->
+         icon stub above. Opens the same #pcNotifyStubPanel via the shared
+         script below. Hidden by default; shown only if a stub email exists. -->
     <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
       <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
@@ -1158,19 +1193,9 @@ p { color: var(--muted); }
     <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
   </nav>
-  <!-- TASK-7a START — notification stub panel, re-homed here (FIX,
-       self-audit pass). Previously lived inside the desktop-only
-       #pcNotifyStubLi, a descendant of .pc-header__nav — which this page
-       sets to display:none at <=900px, collapsing the panel to a 0x0 box
-       that stayed functionally invisible no matter which trigger opened
-       it (confirmed via Playwright: classList showed .open, computed
-       style showed display:block/visibility:visible, but getBoundingClientRect
-       was 0x0 — a real, rendered bug, not a hypothetical one). This
-       location is a direct child of <header>, which is never display:none
-       at any width, so the panel now works from both the desktop button
-       and the mobile-menu row above, positioned via its own CSS below
-       (fixed on mobile, absolute-to-header on desktop) rather than
-       inheriting position from whichever trigger happens to be visible. -->
+  <!-- TASK-7a START — notification stub panel, a direct child of <header>
+       (never display:none at any width) so it works from both the desktop
+       button and the mobile-menu row above. -->
   <div class="pc-header__notify-stub__panel" id="pcNotifyStubPanel">
     <h4>Pet Match Updates</h4>
     <p id="pcNotifyStubBody">Checking for updates on your Pet Match Request&hellip;</p>
@@ -1324,34 +1349,42 @@ p { color: var(--muted); }
           <li><a href="/pets/birds/">Birds</a></li>
           <li><a href="/pets/reptiles/">Reptiles</a></li>
           <li><a href="/pets/small-mammals/">Small Mammals</a></li>
-          <!-- TASK-2 START — Livestocks & Aquariums added to footer Our Pets column -->
           <li><a href="/pets/livestocks/">Livestocks</a></li>
           <li><a href="/pets/aquariums/">Aquariums</a></li>
-          <!-- TASK-2 END -->
+          <li><a href="/pets/quiz/">Find Your Match</a></li>
+          <li><a href="/species-guide/">Species Care Guide</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Information</h5>
         <ul>
-          <li><a href="/">About Us</a></li>
+          <li><a href="/about/">About Us</a></li>
+          <li><a href="/partners/">Partners</a></li>
+          <li><a href="/services/">Our Services</a></li>
           <li><a href="/blog/">Blog</a></li>
           <li><a href="/testimonials/">Testimonials</a></li>
+          <li><a href="/success-stories/">Success Stories</a></li>
           <li><a href="https://donate.petcenterco.com" target="_blank" rel="noopener">Donate</a></li>
           <li><a href="https://docs.petcenterco.com/health-guarantee/" target="_blank" rel="noopener">Health Guarantee</a></li>
-          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping & Cancellation</a></li>
+          <li><a href="https://docs.petcenterco.com/shipping-cancellation/" target="_blank" rel="noopener">Shipping &amp; Cancellation</a></li>
           <li><a href="https://docs.petcenterco.com/shipping-insurance-claims/" target="_blank" rel="noopener">Shipping Insurance</a></li>
-          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data & Security</a></li>
+          <li><a href="https://docs.petcenterco.com/data-retention-security/" target="_blank" rel="noopener">Data &amp; Security</a></li>
         </ul>
       </div>
       <div class="pc-footer__col">
         <h5>Support</h5>
         <ul>
-          <li><a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener">Contact Us</a></li>
-          <!-- TASK-1 START -->
-          <!-- Path changed from /rehome/ to /signin/ per CEO's request to retire the "rehome" URL sitewide (propagated for sitewide consistency during merge) -->
+          <li><a href="/contact-us/">Contact Us</a></li>
           <li><a href="/signin/">Sign Up</a></li>
-          <!-- TASK-1 END -->
-          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns & Refunds</a></li>
+          <li><a href="/shipping/">Shipping Calculator</a></li>
+          <li><a href="/volunteer/">Volunteer</a></li>
+          <li><a href="/foster/">Foster a Pet</a></li>
+          <li><a href="/events/">Events &amp; Adoption Days</a></li>
+          <li><a href="/lost-and-found/">Lost &amp; Found Pets</a></li>
+          <li><a href="/rehoming-resources/">Can't Keep Your Pet?</a></li>
+          <li><a href="/sponsor-a-pet/">Sponsor a Pet</a></li>
+          <li><a href="/gift-my-adoption/">Gift My Adoption</a></li>
+          <li><a href="https://docs.petcenterco.com/returns-refunds/" target="_blank" rel="noopener">Returns &amp; Refunds</a></li>
           <li><a href="https://docs.petcenterco.com/faq/" target="_blank" rel="noopener">FAQ</a></li>
         </ul>
       </div>
@@ -2376,7 +2409,7 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
       // second value on it), for a pet that fulfilled a Pet Match Request
       // per Task 6b's admin action.
       var matchedBadge = p.status === 'Matched'
-        ? '<div class="pc-pet-card__matched-badge" aria-live="polite" aria-atomic="true">MATCHED</div>'
+        ? '<div class="pc-pet-card__matched-badge" aria-live="polite">MATCHED</div>'
         : '';
       // TASK-7a END
       

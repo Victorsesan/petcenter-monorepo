@@ -1021,15 +1021,6 @@ button { font-family: inherit; }
 </head>
 <body>
 
-<!-- RESTORED — canonical site header, copied verbatim from cats.html. See
-     the matching CSS comment above for why this is being restored: it was
-     present on this page's original Task 5 submission and was silently lost
-     across three later full-file rebuilds of this page, none of which
-     re-checked for this page's required shared site chrome (Design System
-     Section 2/2.6, every page without exception — reinforced independently
-     in Sections 13.9, 18, and 20 of adoption-website-project-summary.md,
-     the last of which describes this exact failure mode by name). -->
-<!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
 <header class="pc-header pc-header--solid" id="pcHeader">
   <a class="pc-header__logo pc-header__logo--desktop" href="/">
     <img src="/assets/images/logo-petcenter.png" alt="Pet Center">
@@ -1151,9 +1142,9 @@ button { font-family: inherit; }
     <!-- TASK-7a START — mobile-menu equivalent of the desktop notification
          icon stub above. Opens the same #pcNotifyStubPanel via the shared
          script below. Hidden by default; shown only if a stub email exists. -->
-    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:start;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
+    <button type="button" id="pcNotifyStubMobile" style="display:none;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:12px 28px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,0.9);border-bottom:1px solid rgba(255,255,255,0.06);position:relative;" aria-haspopup="true" aria-expanded="false">
       Pet Match Updates
-      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;inset-inline-end:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
+      <span id="pcNotifyStubMobileDot" style="display:none;position:absolute;top:14px;right:24px;width:9px;height:9px;border-radius:50%;background:#ED7624;"></span>
     </button>
     <!-- TASK-7a END -->
     <a href="https://donate.petcenterco.com" class="mobile-donate" target="_blank" rel="noopener">Donate</a>
