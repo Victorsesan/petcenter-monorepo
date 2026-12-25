@@ -24,6 +24,36 @@
 (function () {
   'use strict';
 
+  /* TASK-FIX (embedded-iframe self-skip) START — "Chat by Email" loads
+     /contact-us/ in an iframe (see renderEmailForm() below). That page is a
+     normal page on this same site, so it includes this very script tag
+     itself, same as every other page. Without this guard, the nested copy
+     inside the iframe fully initializes: it injects its own #pcw-style
+     stylesheet, builds its own .pcw-launcher-btn/.pcw-panel scaffold, and
+     the sibling accessibility-widget.js does the same for its own widget —
+     all of which briefly flash on screen while the iframe's page loads,
+     then get hidden a moment later by the embed-style CSS added in
+     renderEmailForm()'s iframe.load handler. That hide-after-the-fact
+     approach was fragile (relies on exact class names, and the already-
+     injected DOM can still affect the iframe document's layout/scroll
+     height before it is hidden — this was the root cause of both the
+     flash and the leftover blank space underneath the form). The correct
+     fix is for the nested copy to never run at all: bail out immediately,
+     before injecting anything, whenever this script detects it is running
+     inside another window (i.e. inside an iframe) rather than as the
+     top-level page. The same guard belongs in accessibility-widget.js. */
+  try {
+    if (window.self !== window.top) {
+      return;
+    }
+  } catch (e) {
+    // Cross-origin iframe access throws rather than returning false; being
+    // unable to even compare window.self to window.top means this is
+    // definitely not the top-level page, so still bail out.
+    return;
+  }
+  /* TASK-FIX (embedded-iframe self-skip) END */
+
   // ============================================
   // CONFIG
   // ============================================
@@ -234,6 +264,13 @@
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 6px 20px rgba(16,33,75,0.35);
     touch-action: none;
+    /* TASK-9 START: linked to the accessibility widget's "Widget Icon Opacity"
+       slider. accessibility-widget.js sets --pc-a11y-icon-opacity on <html>
+       live, so this follows the slider instantly with no extra JS; the 1
+       fallback keeps the launcher fully opaque on any page where that script
+       isn't loaded. */
+    opacity: var(--pc-a11y-icon-opacity, 1);
+    /* TASK-9 END */
     /* TASK (Dark Mode / Color Filter Audit): size matched byte-for-byte to
        .pc-a11y-trigger (56px + 3px border = same 62px outer circle on both
        widgets, measured from the actual settings-widget CSS rather than
@@ -485,6 +522,14 @@
     display: none; flex-direction: column; overflow: hidden;
     font-family: 'Sora', system-ui, sans-serif; color: #2c2416;
     animation: pcwSlideUp 0.3s ease;
+    /* TASK-9 START: linked to the accessibility widget's "Widget Background
+       Opacity" slider (--pc-a11y-bg-opacity, 0.20-1.00, set on <html>).
+       The chat panel is mostly text and form fields, so unlike the settings
+       panel it can't fade only a background; the whole panel is faded, with
+       the slider's 20%-100% range mapped onto 55%-100% so chat text stays
+       readable at the slider's lowest setting. */
+    opacity: calc(0.4375 + 0.5625 * var(--pc-a11y-bg-opacity, 1));
+    /* TASK-9 END */
   }
   .pcw-panel.open { display: flex; }
   @keyframes pcwSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
@@ -2527,6 +2572,20 @@
     headerSubEl.textContent = "We'll reply by email";
 
     bodyEl.innerHTML = '';
+    bodyEl.style.padding = '0';
+    /* TASK-FIX (blank-space bug) START — .pcw-body is only ever a flex
+       ITEM (flex:1 inside .pcw-panel's column) — it only becomes a flex
+       CONTAINER itself once the pcw-chat-body class is added (see the
+       live-chat paths, which already do this). renderEmailForm() never
+       added that class, so iframeWrap's own `flex:1` below had nothing to
+       size against: it collapsed to auto height instead of filling the
+       panel, which is exactly the huge-blank-space bug — the live-chat
+       view never showed it because it always gets pcw-chat-body. Adding
+       the same class here makes the email view lay out identically to
+       the live-chat view, matching the fixed-footer / minimized-whitespace
+       behavior the live view already has. */
+    bodyEl.classList.add('pcw-chat-body');
+    /* TASK-FIX (blank-space bug) END */
     bodyEl.appendChild(renderBackToLauncher());
 
     // Use an iframe — the contact-us page has its own CSS, scripts, and
@@ -2540,15 +2599,52 @@
     // contact form's own (longer) content keep scrolling all the way to
     // its end within the widget's own height, instead of being cut off at
     // a fixed pixel height that only happened to fit the live-chat view.
-    const iframeWrap = el('div', { style: 'flex:1;overflow-y:auto;border-radius:0 0 16px 16px;-webkit-overflow-scrolling:touch;' });
+    const iframeWrap = el('div', { style: 'flex:1;min-height:0;overflow-y:auto;border-radius:0 0 16px 16px;-webkit-overflow-scrolling:touch;' });
     const iframe = el('iframe', {
       src: '/contact-us/',
       title: 'Contact Us',
       style: 'width:100%;border:none;display:block;height:100%;min-height:100%;',
     });
+    // TASK-9 START: show only the contact form inside the widget. The page at
+    // /contact-us/ is a full page, so its own header, hamburger menu and
+    // footer render inside the panel too. It is same-origin, so once it
+    // loads we add a small stylesheet to it that hides that page chrome.
+    //
+    // TASK-FIX (embedded-iframe self-skip, see top of file) removed the need
+    // to hide .pcw-launcher-btn / .pcw-panel / .pc-a11y-widget here: those
+    // elements used to flash briefly and then get hidden by this same
+    // stylesheet, because the nested page's own copies of chat-widget.js
+    // and accessibility-widget.js fully initialized before this 'load'
+    // handler ever ran. Now that both scripts bail out immediately when
+    // they detect they're running inside an iframe, those elements are
+    // never created in the first place — nothing to hide, no flash, and no
+    // leftover widget DOM affecting this document's layout/scroll height
+    // (which was the actual cause of the blank space under the form).
+    // A blanket "hide any header/nav/footer tag" fallback was tried here
+    // too, but was removed: on a page where the real hero/content legitimately
+    // sits inside a <header> or <nav> tag, that rule would hide the form
+    // itself rather than just page chrome. Hiding by the site's own known
+    // chrome classes below is the safer, more targeted approach now that
+    // the widget-flash problem is solved at the source instead.
+    iframe.addEventListener('load', () => {
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc || !doc.head) return;
+        doc.documentElement.classList.add('pcw-embedded');
+        if (doc.getElementById('pcw-embed-style')) return;
+        const st = doc.createElement('style');
+        st.id = 'pcw-embed-style';
+        st.textContent =
+          '.pc-header,.pc-hamburger,.pc-mobile-menu,.pc-footer,#petcenter-preloader,' +
+          'body>header,body>footer,body>nav,#pcA11yPageWrap>header,#pcA11yPageWrap>footer,#pcA11yPageWrap>nav' +
+          '{display:none!important;}' +
+          'body{padding-top:0!important;margin-top:0!important;}';
+        doc.head.appendChild(st);
+      } catch (e) { dlog('contact iframe not styleable: ' + e.message); }
+    });
+    // TASK-9 END
     iframeWrap.appendChild(iframe);
     bodyEl.appendChild(iframeWrap);
-    bodyEl.style.padding = '0';
     dlog('contact-us loaded in iframe');
   }
 
