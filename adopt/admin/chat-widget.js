@@ -9,9 +9,9 @@
  *  - The launcher panel (Section 1): explanatory text + "Chat by Email" /
  *    "Chat Live" buttons, with seamless AJAX swapping between the two —
  *    no page navigation, no reload.
- *  - "Chat by Email": fetches contact-us.html's form markup via AJAX and
- *    injects it into the same panel. contact-handler.php itself is
- *    completely untouched; only how the form gets on-screen changes.
+ *  - "Chat by Email": renders its own self-contained copy of the Contact &
+ *    Support form directly inside this panel and submits to the existing
+ *    contact form upload/handler endpoints. It never loads /contact-us/.
  *  - "Chat Live": the full live chat experience (pre-chat gate, composer,
  *    polling, drafts, MediaRecorder voice, grouped multi-media send,
  *    persistence across navigation).
@@ -24,35 +24,15 @@
 (function () {
   'use strict';
 
-  /* TASK-FIX (embedded-iframe self-skip) START — "Chat by Email" loads
-     /contact-us/ in an iframe (see renderEmailForm() below). That page is a
-     normal page on this same site, so it includes this very script tag
-     itself, same as every other page. Without this guard, the nested copy
-     inside the iframe fully initializes: it injects its own #pcw-style
-     stylesheet, builds its own .pcw-launcher-btn/.pcw-panel scaffold, and
-     the sibling accessibility-widget.js does the same for its own widget —
-     all of which briefly flash on screen while the iframe's page loads,
-     then get hidden a moment later by the embed-style CSS added in
-     renderEmailForm()'s iframe.load handler. That hide-after-the-fact
-     approach was fragile (relies on exact class names, and the already-
-     injected DOM can still affect the iframe document's layout/scroll
-     height before it is hidden — this was the root cause of both the
-     flash and the leftover blank space underneath the form). The correct
-     fix is for the nested copy to never run at all: bail out immediately,
-     before injecting anything, whenever this script detects it is running
-     inside another window (i.e. inside an iframe) rather than as the
-     top-level page. The same guard belongs in accessibility-widget.js. */
+  /* Avoid injecting a second set of floating widgets when this page is
+     embedded by another site or application. */
   try {
     if (window.self !== window.top) {
       return;
     }
   } catch (e) {
-    // Cross-origin iframe access throws rather than returning false; being
-    // unable to even compare window.self to window.top means this is
-    // definitely not the top-level page, so still bail out.
     return;
   }
-  /* TASK-FIX (embedded-iframe self-skip) END */
 
   // ============================================
   // CONFIG
@@ -71,9 +51,7 @@
     storageKeyToken: 'pc_chat_session_token',
     /* TASK-1 END */
     storageKeyDraftUuid: 'pc_chat_draft_uuid', // pre-thread temporary draft key, Section 4
-    contactFormUrl: '/contact-us/contact-us.html', // absolute path — contact-us.html lives at /contact-us/ not site root
   };
-
   // ============================================
   // AP4-TASK-3 START — Chat Language Preference
   // Mirrors chat-config.php's CHAT_SUPPORTED_LANGUAGES exactly (same keys,
@@ -182,7 +160,6 @@
   // ============================================
   function uuid() {
     if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
-    // fallback for older browsers
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
       const r = (Math.random() * 16) | 0;
       const v = c === 'x' ? r : (r & 0x3 | 0x8);
@@ -209,27 +186,14 @@
   }
 
   async function apiGet(endpoint, params) {
-    /* TASK-1 START — attach the session token to every GET call
-       automatically, one place, rather than every call site below having
-       to remember to add it by hand. Sent as a plain sessionToken query
-       param, matching how chat-poll.php/chat-history.php/chat-draft.php
-       read it server-side. Omitted entirely (not sent as the string
-       "null") when there's no token yet — e.g. chat-start.php itself
-       needs none, and the very first chat-poll.php call after a fresh
-       chat-start.php response already has state.sessionToken set by then
-       (see openLiveThread()), so this only stays empty pre-thread. */
     const merged = state.sessionToken ? Object.assign({ sessionToken: state.sessionToken }, params) : (params || {});
     const qs = new URLSearchParams(merged).toString();
-    /* TASK-1 END */
     const res = await fetch(CONFIG.apiBase + endpoint + (qs ? '?' + qs : ''));
     return res.json();
   }
 
   async function apiPost(endpoint, body) {
-    /* TASK-1 START — same reasoning as apiGet() above, for JSON-body POST
-       calls. */
     const merged = state.sessionToken ? Object.assign({ sessionToken: state.sessionToken }, body) : (body || {});
-    /* TASK-1 END */
     const res = await fetch(CONFIG.apiBase + endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -264,31 +228,8 @@
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 6px 20px rgba(16,33,75,0.35);
     touch-action: none;
-    /* TASK-9 START: linked to the accessibility widget's "Widget Icon Opacity"
-       slider. accessibility-widget.js sets --pc-a11y-icon-opacity on <html>
-       live, so this follows the slider instantly with no extra JS; the 1
-       fallback keeps the launcher fully opaque on any page where that script
-       isn't loaded. */
     opacity: var(--pc-a11y-icon-opacity, 1);
-    /* TASK-9 END */
-    /* TASK (Dark Mode / Color Filter Audit): size matched byte-for-byte to
-       .pc-a11y-trigger (56px + 3px border = same 62px outer circle on both
-       widgets, measured from the actual settings-widget CSS rather than
-       eyeballed) -- was 60px + 2px border (64px outer) before, visibly
-       larger than the settings widget as reported. Hover transform/shadow
-       animation also dropped, matching the no-animation instruction
-       applied consistently to both widgets' base triggers, not just the
-       one it was stated for. */
   }
-  /* TASK (Widget Positioning) START: position-sync with the settings
-     widget only -- see wireChatPositionSync() near the end of this file.
-     Scope Lock: this is the one thing this task asked to be touched in
-     this file; nothing else about the chat widget's own features changes.
-     Desktop-only (the existing @media (max-width:480px) block below
-     already gives the panel a dedicated, working full-width mobile
-     layout -- left untouched here beyond the one hside line added to it,
-     so as not to regress an already-shipped mobile behavior that isn't
-     part of this task). */
   body[data-pcw-vzone="top"] .pcw-launcher-btn { top: 84px; bottom: auto; }
   body[data-pcw-vzone="middle"] .pcw-launcher-btn { top: 50%; bottom: auto; margin-top: -30px; }
   body[data-pcw-hside="left"] .pcw-launcher-btn { left: 20px; right: auto; }
@@ -297,7 +238,6 @@
     body[data-pcw-vzone="middle"] .pcw-panel { top: 50%; bottom: auto; transform: translateY(-50%); }
     body[data-pcw-hside="left"] .pcw-panel { left: 20px; right: auto; }
   }
-  /* TASK (Widget Positioning) END */
   .pcw-launcher-btn .pcw-badge {
     position: absolute; top: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px;
     border-radius: 10px; background: #ED7624; color: #fff; font-size: 11px;
@@ -374,19 +314,7 @@
     transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
   }
   .pcw-accessibility-panel.open { max-height: 70px; opacity: 1; margin-top: 10px; padding-bottom: 4px; }
-  /* AP4-TASK-3 START — the language re-picker reuses .pcw-accessibility-panel's
-     collapse/expand mechanics (same base class) but needs far more vertical
-     room than the accessibility icon row (a dropdown plus the required
-     notice paragraph). ap4-lang-panel is an ADDITIONAL class alongside
-     .pcw-accessibility-panel, not a replacement, so its own open-state
-     height lives here rather than widening the shared .open rule and
-     affecting the unrelated accessibility panel. */
   .pcw-accessibility-panel.ap4-lang-panel.open { max-height: 260px; }
-  /* AP4-TASK-3 END */
-  /* TASK-3 START — PIN Protection section of the options panel.
-     Own self-contained block, own class names, appended after the
-     accessibility section per the options-panel section contract — never
-     interleaved with another feature's markup. */
   .pcw-pin-panel {
     max-height: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
     transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
@@ -408,7 +336,7 @@
   }
   .pcw-pin-panel .pcw-pin-save { background: #ED7624; color: #fff; }
   .pcw-pin-panel .pcw-pin-remove { background: rgba(239,68,68,0.15); color: #ef4444; }
-  /* TASK-3 END */
+
   .pcw-a11y-icon-btn {
     width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.15);
     background: rgba(255,255,255,0.04); color: #d7bd88; cursor: pointer;
@@ -418,13 +346,6 @@
   .pcw-a11y-icon-btn:hover { border-color: #ED7624; background: rgba(237,118,36,0.1); }
   .pcw-a11y-icon-btn.active { border-color: #ED7624; background: #ED7624; color: #fff; }
 
-  /* TASK-5A START
-     Password panel — reuses pcw-option-row/-icon/-label/-chevron and the
-     accessibility panel's expand pattern (max-height/opacity transition)
-     exactly, rather than inventing a second visual language for one more
-     settings row. New classes below are only for what those don't
-     already cover: the password input itself, the strength meter, and
-     the per-device list rows (Task 5b). */
   .pcw-password-panel {
     max-height: 0; opacity: 0; overflow: hidden;
     transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
@@ -462,7 +383,6 @@
     width: 100%; background: none; border: 1px solid rgba(239,68,68,0.5); color: #f87171; border-radius: 8px;
     padding: 8px; font-family: 'Sora', system-ui, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 12px;
   }
-  /* TASK-5B START — per-device list, nested inside the same password panel */
   .pcw-device-list-toggle {
     width: 100%; display: flex; align-items: center; justify-content: space-between; background: none; border: none;
     padding: 10px 0 4px; font-family: 'Sora', system-ui, sans-serif; font-size: 12px; font-weight: 700; color: #e5e5e5; cursor: pointer;
@@ -481,11 +401,7 @@
     font-family: 'Sora', system-ui, sans-serif; font-size: 10.5px; cursor: pointer; white-space: nowrap;
   }
   .pcw-device-empty { font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.45); padding: 8px 0; }
-  /* TASK-5B END */
-  /* TASK-5A END */
 
-  /* ── Accessibility effects — every rule below is scoped under .pcw-panel
-     so nothing ever touches the host page outside the widget's own DOM ── */
   .pcw-panel.pcw-a11y-large-text .pcw-msg-bubble,
   .pcw-panel.pcw-a11y-large-text .pcw-composer-input,
   .pcw-panel.pcw-a11y-large-text .pcw-field label,
@@ -522,42 +438,18 @@
     display: none; flex-direction: column; overflow: hidden;
     font-family: 'Sora', system-ui, sans-serif; color: #2c2416;
     animation: pcwSlideUp 0.3s ease;
-    /* TASK-9 START: linked to the accessibility widget's "Widget Background
-       Opacity" slider (--pc-a11y-bg-opacity, 0.20-1.00, set on <html>).
-       The chat panel is mostly text and form fields, so unlike the settings
-       panel it can't fade only a background; the whole panel is faded, with
-       the slider's 20%-100% range mapped onto 55%-100% so chat text stays
-       readable at the slider's lowest setting. */
     opacity: calc(0.4375 + 0.5625 * var(--pc-a11y-bg-opacity, 1));
-    /* TASK-9 END */
   }
   .pcw-panel.open { display: flex; }
   @keyframes pcwSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* TASK-9 START */
-  /* ── TASK-9c: "lovely amoeba" panel-open entrance animation ──────────
-     Purely decorative, one-time, plays only when a customer's pre-chat
-     gate submission opens the live thread (never on session resume).
-     Absolutely positioned overlay inside .pcw-panel (which is already
-     position:fixed and overflow:hidden, so the blobs get clipped to the
-     panel's rounded corners for free). pointer-events:none the whole
-     time so it never blocks the composer/messages that render
-     underneath it in the same instant — see triggerBlobIntro() in JS,
-     which appends this then removes it after one cycle. Uses the
-     Section 8 universal timing curve (cubic-bezier(0.4,0,0.2,1)) and
-     the three core brand colors (Navy/Gold/Orange — Orange's presence
-     here also satisfies the Section 2 "Orange must appear on every
-     surface" rule for this transient surface). No single documented
-     Section 4 loading style covers an organic blob shape, so this is a
-     new, minimal addition built from the same brand-color/timing rules
-     rather than reusing an unrelated loading spinner. */
   .pcw-blob-intro {
     position: absolute; inset: 0; z-index: 5; pointer-events: none;
     overflow: hidden; border-radius: inherit;
     opacity: 0; animation: pcwBlobFade 1.1s cubic-bezier(0.4,0,0.2,1) forwards;
   }
   .pcw-blob {
-    position: absolute; width: 60%; padding-top: 60%; /* square, sized by width */
+    position: absolute; width: 60%; padding-top: 60%;
     animation: pcwBlobMorph 1.1s cubic-bezier(0.4,0,0.2,1) forwards;
   }
   .pcw-blob-1 {
@@ -597,8 +489,6 @@
       border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
     }
   }
-  /* TASK-9 END */
-
   .pcw-header {
     background: linear-gradient(135deg, #10214b, #1a2f5c); color: #fff;
     padding: 16px 18px; display: flex; align-items: center; justify-content: space-between;
@@ -649,8 +539,7 @@
     outline: none; border-color: #ED7624;
   }
   .pcw-field-hint { font-size: 11px; color: #7a6d5f; margin-top: 4px; }
-  /* TASK-3 START — pre-chat gate PIN section (own block, not interleaved
-     with the existing field styles above/below it). */
+
   .pcw-prechat-pin-toggle {
     display: flex; align-items: center; gap: 6px; cursor: pointer; color: #d7bd88;
     font-family: 'Sora', system-ui, sans-serif; font-size: 12.5px; padding: 4px 0; margin-top: 2px;
@@ -677,7 +566,6 @@
   .pcw-pin-warning-skip { background: rgba(255,255,255,0.08); color: #e5e5e5; }
   .pcw-authgate-msg { font-size: 12px; margin-top: 6px; }
   .pcw-authgate-msg.error { color: #ef4444; }
-  /* TASK-3 END */
 
   .pcw-primary-btn {
     width: 100%; padding: 12px; border-radius: 9px; border: none; cursor: pointer;
@@ -690,7 +578,6 @@
   .pcw-error-msg { font-size: 12px; color: #ef4444; margin-top: 8px; display: none; }
   .pcw-error-msg.show { display: block; }
 
-  /* ── Live chat view ─────────────────────────────────────────────── */
   .pcw-chat-body { display: flex; flex-direction: column; height: 100%; padding: 0; }
   .pcw-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 
@@ -766,7 +653,6 @@
   .pcw-audio-bar .pcw-audio-track { flex: 1; height: 4px; background: rgba(0,0,0,0.12); border-radius: 2px; position: relative; }
   .pcw-audio-bar .pcw-audio-fill { position: absolute; inset-inline-start: 0; top: 0; height: 100%; background: #ED7624; border-radius: 2px; width: 0%; }
 
-  /* TASK-admin234-1a START — Voice message transcription UI */
   .pcw-transcript-btn {
     border: none; background: none; cursor: pointer; font-size: 10px; color: #10214b;
     text-decoration: underline; text-underline-offset: 2px; padding: 2px 0;
@@ -807,20 +693,7 @@
     border-radius: 50%; animation: pcwSpin 0.8s linear infinite;
   }
   @keyframes pcwSpin { to { transform: rotate(360deg); } }
-  /* TASK-admin234-1a END */
 
-  .pcw-typing-dots { display: flex; gap: 3px; padding: 9px 13px; align-self: flex-start; }
-  .pcw-typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: #a89c8a; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
-  .pcw-typing-dots span:nth-child(2) { animation-delay: 0.15s; }
-  .pcw-typing-dots span:nth-child(3) { animation-delay: 0.3s; }
-  @keyframes pcwTypingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
-
-  /* TASK-8 START — 8b: voice-recording-in-progress variant of the typing
-     indicator (mic icon + italic label instead of the three bouncing
-     dots), and 8a: a tag class so the bot "processing" placeholder can
-     reuse the same dots visually while still being distinguishable in
-     JS from the real admin-typing indicator (see the :not() selector
-     in handlePollResult()). */
   .pcw-typing-dots--recording { gap: 7px; padding: 8px 13px; }
   .pcw-typing-dots--recording i { color: #ED7624; font-size: 12px; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
   .pcw-typing-dots--recording span { width: auto; height: auto; border-radius: 0; background: none; animation: none; font-size: 11.5px; color: #a89c8a; font-style: italic; }
@@ -839,7 +712,6 @@
   .pcw-history-divider span { font-size: 11px; color: #7a6d5f; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
   .pcw-history-divider:hover span { color: #ED7624; }
 
-  /* ── Composer ───────────────────────────────────────────────────── */
   .pcw-composer { flex-shrink: 0; border-top: 1px solid rgba(16,33,75,0.08); padding: 10px 12px; background: #fff; }
   .pcw-attach-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
   .pcw-attach-chip {
@@ -961,7 +833,6 @@
   }
   .pcw-rating-textarea:focus { outline: none; border-color: #ED7624; }
 
-  /* ── Custom reason dropdown (follows CUSTOM_DROPDOWN_DESIGN_DOCUMENTATION) ── */
   .pcw-dropdown { position: relative; width: 100%; }
   .pcw-dropdown-trigger {
     width: 100%; display: flex; align-items: center; justify-content: space-between;
@@ -1006,6 +877,184 @@
     content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff;
   }
 
+  .pcw-email-body { position: relative; overflow: hidden !important; height: auto !important; min-height: 0; flex: 1 1 0; }
+  .pcw-email-body > .pcw-back-link { flex: 0 0 auto; }
+  .pcw-email-scroll {
+    flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    background: #f9f7f4;
+  }
+  .pcw-email-root {
+    width: 100%; min-height: 100%; background: #f9f7f4; color: #2c2416;
+    font-family: 'Sora', system-ui, sans-serif; font-size: 13px; line-height: 1.65;
+  }
+  .pcw-email-root * { box-sizing: border-box; margin: 0; padding: 0; }
+  .pcw-email-root .contact-wrap { padding: 16px; }
+  .pcw-email-root .hero {
+    background: linear-gradient(135deg, #10214b 0%, #1a2f5c 100%);
+    border-radius: 12px; padding: 28px 28px; color: #fff; margin-bottom: 24px;
+    position: relative; overflow: hidden;
+  }
+  .pcw-email-root .hero::before {
+    content: ''; position: absolute; inset-inline-end: -60px; top: -60px;
+    width: 280px; height: 280px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(215,189,136,0.1) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .pcw-email-root .hero h1 {
+    font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 700;
+    line-height: 1.15; margin: 0 0 6px; position: relative; z-index: 1;
+  }
+  .pcw-email-root .hero p {
+    font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.85);
+    margin: 0; position: relative; z-index: 1;
+  }
+
+  .pcw-email-root .form-wrapper {
+    background: #fff; border-radius: 12px; border: 1px solid rgba(16,33,75,0.12);
+    padding: 18px; margin-bottom: 24px;
+  }
+  .pcw-email-root .form-wrapper h2 {
+    font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700;
+    line-height: 1.2; margin: 0 0 18px; padding: 0 0 12px;
+    border-bottom: 2px solid #d7bd88;
+  }
+  .pcw-email-root .form-grid {
+    display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px;
+  }
+  .pcw-email-root .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .pcw-email-root .field.full { grid-column: 1 / -1; }
+  .pcw-email-root .field label {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; color: #10214b;
+  }
+  .pcw-email-root .field input,
+  .pcw-email-root .field textarea,
+  .pcw-email-root .field select {
+    width: 100%; min-width: 0; background: #fff;
+    border: 1.5px solid rgba(16,33,75,0.12); border-radius: 9px;
+    padding: 10px 13px; font-size: 13.5px; color: #2c2416;
+    font-family: inherit; line-height: 1.45; transition: all 0.25s ease;
+  }
+  .pcw-email-root .field input:focus,
+  .pcw-email-root .field textarea:focus,
+  .pcw-email-root .field select:focus {
+    outline: none; border-color: #d7bd88; background: #fafaf8;
+    box-shadow: 0 0 0 3px rgba(215,189,136,0.15);
+  }
+  .pcw-email-root .field textarea { resize: vertical; min-height: 110px; }
+  .pcw-email-root .field input::placeholder,
+  .pcw-email-root .field textarea::placeholder { color: #7a6d5f; }
+  .pcw-email-root .dept-select {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 8px; grid-column: 1 / -1;
+  }
+  .pcw-email-root .dept-option input { position: absolute; opacity: 0; pointer-events: none; }
+  .pcw-email-root .dept-option label {
+    display: block; padding: 9px 10px; background: #fff;
+    border: 1.5px solid rgba(16,33,75,0.12); border-radius: 8px;
+    cursor: pointer; font-size: 12px; font-weight: 600; text-align: center;
+    transition: all 0.2s ease; text-transform: none; letter-spacing: 0;
+  }
+  .pcw-email-root .dept-option input:focus-visible + label {
+    outline: 2px solid #ED7624; outline-offset: 2px;
+  }
+  .pcw-email-root .dept-option input:checked + label {
+    border-color: #d7bd88;
+    background: linear-gradient(135deg, rgba(215,189,136,0.15) 0%, rgba(215,189,136,0.08) 100%);
+    color: #10214b; font-weight: 700;
+  }
+  .pcw-email-root .file-drop {
+    padding: 20px; border-radius: 9px; border: 2px dashed #d7bd88;
+    background: rgba(215,189,136,0.08); cursor: pointer; text-align: center;
+    font-size: 12px; line-height: 1.55; color: #7a6d5f; transition: all 0.25s ease;
+  }
+  .pcw-email-root .file-drop:hover,
+  .pcw-email-root .file-drop.dragover {
+    border-color: #10214b; background: rgba(16,33,75,0.06); color: #2c2416;
+  }
+  .pcw-email-root .file-drop:focus-visible { outline: 2px solid #ED7624; outline-offset: 3px; }
+  .pcw-email-root .uploaded-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .pcw-email-root .uploaded-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px;
+    background: #fff; border-radius: 8px; border: 1px solid rgba(16,33,75,0.12);
+    animation: pcwEmailSlideUp 0.3s ease;
+  }
+  @keyframes pcwEmailSlideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pcw-email-root .uploaded-item img {
+    width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover;
+    border-radius: 6px; border: 1px solid rgba(16,33,75,0.12);
+  }
+  .pcw-email-root .uploaded-item-meta { flex: 1; min-width: 0; }
+  .pcw-email-root .uploaded-item-meta strong {
+    display: block; font-size: 12px; color: #2c2416; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pcw-email-root .uploaded-item-meta .small { font-size: 11px; color: #7a6d5f; }
+  .pcw-email-root .uploaded-item-btns { display: flex; flex-direction: column; gap: 4px; }
+  .pcw-email-root .small-btn {
+    background: #fff; border: 1px solid rgba(16,33,75,0.12); border-radius: 5px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; color: #10214b;
+    cursor: pointer; font-family: inherit; transition: all 0.2s ease;
+  }
+  .pcw-email-root .small-btn:hover { border-color: #d7bd88; background: rgba(215,189,136,0.08); }
+  .pcw-email-root .small-btn.danger:hover {
+    background: rgba(239,68,68,0.1); border-color: #ef4444; color: #ef4444;
+  }
+  .pcw-email-root .submit-btn {
+    background: linear-gradient(135deg, #10214b 0%, #1a2f5c 100%); color: #fff;
+    border: none; border-radius: 10px; padding: 13px 24px; font-size: 15px;
+    font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.25s ease;
+    box-shadow: 0 6px 20px rgba(16,33,75,0.25); width: 100%;
+  }
+  .pcw-email-root .submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px); box-shadow: 0 10px 30px rgba(16,33,75,0.35);
+  }
+  .pcw-email-root .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .pcw-email-root .status-msg {
+    padding: 12px 14px; border-radius: 8px; margin-bottom: 16px;
+    font-size: 13px; display: none;
+  }
+  .pcw-email-root .status-msg.show { display: block; animation: pcwEmailSlideUp 0.3s ease; }
+  .pcw-email-root .status-msg.success { background: #ecfdf5; border: 1px solid #d1fae5; color: #065f46; }
+  .pcw-email-root .status-msg.error { background: #fef2f2; border: 1px solid #fee2e2; color: #7f1d1d; }
+  .pcw-email-root .status-msg.info { background: #f0f9ff; border: 1px solid #bfdbfe; color: #0c2340; }
+  .pcw-email-root .response-times {
+    background: rgba(16,33,75,0.07); border-radius: 12px;
+    padding: 20px; margin-bottom: 24px;
+  }
+  .pcw-email-root .response-times h3 {
+    font-family: 'Cormorant Garamond', serif; font-size: 18px; line-height: 1.2;
+    margin: 0 0 14px;
+  }
+  .pcw-email-root .response-times .grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13px;
+  }
+
+  .pcw-email-preview-modal {
+    display: none; position: absolute; inset: 0; z-index: 10005;
+    align-items: center; justify-content: center; padding: 14px;
+    background: rgba(16,33,75,0.55); backdrop-filter: blur(5px);
+    border-radius: inherit;
+  }
+  .pcw-email-preview-modal.show { display: flex; }
+  .pcw-email-modal-box {
+    width: 100%; max-width: 560px; max-height: 100%; overflow: auto;
+    background: rgba(255,255,255,0.98); border: 1.5px solid rgba(215,189,136,0.3);
+    border-radius: 12px; padding: 16px; box-shadow: 0 20px 60px rgba(16,33,75,0.2);
+  }
+  .pcw-email-modal-box img {
+    display: block; width: 100%; max-height: 55vh; object-fit: contain;
+    border-radius: 8px; margin: 0 0 12px;
+  }
+  .pcw-email-modal-close {
+    width: 100%; background: #10214b; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 14px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+
   @media (max-width: 480px) {
     .pcw-panel {
       bottom: 14px; inset-inline-end: 14px; inset-inline-start: 14px; width: auto; max-width: calc(100vw - 28px);
@@ -1013,20 +1062,9 @@
       border-radius: 16px;
     }
     .pcw-launcher-btn { bottom: 16px; inset-inline-end: 16px; }
-    /* TASK (Widget Positioning): the panel is already edge-to-edge
-       (inset-inline-start:14px;inset-inline-end:14px) on mobile, so hside only needs to move the
-       launcher button itself -- the panel's own left/right don't need an
-       hside variant here. */
     body[data-pcw-hside="left"] .pcw-launcher-btn { left: 16px; right: auto; }
   }
 
-  /* TASK-4 START — Lock Toggle: only genuinely new rules live here.
-     The toggle itself reuses .pcw-toggle-switch / .pcw-option-row /
-     .pcw-option-icon as-is (see buildLockRow()) rather than introducing a
-     second toggle component with different colors — matching what's
-     already shipped in this exact sheet beats a spec-sheet's abstract
-     toggle pattern when the two conflict on a component that already
-     exists here. See Task-4-Completion.md, Contract Deviations. */
   .pcw-lock-desc {
     font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.45);
     margin-top: 2px;
@@ -1048,9 +1086,6 @@
     font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: #d7bd88; margin-top: 8px;
   }
 
-  /* Locked overlay — fade ONLY (Design System Section 8: fadeIn, 0.3s,
-     cubic-bezier(0.4,0,0.2,1)) — never a slide, never instant, per the
-     Task 4 spec. */
   .pcw-locked-overlay {
     position: absolute; inset: 0; background: rgba(18,18,18,0.96); z-index: 10003;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -1065,8 +1100,6 @@
     font-family: 'Sora', system-ui, sans-serif; font-size: 13.5px; font-weight: 600;
     background: #ED7624; color: #fff; border: none; border-radius: 999px; padding: 10px 24px; cursor: pointer;
   }
-  /* TASK-4 FIX: AuthGate fields were dark-on-dark inside the overlay; give
-     the gate a bounded width, a legible label, and the overlay a close button. */
   .pcw-locked-overlay .pcw-locked-gate { width: 100%; max-width: 260px; padding: 0 16px; box-sizing: border-box; }
   .pcw-locked-overlay .pcw-field label { color: #e5e5e5; }
   .pcw-locked-overlay .pcw-authgate-msg { color: rgba(255,255,255,0.7); }
@@ -1076,7 +1109,6 @@
     border: none; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;
   }
   .pcw-locked-overlay .pcw-unlock-err { font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: #ef4444; }
-  /* TASK-4 END — Lock Toggle CSS */
   `;
 
   function injectStyle() {
@@ -1085,7 +1117,6 @@
     styleEl.id = 'pcw-style';
     styleEl.textContent = STYLE;
     document.head.appendChild(styleEl);
-    // Ensure the same fonts/icon library the rest of the site uses are present
     if (!document.querySelector('link[href*="font-awesome"]')) {
       const fa = document.createElement('link');
       fa.rel = 'stylesheet';
@@ -1106,15 +1137,6 @@
   let launcherBtn, badgeEl, activeDotEl, panelEl, headerTitleEl, headerSubEl, bodyEl, backdropEl;
 
   function buildScaffold() {
-    // TASK (Dark Mode / Color Filter Audit): was `<i class="fas fa-comment-dots">`
-    // (Font Awesome) -- an external icon-font dependency this project
-    // doesn't otherwise rely on (the settings widget's icons are all
-    // inline SVG), and if Font Awesome's stylesheet doesn't happen to be
-    // loaded on a given page this renders as an empty box rather than a
-    // chat icon. Replaced with an inline SVG at the same 24x24 size the
-    // settings widget's own trigger icon uses, so the two are visually
-    // consistent and neither depends on a page happening to load the
-    // right external font.
     launcherBtn = el('button', { class: 'pcw-launcher-btn', type: 'button', title: 'Chat with us' }, [
       el('span', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' }),
       (badgeEl = el('span', { class: 'pcw-badge' })),
@@ -1135,7 +1157,7 @@
         el('div', {}, [headerTitleEl, headerSubEl]),
         el('div', { class: 'pcw-header-btns' }, [
           optionsBtn,
-          el('button', { class: 'pcw-icon-btn pcw-header-close', type: 'button', title: 'Close' }),
+          el('button', { class: 'pcw-header-close', type: 'button', title: 'Close' }),
         ]),
       ]),
       (bodyEl = el('div', { class: 'pcw-body' })),
@@ -1163,31 +1185,12 @@
     else openPanel();
   }
 
-  // ── Scroll lock (per Reusable-Bottom-Sheet-Component-Spec — do not
-  //    substitute plain overflow:hidden, it doesn't lock scroll position and
-  //    can visibly reflow behind the widget on iOS Safari / Chrome Android) ──
   let _pcwScrollLockY = 0;
   let _pcwScrollLockCount = 0;
   function pcwLockBodyScroll() {
     _pcwScrollLockCount++;
     if (_pcwScrollLockCount > 1) return;
     _pcwScrollLockY = window.scrollY || window.pageYOffset || 0;
-    // TASK (Chat Widget Scroll Fix): confirmed via research (MDN's own
-    // CSS Scroll Anchoring docs, plus multiple independent write-ups on
-    // this exact position:fixed body-lock technique) that taking <body>
-    // out of normal flow like this is a documented trigger for the
-    // browser's scroll-anchoring feature to pick a NEW anchor element and
-    // "helpfully" keep adjusting scroll position around it as layout
-    // settles back to normal on unlock -- which lands wherever that
-    // anchor's heuristic puts it, not necessarily back where the user
-    // was. That matches the reported symptom precisely: it never happens
-    // if the page was already at the top (nothing for an anchor to
-    // "correct"), and when it does fire, it's not a stale-position bug
-    // (which would at least be consistent with SOME prior state) but a
-    // browser heuristic landing roughly mid-page. Disabling anchoring for
-    // the duration of the lock removes the browser's incentive to touch
-    // scroll position on its own at all -- the explicit scrollTo below
-    // becomes the only thing moving it.
     document.body.style.overflowAnchor = 'none';
     document.body.style.position = 'fixed';
     document.body.style.top = (-_pcwScrollLockY) + 'px';
@@ -1196,19 +1199,6 @@
     document.body.style.width = '100%';
   }
   function pcwUnlockBodyScroll() {
-    // TASK (Chat Widget Scroll Fix): this guard used to decrement FIRST
-    // and check `> 0` after -- so a second, redundant call arriving after
-    // the count had already reached 0 would compute Math.max(0, -1) = 0,
-    // see `0 > 0` as false, and fall through to re-run the restore logic
-    // a second time, using the SAME stale `_pcwScrollLockY` captured at
-    // the original lock. If the user had scrolled around freely in the
-    // meantime (the page is fully unlocked and scrollable at that point),
-    // that stray second call would yank them back to wherever they were
-    // when the chat was first opened -- matching exactly what was
-    // reported ("stops the page at a certain position... closes it, it
-    // will just scroll the page to a certain position"). Checking before
-    // decrementing makes a call that arrives after the count is already 0
-    // a true no-op.
     if (_pcwScrollLockCount <= 0) return;
     _pcwScrollLockCount--;
     if (_pcwScrollLockCount > 0) return;
@@ -1217,12 +1207,6 @@
     document.body.style.left = '';
     document.body.style.right = '';
     document.body.style.width = '';
-    // TASK (Chat Widget Scroll Fix): a style change doesn't force the
-    // browser to finish layout before the next line of JS runs -- calling
-    // scrollTo() immediately risks doing so against a transient, not-yet-
-    // settled layout (the CSS-Tricks writeup on this exact technique flags
-    // this ordering issue specifically). One rAF is enough to guarantee a
-    // layout/paint has happened since the style change above.
     requestAnimationFrame(function () {
       window.scrollTo(0, _pcwScrollLockY);
       document.body.style.overflowAnchor = '';
@@ -1267,12 +1251,9 @@
     document.addEventListener('mouseup', pointerUp);
   }
 
-  // ── Options bottom sheet (3-dot menu) ─────────────────────────────────
   let optionsSheetEl, optionsBackdropEl;
   const SOUND_PREF_KEY = 'pc_chat_sound_enabled';
 
-  // ── Sound engine — synthesized tones via Web Audio API, no external audio
-  //    files to host or load. Respects the "Play the sounds" toggle. ──
   let _pcwAudioCtx = null;
   function pcwGetAudioCtx() {
     if (!_pcwAudioCtx) {
@@ -1280,15 +1261,12 @@
       if (!Ctx) return null;
       _pcwAudioCtx = new Ctx();
     }
-    // Browsers suspend AudioContext until a real user gesture resumes it —
-    // every sound trigger in this widget happens as a direct result of a
-    // click/tap/keypress, so resume() here is safe and near-instant.
     if (_pcwAudioCtx.state === 'suspended') _pcwAudioCtx.resume();
     return _pcwAudioCtx;
   }
 
   function pcwSoundsEnabled() {
-    return localStorage.getItem(SOUND_PREF_KEY) !== '0'; // default ON
+    return localStorage.getItem(SOUND_PREF_KEY) !== '0';
   }
 
   function pcwPlayTone(freq, durationMs, type = 'sine', volume = 0.08) {
@@ -1306,13 +1284,11 @@
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + durationMs / 1000);
-    } catch (e) { /* non-critical — never let a sound failure break a real action */ }
+    } catch (e) { /* non-critical */ }
   }
 
   function pcwPlaySendSound() { pcwPlayTone(880, 90, 'sine', 0.07); }
   function pcwPlayReceiveSound() {
-    // Two-note "ding-dong" so incoming messages are audibly distinct from
-    // the single-note outgoing send sound.
     pcwPlayTone(660, 110, 'sine', 0.07);
     setTimeout(() => pcwPlayTone(880, 110, 'sine', 0.07), 90);
   }
@@ -1320,41 +1296,6 @@
   function pcwPlayRecordStartSound() { pcwPlayTone(520, 70, 'square', 0.05); }
   function pcwPlayRecordStopSound() { pcwPlayTone(340, 70, 'square', 0.05); }
 
-
-  // TASK-5A START (Password System Core)
-  // ============================================
-  // TASK 5a/5b: PASSWORD PANEL (per-chat password + remember-device)
-  //
-  // Endpoint names/actions match Task 5a/5b's own chat-password-auth.php
-  // (set/strength/verify/revokeAllDevices/listDevices/revokeDevice),
-  // called the same way every other endpoint in this file is called —
-  // through this closure's own apiGet()/apiPost() (bare endpoint name,
-  // CONFIG.apiBase prepended internally), keyed on state.chatId like
-  // every other feature here. No sessionToken field exists anywhere in
-  // this file's state or any apiPost/apiGet call — a prior draft of
-  // this panel invented one before this file had actually been read;
-  // that assumption is dropped here in favor of the real, observed
-  // calling convention.
-  //
-  // A per-chat password only makes sense once a real chatId exists —
-  // this row is built and shown the same as any other options-sheet
-  // row, but its actions no-op with an inline message if state.chatId
-  // is still null (e.g. options opened from the launcher before a
-  // thread exists), rather than silently failing against an endpoint
-  // call with an empty chatId.
-  // ============================================
-  // ------------------------------------------------------------------
-  // Device model hint (standard User-Agent Client Hints JS API).
-  // Chrome's User-Agent reduction freezes the Android model in the UA
-  // string to "K", so the documented way to get a human-readable model
-  // is navigator.userAgentData.getHighEntropyValues(['model']) (MDN /
-  // Chrome / Microsoft guidance). Only called when the customer has
-  // ticked "Remember this device" - never on page load, never in the
-  // background - and used only to label that device in their own device
-  // list. Resolves to null on browsers without the API (Firefox, Safari)
-  // or if the browser declines to share it, in which case the server
-  // falls back to its coarse "Browser on OS" label.
-  // ------------------------------------------------------------------
   async function getDeviceModelHint() {
     try {
       if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
@@ -1365,15 +1306,6 @@
     return null;
   }
 
-  // ------------------------------------------------------------------
-  // Hook for Task 3's AuthGate (not built yet): resolves true only if
-  // this browser holds a valid, unexpired remember-device cookie for
-  // this chat. AuthGate should call this BEFORE rendering its password
-  // prompt and skip the prompt only on a true result. Fails CLOSED: any
-  // error, missing chatId or non-success response resolves false, so a
-  // failure here can only ever result in the customer being asked for
-  // their password, never in a prompt being wrongly skipped.
-  // ------------------------------------------------------------------
   async function checkRememberedDevice(chatId) {
     if (!chatId) return false;
     try {
@@ -1419,18 +1351,10 @@
             strengthFill.className = 'pcw-pw-strength-fill score-' + json.strength.score;
             strengthLabel.textContent = json.strength.label;
           }
-        } catch (err) { /* informational only — never blocks typing */ }
+        } catch (err) { /* informational only */ }
       }, 250);
     });
 
-    // No id/for pairing here — found during a careful re-verification
-    // pass that this was the ONLY hardcoded DOM id anywhere in this
-    // entire file; every other control is wired via direct element
-    // references instead, which also avoids a real collision risk if
-    // PCChatWidget is ever instantiated more than once on the same
-    // page (two instances would otherwise both emit the same id, and
-    // a label's `for` would then bind to whichever came first in the
-    // DOM). Clicking the label now toggles the checkbox directly.
     const rememberRow = el('div', { class: 'pcw-pw-remember-row' });
     const rememberCheckbox = el('input', { type: 'checkbox' });
     const rememberLabel = el('label', {}, 'Remember this device for 30 days');
@@ -1468,7 +1392,6 @@
           input.value = '';
           strengthFill.className = 'pcw-pw-strength-fill';
           strengthLabel.textContent = '\u00a0';
-          if (deviceListLoaded) { deviceListLoaded = false; loadDeviceList(); }
           dlog('chat password set for ' + state.chatId);
         }
       } catch (err) {
@@ -1488,9 +1411,6 @@
         const json = await apiPost('chat-password-auth.php?action=revokeAllDevices', { chatId: state.chatId });
         if (!json.success) {
           errorEl.textContent = json.error || 'Could not revoke devices.';
-        } else if (deviceListLoaded) {
-          deviceListLoaded = false;
-          loadDeviceList();
         }
       } catch (err) {
         errorEl.textContent = 'Network error. Please try again.';
@@ -1498,7 +1418,6 @@
       revokeAllBtn.disabled = false;
     });
 
-    // TASK-5B START (Per-Device Management, additive)
     const deviceToggle = el('button', { type: 'button', class: 'pcw-device-list-toggle' }, [
       el('span', {}, 'Manage individual devices'),
       el('i', { class: 'fas fa-chevron-down' }),
@@ -1572,7 +1491,6 @@
       if (diffDays < 30) return diffDays + 'd ago';
       return then.toLocaleDateString();
     }
-    // TASK-5B END (Per-Device Management)
 
     panel.appendChild(inputRow);
     panel.appendChild(strengthTrack);
@@ -1585,14 +1503,13 @@
     panel.appendChild(deviceBody);
     return panel;
   }
-  // TASK-5A END (Password System Core)
 
   function buildOptionsSheet() {
     optionsBackdropEl = el('div', { class: 'pcw-sheet-backdrop' });
     const handle = el('div', { class: 'pcw-sheet-handle' });
     const closeBtn = el('button', { class: 'pcw-sheet-close', type: 'button', title: 'Close' }, '\u00d7');
 
-    const soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== '0'; // default ON
+    const soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== '0';
     const soundToggle = el('button', { type: 'button', class: 'pcw-toggle-switch' + (soundEnabled ? ' on' : '') });
     soundToggle.addEventListener('click', () => {
       soundToggle.classList.toggle('on');
@@ -1619,15 +1536,10 @@
     ]);
     const accessibilityPanel = el('div', { class: 'pcw-accessibility-panel' });
 
-    // Each toggle applies a class to panelEl ONLY — never document.body or
-    // any element outside the widget. These are genuinely scoped display
-    // preferences for the chat UI itself, not page-wide accessibility
-    // settings (which would require touching the host site's own markup,
-    // something a third-party widget script has no business doing).
     const A11Y_OPTIONS = [
       { key: 'largeText',  icon: 'fa-text-height',  title: 'Larger text',         panelClass: 'pcw-a11y-large-text' },
       { key: 'contrast',   icon: 'fa-adjust',        title: 'High contrast',       panelClass: 'pcw-a11y-high-contrast' },
-      { key: 'srHints',    icon: 'fa-volume-up',     title: 'Screen reader hints', panelClass: null }, // handled specially — sets aria-live, not a visual class
+      { key: 'srHints',    icon: 'fa-volume-up',     title: 'Screen reader hints', panelClass: null },
       { key: 'reduceMotion', icon: 'fa-hand-pointer', title: 'Reduce motion',      panelClass: 'pcw-a11y-reduce-motion' },
     ];
     const A11Y_PREF_KEY = 'pc_chat_a11y_prefs';
@@ -1652,7 +1564,7 @@
     const a11yButtons = {};
     A11Y_OPTIONS.forEach(opt => {
       const isOn = !!a11yPrefs[opt.key];
-      applyA11yPref(opt, isOn); // apply saved state immediately on build, not just on click
+      applyA11yPref(opt, isOn);
       const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, el('i', { class: 'fas ' + opt.icon }));
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1674,7 +1586,6 @@
       accessibilityRow.classList.toggle('open', isOpen);
     });
 
-    // TASK-3 START — PIN Protection section in options panel
     const pinRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
       el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-lock' })),
       el('div', { class: 'pcw-option-label' }, 'PIN Protection'),
@@ -1682,7 +1593,6 @@
     ]);
     const pinPanel = el('div', { class: 'pcw-pin-panel' });
 
-    // Load current PIN status for this thread to show "Set PIN" vs "Change/Remove PIN"
     async function loadPinStatus() {
       try {
         const json = await apiPost('chat-pin-manage.php', { action: 'status' });
@@ -1697,7 +1607,6 @@
     function renderPinPanel(authTier) {
       pinPanel.innerHTML = '';
       if (authTier === 'none') {
-        // No PIN set — show "Set PIN" form
         const newPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'New 6-digit PIN', class: 'pcw-pin-new' });
         const confirmPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Confirm PIN', class: 'pcw-pin-confirm' });
         const msgEl = el('div', { class: 'pcw-pin-msg' });
@@ -1714,7 +1623,7 @@
             const json = await apiPost('chat-pin-manage.php', { action: 'set', newPin: pin });
             if (json.success) {
               msgEl.textContent = 'PIN set successfully.'; msgEl.className = 'pcw-pin-msg success';
-              loadPinStatus(); // re-render to show change/remove
+              loadPinStatus();
             } else {
               msgEl.textContent = json.error || 'Failed to set PIN.'; msgEl.className = 'pcw-pin-msg error';
             }
@@ -1722,7 +1631,6 @@
         });
         pinPanel.append(newPinInput, confirmPinInput, msgEl, actions);
       } else if (authTier === 'pin') {
-        // PIN exists — show "Change/Remove PIN" form
         const currPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Current PIN', class: 'pcw-pin-current' });
         const newPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'New 6-digit PIN', class: 'pcw-pin-new' });
         const confirmPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Confirm PIN', class: 'pcw-pin-confirm' });
@@ -1770,7 +1678,6 @@
       pinRow.classList.toggle('open', isOpen);
       if (isOpen) loadPinStatus();
     });
-    // TASK-3 END
 
     const endSessionRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
       el('div', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;' }, el('i', { class: 'fas fa-rotate-left' })),
@@ -1778,27 +1685,81 @@
     ]);
     endSessionRow.addEventListener('click', endChatSession);
 
-    // TASK-4 START (Lock Toggle — options-panel section, appended after
-    // Task 3's PIN-setup section per the options-panel section contract.
-    // NOTE (updated by Task 3 during merge): Task 3's section is now
-    // merged in directly above this row, exactly where Task 4's own
-    // comment anticipated it would land — Task 4's row build itself is
-    // unchanged, only this comment was corrected for accuracy.)
-    const lockRow = buildLockRow();
-    const lockDelayPanel = buildLockDelayPanel();
-    // TASK-4 END (Lock Toggle — row build)
+    const lockPrefs = JSON.parse(localStorage.getItem('pc_chat_lock_prefs')) || { enabled: false, mode: 'delay', delaySeconds: 300 };
+    const lockToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch' + (lockPrefs.enabled ? ' on' : '') });
+    const lockDescEl = el('div', { class: 'pcw-lock-desc' }, 'Requires your PIN to reopen this chat after it\'s closed.');
+    lockToggleEl.addEventListener('click', async () => {
+      if (!state.chatId) {
+        lockDescEl.textContent = 'Start a chat first, then you can lock it.';
+        lockDescEl.style.color = '#d97706';
+        setTimeout(() => { lockDescEl.textContent = 'Requires your PIN to reopen this chat after it\'s closed.'; lockDescEl.style.color = ''; }, 6000);
+        return;
+      }
+      lockToggleEl.classList.toggle('on');
+      const nowOn = lockToggleEl.classList.contains('on');
+      const before = JSON.parse(localStorage.getItem('pc_chat_lock_prefs')) || { enabled: false, mode: 'delay', delaySeconds: 300 };
+      const p = Object.assign({}, before, { enabled: nowOn });
+      localStorage.setItem('pc_chat_lock_prefs', JSON.stringify(p));
+      const prefsEl = document.querySelector('.pcw-lock-delay-panel');
+      if (prefsEl) prefsEl.classList.toggle('open', nowOn);
+      dlog('lock toggle: enabled = ' + nowOn);
+    });
 
-    // TASK-5A START (Password System Core) — reuses the exact
-    // pcw-option-row + expand-panel pattern accessibilityRow/
-    // accessibilityPanel establishes just above, rather than a second
-    // visual language for one more settings row.
-    // MERGE POSITION (open item from the task contract, which only orders
-    // Task 3 before Task 4 and says nothing about Task 5a): recommended
-    // order in the body array below is  ...existing rows, Task 3 PIN,
-    // Task 4 Lock Toggle, THIS password row/panel, endSessionRow (always
-    // last, it is not a feature section). Password is the strongest auth
-    // tier, so it reads naturally after PIN and Lock. Whoever merges
-    // Task 3/4 should confirm or override this.
+    const lockRow = el('div', { class: 'pcw-option-row' }, [
+      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-hourglass-half' })),
+      el('div', {}, [
+        el('div', { class: 'pcw-option-label' }, 'Lock this conversation'),
+        lockDescEl,
+      ]),
+      lockToggleEl,
+    ]);
+
+    const lockDelayPanel = el('div', { class: 'pcw-lock-delay-panel' + (lockPrefs.enabled ? ' open' : '') });
+    const lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch' + (lockPrefs.mode === 'immediate' ? ' on' : '') });
+    const immediateRow = el('div', { class: 'pcw-option-row', style: 'border-bottom:none;padding:6px 0 4px;' }, [
+      el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('i', { class: 'fas fa-bolt' })),
+      el('div', {}, [
+        el('div', { class: 'pcw-option-label', style: 'font-size:12.5px;' }, 'Lock immediately'),
+        el('div', { class: 'pcw-lock-desc' }, 'No delay — locks the instant the chat is closed.'),
+      ]),
+      lockImmediateToggleEl,
+    ]);
+
+    const chipsRow = el('div', { class: 'pcw-lock-delay-chips', style: 'display:flex;gap:8px;flex-wrap:wrap;padding:2px 4px 4px;' });
+    [60, 300, 900].forEach((secs) => {
+      const chip = el('button', {
+        type: 'button',
+        class: 'pcw-lock-delay-chip' + (lockPrefs.delaySeconds === secs && lockPrefs.mode !== 'immediate' ? ' selected' : ''),
+      }, secs < 60 ? secs + 's' : Math.round(secs / 60) + ' min');
+      chip.addEventListener('click', () => {
+        chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((c) => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        const p = JSON.parse(localStorage.getItem('pc_chat_lock_prefs')) || { enabled: false, mode: 'delay', delaySeconds: 300 };
+        p.delaySeconds = secs;
+        p.mode = 'delay';
+        localStorage.setItem('pc_chat_lock_prefs', JSON.stringify(p));
+      });
+      chipsRow.appendChild(chip);
+    });
+
+    const lockCountdownEl = el('div', { class: 'pcw-lock-countdown' });
+
+    lockImmediateToggleEl.addEventListener('click', () => {
+      if (!state.chatId) { lockDescEl.textContent = 'Start a chat first.'; lockDescEl.style.color = '#d97706'; setTimeout(() => { lockDescEl.textContent = 'Requires your PIN to reopen this chat after it\'s closed.'; lockDescEl.style.color = ''; }, 6000); return; }
+      lockImmediateToggleEl.classList.toggle('on');
+      const nowImmediate = lockImmediateToggleEl.classList.contains('on');
+      const p = JSON.parse(localStorage.getItem('pc_chat_lock_prefs')) || { enabled: false, mode: 'delay', delaySeconds: 300 };
+      p.mode = nowImmediate ? 'immediate' : 'delay';
+      localStorage.setItem('pc_chat_lock_prefs', JSON.stringify(p));
+      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((c) => c.classList.remove('selected'));
+      if (!nowImmediate) {
+        const idx = [60, 300, 900].indexOf(p.delaySeconds);
+        if (idx >= 0) chipsRow.children[idx].classList.add('selected');
+      }
+    });
+
+    lockDelayPanel.append(immediateRow, chipsRow, lockCountdownEl);
+
     const passwordRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
       el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-lock' })),
       el('div', { class: 'pcw-option-label' }, 'Password Protection'),
@@ -1809,18 +1770,7 @@
       const isOpen = passwordPanel.classList.toggle('open');
       passwordRow.classList.toggle('open', isOpen);
     });
-    // TASK-5A END (Password System Core)
 
-    // AP4-TASK-3 START — Chat Language Preference re-picker.
-    // Own self-contained section (own row + own expandable sub-panel),
-    // appended after Task 4's Lock Toggle section, per the shared
-    // options-panel structural contract: each feature gets its own
-    // heading/anchor block and settings row, appended, never interleaved
-    // with PIN's or Lock's. Nothing above this line in buildOptionsSheet()
-    // was touched or reordered.
-    // This changes an ALREADY-OPEN thread's stored language — it calls
-    // chat-update-language.php, a new small endpoint, since chat-start.php
-    // only ever runs from the pre-chat gate before a thread/session exists.
     const languageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
       el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-language' })),
       el('div', { class: 'pcw-option-label' }, 'Chat language'),
@@ -1857,12 +1807,6 @@
         closeOptLangDropdown();
         langSavedMsg.style.display = 'none';
         langErrorMsg.style.display = 'none';
-
-        // Persist immediately to the DB against this thread — language must
-        // survive as a permanent record, not just live in this browser.
-        // apiPost() (see its own TASK-1 comment above) auto-attaches
-        // state.sessionToken to this call — no manual token handling needed
-        // here, same as pinManageCall() above relies on the same mechanism.
         if (state.chatId) {
           try {
             const json = await apiPost('chat-update-language.php', { chatId: state.chatId, preferredLanguage: code });
@@ -1879,9 +1823,6 @@
             dlog('chat language update network error: ' + e.message, 'error');
           }
         } else {
-          // No thread open yet (options panel reachable before pre-chat gate
-          // in some entry points) — nothing to persist to yet; the pre-chat
-          // gate will pick up this same LANGUAGE_STORAGE_KEY value next.
           langSavedMsg.style.display = 'block';
         }
       });
@@ -1908,8 +1849,6 @@
     optLangDropdownWrap.appendChild(optLangDropdownTrigger);
     optLangDropdownWrap.appendChild(optLangDropdownList);
 
-    // Notice text — directly under the picker, exact verbatim wording
-    // required by the task, never rewritten or paraphrased.
     const langNotice = el('div', { class: 'pcw-field-hint' },
       'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
       'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
@@ -1925,14 +1864,13 @@
       const isOpen = languagePanel.classList.toggle('open');
       languageRow.classList.toggle('open', isOpen);
     });
-    // AP4-TASK-3 END
 
     const body = el('div', { class: 'pcw-sheet-body' }, [
       soundRow, transcriptRow, accessibilityRow, accessibilityPanel,
-      pinRow, pinPanel, // TASK-3 — PIN Protection section
-      lockRow, lockDelayPanel, // TASK-4 — Lock Toggle section
-      passwordRow, passwordPanel, // TASK-5A — Password Protection section
-      languageRow, languagePanel, // AP4-TASK-3 — Chat Language Preference section
+      pinRow, pinPanel,
+      lockRow, lockDelayPanel,
+      passwordRow, passwordPanel,
+      languageRow, languagePanel,
       endSessionRow,
     ]);
 
@@ -1961,39 +1899,8 @@
     pcwUnlockBodyScroll();
   }
 
-  // ============================================
-  // TASK-4 START — LOCK TOGGLE (Live Chat Security & Session Overhaul, Task 4)
-  //
-  // While a chat is open, the customer can opt to have this conversation
-  // require their PIN again after the widget is closed. Two independent
-  // settings live in this section: a delay (how long after close before
-  // it locks) and a separate "lock immediately" switch with no delay.
-  //
-  // Identity: this file has no persistent "principal"/account concept —
-  // only a per-thread state.chatId. Task 3's real PIN/AuthGate contract
-  // was described (in Admin-Project-1-Worker-Task-Assignments.md) as
-  // keying on a principalId; absent that file, state.chatId is used here
-  // as the principal for this feature, matching this row's own "Lock
-  // THIS CONVERSATION" wording (it's a per-thread lock, not an account-
-  // wide one). Swap for Task 3's real principal concept at integration
-  // if it turns out to differ.
-  //
-  // Contract calls: all requests go through this file's own apiGet()/
-  // apiPost() (CONFIG.apiBase + endpoint) — the same helpers every other
-  // feature in this widget already uses. This file has no session-token
-  // field to attach (see Task-4-Completion.md, Contract Deviations, for
-  // why that's a deliberate departure from the Worker-Sync-Notice).
-  //
-  // Fade-only transition (Design System Section 8, fadeIn 0.3s
-  // cubic-bezier(0.4,0,0.2,1)) is used for the locked overlay only — see
-  // .pcw-locked-overlay in STYLE. Everything else in this section reuses
-  // .pcw-toggle-switch / .pcw-option-row exactly as shipped elsewhere in
-  // this sheet, intentionally NOT introducing the Design System's Navy
-  // toggle-switch pattern (see completion file for why).
-  // ============================================
-
-  const LOCK_PREF_KEY = 'pc_chat_lock_prefs'; // local mirror of server prefs, for instant UI on reopen before the server round-trip resolves
-  const LOCK_DELAY_OPTIONS_SECONDS = [60, 300, 900]; // 1 / 5 / 15 min
+  const LOCK_PREF_KEY = 'pc_chat_lock_prefs';
+  const LOCK_DELAY_OPTIONS_SECONDS = [60, 300, 900];
 
   function loadLocalLockPrefs() {
     try { return JSON.parse(localStorage.getItem(LOCK_PREF_KEY)) || { enabled: false, mode: 'delay', delaySeconds: 300 }; }
@@ -2003,12 +1910,9 @@
     localStorage.setItem(LOCK_PREF_KEY, JSON.stringify(prefs));
   }
 
-  let lockToggleEl, lockImmediateToggleEl, lockCountdownEl, lockDelayPanelRef, lockDescEl;
   const LOCK_DESC_DEFAULT = 'Requires your PIN to reopen this chat after it\'s closed.';
   let lockNoticeTimer = null;
 
-  // TASK-4 FIX: show a short message in the lock row's description line
-  // (amber), then restore the normal text after a few seconds.
   function pcwLockShowNotice(text) {
     if (!lockDescEl) return;
     lockDescEl.textContent = text;
@@ -2018,116 +1922,6 @@
       lockDescEl.textContent = LOCK_DESC_DEFAULT;
       lockDescEl.style.color = '';
     }, 6000);
-  }
-
-  function buildLockRow() {
-    const prefs = loadLocalLockPrefs();
-
-    lockToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch' + (prefs.enabled ? ' on' : '') });
-    // TASK-4 FIX: keep a reference to the description line so a server
-    // refusal (e.g. "set a PIN first") can be shown right where the customer
-    // is looking, then restored to the normal text.
-    lockDescEl = el('div', { class: 'pcw-lock-desc' }, LOCK_DESC_DEFAULT);
-    lockToggleEl.addEventListener('click', async () => {
-      // TASK-4 FIX: the server keys the preference on the thread id, so
-      // before a chat exists there is nothing to attach it to. The old code
-      // flipped the switch anyway and only mirrored it into localStorage,
-      // leaving a lock the server never knew about. Refuse up front instead.
-      if (!state.chatId) {
-        pcwLockShowNotice('Start a chat first, then you can lock it.');
-        return;
-      }
-      lockToggleEl.classList.toggle('on');
-      const nowOn = lockToggleEl.classList.contains('on');
-      const before = loadLocalLockPrefs();
-      const p = Object.assign({}, before, { enabled: nowOn });
-      saveLocalLockPrefs(p);
-      pcwSyncLockDelayPanelVisibility();
-      dlog('lock toggle: enabled = ' + nowOn);
-      // Wait for the server's verdict; it refuses to enable a lock when no
-      // PIN exists (that would lock the customer out of their own chat).
-      const json = await persistLockPrefs(p);
-      if (json && json.success === false) {
-        saveLocalLockPrefs(before); // roll the local mirror back
-        lockToggleEl.classList.toggle('on', before.enabled); // roll the switch back
-        pcwSyncLockDelayPanelVisibility();
-        pcwLockShowNotice(json.error || 'Could not change the lock setting. Please try again.');
-      }
-    });
-
-    return el('div', { class: 'pcw-option-row' }, [
-      // Distinct icon: Task 3's PIN row already uses fa-lock right above this row
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-hourglass-half' })),
-      el('div', {}, [
-        el('div', { class: 'pcw-option-label' }, 'Lock this conversation'),
-        lockDescEl,
-      ]),
-      lockToggleEl,
-    ]);
-  }
-
-  function buildLockDelayPanel() {
-    const prefs = loadLocalLockPrefs();
-    lockDelayPanelRef = el('div', { class: 'pcw-lock-delay-panel' + (prefs.enabled ? ' open' : '') });
-
-    // "Lock immediately" is its own row inside this panel, mutually
-    // exclusive with the delay chips beneath it (task spec: "a separate
-    // immediate/aggressive option", not a 0-second entry in the delay list)
-    lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch' + (prefs.mode === 'immediate' ? ' on' : '') });
-    const immediateRow = el('div', { class: 'pcw-option-row', style: 'border-bottom:none;padding:6px 4px;' }, [
-      el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('i', { class: 'fas fa-bolt' })),
-      el('div', {}, [
-        el('div', { class: 'pcw-option-label', style: 'font-size:12.5px;' }, 'Lock immediately'),
-        el('div', { class: 'pcw-lock-desc' }, 'No delay \u2014 locks the instant the chat is closed.'),
-      ]),
-      lockImmediateToggleEl,
-    ]);
-
-    const chipsRow = el('div', { class: 'pcw-lock-delay-chips', style: 'display:flex;gap:8px;flex-wrap:wrap;padding:2px 4px 4px;' });
-    LOCK_DELAY_OPTIONS_SECONDS.forEach((secs) => {
-      const chip = el('button', {
-        type: 'button',
-        class: 'pcw-lock-delay-chip' + (prefs.delaySeconds === secs && prefs.mode !== 'immediate' ? ' selected' : ''),
-      }, secs < 60 ? secs + 's' : Math.round(secs / 60) + ' min');
-      chip.addEventListener('click', () => {
-        chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((c) => c.classList.remove('selected'));
-        chip.classList.add('selected');
-        const p = loadLocalLockPrefs();
-        p.delaySeconds = secs;
-        p.mode = 'delay';
-        saveLocalLockPrefs(p);
-        persistLockPrefs(p);
-      });
-      chipsRow.appendChild(chip);
-    });
-
-    lockCountdownEl = el('div', { class: 'pcw-lock-countdown' });
-
-    lockImmediateToggleEl.addEventListener('click', async () => {
-      if (!state.chatId) { pcwLockShowNotice('Start a chat first.'); return; }
-      lockImmediateToggleEl.classList.toggle('on');
-      const nowImmediate = lockImmediateToggleEl.classList.contains('on');
-      const p = loadLocalLockPrefs();
-      p.mode = nowImmediate ? 'immediate' : 'delay';
-      saveLocalLockPrefs(p);
-      // Update chip selection visual
-      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((c) => c.classList.remove('selected'));
-      if (!nowImmediate) {
-        const idx = LOCK_DELAY_OPTIONS_SECONDS.indexOf(p.delaySeconds);
-        if (idx >= 0) chipsRow.children[idx].classList.add('selected');
-      }
-      await persistLockPrefs(p);
-    });
-
-    lockDelayPanelRef.append(immediateRow, chipsRow, lockCountdownEl);
-    return lockDelayPanelRef;
-  }
-
-  function pcwSyncLockDelayPanelVisibility() {
-    if (!lockDelayPanelRef) return;
-    const prefs = loadLocalLockPrefs();
-    if (prefs.enabled) lockDelayPanelRef.classList.add('open');
-    else lockDelayPanelRef.classList.remove('open');
   }
 
   async function persistLockPrefs(prefs) {
@@ -2150,11 +1944,12 @@
     const serverPrefs = await loadServerLockPrefs();
     if (!serverPrefs) return;
     saveLocalLockPrefs(serverPrefs);
-    if (!lockToggleEl || !lockImmediateToggleEl || !lockDelayPanelRef) return;
+    if (!lockToggleEl || !lockImmediateToggleEl || !lockDelayPanel) return;
     lockToggleEl.classList.toggle('on', serverPrefs.enabled);
     lockImmediateToggleEl.classList.toggle('on', serverPrefs.mode === 'immediate');
-    pcwSyncLockDelayPanelVisibility();
-    const chipsRow = lockDelayPanelRef.querySelector('.pcw-lock-delay-chips');
+    if (serverPrefs.enabled) lockDelayPanel.classList.add('open');
+    else lockDelayPanel.classList.remove('open');
+    const chipsRow = lockDelayPanel.querySelector('.pcw-lock-delay-chips');
     if (chipsRow) {
       chipsRow.style.display = serverPrefs.mode === 'immediate' ? 'none' : 'flex';
       chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip, i) => {
@@ -2209,30 +2004,11 @@
     if (locked) pcwShowLockedOverlay();
   }
 
-  let lockPollCheckBusy = false;
-  async function pcwLockOnPollRejected() {
-    if (!state.panelOpen || !state.chatId || lockPollCheckBusy) return;
-    if (lockedOverlayEl && lockedOverlayEl.classList.contains('show')) return;
-    if (!loadLocalLockPrefs().enabled) return;
-    lockPollCheckBusy = true;
-    try {
-      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-      if (json && json.locked) pcwShowLockedOverlay();
-    } catch (err) {
-      dlog('lock poll-reject check failed: ' + err.message, 'error');
-    }
-    lockPollCheckBusy = false;
-  }
-
-  // ============================================
-  // TASK-4 START — Locked overlay + idle clock + background poll integration
-  // ============================================
   let lockedOverlayEl, lockCheckTimer = null;
-  let lockSuppressedUntil = 0; // timestamp until which we suppress auto-lock checks (e.g. during a manual unlock)
+  let lockSuppressedUntil = 0;
 
   function pcwShowLockedOverlay() {
-    if (lockedOverlayEl) return; // already showing
-    // Build the overlay DOM (fade-in via CSS class)
+    if (lockedOverlayEl) return;
     lockedOverlayEl = el('div', { class: 'pcw-locked-overlay' }, [
       el('button', { class: 'pcw-locked-close', type: 'button', title: 'Close (returns to launcher)' }, '\u00d7'),
       el('h4', {}, 'This conversation is locked'),
@@ -2240,11 +2016,8 @@
       el('div', { class: 'pcw-locked-gate' }, pcwRenderAuthGate({
         tier: 'pin',
         principalId: state.chatId,
-        onVerifySuccess: (pin) => {
-          pcwDoUnlock(pin);
-        },
+        onVerifySuccess: (pin) => { pcwDoUnlock(pin); },
         onVerifyFail: (errMsg, throttled, delaySeconds) => {
-          // Show error in the overlay's gate area
           const errEl = lockedOverlayEl.querySelector('.pcw-unlock-err');
           if (errEl) errEl.textContent = errMsg;
           if (throttled && delaySeconds) {
@@ -2256,25 +2029,21 @@
       el('div', { class: 'pcw-unlock-err' }),
     ]);
     lockedOverlayEl.querySelector('.pcw-locked-close').addEventListener('click', () => {
-      // Return to launcher — clears the session
       stopPolling();
       state.mode = null;
       renderLauncher();
     });
-    // Mount at the top of the panel (above messages/composer)
     panelEl.insertBefore(lockedOverlayEl, panelEl.firstChild);
-    // Force reflow then add .show for CSS fade-in
     requestAnimationFrame(() => lockedOverlayEl.classList.add('show'));
   }
 
   function pcwHideLockedOverlay() {
     if (!lockedOverlayEl) return;
     lockedOverlayEl.classList.remove('show');
-    // Wait for fade-out transition to finish before removing from DOM
     setTimeout(() => {
       if (lockedOverlayEl && lockedOverlayEl.parentNode) lockedOverlayEl.parentNode.removeChild(lockedOverlayEl);
       lockedOverlayEl = null;
-    }, 300); // matches CSS transition duration
+    }, 300);
   }
 
   async function pcwDoUnlock(pin) {
@@ -2282,13 +2051,11 @@
       const json = await apiPost('chat-lock.php', { action: 'unlock', principalId: state.chatId, secret: pin });
       if (json.success) {
         if (json.sessionToken) {
-          // TASK-1/3/4 contract: server reissues a fresh token after unlock
           state.sessionToken = json.sessionToken;
           localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
         }
         pcwHideLockedOverlay();
-        lockSuppressedUntil = Date.now() + 2000; // brief grace period so a poll tick doesn't immediately re-lock
-        // Refresh the lock preference from server so local mirror is in sync
+        lockSuppressedUntil = Date.now() + 2000;
         const prefsJson = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
         if (prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
         pcwSyncLockDelayPanelVisibility();
@@ -2305,15 +2072,12 @@
 
   async function pcwMaybeShowLockedOverlayOnOpen() {
     if (!state.chatId) return;
-    // Ask server whether this thread is locked (server re-checks idle time)
     const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
     if (json.success && json.locked) {
       pcwShowLockedOverlay();
     }
   }
 
-  // Background idle check — runs from the existing poll loop (see pollOnce below)
-  // We don't add a new timer; we hook into the existing poll cadence.
   function pcwStartLockIdleChecker() {
     if (lockCheckTimer) return;
     lockCheckTimer = setInterval(() => {
@@ -2325,41 +2089,21 @@
             pcwShowLockedOverlay();
           }
         })
-        .catch(() => {}); // swallow — non-fatal
-    }, 15000); // every 15s is plenty for an idle-window check
+        .catch(() => {});
+    }, 15000);
   }
 
   function pcwStopLockIdleChecker() {
     if (lockCheckTimer) { clearInterval(lockCheckTimer); lockCheckTimer = null; }
   }
 
-  // Hook into panel open/close to notify server of the idle clock
-  const originalOpenLiveThread = openLiveThread;
-  openLiveThread = function(...args) {
-    const result = originalOpenLiveThread.apply(this, args);
-    pcwStartLockIdleChecker();
-    pcwMaybeShowLockedOverlayOnOpen();
-    // Notify server that panel is now open (resets idle clock)
-    if (state.chatId) {
-      apiPost('chat-lock.php', { action: 'panel_opened', principalId: state.chatId }).catch(() => {});
-    }
-    return result;
-  };
+  function pcwSyncLockDelayPanelVisibility() {
+    if (!lockDelayPanel) return;
+    const prefs = loadLocalLockPrefs();
+    if (prefs.enabled) lockDelayPanel.classList.add('open');
+    else lockDelayPanel.classList.remove('open');
+  }
 
-  const originalStopPolling = stopPolling;
-  stopPolling = function() {
-    const result = originalStopPolling.apply(this, arguments);
-    pcwStopLockIdleChecker();
-    // Notify server that panel is now closed (starts idle clock)
-    if (state.chatId) {
-      apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
-    }
-    return result;
-  };
-  // TASK-4 END — Locked overlay + idle clock + background poll integration
-  // TASK-4 END — LOCK TOGGLE (Live Chat Security & Session Overhaul, Task 4)
-
-  // ── Download transcript as .txt ─────────────────────────────────────
   async function downloadTranscript() {
     if (!state.chatId) {
       alert('Start a chat first to download a transcript.');
@@ -2396,31 +2140,21 @@
     }
   }
 
-  // ── End chat session: clears the customer's local session pointer only.
-  //    The actual thread and its full history remain on the server and are
-  //    still fully visible to admins — this just lets the customer
-  //    deliberately "start over" from their own side without needing to
-  //    clear their browser storage manually. ──
   function endChatSession() {
     if (!confirm('End this chat session? Your conversation history stays safe with us — you can always find it again with your email or chat ID.')) return;
-
     localStorage.removeItem(CONFIG.storageKeyChatId);
     localStorage.removeItem(CONFIG.storageKeyLastMsg);
     localStorage.removeItem('pc_chat_name');
     localStorage.removeItem('pc_chat_email');
-    /* TASK-1 START */
     localStorage.removeItem(CONFIG.storageKeyToken);
     state.sessionToken = null;
-    /* TASK-1 END */
     localStorage.removeItem(CONFIG.storageKeyDraftUuid);
     if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
-
     stopPolling();
     state.mode = null;
     state.chatId = null;
     state.fullName = null;
     state.email = null;
-
     closeOptionsSheet();
     renderLauncher();
     dlog('chat session ended by customer');
@@ -2432,47 +2166,32 @@
     if (backdropEl) backdropEl.classList.add('show');
     pcwLockBodyScroll();
     dlog('panel opened');
-
     state.unreadCount = 0;
     showUnreadBadge(0);
     if (state.chatId) saveUnreadCount(0);
-
     if (state.mode === 'live' && state.chatId) {
-      // Session was kept alive by background polling while the panel was
-      // closed — rebuild the message view from scratch so anything that
-      // arrived while closed (and was never appended to messagesEl) is
-      // actually shown, rather than silently missing.
       rebuildLiveView();
-      pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check, may show the overlay on top of the rebuilt view
+      pcwLockCheckOnPanelOpen();
       return;
     }
-
-    // Resume an existing session if one exists (Tier 1 item 22), otherwise show the launcher
     const storedChatId = localStorage.getItem(CONFIG.storageKeyChatId);
     if (storedChatId && state.mode !== 'live') {
       resumeStoredChat(storedChatId);
     } else if (!state.mode) {
       renderLauncher();
     }
-    pcwLockCheckOnPanelOpen(); // TASK-4 — server-authoritative lock check for the resume/launcher paths too
+    pcwLockCheckOnPanelOpen();
   }
 
   function rebuildLiveView() {
     headerTitleEl.textContent = state.fullName || 'Live Chat';
     headerSubEl.textContent = state.chatId;
-
     bodyEl.innerHTML = '';
     bodyEl.classList.add('pcw-chat-body');
-
     messagesEl = el('div', { class: 'pcw-messages' });
     messagesEl.appendChild(el('div', { class: 'pcw-chat-id-pill' }, state.chatId));
     bodyEl.appendChild(messagesEl);
     bodyEl.appendChild(buildComposer());
-
-    // Fetch the full message history fresh (from 0) so nothing that arrived
-    // while the panel was closed is missed — lastMessageId/lastEventId are
-    // reset for this one fetch only, then poll resumes incrementally from
-    // whatever the response returns.
     apiGet('chat-poll.php', { chatId: state.chatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
       if (json.success) {
         state.lastMessageId = 0;
@@ -2488,14 +2207,10 @@
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
     pcwUnlockBodyScroll();
-    pcwLockOnPanelClosed(); // TASK-4 — tells the server to start its own idle clock
+    pcwLockOnPanelClosed();
     if (state.mode !== 'live') {
-      // No active chat session to keep tabs on — fully stop.
       stopPolling();
     }
-    // If a live session IS active, polling continues in the background at
-    // the slower blurred interval (scheduleNextPoll handles this), so the
-    // unread badge can still pick up new messages while collapsed.
     dlog('panel closed');
   }
 
@@ -2513,14 +2228,17 @@
     }
   }
 
-  // ============================================
-  // LAUNCHER PANEL (Section 1 — confirmed exact flow)
-  // ============================================
   function renderLauncher() {
     state.mode = 'launcher';
     headerTitleEl.textContent = 'Pet Center';
     headerSubEl.textContent = 'How can we help?';
-
+    if (typeof emailFormCleanup === 'function') {
+      emailFormCleanup();
+      emailFormCleanup = null;
+    }
+    bodyEl.classList.remove('pcw-chat-body', 'pcw-email-body');
+    bodyEl.style.padding = '';
+    bodyEl.style.overflow = '';
     bodyEl.innerHTML = '';
     bodyEl.appendChild(el('div', { class: 'pcw-launcher-intro' },
       'Choose how you\'d like to reach us. ' +
@@ -2551,7 +2269,6 @@
     choices.appendChild(emailChoice);
     choices.appendChild(liveChoice);
     bodyEl.appendChild(choices);
-
     dlog('launcher rendered');
   }
 
@@ -2563,94 +2280,319 @@
     return back;
   }
 
-  // ============================================
-  // "CHAT BY EMAIL" — AJAX-loads the existing static form, untouched backend
-  // ============================================
-  async function renderEmailForm() {
+  let emailFormCleanup = null;
+
+  function renderEmailForm() {
     state.mode = 'email';
     headerTitleEl.textContent = 'Send a Message';
     headerSubEl.textContent = "We'll reply by email";
-
+    if (typeof emailFormCleanup === 'function') {
+      emailFormCleanup();
+      emailFormCleanup = null;
+    }
     bodyEl.innerHTML = '';
     bodyEl.style.padding = '0';
-    /* TASK-FIX (blank-space bug) START — .pcw-body is only ever a flex
-       ITEM (flex:1 inside .pcw-panel's column) — it only becomes a flex
-       CONTAINER itself once the pcw-chat-body class is added (see the
-       live-chat paths, which already do this). renderEmailForm() never
-       added that class, so iframeWrap's own `flex:1` below had nothing to
-       size against: it collapsed to auto height instead of filling the
-       panel, which is exactly the huge-blank-space bug — the live-chat
-       view never showed it because it always gets pcw-chat-body. Adding
-       the same class here makes the email view lay out identically to
-       the live-chat view, matching the fixed-footer / minimized-whitespace
-       behavior the live view already has. */
-    bodyEl.classList.add('pcw-chat-body');
-    /* TASK-FIX (blank-space bug) END */
+    bodyEl.style.overflow = 'hidden';
+    bodyEl.classList.add('pcw-chat-body', 'pcw-email-body');
     bodyEl.appendChild(renderBackToLauncher());
 
-    // Use an iframe — the contact-us page has its own CSS, scripts, and
-    // backend paths (/contact-us/contact-handler.php etc.) that only work
-    // correctly when the page loads as a full document, not when its HTML
-    // is injected via innerHTML (which strips scripts and loses CSS context).
-    // This is identical to the proven original contact popup implementation.
-    //
-    // The wrapper scrolls (overflow-y:auto) and the iframe fills 100% of
-    // whatever height the wrapper actually has — this is what lets the
-    // contact form's own (longer) content keep scrolling all the way to
-    // its end within the widget's own height, instead of being cut off at
-    // a fixed pixel height that only happened to fit the live-chat view.
-    const iframeWrap = el('div', { style: 'flex:1;min-height:0;overflow-y:auto;border-radius:0 0 16px 16px;-webkit-overflow-scrolling:touch;' });
-    const iframe = el('iframe', {
-      src: '/contact-us/',
-      title: 'Contact Us',
-      style: 'width:100%;border:none;display:block;height:100%;min-height:100%;',
-    });
-    // TASK-9 START: show only the contact form inside the widget. The page at
-    // /contact-us/ is a full page, so its own header, hamburger menu and
-    // footer render inside the panel too. It is same-origin, so once it
-    // loads we add a small stylesheet to it that hides that page chrome.
-    //
-    // TASK-FIX (embedded-iframe self-skip, see top of file) removed the need
-    // to hide .pcw-launcher-btn / .pcw-panel / .pc-a11y-widget here: those
-    // elements used to flash briefly and then get hidden by this same
-    // stylesheet, because the nested page's own copies of chat-widget.js
-    // and accessibility-widget.js fully initialized before this 'load'
-    // handler ever ran. Now that both scripts bail out immediately when
-    // they detect they're running inside an iframe, those elements are
-    // never created in the first place — nothing to hide, no flash, and no
-    // leftover widget DOM affecting this document's layout/scroll height
-    // (which was the actual cause of the blank space under the form).
-    // A blanket "hide any header/nav/footer tag" fallback was tried here
-    // too, but was removed: on a page where the real hero/content legitimately
-    // sits inside a <header> or <nav> tag, that rule would hide the form
-    // itself rather than just page chrome. Hiding by the site's own known
-    // chrome classes below is the safer, more targeted approach now that
-    // the widget-flash problem is solved at the source instead.
-    iframe.addEventListener('load', () => {
+    const scroll = el('div', { class: 'pcw-email-scroll' });
+    scroll.innerHTML = `
+      <div class="pcw-email-root">
+        <div class="contact-wrap">
+          <div class="hero">
+            <h1>Contact &amp; Support</h1>
+            <p>We're here to help. Send us a message along with photos or documents, and we'll respond within 24 hours during business days.</p>
+          </div>
+          <div class="form-wrapper">
+            <h2>Send us a Message</h2>
+            <div class="status-msg" data-email-status role="status" aria-live="polite"></div>
+            <form class="pcw-email-form" method="POST" enctype="multipart/form-data">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pcwEmailFullName">Full Name *</label>
+                  <input type="text" id="pcwEmailFullName" name="fullName" required placeholder="Your full name" autocomplete="name">
+                </div>
+                <div class="field">
+                  <label for="pcwEmailEmail">Email Address *</label>
+                  <input type="email" id="pcwEmailEmail" name="email" required placeholder="your@email.com" autocomplete="email">
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pcwEmailPhone">Phone Number <span style="font-size:11px;color:#7a6d5f;">(optional)</span></label>
+                  <input type="tel" id="pcwEmailPhone" name="phone" placeholder="+1 (555) 000-0000" autocomplete="tel">
+                </div>
+                <div class="field">
+                  <label for="pcwEmailSubject">Subject *</label>
+                  <input type="text" id="pcwEmailSubject" name="subject" required placeholder="How can we help?">
+                </div>
+              </div>
+              <div class="field full" style="margin-bottom:16px;">
+                <label>Department *</label>
+                <div class="dept-select">
+                  <div class="dept-option"><input type="radio" id="pcwEmailDeptSupport" name="department" value="support" required><label for="pcwEmailDeptSupport">Support</label></div>
+                  <div class="dept-option"><input type="radio" id="pcwEmailDeptSales" name="department" value="sales"><label for="pcwEmailDeptSales">Sales</label></div>
+                  <div class="dept-option"><input type="radio" id="pcwEmailDeptAdoption" name="department" value="adoption"><label for="pcwEmailDeptAdoption">Adoption</label></div>
+                  <div class="dept-option"><input type="radio" id="pcwEmailDeptShipping" name="department" value="shipping"><label for="pcwEmailDeptShipping">Shipping</label></div>
+                  <div class="dept-option"><input type="radio" id="pcwEmailDeptHealth" name="department" value="health"><label for="pcwEmailDeptHealth">Health Claim</label></div>
+                  <div class="dept-option"><input type="radio" id="pcwEmailDeptOther" name="department" value="other"><label for="pcwEmailDeptOther">Other</label></div>
+                </div>
+              </div>
+              <div class="field full" style="margin-bottom:16px;">
+                <label for="pcwEmailMessage">Message *</label>
+                <textarea id="pcwEmailMessage" name="message" required placeholder="Please describe your issue or question..."></textarea>
+              </div>
+              <div class="field full" style="margin-bottom:20px;">
+                <label for="pcwEmailDropZone">Attach Images <span style="font-size:11px;color:#7a6d5f;">(optional, max 10 images)</span></label>
+                <div class="file-drop" id="pcwEmailDropZone" data-email-drop tabindex="0" role="button" aria-label="Choose or drop up to 10 JPG or PNG images, maximum 5MB each">
+                  <i class="fas fa-cloud-upload-alt" style="font-size:20px;margin-bottom:8px;display:block;color:#d7bd88;"></i>
+                  Click or drag up to 10 images here (JPG, PNG only, max 5MB each)
+                </div>
+                <input type="file" data-email-file-input accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
+                <div class="uploaded-list" data-email-uploaded-list></div>
+              </div>
+              <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+          </div>
+          <div class="response-times">
+            <h3>Response Times</h3>
+            <div class="grid">
+              <div><strong>General Inquiries</strong><br>Within 24 business hours</div>
+              <div><strong>Health Claims</strong><br>Within 48 business hours</div>
+              <div><strong>Shipping Issues</strong><br>Within 24 business hours</div>
+              <div><strong>Business Hours</strong><br>Monday–Friday, 9am–6pm ET</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    bodyEl.appendChild(scroll);
+
+    const previewModal = el('div', { class: 'pcw-email-preview-modal', 'data-email-preview-modal': '' });
+    const previewBox = el('div', { class: 'pcw-email-modal-box' });
+    const previewContent = el('div', { 'data-email-preview-content': '' });
+    const previewClose = el('button', { type: 'button', class: 'pcw-email-modal-close' }, 'Close Preview');
+    previewBox.appendChild(previewContent);
+    previewBox.appendChild(previewClose);
+    previewModal.appendChild(previewBox);
+    bodyEl.appendChild(previewModal);
+
+    const form = scroll.querySelector('.pcw-email-form');
+    const status = scroll.querySelector('[data-email-status]');
+    const dropZone = scroll.querySelector('[data-email-drop]');
+    const fileInput = scroll.querySelector('[data-email-file-input]');
+    const uploadedList = scroll.querySelector('[data-email-uploaded-list]');
+    const submitBtn = form.querySelector('.submit-btn');
+    const MAX_FILES = 10;
+    const MAX_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
+    const uploadItems = [];
+    let disposed = false;
+
+    function showEmailStatus(message, type) {
+      status.textContent = message;
+      status.className = 'status-msg show ' + (type || 'info');
+    }
+    function clearEmailStatus() {
+      status.textContent = '';
+      status.className = 'status-msg';
+    }
+    function renderEmailUploadList() {
+      uploadedList.innerHTML = '';
+      uploadItems.forEach((item) => {
+        const row = el('div', { class: 'uploaded-item' });
+        const thumb = el('img', { src: item.url, alt: item.name });
+        const meta = el('div', { class: 'uploaded-item-meta' });
+        const name = el('strong', {}, item.name);
+        const stateText = item.uploaded
+          ? ' [DONE]'
+          : item.uploading
+            ? ' uploading…'
+            : item.uploadError
+              ? ' [ERROR]'
+              : '';
+        const statusLine = el('div', { class: 'small' }, [
+          ((item.size / 1024).toFixed(0) + ' KB'),
+          el('span', { style: item.uploaded ? 'color:#16a34a;font-size:11px;' : item.uploadError ? 'color:#dc2626;font-size:11px;' : 'color:#6b7280;font-size:11px;' }, stateText),
+        ]);
+        meta.appendChild(name);
+        meta.appendChild(statusLine);
+        const buttons = el('div', { class: 'uploaded-item-btns' });
+        const previewBtn = el('button', { type: 'button', class: 'small-btn' }, 'Preview');
+        previewBtn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          previewContent.innerHTML = '';
+          previewContent.appendChild(el('img', { src: item.url, alt: item.name }));
+          previewModal.classList.add('show');
+        });
+        const removeBtn = el('button', { type: 'button', class: 'small-btn danger' }, 'Remove');
+        removeBtn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const index = uploadItems.indexOf(item);
+          if (index !== -1) uploadItems.splice(index, 1);
+          URL.revokeObjectURL(item.url);
+          renderEmailUploadList();
+        });
+        buttons.appendChild(previewBtn);
+        buttons.appendChild(removeBtn);
+        row.appendChild(thumb);
+        row.appendChild(meta);
+        row.appendChild(buttons);
+        uploadedList.appendChild(row);
+      });
+    }
+
+    async function preUploadEmailFile(item) {
+      item.uploading = true;
+      item.uploaded = false;
+      item.token = null;
+      renderEmailUploadList();
       try {
-        const doc = iframe.contentDocument;
-        if (!doc || !doc.head) return;
-        doc.documentElement.classList.add('pcw-embedded');
-        if (doc.getElementById('pcw-embed-style')) return;
-        const st = doc.createElement('style');
-        st.id = 'pcw-embed-style';
-        st.textContent =
-          '.pc-header,.pc-hamburger,.pc-mobile-menu,.pc-footer,#petcenter-preloader,' +
-          'body>header,body>footer,body>nav,#pcA11yPageWrap>header,#pcA11yPageWrap>footer,#pcA11yPageWrap>nav' +
-          '{display:none!important;}' +
-          'body{padding-top:0!important;margin-top:0!important;}';
-        doc.head.appendChild(st);
-      } catch (e) { dlog('contact iframe not styleable: ' + e.message); }
+        const fd = new FormData();
+        fd.append('file', item.file, item.name);
+        fd.append('field', 'contact_images');
+        const response = await fetch('/contact-us/upload-temp.php', { method: 'POST', body: fd });
+        const result = await response.json();
+        if (disposed || !uploadItems.includes(item)) return;
+        if (result && result.token) {
+          item.token = result.token;
+          item.uploaded = true;
+          item.uploadError = null;
+        } else {
+          item.uploadError = (result && result.message) || 'Upload failed';
+        }
+      } catch (error) {
+        if (disposed || !uploadItems.includes(item)) return;
+        item.uploadError = 'Network error';
+      }
+      item.uploading = false;
+      renderEmailUploadList();
+    }
+
+    function handleEmailFiles(files) {
+      for (const file of files) {
+        if (uploadItems.length >= MAX_FILES) {
+          showEmailStatus('Maximum ' + MAX_FILES + ' images allowed.', 'error');
+          break;
+        }
+        if (file.size > MAX_BYTES) {
+          showEmailStatus('"' + file.name + '" is too large. Max 5MB.', 'error');
+          continue;
+        }
+        if (!ALLOWED_TYPES.includes(file.type)) {
+          showEmailStatus('"' + file.name + '" not allowed. Use JPG or PNG.', 'error');
+          continue;
+        }
+        const item = {
+          file,
+          url: URL.createObjectURL(file),
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          uploading: false,
+          uploaded: false,
+          token: null,
+          uploadError: null,
+        };
+        uploadItems.push(item);
+        renderEmailUploadList();
+        preUploadEmailFile(item);
+      }
+    }
+
+    function closePreview() {
+      previewModal.classList.remove('show');
+      previewContent.innerHTML = '';
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        fileInput.click();
+      }
     });
-    // TASK-9 END
-    iframeWrap.appendChild(iframe);
-    bodyEl.appendChild(iframeWrap);
-    dlog('contact-us loaded in iframe');
+    ['dragenter', 'dragover'].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop', 'dragend'].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropZone.classList.remove('dragover');
+      });
+    });
+    dropZone.addEventListener('drop', (event) => {
+      handleEmailFiles(Array.from((event.dataTransfer && event.dataTransfer.files) || []));
+    });
+    fileInput.addEventListener('change', () => {
+      handleEmailFiles(Array.from(fileInput.files || []));
+      fileInput.value = '';
+    });
+    previewClose.addEventListener('click', closePreview);
+    previewModal.addEventListener('click', (event) => {
+      if (event.target === previewModal) closePreview();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearEmailStatus();
+      if (!form.querySelector('input[name="department"]:checked')) {
+        showEmailStatus('Please select a department.', 'error');
+        return;
+      }
+      if (uploadItems.some((item) => item.uploading)) {
+        showEmailStatus('Please wait — files are still uploading…', 'info');
+        return;
+      }
+      if (uploadItems.some((item) => item.uploadError || !item.token)) {
+        showEmailStatus('Some files failed to upload. Please remove and re-add them.', 'error');
+        return;
+      }
+      const formData = new FormData(form);
+      uploadItems.forEach((item, index) => {
+        if (item.token) formData.append('image_token_' + index, item.token);
+      });
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      try {
+        const response = await fetch('/contact-us/contact-handler.php', {
+          method: 'POST',
+          body: formData,
+        });
+        const result = await response.json();
+        if (result && result.success) {
+          showEmailStatus("Message sent successfully! We'll respond within 24 hours.", 'success');
+          form.reset();
+          uploadItems.forEach((item) => URL.revokeObjectURL(item.url));
+          uploadItems.length = 0;
+          renderEmailUploadList();
+          status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          showEmailStatus((result && result.message) || 'Failed to send message.', 'error');
+        }
+      } catch (error) {
+        showEmailStatus('Network error. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Message';
+      }
+    });
+
+    emailFormCleanup = function () {
+      disposed = true;
+      closePreview();
+      uploadItems.forEach((item) => URL.revokeObjectURL(item.url));
+      uploadItems.length = 0;
+    };
+    dlog('independent Chat by Email form rendered');
   }
 
-  // ============================================
-  // REASON LIST — mirrors CHAT_REASONS in chat-config.php exactly
-  // ============================================
   const REASONS = [
     { value: 'adoption', label: 'Adoption inquiry' },
     { value: 'shipping', label: 'Shipping question' },
@@ -2658,14 +2600,10 @@
     { value: 'general', label: 'General / other' },
   ];
 
-  // ============================================
-  // PRE-CHAT GATE (Tier 1 items 1 & 2 — single form, no branching step)
-  // ============================================
   function renderPreChatGate() {
     state.mode = 'pre-chat';
     headerTitleEl.textContent = 'Chat Live';
     headerSubEl.textContent = 'A few details to get started';
-
     bodyEl.innerHTML = '';
     bodyEl.appendChild(renderBackToLauncher());
 
@@ -2678,20 +2616,11 @@
       el('label', {}, 'Email'),
       el('input', { type: 'email', name: 'email', required: 'required' }),
     ]);
-    // TASK-9 START
-    // TASK-9b: phone number field, optional, added to the pre-chat gate.
-    // Follows the exact same .pcw-field / label+input pattern as
-    // nameField/emailField above for visual and markup consistency —
-    // no new styling introduced, just a third field of the same shape.
     const phoneField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Phone number (optional)'),
       el('input', { type: 'tel', name: 'phone', maxlength: '30', placeholder: 'e.g. (555) 123-4567' }),
     ]);
-    // TASK-9 END
-    // ── Custom dropdown for reason — follows the CUSTOM_DROPDOWN_DESIGN_DOCUMENTATION
-    // pattern: hidden input holds the value, custom div-based UI renders on top.
-    // The native <select> in screenshot 2 uses a dark full-screen Android sheet —
-    // our custom version gives the same radio-circle look but stays within the widget.
+
     let selectedReason = '';
     const reasonInput = el('input', { type: 'hidden', name: 'reason' });
     const dropdownWrap = el('div', { class: 'pcw-dropdown' });
@@ -2734,7 +2663,6 @@
       e.stopPropagation();
       dropdownOpen ? closeDropdown() : openDropdown();
     });
-    // Close on outside click
     document.addEventListener('click', closeDropdown);
 
     dropdownWrap.appendChild(reasonInput);
@@ -2745,25 +2673,16 @@
       el('label', {}, 'Reason for contacting us'),
       dropdownWrap,
     ]);
+
     const chatIdField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Already have a chat ID? (optional)'),
       el('input', { type: 'text', name: 'chatId', placeholder: 'e.g. PC-7F3A1B2C' }),
       el('div', { class: 'pcw-field-hint' }, "Leave blank if you're not sure — we'll also check by your email."),
-      // TASK-6 START — forgot-password trigger: posts { chatId, email } to
-      // chat-password-reset-request.php, which always returns the identical
-      // generic success shape regardless of match (anti-enumeration — see
-      // admin/chat-password-reset-request.php). Endpoint contract verified
-      // live; wiring the UI trigger here completes Task 6's customer-facing
-      // recovery path.
       el('div', { class: 'pcw-field-hint pcw-forgot-password-hint' }, [
         el('a', { href: '#', class: 'pcw-forgot-password-link' }, 'Forgot your password?'),
       ]),
-      // TASK-6 END
     ]);
 
-    // TASK-3 START — pre-chat PIN section (own field, collapsed by default so
-    // the already-packed form isn't overwhelmed; expands to set/confirm a new
-    // PIN, or to re-enter an existing one on resume).
     const pinToggle = el('div', { class: 'pcw-prechat-pin-toggle' }, [
       el('span', {}, 'Set up or enter a PIN'),
       el('i', { class: 'fas fa-chevron-down' }),
@@ -2788,7 +2707,7 @@
           const b = el('button', { type: 'button', class: 'pcw-pin-warning-setup' }, 'Set up a PIN');
           b.addEventListener('click', () => {
             pinWarning.classList.remove('show');
-            if (!pinPanel.classList.contains('open')) { pinToggle.click(); }
+            if (!pinPanel.classList.contains('open')) pinToggle.click();
             pinInput.focus();
           });
           return b;
@@ -2806,18 +2725,7 @@
     ]);
     let pinWarningAcknowledged = false;
     const pinField = el('div', { class: 'pcw-field' }, [pinToggle, pinPanel, pinWarning]);
-    // TASK-3 END
 
-    // AP4-TASK-3 START — Chat Language Preference dropdown. Exact same
-    // CUSTOM_DROPDOWN_DESIGN_DOCUMENTATION pattern as the reason dropdown
-    // above (hidden input + custom div UI), reused rather than rebuilt, per
-    // the "never recreate a feature from scratch" rule. Pre-selected via
-    // resolveDefaultLanguage() (this browser's last choice -> sitewide
-    // Settings Widget preference -> browser language -> configured default),
-    // but the customer can still open the list and pick a different one.
-    // Placed after PIN's section, before the error message — appended
-    // alongside PIN's block per the shared-file merge instruction, without
-    // touching or reordering anything PIN added above it.
     let selectedLanguage = resolveDefaultLanguage();
     const languageInput = el('input', { type: 'hidden', name: 'preferredLanguage', value: selectedLanguage });
     const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
@@ -2833,13 +2741,13 @@
         class: 'pcw-dropdown-item' + (code === selectedLanguage ? ' selected' : ''),
         'data-value': code,
       }, [
-        el('span', { class: 'pcw-dropdown-item-label' }, nativeName), // native name only — never the English name
+        el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
         el('span', { class: 'pcw-dropdown-item-radio' }),
       ]);
       item.addEventListener('click', () => {
         selectedLanguage = code;
         languageInput.value = code;
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, code); // remember this browser's explicit choice for next time
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
         langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
         langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
           i.classList.toggle('selected', i.dataset.value === code);
@@ -2873,15 +2781,6 @@
     const languageField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Preferred language'),
       langDropdownWrap,
-      // Directly-under-the-picker, verbatim required text — not to be
-      // reworded, per the task's exact-text directive. The sentence before
-      // it (also not boilerplate — required by the task brief) tells the
-      // customer two specific things: (1) this is changeable later from the
-      // options panel, which is also where PIN Protection (Admin-Project
-      // #1's Task 3) and Lock Toggle (Admin-Project #1's Task 4) live as
-      // their own sections, and (2) a change made there also updates what
-      // the admin side sees — both were explicitly required, not just the
-      // "changeable later" half.
       el('div', { class: 'pcw-field-hint' },
         'You can change your language anytime from the chat options panel, and doing so will also update what our team sees on their end. ' +
         'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
@@ -2889,24 +2788,16 @@
         'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
       ),
     ]);
-    // AP4-TASK-3 END
 
     const errorMsg = el('div', { class: 'pcw-error-msg' });
     const submitBtn = el('button', { type: 'submit', class: 'pcw-primary-btn' }, 'Start Chat');
 
     form.appendChild(nameField);
     form.appendChild(emailField);
-    // TASK-9 START
-    // TASK-9b: mount the new phone field directly after email, before the
-    // reason dropdown — grouping it with the other plain text-style fields.
     form.appendChild(phoneField);
-    // TASK-9 END
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
-    // TASK-6 START — forgot-password click handler: posts { chatId, email }
-    // to chat-password-reset-request.php, which always returns the identical
-    // generic success shape regardless of match (anti-enumeration). Shows the
-    // server's generic message on success, or an error on network failure.
+
     chatIdField.querySelector('.pcw-forgot-password-link').addEventListener('click', async (e) => {
       e.preventDefault();
       errorMsg.classList.remove('show');
@@ -2932,19 +2823,15 @@
         errorMsg.classList.add('show');
       }
     });
-    // TASK-6 END
-    // TASK-3 START — pinField appended to form after chatIdField, before errorMsg
+
     form.appendChild(pinField);
-    // TASK-3 END
-    form.appendChild(languageField); // AP4-TASK-3
+    form.appendChild(languageField);
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorMsg.classList.remove('show');
-
-      // Validate custom dropdown — native required doesn't apply to hidden input
       if (!selectedReason) {
         errorMsg.textContent = 'Please select a reason for contacting us.';
         errorMsg.classList.add('show');
@@ -2953,7 +2840,6 @@
       }
       dropdownTrigger.classList.remove('pcw-field-error');
 
-      // TASK-3 START — PIN section validation + risk-warning gate
       const pinVal = pinInput.value.trim();
       const pinConfirmVal = pinConfirmInput.value.trim();
       if (pinVal !== '' || pinConfirmVal !== '') {
@@ -2971,7 +2857,6 @@
         pinWarning.classList.add('show');
         return;
       }
-      // TASK-3 END
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Starting...';
@@ -2980,50 +2865,27 @@
       const payload = {
         fullName: fd.get('fullName').trim(),
         email: fd.get('email').trim(),
-        /* TASK-9 START */
-        // TASK-9b: optional phone field — sent along with the rest of
-        // the pre-chat payload; empty string if the customer left it blank.
         phone: fd.get('phone').trim(),
-        /* TASK-9 END */
-        reason: selectedReason,  // use the tracked value directly, not fd.get (more reliable)
+        reason: selectedReason,
         chatId: fd.get('chatId').trim(),
-        /* TASK-3 START */
         pin: pinVal,
-        /* TASK-3 END */
-        preferredLanguage: selectedLanguage, // AP4-TASK-3 — tracked value, same reasoning as selectedReason above
+        preferredLanguage: selectedLanguage,
       };
 
-      // Clean up the outside-click listener once form is submitted
       document.removeEventListener('click', closeDropdown);
-      document.removeEventListener('click', closeLangDropdown); // AP4-TASK-3
+      document.removeEventListener('click', closeLangDropdown);
 
       dlog('submitting pre-chat gate: ' + payload.email);
 
       try {
         const json = await apiPost('chat-start.php', payload);
-        /* TASK-3 START — PIN gate response handling
-           chat-start.php responds success:true, authRequired:true (no
-           sessionToken) when the resolved thread needs a PIN this request
-           didn't supply/didn't get right — show AuthGate instead of
-           treating it as a normal success or a hard error. */
         if (json.authRequired) {
           renderPreChatAuthGate(payload, json);
           return;
         }
-        /* TASK-3 END */
         if (json.success) {
-          // TASK-9 START
-          // TASK-9c: true here — this is the fresh pre-chat submission
-          // path, the one moment the entrance animation should play.
-          /* TASK-1 START — pass through the sessionToken chat-start.php's
-             response now includes on every success path. */
-          // AP4-TASK-3: keep widget state in sync with whatever the server
-          // actually stored (falls back to what we sent if the server, for
-          // some reason, didn't echo it — never leave this undefined).
           state.preferredLanguage = json.preferredLanguage || selectedLanguage;
           openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
-          /* TASK-1 END */
-          // TASK-9 END
         } else {
           errorMsg.textContent = json.error || 'Something went wrong. Please try again.';
           errorMsg.classList.add('show');
@@ -3042,54 +2904,23 @@
     bodyEl.appendChild(form);
   }
 
-  // TASK-3 START — renderPreChatAuthGate() and shared pcwRenderAuthGate()
-  // The real Shared Contract AuthGate (tier, principalId, onVerifySuccess, onVerifyFail).
-  // renderPreChatAuthGate() wraps it for the pre-chat gate's specific payload/response shape.
   function renderPreChatAuthGate(originalPayload, json) {
-    // originalPayload has { fullName, email, reason, chatId, pin, phone }
-    // json has { chatId, status, throttled?, delaySeconds?, error? }
-    bodyEl.innerHTML = '';
-    bodyEl.appendChild(renderBackToLauncher());
-
-    /* TASK-1 START — tier-aware AuthGate (INTEGRATOR FIX, Worker 08 gap
-       adopted in main-report.md UNIVERSALLY ACCEPTED): this used to
-       hardcode tier:'pin' and always resubmit { pin }, so a
-       password-protected thread's password was sent in the pin field,
-       ignored by chat-start.php's password branch, and looped forever.
-       The gate tier now comes from chat-start.php's authTier response
-       field, and the retry resubmits under the matching field name. */
-    /* SYNC NOTE (Task-6 reset): admin/chat-password-reset-request.php is
-       live (temp password by email, timing-padded generic response), but
-       Task 6's completion doc scoped no widget UI for it — there is
-       deliberately no "forgot password" trigger here yet. Wiring one into
-       this AuthGate (placement/copy) needs a product/UX decision, not a
-       silent invention during sync. Endpoint contract when UI lands:
-       POST { chatId, email } -> always the same generic success shape. */
     const gateTier = (json.authTier === 'password') ? 'password' : 'pin';
     const authGateEl = pcwRenderAuthGate({
       tier: gateTier,
       principalId: json.chatId,
-      /* TASK-1 START — thread the full pre-chat payload into the gate so the
-         verify resubmit includes name/email/reason (chat-start.php validates
-         them before reaching the gate). Without it a password/PIN resume
-         from the widget rejects with "A valid name is required." */
       originalPayload,
       onVerifySuccess: (secret, json) => {
-        // Gate verified and chat-start already issued a session token — open
-        // the live thread directly from the response (no redundant re-post).
         dlog('AuthGate verified with ' + gateTier + ' for: ' + json.chatId);
         openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
       },
       onVerifyFail: (errMsg, throttled, delaySeconds) => {
-        // Re-render the pre-chat gate with the error shown, preserving entered fields
         renderPreChatGateWithError(originalPayload, errMsg, throttled, delaySeconds);
       },
     });
     bodyEl.appendChild(authGateEl);
   }
 
-  // Shared AuthGate renderer — called by renderPreChatAuthGate() above and
-  // by Task 4/5a for lock/password overlays. Returns a DOM element.
   function pcwRenderAuthGate({ tier, principalId, originalPayload, onVerifySuccess, onVerifyFail }) {
     const wrapper = el('div', { class: 'pcw-authgate' });
     const title = el('h3', { class: 'pcw-authgate-title' }, tier === 'pin' ? 'Enter your PIN' : 'Enter your password');
@@ -3097,12 +2928,7 @@
     const input = el('input', {
       type: 'password',
       inputmode: tier === 'pin' ? 'numeric' : 'text',
-      /* TASK-1 START — password policy has no upper length limit (Task 5a
-         CEO decision), so 64 would silently truncate longer passwords and
-         make them unverifiable here. 256 keeps this input from ever being
-         the binding constraint. */
       maxlength: tier === 'pin' ? '6' : '256',
-      /* TASK-1 END */
       placeholder: tier === 'pin' ? '6-digit PIN' : 'Password',
       class: 'pcw-authgate-input',
     });
@@ -3124,19 +2950,12 @@
         return;
       }
       try {
-        /* TASK-1 START — send the secret under the field this tier checks
-           (INTEGRATOR FIX, see renderPreChatAuthGate() above): a password
-           sent as `pin` is invisible to chat-start.php's password branch.
-           Merge the full pre-chat payload when available so chat-start's
-           name/email/reason validation passes before the gate runs. */
         const secretField = tier === 'password' ? 'password' : 'pin';
         const gateBody = originalPayload
           ? { ...originalPayload, [secretField]: secret }
           : { chatId: principalId, [secretField]: secret };
         const json = await apiPost('chat-start.php', gateBody);
-        /* TASK-1 END */
         if (json.authRequired) {
-          // Still needs verification — wrong secret or throttled
           onVerifyFail(json.error || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json.throttled, json.delaySeconds);
         } else if (json.success) {
           onVerifySuccess(secret, json);
@@ -3154,13 +2973,10 @@
     return wrapper;
   }
 
-  // Helper: re-render pre-chat gate with error, preserving user's entered data
   function renderPreChatGateWithError(payload, errMsg, throttled, delaySeconds) {
-    // Reuse the existing renderPreChatGate but with pre-filled values and error
     state.mode = 'pre-chat';
     headerTitleEl.textContent = 'Chat Live';
     headerSubEl.textContent = 'A few details to get started';
-
     bodyEl.innerHTML = '';
     bodyEl.appendChild(renderBackToLauncher());
 
@@ -3173,12 +2989,11 @@
       el('label', {}, 'Email'),
       el('input', { type: 'email', name: 'email', required: 'required', value: payload.email }),
     ]);
-    // TASK-9 START
     const phoneField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Phone number (optional)'),
       el('input', { type: 'tel', name: 'phone', maxlength: '30', placeholder: 'e.g. (555) 123-4567', value: payload.phone || '' }),
     ]);
-    // TASK-9 END
+
     let selectedReason = payload.reason || '';
     const reasonInput = el('input', { type: 'hidden', name: 'reason', value: selectedReason });
     const dropdownWrap = el('div', { class: 'pcw-dropdown' });
@@ -3212,6 +3027,7 @@
     dropdownWrap.appendChild(reasonInput);
     dropdownWrap.appendChild(dropdownTrigger);
     dropdownWrap.appendChild(dropdownList);
+
     const reasonField = el('div', { class: 'pcw-field' }, [el('label', {}, 'Reason for contacting us'), dropdownWrap]);
 
     const chatIdField = el('div', { class: 'pcw-field' }, [
@@ -3220,7 +3036,6 @@
       el('div', { class: 'pcw-field-hint' }, "Leave blank if you're not sure — we'll also check by your email."),
     ]);
 
-    // Pre-fill PIN fields if they were entered
     const pinVal = payload.pin || '';
     const pinToggle = el('div', { class: 'pcw-prechat-pin-toggle' + (pinVal ? ' open' : '') }, [
       el('span', {}, 'Set up or enter a PIN'),
@@ -3238,6 +3053,7 @@
       const isOpen = pinPanel.classList.toggle('open');
       pinToggle.classList.toggle('open', isOpen);
     });
+
     const pinWarning = el('div', { class: 'pcw-prechat-pin-warning' }, [
       el('div', {}, "If this chat doesn't already have a PIN, anyone who has your email or chat ID could reopen it."),
       el('div', { class: 'pcw-pin-warning-actions' }, [
@@ -3245,11 +3061,9 @@
         (() => { const b = el('button', { type: 'button', class: 'pcw-pin-warning-skip' }, 'Continue without a PIN'); b.addEventListener('click', () => { pinWarningAcknowledged = true; pinWarning.classList.remove('show'); form.requestSubmit ? form.requestSubmit(submitBtn) : submitBtn.click(); }); return b; })(),
       ]),
     ]);
-    let pinWarningAcknowledged = false;
+    let pinWarningAcknowledged2 = false;
     const pinField = el('div', { class: 'pcw-field' }, [pinToggle, pinPanel, pinWarning]);
 
-    // AP4-TASK-3 START — Chat Language Preference dropdown in the
-    // error/retry pre-chat gate (same dropdown as renderPreChatGate).
     let selectedLanguage = payload.preferredLanguage || resolveDefaultLanguage();
     const languageInput = el('input', { type: 'hidden', name: 'preferredLanguage', value: selectedLanguage });
     const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
@@ -3312,7 +3126,6 @@
         'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
       ),
     ]);
-    // AP4-TASK-3 END
 
     const errorMsg = el('div', { class: 'pcw-error-msg' + (errMsg ? ' show' : '') });
     if (errMsg) errorMsg.textContent = errMsg;
@@ -3329,7 +3142,7 @@
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
     form.appendChild(pinField);
-    form.appendChild(languageField); // AP4-TASK-3
+    form.appendChild(languageField);
     form.appendChild(errorMsg);
     form.appendChild(submitBtn);
 
@@ -3348,7 +3161,7 @@
       if (pinVal2 !== '' || pinConfirmVal2 !== '') {
         if (!/^\d{6}$/.test(pinVal2)) { errorMsg.textContent = 'PIN must be exactly 6 digits.'; errorMsg.classList.add('show'); return; }
         if (pinVal2 !== pinConfirmVal2) { errorMsg.textContent = 'PINs do not match.'; errorMsg.classList.add('show'); return; }
-      } else if (!pinWarningAcknowledged) {
+      } else if (!pinWarningAcknowledged2) {
         pinWarning.classList.add('show'); return;
       }
       submitBtn.disabled = true;
@@ -3361,10 +3174,10 @@
         reason: selectedReason,
         chatId: fd.get('chatId').trim(),
         pin: pinVal2,
-        preferredLanguage: selectedLanguage, // AP4-TASK-3
+        preferredLanguage: selectedLanguage,
       };
       document.removeEventListener('click', closeDropdown);
-      document.removeEventListener('click', closeLangDropdown); // AP4-TASK-3
+      document.removeEventListener('click', closeLangDropdown);
       dlog('submitting pre-chat gate (retry): ' + retryPayload.email);
       try {
         const json = await apiPost('chat-start.php', retryPayload);
@@ -3373,9 +3186,6 @@
           return;
         }
         if (json.success) {
-          // AP4-TASK-3: keep widget state in sync with whatever the server
-          // actually stored (falls back to what we sent if the server, for
-          // some reason, didn't echo it — never leave this undefined).
           state.preferredLanguage = json.preferredLanguage || retryPayload.preferredLanguage;
           openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
         } else {
@@ -3395,70 +3205,31 @@
 
     bodyEl.appendChild(form);
   }
-  // TASK-3 END
 
-  // ============================================
-  // RESUME A STORED SESSION (Tier 1 item 22 — persistence across navigation)
-  // ============================================
   function resumeStoredChat(storedChatId) {
     dlog('resuming stored chat: ' + storedChatId);
-    /* TASK-1 START — load the token stored by a prior openLiveThread()
-       call BEFORE polling, since apiGet() (see its own TASK-1 comment
-       above) only attaches whatever's already in state.sessionToken. This
-       endpoint no longer works on storedChatId alone — see chat-poll.php's
-       own TASK-1 hardening — so a resume with no stored token, or an
-       expired one, now correctly falls into the same "no longer resolves"
-       branch below as a deleted thread would, sending the customer back
-       through the pre-chat gate rather than silently failing. Using the
-       SAME email there resumes this exact thread and issues a fresh
-       token (chat-start.php Path 2), so no history is actually lost —
-       only a rare, safe extra step. */
     state.sessionToken = localStorage.getItem(CONFIG.storageKeyToken) || null;
-    /* TASK-1 END */
-    // Always fetch from message 0 on resume so the full history loads —
-    // using the stored lastMessageId would skip all existing messages and
-    // show an empty panel, which is the bug that was reported.
     apiGet('chat-poll.php', { chatId: storedChatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
       if (json.success) {
         const storedName = localStorage.getItem('pc_chat_name') || '';
         const storedEmail = localStorage.getItem('pc_chat_email') || '';
-        // Pass skipRestore=false so openLiveThread also starts from 0.
-        // No sessionToken arg needed here — state.sessionToken was already
-        // set above, and openLiveThread() only overwrites it when a real
-        // one is passed (see that function's own TASK-1 comment).
         openLiveThread(storedChatId, storedName, storedEmail, json.status, false);
       } else {
-        // Stored chat no longer resolves — either genuinely deleted by an
-        // admin, or (TASK-1) the stored session token was missing/expired.
-        // Same safe fallback either way: clear the stale pointers and
-        // return to the launcher.
         localStorage.removeItem(CONFIG.storageKeyChatId);
         localStorage.removeItem(CONFIG.storageKeyLastMsg);
         localStorage.removeItem('pc_chat_name');
         localStorage.removeItem('pc_chat_email');
-        /* TASK-1 START */
         localStorage.removeItem(CONFIG.storageKeyToken);
         state.sessionToken = null;
-        /* TASK-1 END */
         renderLauncher();
       }
     }).catch(() => renderLauncher());
   }
 
-  // ============================================
-  // LIVE CHAT VIEW
-  // ============================================
   let messagesEl, composerInputEl, sendBtnEl, attachRowEl, recordingBarEl, recordingTimeEl, voicePreviewEl, micBtnEl;
   let mediaRecorder = null, recordedChunks = [], recordingStartTime = null, recordingTimer = null;
   let recordedBlob = null, recordedMime = '';
 
-  // TASK-9 START
-  // TASK-9c: fires the one-time "lovely amoeba" entrance animation on
-  // top of the panel. Purely decorative and non-blocking — appended
-  // after the live thread's real content is already in the DOM, and
-  // self-removes on animationend (with a timeout fallback in case that
-  // event doesn't fire) so it never lingers or intercepts input via its
-  // pointer-events:none overlay in the meantime.
   function triggerBlobIntro() {
     const overlay = el('div', { class: 'pcw-blob-intro' }, [
       el('div', { class: 'pcw-blob pcw-blob-1' }),
@@ -3468,72 +3239,37 @@
     const cleanup = () => { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); };
     overlay.addEventListener('animationend', cleanup);
     panelEl.appendChild(overlay);
-    setTimeout(cleanup, 1400); // fallback in case animationend is missed
+    setTimeout(cleanup, 1400);
   }
-  // TASK-9 END
 
-  // TASK-9 START
-  // TASK-9c: added the trailing `playIntroAnimation` parameter to this
-  // pre-existing function (default undefined/falsy, so every other
-  // caller is unaffected) — set true only by the fresh pre-chat-submit
-  // call site, read below to decide whether to fire triggerBlobIntro().
-  /* TASK-1 START — added the trailing `sessionToken` parameter, same
-     append-at-the-end approach as TASK-9c took just above: every existing
-     caller that doesn't pass one gets undefined, which the guard below
-     treats as "keep whatever's already in state" rather than clobbering
-     it with nothing. */
   function openLiveThread(chatId, fullName, email, status, skipRestore, playIntroAnimation, sessionToken) {
-  // TASK-9 END
-  /* TASK-1 END */
     state.mode = 'live';
     state.chatId = chatId;
-    /* TASK-1 START — only overwrite state.sessionToken when a real one was
-       passed in. rebuildLiveView()/pollOnce() etc. never call
-       openLiveThread() again mid-session, so in practice this only matters
-       for resumeStoredChat(), which already sets state.sessionToken itself
-       from localStorage BEFORE calling openLiveThread() — passing
-       undefined here must not blank that back out. */
     if (sessionToken) state.sessionToken = sessionToken;
-    /* TASK-1 END */
     state.fullName = fullName;
     state.email = email;
     state.status = status;
     state.lastMessageId = skipRestore ? (parseInt(localStorage.getItem(CONFIG.storageKeyLastMsg), 10) || 0) : 0;
     state.lastEventId = 0;
     state.draftKey = chatId;
-    state.pollHasRunOnce = false; // suppress receive sound spam on initial history load
+    state.pollHasRunOnce = false;
 
     localStorage.setItem(CONFIG.storageKeyChatId, chatId);
     if (fullName) localStorage.setItem('pc_chat_name', fullName);
     if (email) localStorage.setItem('pc_chat_email', email);
-    /* TASK-1 START — persist the session token the same way chatId/name/
-       email already are, so a page reload can send it straight back to
-       chat-poll.php via resumeStoredChat() without needing a fresh
-       chat-start.php round-trip. */
     if (state.sessionToken) localStorage.setItem(CONFIG.storageKeyToken, state.sessionToken);
-    /* TASK-1 END */
-    pcwLockSyncFromServer(); // TASK-4 FIX — reconcile this device's lock-preference mirror against the real per-thread server row now that chatId is known; see that function's own comment for why this was missing
-    updateLauncherButtonState();
 
-    headerTitleEl.textContent = fullName || 'Live Chat';
-    headerSubEl.textContent = chatId;
-
-    // Add a back/options button to the right of the header title
-    // so users can exit the persistent session and return to the launcher
-    // (to switch to Chat by Email, start a fresh chat, or use a different email/chatId)
     const existingBackBtn = panelEl.querySelector('.pcw-header-back');
     if (existingBackBtn) existingBackBtn.remove();
     const backBtn = el('button', { class: 'pcw-icon-btn pcw-header-back', type: 'button', title: 'Back to options / Start different chat' });
     backBtn.innerHTML = '<i class="fas fa-arrow-left"></i>';
     backBtn.addEventListener('click', () => {
-      // Clear stored session so the launcher shows fresh choices
       if (confirm('Go back to the start? Your current chat will still be saved under your chat ID — you can return to it anytime.')) {
         stopPolling();
         state.mode = null;
         renderLauncher();
       }
     });
-    // Insert back button before the close button in the header
     const headerBtns = panelEl.querySelector('.pcw-header-btns');
     if (headerBtns) headerBtns.insertBefore(backBtn, headerBtns.firstChild);
 
@@ -3549,21 +3285,7 @@
 
     dlog('live thread opened: ' + chatId);
 
-    // No need to manually pre-insert a ticket-closed notice here — lastEventId
-    // is 0 on every fresh open, so the first poll naturally replays the real
-    // ticket_closed event (along with all messages) in correct chronological
-    // order. Pre-inserting it here was the bug: it landed before history
-    // loaded, then got pushed to the top once messages appended after it.
-
-    // TASK-9 START
-    // TASK-9c: fire the entrance animation only for a genuinely fresh
-    // pre-chat submission (see the call site in the pre-chat gate's
-    // submit handler below) — never on resumeStoredChat(), so returning
-    // to an already-open session on page reload doesn't replay it.
-    // Placed after the composer/messages are already appended above, so
-    // it never delays the panel becoming usable.
     if (playIntroAnimation) triggerBlobIntro();
-    // TASK-9 END
 
     loadDraft();
     loadUnreadCount();
@@ -3572,8 +3294,6 @@
 
   function avatarNode(name, photoUrl, isUser) {
     if (photoUrl) {
-      // photo_url is stored as a relative path (e.g. 'chat-admin-photos/file.jpg')
-      // Widget loads from public root, so must prefix with /admin/
       const src = photoUrl.startsWith('/') || photoUrl.startsWith('http') ? photoUrl : '/admin/' + photoUrl;
       return el('img', { class: 'pcw-msg-avatar', src: src, alt: name || '' });
     }
@@ -3584,7 +3304,6 @@
   function renderJoinedBanner(adminName, adminPhoto, adminPosition, blueCheck) {
     const banner = el('div', { class: 'pcw-joined-banner' });
     banner.appendChild(el('div', { class: 'pcw-jb-line1' }, `${adminName} joined the chat`));
-
     const line2 = el('div', { class: 'pcw-jb-line2' });
     const userPerson = el('div', { class: 'pcw-jb-person' }, [
       avatarNode(state.fullName, null, true),
@@ -3603,50 +3322,22 @@
     line2.appendChild(linkIcon);
     line2.appendChild(adminPerson);
     banner.appendChild(line2);
-
     return banner;
   }
 
-  // TASK-8 START (8a — bot response pacing)
-  // ── Task 8a: believable bot-reply pacing. The bot's message is already
-  //    inserted into chat_messages exactly as before (chat-send.php /
-  //    chat-start.php are untouched) — this only changes how an
-  //    already-arrived bot message is revealed to the customer: a short
-  //    "processing" pause (shown as the same typing-dots already used for
-  //    a human admin) followed by a typewriter-style reveal of the text.
-  //    Purely cosmetic, and never delays anything else in the merge loop
-  //    since the placeholder is appended synchronously to hold the
-  //    message's correct chronological position immediately. ──
   function appendBotMessageWithDelay(msg) {
     const placeholder = el('div', { class: 'pcw-typing-dots pcw-bot-processing' }, [el('span'), el('span'), el('span')]);
     const wasBottom = isScrolledToBottom();
     messagesEl.appendChild(placeholder);
     if (wasBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
 
-    // Understated pause, randomized slightly so it doesn't feel mechanical —
-    // long enough to read as "thinking", short enough not to feel like a stall.
     const delay = 700 + Math.random() * 700;
     setTimeout(() => {
-      // The panel may have been closed and rebuilt (rebuildLiveView) while
-      // we were waiting, tearing this placeholder out of the live DOM —
-      // if so, that rebuild will already render the message normally, so
-      // bail out here rather than risk inserting a duplicate.
       if (!placeholder.isConnected) return;
-      // Re-check scroll position live rather than reusing the `wasBottom`
-      // captured before the pause: the customer may have deliberately
-      // scrolled up to reread something during the ~1s delay, and forcing
-      // them back down at reveal time would fight that on-purpose action.
       const stillBottom = isScrolledToBottom();
       const row = renderMessage(msg);
       placeholder.replaceWith(row);
       if (stillBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
-      // The notification sound fires HERE, at the moment the message
-      // actually becomes visible — not back when it silently arrived
-      // (see the caller in handlePollResult, which deliberately skips
-      // its own immediate pcwPlayReceiveSound() call for a bot message
-      // for this exact reason). Playing the "ding" during the silent
-      // processing pause, seconds before anything is visible, would
-      // undercut the whole point of the pause.
       pcwPlayReceiveSound();
       if (msg.msg_type === 'text') {
         const textEl = row.querySelector('.pcw-msg-bubble > span');
@@ -3657,10 +3348,6 @@
     }, delay);
   }
 
-  // ── Reveals text progressively instead of popping in all at once.
-  //    Speed scales with message length so even a long reply finishes in
-  //    well under a second — modern and understated, not a slow gimmicky
-  //    letter-by-letter crawl. ──
   function typewriterReveal(textEl, fullText, onTick) {
     if (!textEl || !fullText) return;
     textEl.textContent = '';
@@ -3674,17 +3361,11 @@
     };
     tick();
   }
-  // TASK-8 END (8a — bot response pacing)
 
   function renderMessage(msg) {
-    // Defensive normalization: if from_type is somehow not one of the four
-    // known values (e.g. 'bot' was rejected by a database that hasn't had
-    // chat-migrate.php run yet, silently truncating to an empty string
-    // under certain SQL modes), treat it as 'admin' rather than falling
-    // through with no matching CSS class and rendering unstyled.
     const knownTypes = ['user', 'admin', 'system', 'bot'];
     if (!knownTypes.includes(msg.from_type)) {
-      dlog('unexpected from_type "' + msg.from_type + '" on message ' + msg.id + ' — check that chat-migrate.php has been run (adds "bot" to the from_type ENUM)', 'error');
+      dlog('unexpected from_type "' + msg.from_type + '" on message ' + msg.id + ' — check that chat-migrate.php has been run', 'error');
       msg.from_type = 'admin';
     }
 
@@ -3703,7 +3384,6 @@
 
     const col = el('div', {});
     if (!isUser && msg.admin_name) {
-      // Admin sender name with blue checkmark inline — always visible on every admin bubble
       const senderRow = el('div', { class: 'pcw-msg-sender' });
       senderRow.appendChild(document.createTextNode(msg.admin_name));
       if (msg.admin_blue_check) {
@@ -3731,10 +3411,6 @@
     }
     col.appendChild(bubble);
 
-    // ── Meta row: timestamp + persistent "Edited" tag (clickable to reveal
-    //    the original pre-edit text). This row fades out and is replaced by
-    //    the edit/delete action buttons when the bubble is tapped, then
-    //    fades back in once editing is cancelled or saved.
     const metaRow = el('div', { class: 'pcw-msg-meta-row' });
     const timeEl = el('span', { class: 'pcw-msg-time' }, formatTime(msg.created_at));
     metaRow.appendChild(timeEl);
@@ -3745,8 +3421,6 @@
       editedBtn = el('button', { type: 'button', class: 'pcw-edited-tag-btn' }, 'Edited');
       metaRow.appendChild(editedBtn);
 
-      // Clicking "Edited" toggles a fade-in reveal of the original text,
-      // stored server-side in original_body from the very first edit.
       if (msg.original_body) {
         originalRevealEl = el('div', { class: 'pcw-original-reveal' }, [
           el('div', { class: 'pcw-original-reveal-label' }, 'Original message'),
@@ -3762,9 +3436,6 @@
     col.appendChild(metaRow);
     if (originalRevealEl) col.appendChild(originalRevealEl);
 
-    // ── Edit/delete: tap the bubble to fade out the meta row and fade in
-    //    edit/delete buttons in its place. Works identically on mobile and
-    //    desktop (no time window — can edit/delete anytime, per decision).
     if (isUser && msg.msg_type === 'text' && !msg.deleted_at) {
       const actions = el('div', { class: 'pcw-msg-actions' });
       const editBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('i', { class: 'fas fa-pen' }), ' Edit']);
@@ -3782,7 +3453,7 @@
       function toggleActionsVisible(show) {
         actions.classList.toggle('show', show);
         metaRow.classList.toggle('faded', show);
-        if (originalRevealEl) originalRevealEl.classList.remove('show'); // hide original preview while editing
+        if (originalRevealEl) originalRevealEl.classList.remove('show');
         if (editedBtn) editedBtn.classList.remove('active');
       }
 
@@ -3798,12 +3469,10 @@
         }
       });
 
-      // Expose the toggle so startInlineEdit's save/cancel can call it back
       bubble._pcwHideActions = () => toggleActionsVisible(false);
     }
 
     row.appendChild(col);
-
     return row;
   }
 
@@ -3833,9 +3502,6 @@
       try {
         const json = await apiPost('chat-message-edit.php', { chatId: state.chatId, messageId: msg.id, body: newBody });
         if (json.success) {
-          // Capture original_body locally on the FIRST edit only, mirroring
-          // the server's own first-edit-only preservation logic, so the
-          // reveal-original feature works immediately without a re-poll.
           if (!msg.original_body) {
             msg.original_body = msg.body;
           }
@@ -3844,8 +3510,6 @@
           msg.edited_at = new Date().toISOString();
           restoreNormalView();
 
-          // Add the persistent "Edited" tag now if this was the first edit
-          // (it wasn't rendered originally since msg.edited_at was empty then)
           if (!editedBtn) {
             editedBtn = el('button', { type: 'button', class: 'pcw-edited-tag-btn' }, 'Edited');
             metaRow.appendChild(editedBtn);
@@ -3878,19 +3542,16 @@
     textarea.addEventListener('blur', () => finishEdit(true));
   }
 
-  /* TASK-admin234-1a START — Voice message transcription handler */
   async function handleTranscriptClick(btn, msg, chatId, sessionToken) {
     const messageId = msg.id;
     const mediaPath = btn.dataset.mediaPath;
     const hasTranscript = btn.dataset.hasTranscript === '1';
 
-    // If we already have a transcript, show it
     if (hasTranscript && msg.transcript) {
       showTranscriptPanel(btn, msg.transcript, msg.preferred_chat_language || 'en');
       return;
     }
 
-    // Otherwise, fetch from server (might have been generated by admin side)
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
 
@@ -3901,7 +3562,6 @@
         sessionToken: sessionToken
       });
       if (r.success && r.transcript) {
-        // Update message object and button state
         msg.transcript = r.transcript;
         btn.dataset.hasTranscript = '1';
         btn.classList.add('transcribed');
@@ -3909,7 +3569,6 @@
         btn.disabled = false;
         showTranscriptPanel(btn, r.transcript, r.preferred_chat_language || 'en');
       } else if (r.success && !r.transcript) {
-        // No transcript yet - generate it client-side using Transformers.js
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transcribing...';
         await generateTranscriptClientSide(btn, msg, mediaPath, chatId, sessionToken);
       } else {
@@ -3924,11 +3583,9 @@
   }
 
   async function generateTranscriptClientSide(btn, msg, mediaPath, chatId, sessionToken) {
-    // Load Transformers.js dynamically
     if (!window.TransformersLoaded) {
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading AI model...';
       try {
-        // Load Transformers.js from CDN - exposes global pipeline()
         const script = document.createElement('script');
         script.src = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
         script.onload = () => { window.TransformersLoaded = true; };
@@ -3946,7 +3603,6 @@
       }
     }
 
-    // Use global pipeline function exposed by Transformers.js CDN script
     const pipeline = window.pipeline;
     if (!pipeline) {
       btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
@@ -3958,12 +3614,10 @@
     btn.innerHTML = '<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Transcribing audio...</span>';
 
     try {
-      // Fetch audio file
       const audioResponse = await fetch(mediaPath);
       const audioBlob = await audioResponse.blob();
       const audioArrayBuffer = await audioBlob.arrayBuffer();
 
-      // Create Whisper pipeline (English model)
       btn.innerHTML = '<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Loading Whisper model...</span>';
       const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
         progress_callback: (progress) => {
@@ -3985,7 +3639,6 @@
         throw new Error('No speech detected in audio');
       }
 
-      // Save transcript to server
       const saveResponse = await apiPost('chat-transcript.php', {
         messageId: msg.id,
         chatId: chatId,
@@ -3997,14 +3650,12 @@
         throw new Error(saveResponse.error || 'Failed to save transcript');
       }
 
-      // Update message and button
       msg.transcript = transcript;
       btn.dataset.hasTranscript = '1';
       btn.classList.add('transcribed');
       btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
       btn.disabled = false;
 
-      // Show transcript panel
       showTranscriptPanel(btn, transcript, 'en');
 
     } catch (e) {
@@ -4016,11 +3667,9 @@
   }
 
   function showTranscriptPanel(btn, transcript, preferredLanguage) {
-    // Remove any existing transcript panel
     const existingPanel = btn.parentNode.querySelector('.pcw-transcript-panel');
     if (existingPanel) existingPanel.remove();
 
-    // Create transcript panel
     const panel = document.createElement('div');
     panel.className = 'pcw-transcript-panel';
     panel.innerHTML = `
@@ -4039,7 +3688,6 @@
       </div>
     `;
 
-    // Add click handlers
     panel.querySelector('[data-action="copy"]').addEventListener('click', () => {
       navigator.clipboard.writeText(transcript).then(() => {
         const copyBtn = panel.querySelector('[data-action="copy"]');
@@ -4056,10 +3704,8 @@
       panel.remove();
     });
 
-    // Insert after the button
     btn.parentNode.insertBefore(panel, btn.nextSibling);
   }
-  /* TASK-admin234-1a END */
 
   async function deleteOwnMessage(msg, row) {
     if (!confirm('Delete this message?')) return;
@@ -4084,8 +3730,6 @@
   }
 
   function buildAudioBar(src, msg) {
-    // Use a DOM <audio> element — cross-browser safe including iOS Safari.
-    // The detached Audio() object used previously can be blocked by mobile browsers.
     const wrap = el('div', { class: 'pcw-audio-bar' });
     const audioEl = document.createElement('audio');
     audioEl.src = src;
@@ -4093,7 +3737,6 @@
     audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
     wrap.appendChild(audioEl);
 
-    /* TASK-admin234-1a START — Transcript button for voice messages */
     if (msg && msg.id) {
       const transcriptBtn = el('button', {
         type: 'button',
@@ -4111,16 +3754,11 @@
       });
       wrap.appendChild(transcriptBtn);
     }
-    /* TASK-admin234-1a END */
 
     return wrap;
   }
 
   function buildDownloadChip(mediaPath, type, iconClass) {
-    // Renders sent images/videos as a downloadable link rather than
-    // inline media — reduces storage load, speeds up previous-chat history
-    // loading, and works consistently across all browsers without inline
-    // rendering quirks. (Option 3 decision, confirmed in planning.)
     const absPath = mediaPath ? '/admin/' + mediaPath : '#';
     const filename = mediaPath ? mediaPath.split('/').pop() : (type === 'image' ? 'image' : 'video');
     const chip = el('a', {
@@ -4142,9 +3780,6 @@
     return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
 
-  // ============================================
-  // POLLING (Tier 1 item 8 — 2-3s focused, ~15s blurred)
-  // ============================================
   let tabFocused = !document.hidden;
   document.addEventListener('visibilitychange', () => {
     tabFocused = !document.hidden;
@@ -4178,21 +3813,18 @@
       if (json.success) {
         handlePollResult(json);
       } else {
-        pcwLockOnPollRejected(); // TASK-4 FIX — a rejected poll on an open panel may mean the server just locked this chat (token invalidated)
+        pcwLockOnPollRejected();
       }
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
     }
-    pcwLockBackgroundCheck(); // TASK-4 FIX — piggyback the delayed-lock server check on this existing poll tick; see its own comment above for why this is required, not cosmetic
+    pcwLockBackgroundCheck();
     state.pollInFlight = false;
     scheduleNextPoll();
   }
 
   function scheduleNextPoll() {
     if (state.mode !== 'live') return;
-    // Keep polling even while the panel is closed (at the slower blurred
-    // interval) so the unread badge and launcher dot can reflect new
-    // activity without requiring the user to reopen the panel first.
     const interval = (tabFocused && state.panelOpen) ? CONFIG.pollIntervalFocused : CONFIG.pollIntervalBlurred;
     state.pollTimer = setTimeout(pollOnce, interval);
   }
@@ -4200,10 +3832,6 @@
   function handlePollResult(json) {
     let scrolledToBottom = isScrolledToBottom();
 
-    // v2.0: bot messages don't have a chat_admin_profiles row to LEFT JOIN
-    // against, so attach the bot's public name/photo here before rendering —
-    // renderMessage() then treats a 'bot' message exactly like an 'admin'
-    // one (avatar + name shown), no separate render branch needed.
     const botInfo = json.botProfile || null;
     if (botInfo && json.messages) {
       json.messages.forEach(m => {
@@ -4214,30 +3842,17 @@
       });
     }
 
-    /* TASK-admin234-1a START — Attach preferred_chat_language to each message for transcript display */
     const preferredLang = json.preferred_chat_language || 'en';
     if (json.messages) {
       json.messages.forEach(m => {
         m.preferred_chat_language = preferredLang;
       });
     }
-    /* TASK-admin234-1a END */
 
-    // Merge events and messages into one true chronological sequence by
-    // created_at (id is the tiebreaker within the same array, since IDs are
-    // independent auto-increment sequences across the two different tables
-    // and can't be compared directly against each other). This is what
-    // fixes the ticket_closed card always landing at the top — previously
-    // ALL events were rendered in one pass, then ALL messages in a second
-    // pass, regardless of actual timing.
     const events = (json.events || []).map(e => ({ ...e, _kind: 'event', _time: new Date((e.created_at || '').replace(' ', 'T')).getTime() || 0 }));
     const messages = (json.messages || []).map(m => ({ ...m, _kind: 'message', _time: new Date((m.created_at || '').replace(' ', 'T')).getTime() || 0 }));
     const merged = [...events, ...messages].sort((a, b) => {
       if (a._time !== b._time) return a._time - b._time;
-      // Same timestamp (second-resolution ties are common) — events from
-      // the events table and messages from the messages table can't be
-      // ordered against each other by id, so fall back to insertion order
-      // (events array was concatenated first, preserving a stable sort).
       return 0;
     });
 
@@ -4248,9 +3863,6 @@
         if (!messagesEl) return;
         const existingBanner = messagesEl.querySelector('.pcw-joined-banner');
         if (evt.event_type === 'admin_joined') {
-          // Update or add the joined banner — never remove it first,
-          // so there's no flicker if admin_joined fires more than once
-          // (e.g. auto-claim on first reply while thread was waiting).
           const newBanner = renderJoinedBanner(evt.admin_name, evt.admin_photo, evt.admin_position, evt.admin_blue_check);
           if (existingBanner) {
             existingBanner.replaceWith(newBanner);
@@ -4263,17 +3875,6 @@
           if (existingBanner) existingBanner.remove();
           activeDotEl.classList.remove('show');
         } else if (evt.event_type === 'ticket_closed') {
-          // TASK-8 START (8c — rating-notification persistence bug)
-          // Task 8c: a stale, never-rated/never-dismissed prompt from a
-          // PRIOR Done cycle should already have been cleared client-side
-          // the moment the customer reopened this thread (see
-          // dismissStaleTicketClosedPrompt(), called from
-          // sendComposedMessage()) — this querySelector should normally
-          // find nothing left over at this point. It's kept anyway as a
-          // defensive fallback (e.g. a second tab, or a full-history
-          // replay where the reopen-time removal never had a chance to
-          // run) so a leftover card is still swapped rather than stacked.
-          // TASK-8 END (8c — rating-notification persistence bug)
           const existing = messagesEl.querySelector('.pcw-ticket-closed');
           const card = buildTicketClosedCard(evt);
           if (existing) {
@@ -4287,45 +3888,25 @@
         const msg = item;
         const isGenuinelyNew = msg.id > state.lastMessageId;
         state.lastMessageId = Math.max(state.lastMessageId, msg.id);
-        // TASK-8 START (8a — bot response pacing)
-        // Task 8a: whether a bot message's notification sound plays here
-        // (immediately) or is deferred until it's actually revealed.
-        // Must mirror the exact same condition used below to decide
-        // whether appendBotMessageWithDelay() actually runs — including
-        // messagesEl/panelOpen — otherwise a bot message arriving while
-        // the panel is closed (where the delayed-reveal branch never
-        // executes at all) would silently lose its notification sound
-        // entirely, since neither branch would end up playing it.
+
         const isDelayedBotReveal = !!(messagesEl && state.panelOpen) &&
           msg.from_type === 'bot' && isGenuinelyNew && state.pollHasRunOnce;
+
         if (messagesEl && state.panelOpen) {
-          // Task 8a: a bot reply gets a believable "processing" pause +
-          // typewriter reveal instead of popping in instantly — but only
-          // on a genuinely live update, never on a full-history replay
-          // (state.pollHasRunOnce is false on the first load/reopen —
-          // same gate the receive-sound check below already uses, for
-          // the identical reason: don't re-animate old history).
           if (isDelayedBotReveal) {
-            appendBotMessageWithDelay(msg); // plays the receive sound itself, at reveal time
+            appendBotMessageWithDelay(msg);
           } else {
             messagesEl.appendChild(renderMessage(msg));
           }
         }
-        // Play the receive sound only for a truly new incoming admin/bot
-        // message (not the customer's own message echoing back, and not
-        // historical messages replayed on a fresh full-history load) —
-        // EXCEPT a bot message going through the delayed reveal above,
-        // which plays its own sound once actually visible instead of
-        // here, so the "ding" doesn't fire during the silent pause,
-        // seconds before the message appears.
+
         if (isGenuinelyNew && (msg.from_type === 'admin' || msg.from_type === 'bot') && state.pollHasRunOnce && !isDelayedBotReveal) {
           pcwPlayReceiveSound();
         }
-        // TASK-8 END (8a — bot response pacing)
+
         if (!state.panelOpen && msg.from_type === 'admin') {
           state.unreadCount++;
           showUnreadBadge(state.unreadCount);
-          // Persist unread count server-side so it survives browser close/reopen
           saveUnreadCount(state.unreadCount);
         }
       }
@@ -4337,7 +3918,6 @@
     }
 
     state.status = json.status;
-    // Keep online/offline dot in sync with thread status on every poll
     if (state.status === 'active') {
       activeDotEl.classList.add('show');
       activeDotEl.style.background = '#10b981';
@@ -4345,22 +3925,6 @@
       activeDotEl.classList.remove('show');
     }
 
-    // TASK-8 START (8b — live typing + recording indicator, admin → customer)
-    // Task 8b: live typing + voice-recording indicator, admin → customer.
-    // adminTyping/adminRecording both come from chat-poll.php reading
-    // chat_typing (who='admin' / who='admin_recording' respectively —
-    // see chat-typing.php). Recording takes visual priority over plain
-    // typing when both are somehow true, since the mic icon is the more
-    // specific/useful signal to show.
-    //
-    // NOTE: excludes .pcw-bot-processing — that placeholder reuses the
-    // same .pcw-typing-dots look-and-feel (Task 8a) but represents a
-    // completely different, independently-timed thing (a pending bot
-    // reply, tracked by its own setTimeout closure). Without this
-    // exclusion, an admin typing at the same moment a bot reply is
-    // pending could have this block seize and replace the bot's
-    // placeholder, permanently orphaning that reply (its setTimeout
-    // checks placeholder.isConnected and silently bails once true).
     let typingEl = messagesEl ? messagesEl.querySelector('.pcw-typing-dots:not(.pcw-bot-processing)') : null;
     const wantsRecordingUI = !!json.adminRecording;
     const wantsTypingUI = !!json.adminTyping || wantsRecordingUI;
@@ -4380,18 +3944,12 @@
     } else if (typingEl) {
       typingEl.remove();
     }
-    // TASK-8 END (8b — live typing + recording indicator, admin → customer)
 
     if (scrolledToBottom && messagesEl) {
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
   }
 
-  // TASK-8 START (8c — rating-notification persistence bug)
-  // ── Task 8c: forcibly clears any leftover, unresolved Ticket Closed +
-  //    rating card the moment the customer reopens a Done thread by
-  //    sending into it, so it never lingers across a subsequent Done
-  //    cycle. See the call site in sendComposedMessage(). ──
   function dismissStaleTicketClosedPrompt() {
     if (messagesEl) {
       const stale = messagesEl.querySelector('.pcw-ticket-closed');
@@ -4399,10 +3957,8 @@
     }
     if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
   }
-  // TASK-8 END (8c — rating-notification persistence bug)
 
   function buildTicketClosedCard(evt) {
-    // Mark this ticket as closed in localStorage so it persists across sessions
     if (state.chatId) {
       localStorage.setItem('pc_ticket_closed_' + state.chatId, '1');
     }
@@ -4428,12 +3984,7 @@
 
     dismissBtn.addEventListener('click', () => {
       ratingPrompt.remove();
-      // TASK-8 START (8c — rating-notification persistence bug)
-      // Task 8c: dismissing genuinely resolves this prompt — clear the
-      // persistence flag so a stale, already-handled prompt is never
-      // mistaken for an unresolved one later.
       if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
-      // TASK-8 END (8c — rating-notification persistence bug)
     });
     rateBtn.addEventListener('click', () => { ratingPrompt.remove(); wrap.appendChild(buildRatingForm(evt)); });
 
@@ -4453,8 +4004,6 @@
     form.appendChild(closeBtn);
     form.appendChild(el('div', { class: 'pcw-rating-form-title' }, 'Share your experience'));
 
-    // Face icon ratings using FA6 outline style (far) — matches screenshot 1
-    // FA 6.4.2 is already loaded on the site
     const faces = [
       { score: 1, icon: 'far fa-face-tired',    label: 'Bad' },
       { score: 2, icon: 'far fa-face-frown',     label: 'Poor' },
@@ -4504,22 +4053,14 @@
             adminName: evt.admin_name || '',
             rating: selectedRating,
             comment: textarea.value.trim(),
-            /* TASK-1 START — chat-rate.php's submit action now requires a
-               valid session token for this chatId, same as every other
-               customer-facing write. */
             sessionToken: state.sessionToken,
-            /* TASK-1 END */
           }),
         });
         const json = await res.json();
         if (json.success) {
           form.innerHTML = '<div style="text-align:center;padding:16px;color:#10b981;"><i class="fas fa-circle-check" style="font-size:28px;display:block;margin-bottom:8px;"></i><strong>Thank you for your feedback!</strong></div>';
           setTimeout(() => form.remove(), 3000);
-          // TASK-8 START (8c — rating-notification persistence bug)
-          // Task 8c: a submitted rating genuinely resolves this prompt —
-          // clear the persistence flag, same as the dismiss path.
           if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
-          // TASK-8 END (8c — rating-notification persistence bug)
         } else {
           errMsg.textContent = json.error || 'Submission failed.';
           errMsg.style.display = 'block';
@@ -4539,20 +4080,13 @@
     return form;
   }
 
-  // ── Unread count server-side persistence ─────────────────────────────
   async function saveUnreadCount(count) {
-    // Store unread count server-side keyed by chatId so it survives browser close.
-    // We reuse chat_drafts table with a special key prefix rather than adding a new table.
     if (!state.chatId) return;
     try {
       await fetch(CONFIG.apiBase + 'chat-draft.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        /* TASK-1 START — draftKey 'unread:{chatId}' is one of the two real-
-           chat-id shapes chat-draft.php now requires a token for (see that
-           file's own TASK-1 comment on the 3 draftKey shapes). */
         body: JSON.stringify({ action: 'save', draftKey: 'unread:' + state.chatId, body: String(count), sessionToken: state.sessionToken }),
-        /* TASK-1 END */
       });
     } catch (e) { /* non-critical */ }
   }
@@ -4560,12 +4094,8 @@
   async function loadUnreadCount() {
     if (!state.chatId) return;
     try {
-      /* TASK-1 START — same reasoning as saveUnreadCount() above; GET so
-         the token goes in the querystring, matching every other GET
-         endpoint in this file. */
       const tokenQs = state.sessionToken ? '&sessionToken=' + encodeURIComponent(state.sessionToken) : '';
       const res = await fetch(CONFIG.apiBase + 'chat-draft.php?action=get&draftKey=' + encodeURIComponent('unread:' + state.chatId) + tokenQs);
-      /* TASK-1 END */
       const json = await res.json();
       if (json.success && json.draft) {
         const count = parseInt(json.draft, 10) || 0;
@@ -4582,9 +4112,6 @@
     return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 60;
   }
 
-  // ============================================
-  // COMPOSER — grouped multi-media send (Tier 1 item 12)
-  // ============================================
   function buildComposer() {
     const composer = el('div', { class: 'pcw-composer' });
 
@@ -4598,7 +4125,6 @@
 
     composerInputEl = el('textarea', { class: 'pcw-composer-input', rows: '1', placeholder: 'Type a message...' });
     composerInputEl.addEventListener('input', onComposerInput);
-    // Enter adds a newline — only the Send button sends (removed Enter-to-send per user request)
 
     const imageBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach images (max 10)' }, el('i', { class: 'fas fa-image' }));
     const imageInput = el('input', { type: 'file', accept: 'image/jpeg,image/png', multiple: 'multiple', style: 'display:none' });
@@ -4651,7 +4177,6 @@
     if (sendBtnEl) sendBtnEl.style.opacity = uploading ? '0.5' : '1';
   }
 
-  // ── Attach an image or video: stage immediately, show chip, block Send until ready ──
   async function handleAttach(kind, file) {
     const chip = el('div', { class: 'pcw-attach-chip uploading' }, [
       el('i', { class: kind === 'image' ? 'fas fa-image' : 'fas fa-video' }),
@@ -4659,7 +4184,6 @@
       el('span', { class: 'pcw-chip-status' }, 'Uploading...'),
     ]);
 
-    // Show a small thumbnail preview inside the chip for images
     if (kind === 'image') {
       const thumb = document.createElement('img');
       thumb.className = 'pcw-attach-thumb';
@@ -4678,18 +4202,16 @@
     updateSendButtonState();
     dlog(`attaching ${kind}: ${file.name}`);
 
-    let tokenSlot = null; // reference to the slot in the tokens array for removal
+    let tokenSlot = null;
 
     removeBtn.addEventListener('click', () => {
       chip.remove();
-      // Remove this token from the array if it was already added
       if (tokenSlot !== null) {
         const arr = kind === 'image' ? state.composer.imageTokens : state.composer.videoTokens;
         const idx = arr.indexOf(tokenSlot);
         if (idx > -1) arr.splice(idx, 1);
       }
       if (chip.classList.contains('uploading')) {
-        // Still uploading — decrement count
         state.composer.uploadingCount = Math.max(0, state.composer.uploadingCount - 1);
         state.activeUploadCount = Math.max(0, state.activeUploadCount - 1);
         updateSendButtonState();
@@ -4698,8 +4220,6 @@
 
     try {
       if (kind === 'video') {
-        // Video uses chunked upload — single POST fails on Hostinger's
-        // upload_max_filesize limit. 512KB chunks stay well within limits.
         const token = await uploadVideoChunked(file, (pct) => {
           chip.querySelector('.pcw-chip-status').textContent = Math.round(pct) + '%';
         });
@@ -4716,17 +4236,11 @@
         }
         updateSendButtonState();
       } else {
-        // Image and audio: single POST, small enough for PHP limits
         const fd = new FormData();
         fd.append('file', file);
         fd.append('kind', kind);
-        /* TASK-1 START — chat-upload-temp.php now verifies these when
-           present (see that file's own TASK-1 comment on why it can't
-           require them outright yet) — sending them here closes that gap
-           for real, for this widget, going forward. */
         if (state.chatId) fd.append('chatId', state.chatId);
         if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
-        /* TASK-1 END */
         const res = await fetch(CONFIG.apiBase + 'chat-upload-temp.php', { method: 'POST', body: fd });
         const json = await res.json();
         state.composer.uploadingCount = Math.max(0, state.composer.uploadingCount - 1);
@@ -4754,16 +4268,14 @@
     }
   }
 
-  // ── Chunked video upload — splits into 512KB chunks for Hostinger compatibility ──
   async function uploadVideoChunked(file, onProgress) {
-    const CHUNK_SIZE = 512 * 1024; // 512KB per chunk
+    const CHUNK_SIZE = 512 * 1024;
     const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
     const uploadId = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2);
     const sessionId = uploadId;
 
     dlog(`Video chunked upload: ${file.name} (${(file.size/1024/1024).toFixed(1)}MB) ${totalChunks} chunks`);
 
-    // Upload each chunk sequentially
     for (let i = 0; i < totalChunks; i++) {
       const start = i * CHUNK_SIZE;
       const end = Math.min(start + CHUNK_SIZE, file.size);
@@ -4778,13 +4290,8 @@
       fd.append('fileName', file.name);
       fd.append('fileSize', file.size);
       fd.append('chunk', chunk, 'chunk_' + i);
-      /* TASK-1 START — see chat-upload-temp.php's TASK-1 comment above;
-         same reasoning applies here. Sent on every chunk, not just
-         finalize, since chat-upload-video-chunk.php checks admin-token/
-         session-token on both actions independently. */
       if (state.chatId) fd.append('chatId', state.chatId);
       if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
-      /* TASK-1 END */
 
       try {
         const res = await fetch(CONFIG.apiBase + 'chat-upload-video-chunk.php', { method: 'POST', body: fd });
@@ -4793,14 +4300,13 @@
           dlog('Chunk ' + i + ' failed: ' + json.error, 'error');
           return null;
         }
-        if (onProgress) onProgress(((i + 1) / totalChunks) * 90); // 90% for upload phase
+        if (onProgress) onProgress(((i + 1) / totalChunks) * 90);
       } catch (err) {
         dlog('Chunk ' + i + ' network error: ' + err.message, 'error');
         return null;
       }
     }
 
-    // Finalize — assemble chunks into a staged token
     try {
       const fd = new FormData();
       fd.append('action', 'finalize');
@@ -4808,10 +4314,8 @@
       fd.append('sessionId', sessionId);
       fd.append('totalChunks', totalChunks);
       fd.append('fileName', file.name);
-      /* TASK-1 START — same as the upload-action chunk loop above. */
       if (state.chatId) fd.append('chatId', state.chatId);
       if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
-      /* TASK-1 END */
       const res = await fetch(CONFIG.apiBase + 'chat-upload-video-chunk.php', { method: 'POST', body: fd });
       const json = await res.json();
       if (json.success) {
@@ -4828,7 +4332,6 @@
     }
   }
 
-  // ── Voice recording: tap to start/stop, 10-minute countdown, preview before send ──
   async function toggleRecording() {
     if (mediaRecorder && mediaRecorder.state === 'recording') {
       stopRecording();
@@ -4837,16 +4340,12 @@
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       recordedChunks = [];
-      // Detect the best supported audio format — iOS Safari requires mp4,
-      // Chrome/Android use webm. Some Android browsers (e.g. Brave Beta) 
-      // report video/webm even for audio-only recordings — we accept this
-      // and handle it correctly on the server side.
       const preferredMime = [
         'audio/webm;codecs=opus',
         'audio/webm',
         'audio/mp4',
         'audio/ogg;codecs=opus',
-        'video/webm', // fallback: some Android browsers only support this even for audio-only
+        'video/webm',
       ].find(m => {
         try { return MediaRecorder.isTypeSupported(m); } catch(e) { return false; }
       }) || '';
@@ -4860,15 +4359,13 @@
       recordingBarEl.classList.add('active');
       pcwPlayRecordStartSound();
       dlog('voice recording started');
-      // TASK-8 START (8b — outgoing recording ping)
-      startRecordingPing(); // let the admin side see "recording a voice message..."
-      // TASK-8 END (8b — outgoing recording ping)
+      startRecordingPing();
 
       recordingTimer = setInterval(() => {
         const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
         const mins = Math.floor(elapsed / 60), secs = elapsed % 60;
         recordingTimeEl.textContent = `${mins}:${String(secs).padStart(2, '0')} / 10:00`;
-        if (elapsed >= 600) { // 10 minute hard limit, auto-stop into preview (item 8 confirmed decision)
+        if (elapsed >= 600) {
           stopRecording();
         }
       }, 500);
@@ -4885,9 +4382,7 @@
       pcwPlayRecordStopSound();
     }
     clearInterval(recordingTimer);
-    // TASK-8 START (8b — outgoing recording ping)
-    stopRecordingPing(); // stop refreshing the recording ping; existing row just expires (6s)
-    // TASK-8 END (8b — outgoing recording ping)
+    stopRecordingPing();
     micBtnEl.classList.remove('recording');
     recordingBarEl.classList.remove('active');
   }
@@ -4900,10 +4395,6 @@
     voicePreviewEl.classList.add('active');
     const url = URL.createObjectURL(recordedBlob);
 
-    // Use a real DOM <audio> element — detached Audio() objects are blocked
-    // by iOS Safari and some Android browsers unless created in a direct
-    // user-gesture context. A DOM <audio controls> element is universally
-    // supported and also gives a native scrubber without extra code.
     const audioEl = document.createElement('audio');
     audioEl.src = url;
     audioEl.controls = true;
@@ -4930,39 +4421,23 @@
     voicePreviewEl.appendChild(discardBtn);
   }
 
-  // ── Send: uploads the recorded voice note (if any) at send time, then
-  //    sends text + image + audio + video together in one grouped call ──
   async function sendComposedMessage(retryPayload) {
-    // Guard: the send button's click event passes a MouseEvent as the first
-    // argument. Only treat retryPayload as a real payload if it's a plain
-    // object with a chatId property — never a browser Event object.
     const isRealRetry = retryPayload && typeof retryPayload === 'object' &&
                         !(retryPayload instanceof Event) && retryPayload.chatId;
     const c = state.composer;
     let payload;
 
-    // TASK-8 START (8c — rating-notification persistence bug)
-    // Task 8c fix: sending a genuinely new message while the thread's
-    // current status is 'done' is exactly the client-side signal that the
-    // customer is reopening it — chat-send.php flips status done→waiting
-    // server-side on this same send ($wasReopenedFromDone). Any stale,
-    // never-rated/never-dismissed Ticket Closed + rating prompt from the
-    // PREVIOUS Done cycle must disappear right now: left alone, it sits
-    // there forever, and because nothing ever resolved it, the next Done
-    // cycle can't tell its own new prompt apart from that old one either.
     if (!isRealRetry && state.status === 'done') {
       dismissStaleTicketClosedPrompt();
     }
-    // TASK-8 END (8c — rating-notification persistence bug)
 
     if (isRealRetry) {
       payload = retryPayload;
       dlog('retrying failed send');
     } else {
       const text = composerInputEl.value.trim();
-      const c = state.composer;
       if (!text && !c.imageTokens.length && !c.audioToken && !c.videoTokens.length && !recordedBlob) return;
-      if (c.uploadingCount > 0) return; // guard, button should already be disabled
+      if (c.uploadingCount > 0) return;
 
       sendBtnEl.disabled = true;
 
@@ -4973,11 +4448,8 @@
           const voiceExt = recordedMime.includes('mp4') ? 'mp4' : recordedMime.includes('ogg') ? 'ogg' : 'webm';
           fd.append('file', recordedBlob, 'voice-message.' + voiceExt);
           fd.append('kind', 'audio');
-          /* TASK-1 START — same as the other chat-upload-temp.php call
-             site above. */
           if (state.chatId) fd.append('chatId', state.chatId);
           if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
-          /* TASK-1 END */
           const res = await fetch(CONFIG.apiBase + 'chat-upload-temp.php', { method: 'POST', body: fd });
           const json = await res.json();
           if (json.success) {
@@ -4997,9 +4469,9 @@
       payload = {
         chatId: state.chatId,
         text,
-        imageTokens: [...c.imageTokens],   // array — up to 10
+        imageTokens: [...c.imageTokens],
         audioToken: audioToken || '',
-        videoTokens: [...c.videoTokens],   // array — up to 5
+        videoTokens: [...c.videoTokens],
         idempotencyKey: uuid(),
       };
     }
@@ -5034,154 +4506,9 @@
     sendBtnEl.disabled = false;
   }
 
-  // ── Retry-on-failed-send: persistent inline indicator with a tap-to-retry
-  //    affordance, replacing the earlier one-shot alert() approach ──
-  function showFailedBubble(payload, errorText) {
-    if (!messagesEl) return; // panel may be closed; the retry option appears next time it's opened and re-attempted manually
-    const row = el('div', { class: 'pcw-msg-row user' });
-    const bubble = el('div', { class: 'pcw-msg-bubble pcw-msg-failed' });
-    bubble.appendChild(el('div', {}, payload.text || '(attachment)'));
-    const failRow = el('div', { class: 'pcw-msg-fail-row' });
-    failRow.appendChild(el('i', { class: 'fas fa-triangle-exclamation' }));
-    failRow.appendChild(el('span', {}, 'Not sent — ' + errorText));
-    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('i', { class: 'fas fa-rotate-right' }), ' Retry']);
-    retryBtn.addEventListener('click', () => {
-      row.remove();
-      sendComposedMessage(payload);
-    });
-    failRow.appendChild(retryBtn);
-    bubble.appendChild(failRow);
-    row.appendChild(bubble);
-    row.dataset.failedPayload = JSON.stringify(payload);
-    messagesEl.appendChild(row);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-  }
-
-  function removeFailedBubble(payload) {
-    if (!messagesEl) return;
-    const matching = messagesEl.querySelector(`[data-failed-payload='${JSON.stringify(payload).replace(/'/g, "\\'")}']`);
-    if (matching) matching.remove();
-  }
-
   // ============================================
-  // DRAFTS (Tier 1 item 14 — 10s debounce, pre-thread temp key handoff)
+  // WIDGET POSITIONING (drag launcher to a zone; synced with the settings widget)
   // ============================================
-  function onComposerInput() {
-    if (state.draftTimer) clearTimeout(state.draftTimer);
-    state.draftTimer = setTimeout(saveDraft, CONFIG.draftDebounceMs);
-    // TASK-8 START (8b — outgoing typing ping)
-    pingTyping(); // throttled "user is typing" ping, see pingTyping() below
-    // TASK-8 END (8b — outgoing typing ping)
-  }
-
-  // TASK-8 START (8b — live typing + recording pings, user → admin side)
-  // ============================================
-  // TASK 8b: LIVE TYPING / RECORDING PINGS (user → admin side)
-  //
-  // chat-typing.php and the read side of this (chat-poll.php's
-  // adminTyping / this file's own adminRecording handling above) already
-  // existed and were already correct — the bug was that nothing on
-  // either side of the widget was actually CALLING chat-typing.php to
-  // create a ping in the first place. This is that missing call.
-  //
-  // Throttled to CONFIG.typingPingInterval (3s) so every keystroke
-  // doesn't hit the network — chat-typing.php's 6-second server-side
-  // expiry comfortably outlives that gap, so the indicator stays live
-  // without flickering between pings.
-  // ============================================
-  let lastTypingPingAt = 0;
-  function pingTyping() {
-    if (!state.chatId || state.mode !== 'live') return;
-    const now = Date.now();
-    if (now - lastTypingPingAt < CONFIG.typingPingInterval) return;
-    lastTypingPingAt = now;
-    apiPost('chat-typing.php', { chatId: state.chatId, who: 'user' }).catch(() => {});
-  }
-
-  let recordingPingTimer = null;
-  function pingRecording() {
-    if (!state.chatId || state.mode !== 'live') return;
-    apiPost('chat-typing.php', { chatId: state.chatId, who: 'user_recording' }).catch(() => {});
-  }
-  function startRecordingPing() {
-    stopRecordingPing();
-    pingRecording(); // immediate first ping, don't wait a full interval
-    recordingPingTimer = setInterval(pingRecording, CONFIG.typingPingInterval);
-  }
-  function stopRecordingPing() {
-    if (recordingPingTimer) { clearInterval(recordingPingTimer); recordingPingTimer = null; }
-  }
-  // TASK-8 END (8b — live typing + recording pings, user → admin side)
-
-  function getDraftKey() {
-    if (state.draftKey) return state.draftKey;
-    let temp = localStorage.getItem(CONFIG.storageKeyDraftUuid);
-    if (!temp) {
-      temp = uuid();
-      localStorage.setItem(CONFIG.storageKeyDraftUuid, temp);
-    }
-    return temp;
-  }
-
-  async function saveDraft() {
-    const body = composerInputEl ? composerInputEl.value.trim() : '';
-    const key = getDraftKey();
-    try {
-      await apiPost('chat-draft.php', { action: 'save', draftKey: key, body });
-      dlog('draft saved');
-    } catch (err) {
-      dlog('draft save failed: ' + err.message, 'error');
-    }
-  }
-
-  async function loadDraft() {
-    const key = getDraftKey();
-    try {
-      const json = await apiGet('chat-draft.php', { action: 'get', draftKey: key });
-      if (json.success && json.draft && composerInputEl) {
-        composerInputEl.value = json.draft;
-      }
-    } catch (err) {
-      dlog('draft load failed: ' + err.message, 'error');
-    }
-  }
-
-  async function clearDraft() {
-    const key = getDraftKey();
-    try {
-      await apiPost('chat-draft.php', { action: 'clear', draftKey: key });
-      localStorage.removeItem(CONFIG.storageKeyDraftUuid);
-    } catch (err) { /* non-critical, ignore */ }
-  }
-
-  // ============================================
-  // UPLOAD INTERRUPTION HANDLING (Tier 1 item 13 — three precise behaviors)
-  // ============================================
-  window.addEventListener('beforeunload', (e) => {
-    // Only warn if something is ACTIVELY uploading right now — never just
-    // because something finished uploading and is merely sitting unsent
-    // (that case clears silently with no warning, per item 13).
-    if (state.activeUploadCount > 0) {
-      e.preventDefault();
-      e.returnValue = '';
-      return '';
-    }
-    // Nothing in flight: if there were finished-but-unsent attachments,
-    // they're simply lost on reload — no warning needed, by design.
-  });
-
-  // ============================================
-  // INIT
-  // ============================================
-  // TASK (Widget Positioning) START =================================
-  // Position-sync with the accessibility/settings widget ONLY -- the one
-  // thing this task asked to be touched in this file. Reads/writes the
-  // same 'pc_widget_positions' localStorage key the settings widget owns
-  // (see assets/js/accessibility-widget.js); this widget never initiates
-  // a move itself (no drag/D-pad here, by design -- out of this task's
-  // scope), it only ever reacts to what that key says its own 'chat'
-  // field currently is, including when the settings widget's own drag/
-  // D-pad swaps this widget out of a spot it occupied.
   const WIDGET_POS_KEY = 'pc_widget_positions';
   function readChatPosition() {
     try {
