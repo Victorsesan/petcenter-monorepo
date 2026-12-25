@@ -330,4 +330,18 @@ SESSION_CONTEXT.md diverges only because other sessions rewrote it (doc, not cod
 **Scope (out):** main branch code changes (handled by integration sessions); Hostinger direct edits (never SSH/FTP).
 **Claim:** adopt-deploy branch operations only. No file claims on main.
 
-**Blocker (BLOCKED):** Drift found on adopt-deploy (7 commits not on main). Cannot sync/deploy until CEO decides: (a) fold drift commits into main first, or (b) carry drift forward on top of new sync. Awaiting owner direction.
+**BLOCKER RESOLVED 2026-12-25 (this session, kilo/proud-cache-u6r):** CEO directed "add drift into main first and then Deploy."
+
+**Step 1 — Drift added to main (commit 8120bfc0, pushed to origin/main):**
+Added 11 drift files from adopt-deploy (flattened paths) into main at adopt/ paths:
+admin/chat-config.php (GROQ_API_KEY test key), pet-match/index.html, pets/{aquariums,birds,cats,detail,dogs,livestocks,reptiles,small-mammals}/index.html, services/index.html.
+Built via object-level read-tree/update-index/commit-tree (no working-tree checkout). Push initially hit 429 then succeeded.
+
+**Step 2 — Deploy (Method A full resync, commit 53550aa, pushed to origin/adopt-deploy):**
+adopt-deploy tree = origin/main:adopt tree exactly. Push hit 522 then 403, eventually succeeded on retry.
+
+**Step 3 — Verify (doc §4):**
+git rev-parse origin/adopt-deploy^{tree} = e628b1bff2a505c3db71b41cce13b31f5baa5236
+git rev-parse origin/main:adopt = e628b1bff2a505c3db71b41cce13b31f5baa5236
+TREES IDENTICAL — sync verified. Hostinger auto-deploys within ~45 seconds.
+Drift re-check: origin/main..origin/adopt-deploy now prints nothing (clean).
