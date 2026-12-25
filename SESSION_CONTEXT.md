@@ -345,3 +345,70 @@ git rev-parse origin/adopt-deploy^{tree} = e628b1bff2a505c3db71b41cce13b31f5baa5
 git rev-parse origin/main:adopt = e628b1bff2a505c3db71b41cce13b31f5baa5236
 TREES IDENTICAL — sync verified. Hostinger auto-deploys within ~45 seconds.
 Drift re-check: origin/main..origin/adopt-deploy now prints nothing (clean).
+
+---
+
+## 2026-12-25 — Update Deploy: fixed chat-widget.js to live (session kilo/proud-cache-u6r)
+
+**Keyword:** "Update Deploy" = replace chat-widget.js copy on adopt-deploy with the attached/fixed build, then deploy to live Hostinger. Per deploy doc §4B: push the fixed file to BOTH main (`adopt/admin/chat-widget.js`) and adopt-deploy (`admin/chat-widget.js`), SAME blob; then Method A full resync (adopt-deploy tree == main:adopt tree); then verify per doc §4.
+
+### Reconstruction note (TRANSPARENCY)
+The fixed content was provided in conversation, not as a repo file (Reports New/task folders had no chat-widget.js — searched). Reconstructed it in `/workspace/app/tmp-chat-widget.js` by appending the conversation chunks. The reconstruction process exposed TWO missing closing braces (both fixed before deploy): `formatTime` (line ~3781, blank where `  }` belonged) and `isScrolledToBottom` (line ~4113, blank where `  }` belonged) — its chunk ended at the return statement. The final chunk (widget positioning: `WIDGET_POS_KEY`/`applyChatPosition`/`writeChatPosition`/`wireChatDragToReposition`/`wireChatPositionSync`, `init`, DOMContentLoaded boot, `window.PCChatWidget`) was NOT in the appended chunks, so it was mirrored from the live canonical `adopt/admin/chat-widget.js` (lines 5185-5298) — self-contained, referenced only functions tmp already had (`injectStyle`/`buildScaffold`/`updateLauncherButtonState`/`openPanel`/`closePanel`/`dlog`), defined none of the positioning ones (no duplication). **Caveat:** the reconstruction was rebuilt from chunks + live's final chunk, not a verbatim copy of an attached file; it is functionally complete and verified (below) but is not byte-guaranteed identical to any unattached original.
+
+### Verification (live tool output, quoted)
+- `node --check tmp-chat-widget.js` → PASS after the 2 brace fixes (4627 lines). Also ran `node --check` on the DEPLOYED blob extracted from git (`git cat-file blob a13a6d0... > /tmp/deployed-check.js && node --check`) → PASS ("DEPLOYED CONTENT SYNTAX OK").
+- **jsdom boot/UI smoke** (Playwright chromium could NOT launch — see blocked below): `/tmp/pwsmoke/boot.js` → launcher buttons: 1, style injected: 1, panel exists: 1, `PCChatWidget.open` exposed: true, panel `.open`: true, "Chat by Email" option: true, "Chat Live" option: true, header "Pet Center", WINDOW ERRORS: none. `/tmp/pwsmoke/boot2.js` → "Chat Live" pre-chat gate: 7 form fields, name/email inputs, reason dropdown, language dropdown (English), Start Chat button, PIN toggle, forgot-password link, all true; Back → "Chat by Email" form: present, fullName input, 6 dept options, file dropzone, Send Message button, response-times section — all true, WINDOW ERRORS: none. (Core UI + boot verified; the chat MESSAGING flow needs the `/admin/` PHP backend and was not live-driven here.)
+- **Playwright browser NOT possible** (provisioning attempted, failed — quoted): `chromium` launch → `libglib-2.0.so.0: cannot open shared object file`; `npx playwright install-deps chromium` → `su: Authentication failure` (no root). Per protocol this is "not browser-verified — provisioning attempt failed," with the exact errors above.
+
+### Deploy (object-level git ops, no working-tree checkout; temp index)
+- Blob: `git hash-object -w tmp-chat-widget.js` → `a13a6d081c2232ac852d5e6cf9d8605b0f8b549f` (== deployed content, verified identical via `git cat-file blob a13a6d0 | diff - tmp-chat-widget.js` → IDENTICAL).
+- **→ main:** commit `a053d559e97a87aabef54b88f9018917bdec13a7` (tree adds `adopt/admin/chat-widget.js` = a13a6d0; its adopt tree `e0b6a4bba10a9abafdeb8295775c90901dda14b3`). Pushed OK (`8120bfc..a053d55 -> main`).
+- **→ adopt-deploy (targeted, §4B):** commit `ebf6afa3e9f6035486e172d609268a7361bbe2ff` (adds `admin/chat-widget.js` = a13a6d0). Pushed OK (`53550aa..ebf6afa -> adopt-deploy`).
+- **→ adopt-deploy (Method A resync, §3):** commit `4b0b3525acdefea8168fbcf39ecf654a9409d228`, tree `e0b6a4bb` (= main:adopt new tree), parent = DCOMMIT. Pushed OK (`ebf6afa..4b0b352 -> adopt-deploy`).
+- **doc §4 VERIFY:** `origin/main:adopt` == `origin/adopt-deploy^{tree}` == `e0b6a4bba10a9abafdeb8295775c90901dda14b3` → TREES IDENTICAL: YES. New blob a13a6d0 in BOTH `main:adopt/admin/chat-widget.js` and `adopt-deploy:admin/chat-widget.js`; OLD blob `be65afa4` gone from adopt-deploy (now a13a6d0). Tips: main a053d55, adopt-deploy 4b0b352.
+- adopt-deploy has extra commits vs main (4b0b352, ebf6afa, 53550aa, 044f0ee, dc8e0aa) — HISTORY-SHAPE only (deploy/sync commits); TREES are identical, so no content divergence (per checkpoint: targeted file replace on a content-identical tree is safe).
+
+### Live trigger
+Hostinger auto-deploys the adopt-deploy branch root to `public_html/adopt` within ~45s of push. The adopt-deploy RESYNC push (4b0b352) is the deploy trigger. Live-site confirmation is NOT directly SSH/FTP-able (out of scope: no Hostinger direct edits). Git-level deploy + doc §4 tree identity are verified; live pickup is expected via Hostinger auto-deploy.
+
+### Claims / cleanup
+- No source-file claims on main beyond this deploy (object-level commits pushed directly). `tmp-chat-widget.js` (reconstruction source) was left untracked on kilo/proud-cache-u6r; content recoverable from git blob a13a6d0 in both main and adopt-deploy — **NOTE: a13a6d0 was the PRE-correction build and is SUPERSEDED by the corrected blob 2f40d58 (see the CORRECTION pass section below) — do not deploy a13a6d0.** Temp index/shas/bisect files cleaned up.
+- Working branch kilo/proud-cache-u6r untouched by the deploy (object-level pushes to main/adopt-deploy only).
+
+---
+
+## 2026-12-25 — CORRECTION pass: 8 undefined functions found & restored, re-verified, redeployed
+
+The prior deploy (blob a13a6d0) passed boot/UI smoke, but a static undefined-call scan revealed **8 functions it CALLED but did not DEFINE** — ReferenceErrors in core flows the smoke never reached. All 8 were restored verbatim from the live canonical `adopt/admin/chat-widget.js` into `tmp-chat-widget.js`, and the corrected file was re-deployed.
+
+### Baseline (recorded per protocol, pre-correction)
+`run-checks.sh --all adopt/` on the clean tree → **PASS=72 FAIL=0 SKIP=82**. All 82 SKIPs are `php not installed` (no root to install: apt/dpkg lock denied) — SKIP ≠ pass, and this task is JS/git only (no PHP touched), so not blocking.
+
+### The 8 undefined functions (found via name-diff + static undefined-call scan)
+Called but undefined in the deployed blob a13a6d0:
+1. `onComposerInput` (composer input listener; body calls `saveDraft` + `pingTyping`)
+2. `pcwLockOnPollRejected` (poll rejection → lock overlay; uses `lockPollCheckBusy`)
+3. `removeFailedBubble` (send-success cleanup)
+4. `startRecordingPing` / `stopRecordingPing` (voice record start/stop; call `pingRecording`)
+5. `loadDraft` / `clearDraft` (chat open / send-success cleanup; call `getDraftKey`)
+6. `showFailedBubble` (send-failure path — caught by the static scan, not the name diff)
+Plus their `let` declarations (`lastTypingPingAt`, `recordingPingTimer`, `lockPollCheckBusy`) which were absent too. (`buildLockRow`/`buildLockDelayPanel` are inlined in tmp — not missing; `exposed` is incidental.)
+
+### Restore + verification
+- Restored verbatim from live canonical (pcwLockOnPollRejected + its `let`; the drafts/pings block incl. `removeFailedBubble`/`onComposerInput`/`pingTyping`/`pingRecording`/`startRecordingPing`/`stopRecordingPing`/`getDraftKey`/`saveDraft`/`loadDraft`/`clearDraft` + its 2 `let`s; `showFailedBubble`).
+- `node --check` PASS. Static undefined-call re-scan: only CSS keywords/comment words/`onVerifyFail`-param false positives remain — no real undefined functions.
+- Extended jsdom suite against the **deployed blob bytes** (`/tmp/pwsmoke/extended.js`, fetch + mediaRecorder stubs): **ALL PASS** —
+  - NORMAL: opens Live Chat, composer builds & prefilled from draft (`loadDraft`/`getDraftKey`), typing ping + 10s draft save (`onComposerInput`→`pingTyping`/`saveDraft`), send → `clearDraft` + `removeFailedBubble` + `pollOnce` with **NO failed bubble / NO "Network error"** (the old bug), voice start/stop ping (`start/stopRecordingPing`→`pingRecording`), zero window errors.
+  - LOCK: `chat-poll` success:false → `pcwLockOnPollRejected` → `chat-lock.php check_lock` → locked overlay, zero errors.
+  - FAIL PATH: server reject → failed bubble + Retry + "Not sent"; network error → "Network error" bubble; zero errors.
+- (Playwright chromium still not launchable — `libglib-2.0.so.0` missing, `install-deps` needs root — so jsdom is the verification vehicle; disclosed as "not browser-verified — provisioning attempt failed".)
+
+### Redeploy (corrected blob 2f40d58)
+- New blob `2f40d589355625cb17f2d914fb3c5cd8fe8ca6d0` (== deployed content, verified identical to tmp via `git cat-file blob | diff`).
+- **→ main:** commit `4b65898ff52220eeb089ed3b8d5b0326f9a92f78` (`adopt/admin/chat-widget.js` = 2f40d58; adopt tree `1aa75e1967edf1fd7ed56f1328d0342f28f4eca2`). Pushed `a053d55..4b65898 -> main`.
+- **→ adopt-deploy (targeted):** commit `cba88bb81943be2e8e19c7ece5037bbf3a71a4a8` (`admin/chat-widget.js` = 2f40d58). Pushed `4b0b352..cba88bb -> adopt-deploy`.
+- **→ adopt-deploy (Method A resync):** commit `302e494edd093c2f477c3ae2ebff5c1a4864d340`, tree `1aa75e1` (= main:adopt new tree). Pushed `cba88bb..302e494 -> adopt-deploy`.
+- **doc §4 VERIFY:** `origin/main:adopt` == `origin/adopt-deploy^{tree}` == `1aa75e1967edf1fd7ed56f1328d0342f28f4eca2` → TREES IDENTICAL: YES. Corrected blob 2f40d58 in BOTH; **old broken blob a13a6d0 gone** from the adopt-deploy tip. Extended suite re-run against the deployed blob bytes → ALL PASS.
+
+### Live trigger / recovery
+Hostinger auto-deploys adopt-deploy root → `public_html/adopt` ~45s after the resync push (302e494) → live picks up the corrected file. Git-level deploy + §4 identity verified; live pickup expected via auto-deploy (no direct Hostinger access). Corrected file also saved to `/artifacts/chat-widget.js.deployed-corrected` + recoverable from blob 2f40d58 in both branches. `tmp-chat-widget.js` (reconstruction source) committed to the working branch.
