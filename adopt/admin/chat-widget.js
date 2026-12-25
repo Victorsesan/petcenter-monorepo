@@ -4506,6 +4506,139 @@
     sendBtnEl.disabled = false;
   }
 
+  let lockPollCheckBusy = false;
+  async function pcwLockOnPollRejected() {
+    if (!state.panelOpen || !state.chatId || lockPollCheckBusy) return;
+    if (lockedOverlayEl && lockedOverlayEl.classList.contains('show')) return;
+    if (!loadLocalLockPrefs().enabled) return;
+    lockPollCheckBusy = true;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
+      if (json && json.locked) pcwShowLockedOverlay();
+    } catch (err) {
+      dlog('lock poll-reject check failed: ' + err.message, 'error');
+    }
+    lockPollCheckBusy = false;
+  }
+
+  // ============================================
+  // DRAFTS (Tier 1 item 14 — 10s debounce, pre-thread temp key handoff)
+  // ============================================
+  function removeFailedBubble(payload) {
+    if (!messagesEl) return;
+    const matching = messagesEl.querySelector(`[data-failed-payload='${JSON.stringify(payload).replace(/'/g, "\\'")}']`);
+    if (matching) matching.remove();
+  }
+
+  function onComposerInput() {
+    if (state.draftTimer) clearTimeout(state.draftTimer);
+    state.draftTimer = setTimeout(saveDraft, CONFIG.draftDebounceMs);
+    // TASK-8 START (8b — outgoing typing ping)
+    pingTyping(); // throttled "user is typing" ping, see pingTyping() below
+    // TASK-8 END (8b — outgoing typing ping)
+  }
+
+  // TASK-8 START (8b — live typing + recording pings, user → admin side)
+  // ============================================
+  // TASK 8b: LIVE TYPING / RECORDING PINGS (user → admin side)
+  //
+  // chat-typing.php and the read side of this (chat-poll.php's
+  // adminTyping / this file's own adminRecording handling above) already
+  // existed and were already correct — the bug was that nothing on
+  // either side of the widget was actually CALLING chat-typing.php to
+  // create a ping in the first place. This is that missing call.
+  //
+  // Throttled to CONFIG.typingPingInterval (3s) so every keystroke
+  // doesn't hit the network — chat-typing.php's 6-second server-side
+  // expiry comfortably outlives that gap, so the indicator stays live
+  // without flickering between pings.
+  // ============================================
+  let lastTypingPingAt = 0;
+  function pingTyping() {
+    if (!state.chatId || state.mode !== 'live') return;
+    const now = Date.now();
+    if (now - lastTypingPingAt < CONFIG.typingPingInterval) return;
+    lastTypingPingAt = now;
+    apiPost('chat-typing.php', { chatId: state.chatId, who: 'user' }).catch(() => {});
+  }
+
+  let recordingPingTimer = null;
+  function pingRecording() {
+    if (!state.chatId || state.mode !== 'live') return;
+    apiPost('chat-typing.php', { chatId: state.chatId, who: 'user_recording' }).catch(() => {});
+  }
+  function startRecordingPing() {
+    stopRecordingPing();
+    pingRecording(); // immediate first ping, don't wait a full interval
+    recordingPingTimer = setInterval(pingRecording, CONFIG.typingPingInterval);
+  }
+  function stopRecordingPing() {
+    if (recordingPingTimer) { clearInterval(recordingPingTimer); recordingPingTimer = null; }
+  }
+  // TASK-8 END (8b — live typing + recording pings, user → admin side)
+
+  function getDraftKey() {
+    if (state.draftKey) return state.draftKey;
+    let temp = localStorage.getItem(CONFIG.storageKeyDraftUuid);
+    if (!temp) {
+      temp = uuid();
+      localStorage.setItem(CONFIG.storageKeyDraftUuid, temp);
+    }
+    return temp;
+  }
+
+  async function saveDraft() {
+    const body = composerInputEl ? composerInputEl.value.trim() : '';
+    const key = getDraftKey();
+    try {
+      await apiPost('chat-draft.php', { action: 'save', draftKey: key, body });
+      dlog('draft saved');
+    } catch (err) {
+      dlog('draft save failed: ' + err.message, 'error');
+    }
+  }
+
+  async function loadDraft() {
+    const key = getDraftKey();
+    try {
+      const json = await apiGet('chat-draft.php', { action: 'get', draftKey: key });
+      if (json.success && json.draft && composerInputEl) {
+        composerInputEl.value = json.draft;
+      }
+    } catch (err) {
+      dlog('draft load failed: ' + err.message, 'error');
+    }
+  }
+
+  async function clearDraft() {
+    const key = getDraftKey();
+    try {
+      await apiPost('chat-draft.php', { action: 'clear', draftKey: key });
+      localStorage.removeItem(CONFIG.storageKeyDraftUuid);
+    } catch (err) { /* non-critical, ignore */ }
+  }
+
+  function showFailedBubble(payload, errorText) {
+    if (!messagesEl) return; // panel may be closed; the retry option appears next time it's opened and re-attempted manually
+    const row = el('div', { class: 'pcw-msg-row user' });
+    const bubble = el('div', { class: 'pcw-msg-bubble pcw-msg-failed' });
+    bubble.appendChild(el('div', {}, payload.text || '(attachment)'));
+    const failRow = el('div', { class: 'pcw-msg-fail-row' });
+    failRow.appendChild(el('i', { class: 'fas fa-triangle-exclamation' }));
+    failRow.appendChild(el('span', {}, 'Not sent — ' + errorText));
+    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('i', { class: 'fas fa-rotate-right' }), ' Retry']);
+    retryBtn.addEventListener('click', () => {
+      row.remove();
+      sendComposedMessage(payload);
+    });
+    failRow.appendChild(retryBtn);
+    bubble.appendChild(failRow);
+    row.appendChild(bubble);
+    row.dataset.failedPayload = JSON.stringify(payload);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
   // ============================================
   // WIDGET POSITIONING (drag launcher to a zone; synced with the settings widget)
   // ============================================
