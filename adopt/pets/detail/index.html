@@ -2636,7 +2636,7 @@ body { padding-bottom: 84px; }
                  adoption yet, so this only shows the badge and leaves the
                  rest of the page (Adopt button, application form) fully
                  functional rather than retiring the listing. -->
-            <div id="heroMatchedBadge" class="pc-hero-matched-badge" style="display:none;" aria-live="polite">MATCHED</div>
+            <div id="heroMatchedBadge" class="pc-hero-matched-badge" style="display:none;" aria-live="polite" aria-atomic="true">MATCHED</div>
             <!-- TASK-7a END -->
             <img id="galleryMain" src="/assets/images/pet-placeholder.jpg" alt="Pet photo" onerror="this.src='/assets/images/pet-placeholder.jpg'">
           </div>
@@ -3804,7 +3804,7 @@ body { padding-bottom: 84px; }
             var badge = p.status === 'Adopted' ? '<div class="pc-rec-card__adopted-badge">ADOPTED</div>' : '';
             // TASK-7a START — rec-card Matched badge, same pattern as the
             // Adopted badge directly above.
-            var matchedBadge = p.status === 'Matched' ? '<div class="pc-rec-card__matched-badge" aria-live="polite">MATCHED</div>' : '';
+            var matchedBadge = p.status === 'Matched' ? '<div class="pc-rec-card__matched-badge" aria-live="polite" aria-atomic="true">MATCHED</div>' : '';
             // TASK-7a END
             // TASK-2 START — Posted-on date, rendered only when the pet record has one
             var postedText = formatPostedDate(p.published_date);
