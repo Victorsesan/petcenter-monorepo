@@ -302,3 +302,32 @@ All 20 files. Work merged to main immediately per CEO Victor standing rule.
 **Verification script:** `/tmp/kilo2/rt/verify_my_commits.sh` — blob-level sha256 of every file
 changed by my commits vs origin/main. Current: check-pet-match-status.php = EXACT MATCH;
 SESSION_CONTEXT.md diverges only because other sessions rewrote it (doc, not code).
+
+---
+
+## 2026-12-25 — Deployment Orientation (session kilo/proud-cache-u6r) — BLOCKED on drift
+
+**Orientation (Phase 0–2 executed, live outputs quoted):**
+- `read(AGENTS.md)` — explicit read performed (153 lines).
+- `read(SESSION_CONTEXT.md)` (existing), `read(Workers zip files/Main-Prompt.txt)` (68 lines, full).
+- `git status` → "On branch kilo/proud-cache-u6r, working tree clean"; log: ca9d05f Fix chat widget...
+- `git fetch origin main adopt-deploy` → both fetched OK.
+- **DRIFT CHECK (deploy doc §2):** `git log origin/main..origin/adopt-deploy` returned 7 commits — adopt-deploy has changes main does NOT have. **Stop. Do not overwrite.** See drift details below. Per deploy doc §2: must ask CEO whether these changes should be (a) added into main first so they're not lost, or (b) deliberately carried forward on top of the new sync.
+- `git rev-parse origin/main:adopt` = `2c07087f7d68bae44f987d528c68c19c4ce7a5fa`; `git rev-parse origin/adopt-deploy^{tree}` = `3b4485344842c8d42b431f764e3411466e9070cc` — DIFFERENT (expected given drift).
+
+**Drift commits on adopt-deploy not on main:**
+1. `044f0ee 2026-12-25 Deploy: fix chat widget, accessibility widget, contact-us page` — 2835 files changed (flatten + vendor/node_modules/docs removals + adopt/ file renames)
+2. `dc8e0aa 2026-12-24 Deploy: sync adopt-deploy from main (ce63452), keep newer direct-to-deploy edits`
+3. `e5190ea 2026-12-24 feat(adopt-deploy): add GROQ_API_KEY test key to chat-config.php`
+4. `4ce3699 2026-12-24 refactor(ui): update navigation structure and modernize header components`
+5. `8af5df4 2026-12-22 Deploy: restore full adopt/ content, no files held back`
+6. `1e80a97 2026-12-22 Deploy: flatten adopt-deploy to a clean site root`
+7. `90543c8 2026-12-22 Deploy: sync adopt from origin/main`
+
+**Task restated:** I am the deployment agent for adopt.petcenterco.com. My sole job: sync main's adopt/ folder to the adopt-deploy branch (flattened, root = site root) and push to Hostinger via adopt-deploy. Keywords: "Deploy" = push to live Hostinger per doc; "Update" = replace a file in adopt-deploy with attached copy (renaming to exact real filename); "Update Deploy" = both. I work on adopt-deploy only and always push.
+
+**Scope (in):** adopt-deploy branch sync from main's adopt/ folder; file replacement on adopt-deploy per keyword; verification per doc §4.
+**Scope (out):** main branch code changes (handled by integration sessions); Hostinger direct edits (never SSH/FTP).
+**Claim:** adopt-deploy branch operations only. No file claims on main.
+
+**Blocker (BLOCKED):** Drift found on adopt-deploy (7 commits not on main). Cannot sync/deploy until CEO decides: (a) fold drift commits into main first, or (b) carry drift forward on top of new sync. Awaiting owner direction.
