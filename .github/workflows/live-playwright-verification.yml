@@ -1,0 +1,41 @@
+name: Temporary live Playwright verification
+
+on:
+  push:
+    branches:
+      - adopt-deploy
+    paths:
+      - '.github/workflows/live-playwright-verification.yml'
+      - '.github/scripts/live-playwright-verification.py'
+
+permissions:
+  contents: read
+
+jobs:
+  live-playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out adopt-deploy
+        uses: actions/checkout@v4
+        with:
+          ref: adopt-deploy
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run live website tests
+        run: python .github/scripts/live-playwright-verification.py
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-playwright-report
+          path: live-playwright-report.json
+          if-no-files-found: ignore
+          retention-days: 3
