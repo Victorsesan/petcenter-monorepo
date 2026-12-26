@@ -3113,5 +3113,49 @@ function init() {
 })();
 </script>
 
+
+<script>
+(function () {
+  function pcFreshNode(el) {
+    if (!el) return el;
+    var clone = el.cloneNode(true);
+    el.parentNode.replaceChild(clone, el);
+    return clone;
+  }
+  var dropdowns = document.querySelectorAll('.pc-nav-dropdown');
+  var pairs = [];
+  dropdowns.forEach(function (dd) {
+    var trigger = pcFreshNode(dd.querySelector('.pc-nav-dropdown__trigger'));
+    var panel = dd.querySelector('.pc-nav-dropdown__panel');
+    if (!trigger || !panel) return;
+    pairs.push({ trigger: trigger, panel: panel });
+  });
+  function closeAll() {
+    pairs.forEach(function (p) {
+      p.trigger.classList.remove('active');
+      p.trigger.setAttribute('aria-expanded', 'false');
+      p.panel.classList.remove('open', 'flip-up');
+    });
+  }
+  pairs.forEach(function (p) {
+    p.trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = p.panel.classList.contains('open');
+      closeAll();
+      if (!isOpen) {
+        var rect = p.trigger.getBoundingClientRect();
+        if (window.innerHeight - rect.bottom < 240 && rect.top > 240) p.panel.classList.add('flip-up');
+        p.panel.classList.add('open');
+        p.trigger.classList.add('active');
+        p.trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  window.addEventListener('scroll', closeAll, { passive: true });
+  window.addEventListener('resize', closeAll);
+})();
+</script>
 </body>
 </html>
