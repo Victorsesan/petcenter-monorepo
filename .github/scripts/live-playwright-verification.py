@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-BASE = "https://petcenterco.com"
+BASE = "https://adopt.petcenterco.com"
 ROUTES = [
     ("Birds", "/pets/birds/"),
     ("Dogs", "/pets/dogs/"),
