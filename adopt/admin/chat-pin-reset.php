@@ -30,7 +30,7 @@ $input = chatJsonInput();
 if (empty($input)) {
     $input = $_POST;
 }
-chatRequireTextFields($input, ['action', 'email', 'chatId', 'requestId', 'code', 'newPin']);
+chatRequireTextFields($input, ['action', 'email', 'chatId', 'requestId', 'code', 'newPin', 'sessionToken']);
 
 $action    = trim($input['action'] ?? '');
 $requestId = trim($input['requestId'] ?? '');
@@ -99,6 +99,10 @@ if ($action === 'save') {
     }
 
     if (!chat_code_consume($row['id'])) chatRespond($expired);
+    // CHAT-ISSUES TASK-6B (Claude): "Forgot PIN?" on the lock screen. A browser that still holds a
+    // valid session for this chat, and has now also proved the email, is signed back in.
+    $token = (string)($input['sessionToken'] ?? '');
+    $reopen = !empty($input['unlock']) && $token !== '' && verify_token($token, $thread['chat_id']);
     set_pin($thread['chat_id'], $newPin); // also clears failed attempts and revokes all tokens
     log_audit($thread['chat_id'], 'chat-pin-reset.php', 'pin_reset');
 
@@ -109,7 +113,9 @@ if ($action === 'save') {
     } catch (PDOException $e) {
         // chat_lock_prefs does not exist until the lock feature has been used once.
     }
-    chatRespond(['success' => true]);
+    chatRespond($reopen
+        ? ['success' => true, 'sessionToken' => issue_token($thread['chat_id'])]
+        : ['success' => true]);
 }
 
 chatRespond(['success' => false, 'error' => 'Invalid request.'], 400);
