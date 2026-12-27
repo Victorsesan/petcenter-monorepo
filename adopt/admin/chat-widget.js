@@ -458,7 +458,7 @@
     padding: 16px 18px; display: flex; align-items: center; justify-content: space-between;
     flex-shrink: 0;
   }
-  .pcw-header h3 { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 19px; margin: 0; }
+  .pcw-header h3 { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 19px; margin: 0; color: #fff; }
   .pcw-header .pcw-sub { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
   .pcw-header-btns { display: flex; gap: 8px; align-items: center; }
   .pcw-icon-btn {
@@ -855,7 +855,7 @@
   }
   .pcw-email-root .hero h1 {
     font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 700;
-    line-height: 1.15; margin: 0 0 6px; position: relative; z-index: 1;
+    line-height: 1.15; margin: 0 0 6px; position: relative; z-index: 1; color: #fff;
   }
   .pcw-email-root .hero p {
     font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.85);
@@ -2294,7 +2294,7 @@
                   <div class="dept-option"><input type="radio" id="pcwEmailDeptSales" name="department" value="sales"><label for="pcwEmailDeptSales">Sales</label></div>
                   <div class="dept-option"><input type="radio" id="pcwEmailDeptAdoption" name="department" value="adoption"><label for="pcwEmailDeptAdoption">Adoption</label></div>
                   <div class="dept-option"><input type="radio" id="pcwEmailDeptShipping" name="department" value="shipping"><label for="pcwEmailDeptShipping">Shipping</label></div>
-                  <div class="dept-option"><input type="radio" id="pcwEmailDeptHealth" name="department" value="health"><label for="pcwEmailDeptHealth">Health Claim</label></div>
+                  <div class="dept-option"><input type="radio" id="pcwEmailDeptHealth" name="department" value="health-claim"><label for="pcwEmailDeptHealth">Health Claim</label></div>
                   <div class="dept-option"><input type="radio" id="pcwEmailDeptOther" name="department" value="other"><label for="pcwEmailDeptOther">Other</label></div>
                 </div>
               </div>
@@ -2531,7 +2531,8 @@
           uploadItems.forEach((item) => URL.revokeObjectURL(item.url));
           uploadItems.length = 0;
           renderEmailUploadList();
-          status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // Scroll only the form: scrollIntoView() also shifts the chat panel itself.
+          scroll.scrollTo({ top: scroll.scrollTop + status.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 16, behavior: 'smooth' });
         } else {
           showEmailStatus((result && result.message) || 'Failed to send message.', 'error');
         }
