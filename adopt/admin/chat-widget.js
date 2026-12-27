@@ -335,7 +335,7 @@
     max-height: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
     transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
   }
-  .pcw-pin-panel.open { max-height: 220px; opacity: 1; margin-top: 10px; padding-bottom: 6px; }
+  .pcw-pin-panel.open { max-height: 340px; opacity: 1; margin-top: 10px; padding-bottom: 6px; }
   .pcw-pin-panel input {
     width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 8px;
     border: 1.5px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04);
@@ -1201,6 +1201,7 @@
   }
 
   let optionsSheetEl, optionsBackdropEl;
+  let pcwResetPinSection = null; // CHAT-ISSUES TASK-5B (Claude): set by buildOptionsSheet()
   const SOUND_PREF_KEY = 'pc_chat_sound_enabled';
 
   let _pcwAudioCtx = null;
@@ -1336,19 +1337,77 @@
     ]);
     const pinPanel = el('div', { class: 'pcw-pin-panel' });
 
-    async function loadPinStatus() {
+    // CHAT-ISSUES TASK-5B (Claude) START: every PIN request names the chat (issue 1). Set, change
+    // and remove revoke all tokens on the server, so the new one in the reply is stored.
+    async function pcwPinRequest(action, extra) {
+      const chatId = state.chatId;
+      const rotates = action !== 'status';
+      // While set, pcwOnSessionRejected() ignores a 401 caused by the token being replaced.
+      if (rotates) state.tokenRotating = true;
       try {
-        const json = await apiPost('chat-pin-manage.php', { action: 'status' });
-        if (json.success && json.authTier) {
-          renderPinPanel(json.authTier);
+        const json = await apiPost('chat-pin-manage.php', Object.assign({ action, chatId }, extra));
+        if (json.success && json.sessionToken && state.chatId === chatId) {
+          state.sessionToken = json.sessionToken;
+          localStorage.setItem(CONFIG.storageKeyChatId, chatId);
+          localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
         }
-      } catch (err) {
-        dlog('pin status load failed: ' + err.message, 'error');
+        return json;
+      } finally {
+        if (rotates) state.tokenRotating = false;
       }
     }
 
-    function renderPinPanel(authTier) {
+    async function loadPinStatus(successText) {
+      const chatId = state.chatId;
+      try {
+        const json = await pcwPinRequest('status');
+        if (state.chatId !== chatId) return;
+        if (json.success && json.authTier) { renderPinPanel(json.authTier, successText); return; }
+        showPinLoadError(json.error);
+      } catch (err) {
+        dlog('pin status load failed: ' + err.message, 'error');
+        showPinLoadError();
+      }
+    }
+
+    function showPinLoadError(text) {
       pinPanel.innerHTML = '';
+      pinPanel.appendChild(el('div', { class: 'pcw-pin-msg error' }, text || 'Could not load PIN settings. Please try again.'));
+      lockSection.style.display = 'none';
+    }
+
+    // One PIN change at a time; the panel is redrawn from the server's answer.
+    let pinBusy = false;
+    async function submitPinChange(action, extra, msgEl, successText, failText) {
+      if (pinBusy) return;
+      pinBusy = true;
+      try {
+        const json = await pcwPinRequest(action, extra);
+        if (json.success) {
+          // The lock needs a PIN, so removing the PIN also switches the local lock setting off.
+          if (action === 'remove') {
+            saveLocalLockPrefs(Object.assign(loadLocalLockPrefs(), { enabled: false }));
+            lockToggleEl.classList.remove('on');
+            lockDelayPanel.classList.remove('open');
+          }
+          await loadPinStatus(successText);
+        } else {
+          msgEl.textContent = json.error || failText;
+          msgEl.className = 'pcw-pin-msg error';
+        }
+      } catch (err) {
+        msgEl.textContent = 'Network error.';
+        msgEl.className = 'pcw-pin-msg error';
+      } finally {
+        pinBusy = false;
+      }
+    }
+    // CHAT-ISSUES TASK-5B (Claude) END
+
+    function renderPinPanel(authTier, successText) {
+      pinPanel.innerHTML = '';
+      // CHAT-ISSUES TASK-5B (Claude): the lock and its timing are offered once a PIN exists.
+      lockSection.style.display = authTier === 'pin' ? '' : 'none';
       if (authTier === 'none') {
         const newPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'New 6-digit PIN', class: 'pcw-pin-new' });
         const confirmPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Confirm PIN', class: 'pcw-pin-confirm' });
@@ -1362,17 +1421,10 @@
           const confirm = confirmPinInput.value.trim();
           if (!/^\d{6}$/.test(pin)) { msgEl.textContent = 'PIN must be exactly 6 digits.'; msgEl.className = 'pcw-pin-msg error'; return; }
           if (pin !== confirm) { msgEl.textContent = 'PINs do not match.'; msgEl.className = 'pcw-pin-msg error'; return; }
-          try {
-            const json = await apiPost('chat-pin-manage.php', { action: 'set', newPin: pin });
-            if (json.success) {
-              msgEl.textContent = 'PIN set successfully.'; msgEl.className = 'pcw-pin-msg success';
-              loadPinStatus();
-            } else {
-              msgEl.textContent = json.error || 'Failed to set PIN.'; msgEl.className = 'pcw-pin-msg error';
-            }
-          } catch (err) { msgEl.textContent = 'Network error.'; msgEl.className = 'pcw-pin-msg error'; }
+          await submitPinChange('set', { newPin: pin }, msgEl, 'PIN set successfully.', 'Failed to set PIN.');
         });
         pinPanel.append(newPinInput, confirmPinInput, msgEl, actions);
+        if (successText) { msgEl.textContent = successText; msgEl.className = 'pcw-pin-msg success'; }
       } else if (authTier === 'pin') {
         const currPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Current PIN', class: 'pcw-pin-current' });
         const newPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'New 6-digit PIN', class: 'pcw-pin-new' });
@@ -1388,31 +1440,16 @@
           const confirm = confirmPinInput.value.trim();
           if (!/^\d{6}$/.test(curr) || !/^\d{6}$/.test(pin)) { msgEl.textContent = 'PIN must be exactly 6 digits.'; msgEl.className = 'pcw-pin-msg error'; return; }
           if (pin !== confirm) { msgEl.textContent = 'PINs do not match.'; msgEl.className = 'pcw-pin-msg error'; return; }
-          try {
-            const json = await apiPost('chat-pin-manage.php', { action: 'change', currentPin: curr, newPin: pin });
-            if (json.success) {
-              msgEl.textContent = 'PIN changed successfully.'; msgEl.className = 'pcw-pin-msg success';
-              loadPinStatus();
-            } else {
-              msgEl.textContent = json.error || 'Failed to change PIN.'; msgEl.className = 'pcw-pin-msg error';
-            }
-          } catch (err) { msgEl.textContent = 'Network error.'; msgEl.className = 'pcw-pin-msg error'; }
+          await submitPinChange('change', { currentPin: curr, newPin: pin }, msgEl, 'PIN changed successfully.', 'Failed to change PIN.');
         });
         actions.querySelector('.pcw-pin-remove').addEventListener('click', async () => {
           const curr = currPinInput.value.trim();
           if (!/^\d{6}$/.test(curr)) { msgEl.textContent = 'Enter your current PIN to remove it.'; msgEl.className = 'pcw-pin-msg error'; return; }
-          if (!confirm('Remove PIN protection from this chat? Anyone with your email or chat ID will be able to reopen it.')) return;
-          try {
-            const json = await apiPost('chat-pin-manage.php', { action: 'remove', currentPin: curr });
-            if (json.success) {
-              msgEl.textContent = 'PIN removed.'; msgEl.className = 'pcw-pin-msg success';
-              loadPinStatus();
-            } else {
-              msgEl.textContent = json.error || 'Failed to remove PIN.'; msgEl.className = 'pcw-pin-msg error';
-            }
-          } catch (err) { msgEl.textContent = 'Network error.'; msgEl.className = 'pcw-pin-msg error'; }
+          if (!confirm('Remove PIN protection from this chat? Signing in will then need only the emailed code.')) return;
+          await submitPinChange('remove', { currentPin: curr }, msgEl, 'PIN removed.', 'Failed to remove PIN.');
         });
         pinPanel.append(currPinInput, newPinInput, confirmPinInput, msgEl, actions);
+        if (successText) { msgEl.textContent = successText; msgEl.className = 'pcw-pin-msg success'; }
       }
     }
 
@@ -1597,10 +1634,32 @@
       languageRow.classList.toggle('open', isOpen);
     });
 
+    // CHAT-ISSUES TASK-5B (Claude) START: one PIN section, shown only while a chat is open.
+    // The lock rows sit inside it and appear only while it is expanded and a PIN is set.
+    const lockSection = el('div', { class: 'pcw-lock-section', style: 'display:none;' }, [lockRow, lockDelayPanel]);
+    const pinBody = el('div', { class: 'pcw-pin-body', style: 'display:none;' }, [pinPanel, lockSection]);
+    const pinSection = el('div', { class: 'pcw-pin-section' }, [pinRow, pinBody]);
+    pinRow.addEventListener('click', () => {
+      pinBody.style.display = pinRow.classList.contains('open') ? '' : 'none';
+      // Bring the opened section to the top of the sheet, after its opening animation.
+      if (pinRow.classList.contains('open')) setTimeout(() => {
+        const scroller = pinSection.parentNode;
+        scroller.scrollTo({ top: scroller.scrollTop + pinSection.getBoundingClientRect().top - scroller.getBoundingClientRect().top, behavior: 'smooth' });
+      }, 350);
+    });
+    pcwResetPinSection = () => {
+      pinSection.style.display = state.mode === 'live' && state.chatId ? '' : 'none';
+      pinRow.classList.remove('open');
+      pinPanel.classList.remove('open');
+      pinPanel.innerHTML = '';
+      pinBody.style.display = 'none';
+      lockSection.style.display = 'none';
+    };
+    // CHAT-ISSUES TASK-5B (Claude) END
+
     const body = el('div', { class: 'pcw-sheet-body' }, [
       soundRow, transcriptRow, accessibilityRow, accessibilityPanel,
-      pinRow, pinPanel,
-      lockRow, lockDelayPanel,
+      pinSection,
       languageRow, languagePanel,
       endSessionRow,
     ]);
@@ -1620,6 +1679,7 @@
   }
 
   function openOptionsSheet() {
+    pcwResetPinSection(); // CHAT-ISSUES TASK-5B (Claude): PIN rows only with an open chat
     optionsSheetEl.classList.add('open');
     optionsBackdropEl.classList.add('show');
     pcwLockBodyScroll();
@@ -1944,7 +2004,7 @@
   let sessionCheckBusy = false;
   async function pcwOnSessionRejected(chatId, token) {
     const isCurrent = () => state.mode === 'live' && state.chatId === chatId && state.sessionToken === token;
-    if (sessionCheckBusy || !isCurrent()) return;
+    if (state.tokenRotating || sessionCheckBusy || !isCurrent()) return; // tokenRotating: CHAT-ISSUES TASK-5B (Claude)
     sessionCheckBusy = true;
     stopPolling();
     let locked;
@@ -2670,7 +2730,8 @@
     headerSubEl.textContent = json.chatId;
   }
 
-  function renderCodeScreen(payload, firstRequestId) {
+  // CHAT-ISSUES TASK-5B (Claude): reset (optional) reuses this screen for the Forgot PIN code.
+  function renderCodeScreen(payload, firstRequestId, reset) {
     let requestId = firstRequestId;
     let busy = false;
     const msg = el('div', { class: 'pcw-authgate-msg', role: 'status' });
@@ -2706,8 +2767,11 @@
       setBusy(true, 'Verifying...');
       say('');
       try {
-        const json = await apiPost('chat-verify-code.php', { requestId, code });
+        const json = reset
+          ? await apiPost('chat-pin-reset.php', { action: 'verify', requestId, code })
+          : await apiPost('chat-verify-code.php', { requestId, code });
         if (!wrapper.isConnected) return;
+        if (reset && json.success) { renderNewPinScreen(payload, reset.signInRequestId, requestId); return; }
         if (json.authRequired) { renderSignInPin(payload, requestId); return; }
         if (json.success) { finishSignIn(payload, json); return; }
         input.value = '';
@@ -2723,7 +2787,9 @@
       setBusy(true);
       say('Sending...');
       try {
-        const json = await apiPost('chat-start.php', payload);
+        const json = reset
+          ? await apiPost('chat-pin-reset.php', { action: 'request', email: payload.email, chatId: payload.chatId })
+          : await apiPost('chat-start.php', payload);
         if (!wrapper.isConnected) return;
         if (json.success && json.codeRequired) {
           requestId = json.requestId;
@@ -2741,7 +2807,10 @@
     verifyBtn.addEventListener('click', verify);
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') verify(); });
     resendBtn.addEventListener('click', resend);
-    backBtn.addEventListener('click', () => renderPreChatGate(payload));
+    backBtn.addEventListener('click', () => {
+      if (reset) renderSignInPin(payload, reset.signInRequestId);
+      else renderPreChatGate(payload);
+    });
     showSignInScreen('Check your email', wrapper);
     input.focus();
   }
@@ -2756,11 +2825,91 @@
     });
     const backBtn = el('button', { type: 'button', class: 'pcw-back-link pcw-code-back' }, 'Back');
     backBtn.addEventListener('click', () => renderPreChatGate(payload));
+    // CHAT-ISSUES TASK-5B (Claude) START: Forgot PIN (issues 1, 10). If the code cannot be sent
+    // the visitor stays here and the old PIN still works.
+    const forgotBtn = el('button', { type: 'button', class: 'pcw-back-link pcw-pin-forgot' }, 'Forgot PIN?');
+    forgotBtn.addEventListener('click', async () => {
+      const msg = gate.querySelector('.pcw-authgate-msg');
+      forgotBtn.disabled = true;
+      msg.textContent = 'Sending...';
+      msg.className = 'pcw-authgate-msg';
+      let error = 'Network error. Please try again.';
+      try {
+        const json = await apiPost('chat-pin-reset.php', { action: 'request', email: payload.email, chatId: payload.chatId });
+        if (!gate.isConnected) return;
+        if (json.success && json.codeRequired) {
+          renderCodeScreen(payload, json.requestId, { signInRequestId: requestId });
+          return;
+        }
+        error = json.error || 'We could not send the code.';
+      } catch (err) {
+        dlog('pin reset request failed: ' + err.message, 'error');
+      }
+      msg.textContent = error;
+      msg.className = 'pcw-authgate-msg error';
+      forgotBtn.disabled = false;
+    });
+    gate.appendChild(forgotBtn);
+    // CHAT-ISSUES TASK-5B (Claude) END
     gate.appendChild(backBtn);
     showSignInScreen('This chat has a PIN', gate);
     gate.querySelector('input').focus();
   }
   // CHAT-ISSUES TASK-2B (Claude) END
+
+  // CHAT-ISSUES TASK-5B (Claude) START: choose a new PIN after the reset code was accepted, then
+  // finish the sign-in that was waiting for the PIN.
+  function renderNewPinScreen(payload, signInRequestId, resetRequestId) {
+    const pinInput = (label) => el('input', {
+      type: 'password', inputmode: 'numeric', maxlength: '6', autocomplete: 'new-password',
+      placeholder: label, 'aria-label': label, class: 'pcw-authgate-input',
+    });
+    const newInput = pinInput('New 6-digit PIN');
+    const confirmInput = pinInput('Confirm new PIN');
+    const msg = el('div', { class: 'pcw-authgate-msg', role: 'status' });
+    const saveBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-newpin-save' }, 'Save new PIN');
+    const backBtn = el('button', { type: 'button', class: 'pcw-back-link pcw-code-back' }, 'Back');
+    const wrapper = el('div', { class: 'pcw-authgate pcw-newpin-screen' }, [
+      el('h3', { class: 'pcw-authgate-title' }, 'Choose a new PIN'),
+      newInput, confirmInput, msg, saveBtn, backBtn,
+    ]);
+    const fail = (text) => {
+      msg.textContent = text;
+      msg.className = 'pcw-authgate-msg error';
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save new PIN';
+    };
+
+    async function save() {
+      if (saveBtn.disabled) return;
+      const newPin = newInput.value.trim();
+      if (!/^\d{6}$/.test(newPin)) { fail('PIN must be exactly 6 digits.'); return; }
+      if (newPin !== confirmInput.value.trim()) { fail('PINs do not match.'); return; }
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+      let saved = false;
+      try {
+        const json = await apiPost('chat-pin-reset.php', { action: 'save', requestId: resetRequestId, newPin });
+        if (!wrapper.isConnected) return;
+        if (json.code === 'CODE_EXPIRED' || json.code === 'NO_PIN') { renderPreChatGate(payload, json.error); return; }
+        if (!json.success) { fail(json.error || 'Could not save the new PIN.'); return; }
+        saved = true;
+        const signIn = await apiPost('chat-verify-code.php', { requestId: signInRequestId, pin: newPin });
+        if (!wrapper.isConnected) return;
+        if (signIn.success && !signIn.authRequired) { finishSignIn(payload, signIn); return; }
+      } catch (err) {
+        if (!saved) { fail('Network error. Please try again.'); return; }
+      }
+      renderPreChatGate(payload, 'Your PIN was changed. Sign in with the new PIN.');
+    }
+
+    saveBtn.addEventListener('click', save);
+    [newInput, confirmInput].forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); }));
+    backBtn.addEventListener('click', () => renderSignInPin(payload, signInRequestId));
+    showSignInScreen('Reset your PIN', wrapper);
+    newInput.focus();
+  }
+  // CHAT-ISSUES TASK-5B (Claude) END
 
   // requestId is set during sign-in; principalId is used by the lock overlay.
   function pcwRenderAuthGate({ principalId, requestId, onVerifySuccess, onVerifyFail }) {
