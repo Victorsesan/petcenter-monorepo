@@ -362,61 +362,6 @@
   .pcw-a11y-icon-btn:hover { border-color: #ED7624; background: rgba(237,118,36,0.1); }
   .pcw-a11y-icon-btn.active { border-color: #ED7624; background: #ED7624; color: #fff; }
 
-  .pcw-password-panel {
-    max-height: 0; opacity: 0; overflow: hidden;
-    transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
-  }
-  .pcw-password-panel.open { max-height: 420px; opacity: 1; margin-top: 10px; padding-bottom: 4px; }
-  .pcw-pw-input-row { position: relative; display: flex; align-items: center; margin-bottom: 8px; }
-  .pcw-pw-input {
-    flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 8px; padding: 9px 36px 9px 10px; color: #e5e5e5;
-    font-family: 'Sora', system-ui, sans-serif; font-size: 13px;
-  }
-  .pcw-pw-input:focus { outline: none; border-color: #ED7624; }
-  .pcw-pw-visibility-btn {
-    position: absolute; inset-inline-end: 6px; background: none; border: none; color: rgba(255,255,255,0.5);
-    cursor: pointer; display: flex; padding: 4px;
-  }
-  .pcw-pw-strength-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 4px; }
-  .pcw-pw-strength-fill { height: 100%; width: 0%; border-radius: 3px; transition: width 0.25s ease, background-color 0.25s ease; }
-  .pcw-pw-strength-fill.score-0, .pcw-pw-strength-fill.score-1 { background: #ef4444; }
-  .pcw-pw-strength-fill.score-2 { background: #ED7624; }
-  .pcw-pw-strength-fill.score-3 { background: #d7bd88; }
-  .pcw-pw-strength-fill.score-4 { background: #10b981; }
-  .pcw-pw-strength-fill.score-0 { width: 5%; } .pcw-pw-strength-fill.score-1 { width: 25%; }
-  .pcw-pw-strength-fill.score-2 { width: 50%; } .pcw-pw-strength-fill.score-3 { width: 75%; } .pcw-pw-strength-fill.score-4 { width: 100%; }
-  .pcw-pw-strength-label { font-family: 'Sora', system-ui, sans-serif; font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 10px; display: block; }
-  .pcw-pw-remember-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .pcw-pw-remember-row label { font-family: 'Sora', system-ui, sans-serif; font-size: 12.5px; color: #e5e5e5; cursor: pointer; }
-  .pcw-pw-submit-btn {
-    width: 100%; background: #ED7624; color: #fff; border: none; border-radius: 8px; padding: 9px;
-    font-family: 'Sora', system-ui, sans-serif; font-weight: 700; font-size: 13px; cursor: pointer;
-  }
-  .pcw-pw-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  .pcw-pw-error { color: #f87171; font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; margin-top: 6px; min-height: 14px; }
-  .pcw-pw-revoke-all-btn {
-    width: 100%; background: none; border: 1px solid rgba(239,68,68,0.5); color: #f87171; border-radius: 8px;
-    padding: 8px; font-family: 'Sora', system-ui, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 12px;
-  }
-  .pcw-device-list-toggle {
-    width: 100%; display: flex; align-items: center; justify-content: space-between; background: none; border: none;
-    padding: 10px 0 4px; font-family: 'Sora', system-ui, sans-serif; font-size: 12px; font-weight: 700; color: #e5e5e5; cursor: pointer;
-  }
-  .pcw-device-list-body { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.3s ease, opacity 0.25s ease; }
-  .pcw-device-list-body.open { max-height: 240px; opacity: 1; overflow-y: auto; }
-  .pcw-device-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.07);
-  }
-  .pcw-device-item:last-child { border-bottom: none; }
-  .pcw-device-item-label { font-family: 'Sora', system-ui, sans-serif; font-size: 12.5px; color: #e5e5e5; }
-  .pcw-device-item-meta { font-family: 'Sora', system-ui, sans-serif; font-size: 10.5px; color: rgba(255,255,255,0.45); }
-  .pcw-device-item-forget {
-    background: none; border: 1px solid rgba(255,255,255,0.2); color: #e5e5e5; border-radius: 6px; padding: 4px 8px;
-    font-family: 'Sora', system-ui, sans-serif; font-size: 10.5px; cursor: pointer; white-space: nowrap;
-  }
-  .pcw-device-empty { font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.45); padding: 8px 0; }
 
   .pcw-panel.pcw-a11y-large-text .pcw-msg-bubble,
   .pcw-panel.pcw-a11y-large-text .pcw-composer-input,
@@ -1300,213 +1245,7 @@
   function pcwPlayRecordStartSound() { pcwPlayTone(520, 70, 'square', 0.05); }
   function pcwPlayRecordStopSound() { pcwPlayTone(340, 70, 'square', 0.05); }
 
-  async function getDeviceModelHint() {
-    try {
-      if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
-        const v = await navigator.userAgentData.getHighEntropyValues(['model']);
-        return (v && typeof v.model === 'string' && v.model.trim()) ? v.model.trim() : null;
-      }
-    } catch (err) { /* browser declined - fall back silently */ }
-    return null;
-  }
-
-  async function checkRememberedDevice(chatId) {
-    if (!chatId) return false;
-    try {
-      const json = await apiGet('chat-password-auth.php', { action: 'checkRememberedDevice', chatId: chatId });
-      return !!(json && json.success && json.remembered === true);
-    } catch (err) {
-      dlog('remembered-device check failed: ' + err.message, 'error');
-      return false;
-    }
-  }
-
-  function buildPasswordPanel() {
-    const panel = el('div', { class: 'pcw-password-panel' });
-
-    const inputRow = el('div', { class: 'pcw-pw-input-row' });
-    const input = el('input', { type: 'password', class: 'pcw-pw-input', placeholder: 'At least 12 characters', autocomplete: 'new-password' });
-    const visBtn = el('button', { type: 'button', class: 'pcw-pw-visibility-btn', title: 'Show password' }, el('i', { class: 'fas fa-eye' }));
-    visBtn.addEventListener('click', () => {
-      const showing = input.type === 'text';
-      input.type = showing ? 'password' : 'text';
-      visBtn.querySelector('i').className = showing ? 'fas fa-eye' : 'fas fa-eye-slash';
-    });
-    inputRow.appendChild(input);
-    inputRow.appendChild(visBtn);
-
-    const strengthTrack = el('div', { class: 'pcw-pw-strength-track' }, el('div', { class: 'pcw-pw-strength-fill' }));
-    const strengthFill = strengthTrack.firstChild;
-    const strengthLabel = el('span', { class: 'pcw-pw-strength-label' }, '\u00a0');
-
-    let strengthDebounce = null;
-    input.addEventListener('input', () => {
-      clearTimeout(strengthDebounce);
-      strengthDebounce = setTimeout(async () => {
-        const val = input.value;
-        if (!val) {
-          strengthFill.className = 'pcw-pw-strength-fill';
-          strengthLabel.textContent = '\u00a0';
-          return;
-        }
-        try {
-          const json = await apiPost('chat-password-auth.php?action=strength', { password: val });
-          if (json.success) {
-            strengthFill.className = 'pcw-pw-strength-fill score-' + json.strength.score;
-            strengthLabel.textContent = json.strength.label;
-          }
-        } catch (err) { /* informational only */ }
-      }, 250);
-    });
-
-    const rememberRow = el('div', { class: 'pcw-pw-remember-row' });
-    const rememberCheckbox = el('input', { type: 'checkbox' });
-    const rememberLabel = el('label', {}, 'Remember this device for 30 days');
-    rememberLabel.style.cursor = 'pointer';
-    rememberLabel.addEventListener('click', () => {
-      rememberCheckbox.checked = !rememberCheckbox.checked;
-    });
-    rememberRow.appendChild(rememberCheckbox);
-    rememberRow.appendChild(rememberLabel);
-
-    const errorEl = el('p', { class: 'pcw-pw-error' });
-    const submitBtn = el('button', { type: 'button', class: 'pcw-pw-submit-btn' }, 'Save Password');
-    submitBtn.addEventListener('click', async () => {
-      errorEl.textContent = '';
-      if (!state.chatId) {
-        errorEl.textContent = 'Start a chat first, then you can set a password on it.';
-        return;
-      }
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Saving...';
-      try {
-        const setBody = {
-          chatId: state.chatId,
-          password: input.value,
-          rememberDevice: rememberCheckbox.checked,
-        };
-        if (rememberCheckbox.checked) {
-          const model = await getDeviceModelHint();
-          if (model) setBody.deviceModel = model;
-        }
-        const json = await apiPost('chat-password-auth.php?action=set', setBody);
-        if (!json.success) {
-          errorEl.textContent = json.error || 'Could not save password.';
-        } else {
-          input.value = '';
-          strengthFill.className = 'pcw-pw-strength-fill';
-          strengthLabel.textContent = '\u00a0';
-          dlog('chat password set for ' + state.chatId);
-        }
-      } catch (err) {
-        errorEl.textContent = 'Network error. Please try again.';
-        dlog('password set failed: ' + err.message, 'error');
-      }
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Save Password';
-    });
-
-    const revokeAllBtn = el('button', { type: 'button', class: 'pcw-pw-revoke-all-btn' }, 'Revoke All Remembered Devices');
-    revokeAllBtn.addEventListener('click', async () => {
-      if (!state.chatId) return;
-      if (!window.confirm('Revoke access from every remembered device? You will need your password again on all of them.')) return;
-      revokeAllBtn.disabled = true;
-      try {
-        const json = await apiPost('chat-password-auth.php?action=revokeAllDevices', { chatId: state.chatId });
-        if (!json.success) {
-          errorEl.textContent = json.error || 'Could not revoke devices.';
-        }
-      } catch (err) {
-        errorEl.textContent = 'Network error. Please try again.';
-      }
-      revokeAllBtn.disabled = false;
-    });
-
-    const deviceToggle = el('button', { type: 'button', class: 'pcw-device-list-toggle' }, [
-      el('span', {}, 'Manage individual devices'),
-      el('i', { class: 'fas fa-chevron-down' }),
-    ]);
-    const deviceBody = el('div', { class: 'pcw-device-list-body' });
-    const deviceEmpty = el('p', { class: 'pcw-device-empty' }, 'No remembered devices.');
-    deviceEmpty.style.display = 'none';
-    const deviceItemsEl = el('div', {});
-    deviceBody.appendChild(deviceEmpty);
-    deviceBody.appendChild(deviceItemsEl);
-
-    let deviceListLoaded = false;
-    deviceToggle.addEventListener('click', () => {
-      const isOpen = deviceBody.classList.toggle('open');
-      deviceToggle.querySelector('i').style.transform = isOpen ? 'rotate(180deg)' : '';
-      if (isOpen && !deviceListLoaded) loadDeviceList();
-    });
-
-    async function loadDeviceList() {
-      if (!state.chatId) return;
-      try {
-        const json = await apiGet('chat-password-auth.php', { action: 'listDevices', chatId: state.chatId });
-        if (!json.success) return;
-        deviceListLoaded = true;
-        renderDeviceList(json.devices || []);
-      } catch (err) { dlog('device list load failed: ' + err.message, 'error'); }
-    }
-
-    function renderDeviceList(devices) {
-      deviceItemsEl.innerHTML = '';
-      deviceEmpty.style.display = devices.length ? 'none' : 'block';
-      devices.forEach(device => {
-        const forgetBtn = el('button', { type: 'button', class: 'pcw-device-item-forget' }, 'Forget');
-        const item = el('div', { class: 'pcw-device-item' }, [
-          el('div', {}, [
-            el('div', { class: 'pcw-device-item-label' }, device.label || 'Unknown device'),
-            el('div', { class: 'pcw-device-item-meta' }, 'Last used ' + formatRelativeTime(device.last_used_at)),
-          ]),
-          forgetBtn,
-        ]);
-        forgetBtn.addEventListener('click', async () => {
-          forgetBtn.disabled = true;
-          forgetBtn.textContent = '...';
-          try {
-            const json = await apiPost('chat-password-auth.php?action=revokeDevice', { chatId: state.chatId, deviceId: device.id });
-            if (json.success) {
-              item.remove();
-              deviceEmpty.style.display = deviceItemsEl.children.length ? 'none' : 'block';
-            } else {
-              forgetBtn.disabled = false;
-              forgetBtn.textContent = 'Forget';
-            }
-          } catch (err) {
-            forgetBtn.disabled = false;
-            forgetBtn.textContent = 'Forget';
-          }
-        });
-        deviceItemsEl.appendChild(item);
-      });
-    }
-
-    function formatRelativeTime(dateString) {
-      const then = new Date((dateString || '').replace(' ', 'T'));
-      if (isNaN(then.getTime())) return dateString || 'recently';
-      const diffMins = Math.floor((Date.now() - then.getTime()) / 60000);
-      if (diffMins < 1) return 'just now';
-      if (diffMins < 60) return diffMins + 'm ago';
-      const diffHours = Math.floor(diffMins / 60);
-      if (diffHours < 24) return diffHours + 'h ago';
-      const diffDays = Math.floor(diffHours / 24);
-      if (diffDays < 30) return diffDays + 'd ago';
-      return then.toLocaleDateString();
-    }
-
-    panel.appendChild(inputRow);
-    panel.appendChild(strengthTrack);
-    panel.appendChild(strengthLabel);
-    panel.appendChild(rememberRow);
-    panel.appendChild(submitBtn);
-    panel.appendChild(errorEl);
-    panel.appendChild(revokeAllBtn);
-    panel.appendChild(deviceToggle);
-    panel.appendChild(deviceBody);
-    return panel;
-  }
+  // CHAT-ISSUES TASK-4 (Claude): the password panel, remembered-device list and their helpers were removed.
 
   function buildOptionsSheet() {
     optionsBackdropEl = el('div', { class: 'pcw-sheet-backdrop' });
@@ -1764,17 +1503,6 @@
 
     lockDelayPanel.append(immediateRow, chipsRow, lockCountdownEl);
 
-    const passwordRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-lock' })),
-      el('div', { class: 'pcw-option-label' }, 'Password Protection'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
-    ]);
-    const passwordPanel = buildPasswordPanel();
-    passwordRow.addEventListener('click', () => {
-      const isOpen = passwordPanel.classList.toggle('open');
-      passwordRow.classList.toggle('open', isOpen);
-    });
-
     const languageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
       el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-language' })),
       el('div', { class: 'pcw-option-label' }, 'Chat language'),
@@ -1873,7 +1601,6 @@
       soundRow, transcriptRow, accessibilityRow, accessibilityPanel,
       pinRow, pinPanel,
       lockRow, lockDelayPanel,
-      passwordRow, passwordPanel,
       languageRow, languagePanel,
       endSessionRow,
     ]);
@@ -2018,7 +1745,6 @@
       el('h4', {}, 'This conversation is locked'),
       el('p', {}, 'Enter your PIN to unlock and continue.'),
       el('div', { class: 'pcw-locked-gate' }, pcwRenderAuthGate({
-        tier: 'pin',
         principalId: state.chatId,
         onVerifySuccess: (pin) => { pcwDoUnlock(pin); },
         onVerifyFail: (errMsg, throttled, delaySeconds) => {
@@ -2779,9 +2505,6 @@
       el('label', {}, 'Already have a chat ID? (optional)'),
       el('input', { type: 'text', name: 'chatId', placeholder: 'e.g. PC-7F3A1B2C' }),
       el('div', { class: 'pcw-field-hint' }, "Leave blank if you're not sure — we'll also check by your email."),
-      el('div', { class: 'pcw-field-hint pcw-forgot-password-hint' }, [
-        el('a', { href: '#', class: 'pcw-forgot-password-link' }, 'Forgot your password?'),
-      ]),
     ]);
 
     let selectedLanguage = (prefill && prefill.preferredLanguage) || resolveDefaultLanguage();
@@ -2855,32 +2578,6 @@
     form.appendChild(phoneField);
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
-
-    chatIdField.querySelector('.pcw-forgot-password-link').addEventListener('click', async (e) => {
-      e.preventDefault();
-      errorMsg.classList.remove('show');
-      errorMsg.className = 'pcw-error-msg';
-      const chatIdVal = chatIdField.querySelector('input[name="chatId"]').value.trim();
-      const emailVal = form.querySelector('input[name="email"]').value.trim();
-      if (chatIdVal === '' || emailVal === '') {
-        errorMsg.textContent = 'Please enter both your chat ID and email to request a password reset.';
-        errorMsg.classList.add('show');
-        return;
-      }
-      try {
-        const json = await apiPost('chat-password-reset-request.php', { chatId: chatIdVal, email: emailVal });
-        if (json.success) {
-          errorMsg.textContent = json.message || 'If that chat ID and contact information are on file, a temporary password has been sent to the contact on file.';
-          errorMsg.classList.add('show');
-        } else {
-          errorMsg.textContent = json.error || 'Unable to process reset request. Please try again.';
-          errorMsg.classList.add('show');
-        }
-      } catch (err) {
-        errorMsg.textContent = 'Network error. Please try again.';
-        errorMsg.classList.add('show');
-      }
-    });
 
     form.appendChild(languageField);
     form.appendChild(errorMsg);
@@ -3011,7 +2708,7 @@
       try {
         const json = await apiPost('chat-verify-code.php', { requestId, code });
         if (!wrapper.isConnected) return;
-        if (json.authRequired) { renderSignInSecret(payload, requestId, json.authTier); return; }
+        if (json.authRequired) { renderSignInPin(payload, requestId); return; }
         if (json.success) { finishSignIn(payload, json); return; }
         input.value = '';
         say(json.error || 'Verification failed. Please try again.', true);
@@ -3049,12 +2746,10 @@
     input.focus();
   }
 
-  // Shown only after the code was accepted and the server asked for the chat's PIN
-  // (or, until Task 4 removes that tier, its password).
-  function renderSignInSecret(payload, requestId, authTier) {
-    const tier = authTier === 'password' ? 'password' : 'pin';
+  // Shown only after the code was accepted and the server asked for the chat's PIN.
+  // CHAT-ISSUES TASK-4 (Claude): the password variant of this screen was removed.
+  function renderSignInPin(payload, requestId) {
     const gate = pcwRenderAuthGate({
-      tier,
       requestId,
       onVerifySuccess: (secret, json) => finishSignIn(payload, json),
       onVerifyFail: (errMsg) => renderPreChatGate(payload, errMsg), // code no longer valid
@@ -3062,24 +2757,24 @@
     const backBtn = el('button', { type: 'button', class: 'pcw-back-link pcw-code-back' }, 'Back');
     backBtn.addEventListener('click', () => renderPreChatGate(payload));
     gate.appendChild(backBtn);
-    showSignInScreen(tier === 'pin' ? 'This chat has a PIN' : 'This chat has a password', gate);
+    showSignInScreen('This chat has a PIN', gate);
     gate.querySelector('input').focus();
   }
   // CHAT-ISSUES TASK-2B (Claude) END
 
   // requestId is set during sign-in; principalId is used by the lock overlay.
-  function pcwRenderAuthGate({ tier, principalId, requestId, onVerifySuccess, onVerifyFail }) {
+  function pcwRenderAuthGate({ principalId, requestId, onVerifySuccess, onVerifyFail }) {
     const wrapper = el('div', { class: 'pcw-authgate' });
-    const title = el('h3', { class: 'pcw-authgate-title' }, tier === 'pin' ? 'Enter your PIN' : 'Enter your password');
+    const title = el('h3', { class: 'pcw-authgate-title' }, 'Enter your PIN');
     const msg = el('div', { class: 'pcw-authgate-msg' });
     const input = el('input', {
       type: 'password',
-      inputmode: tier === 'pin' ? 'numeric' : 'text',
-      maxlength: tier === 'pin' ? '6' : '256',
-      placeholder: tier === 'pin' ? '6-digit PIN' : 'Password',
+      inputmode: 'numeric',
+      maxlength: '6',
+      placeholder: '6-digit PIN',
       class: 'pcw-authgate-input',
     });
-    const submitBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-authgate-submit' }, tier === 'pin' ? 'Verify PIN' : 'Verify');
+    const submitBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-authgate-submit' }, 'Verify PIN');
 
     let submitted = false;
     async function doSubmit() {
@@ -3088,7 +2783,7 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'Verifying...';
       const secret = input.value.trim();
-      if (tier === 'pin' && !/^\d{6}$/.test(secret)) {
+      if (!/^\d{6}$/.test(secret)) {
         msg.textContent = 'PIN must be exactly 6 digits.';
         msg.className = 'pcw-authgate-msg error';
         submitBtn.disabled = false;
@@ -3097,11 +2792,10 @@
         return;
       }
       try {
-        const secretField = tier === 'password' ? 'password' : 'pin';
         // CHAT-ISSUES TASK-2B (Claude): sign-in sends the verified request id, not the form.
         const json = requestId
-          ? await apiPost('chat-verify-code.php', { requestId, [secretField]: secret })
-          : await apiPost('chat-start.php', { chatId: principalId, [secretField]: secret });
+          ? await apiPost('chat-verify-code.php', { requestId, pin: secret })
+          : await apiPost('chat-start.php', { chatId: principalId, pin: secret });
         // Wrong PIN during sign-in stays on this screen so the visitor can try again.
         if (requestId && (json.authRequired || (!json.success && json.code !== 'CODE_EXPIRED'))) {
           msg.textContent = (json.error || 'Verification failed. Please try again.') +
@@ -3109,12 +2803,12 @@
           msg.className = 'pcw-authgate-msg error';
           input.value = '';
           submitBtn.disabled = false;
-          submitBtn.textContent = tier === 'pin' ? 'Verify PIN' : 'Verify';
+          submitBtn.textContent = 'Verify PIN';
           submitted = false;
           return;
         }
         if (json.authRequired) {
-          onVerifyFail(json.error || (tier === 'password' ? 'Incorrect password. Please try again.' : 'Incorrect PIN. Please try again.'), json.throttled, json.delaySeconds);
+          onVerifyFail(json.error || 'Incorrect PIN. Please try again.', json.throttled, json.delaySeconds);
         } else if (json.success) {
           onVerifySuccess(secret, json);
         } else {
@@ -3125,7 +2819,7 @@
           msg.textContent = 'Network error. Please try again.';
           msg.className = 'pcw-authgate-msg error';
           submitBtn.disabled = false;
-          submitBtn.textContent = tier === 'pin' ? 'Verify PIN' : 'Verify';
+          submitBtn.textContent = 'Verify PIN';
           submitted = false;
           return;
         }
