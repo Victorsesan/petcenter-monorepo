@@ -2113,6 +2113,7 @@
     if (storedToken) sessions.set(storedToken, localStorage.getItem(CONFIG.storageKeyChatId));
     sessions.forEach((chatId, token) => pcwRevokeSession(chatId || '', token));
     pcwClearChatSession(true);
+    pcwDropUnsent(); // CHAT-ISSUES TASK-6B (Claude): only once the customer has confirmed
     state.mode = null;
     renderLauncher();
     dlog('chat session ended by customer');
@@ -4004,6 +4005,7 @@
 
     composerInputEl = el('textarea', { class: 'pcw-composer-input', rows: '1', placeholder: 'Type a message...' });
     composerInputEl.addEventListener('input', onComposerInput);
+    composerInputEl.value = pcwUnsentText() || ''; // CHAT-ISSUES TASK-6B (Claude)
 
     const imageBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach images (max 10)' }, el('i', { class: 'fas fa-image' }));
     const imageInput = el('input', { type: 'file', accept: 'image/jpeg,image/png', multiple: 'multiple', style: 'display:none' });
@@ -4405,6 +4407,7 @@
         pcwPlaySendSound();
         if (!isRealRetry) {
           composerInputEl.value = '';
+          pcwDropUnsent(); // CHAT-ISSUES TASK-6B (Claude)
           attachRowEl.innerHTML = '';
           voicePreviewEl.classList.remove('active');
           voicePreviewEl.innerHTML = '';
@@ -4435,7 +4438,25 @@
     if (matching) matching.remove();
   }
 
+  // CHAT-ISSUES TASK-6B (Claude): unsent text is kept in this tab as it is typed,
+  // so reopening the panel (which rebuilds the box) or reloading does not lose it.
+  const PCW_UNSENT_KEY = 'pc_chat_unsent';
+  function pcwKeepUnsent() {
+    try { sessionStorage.setItem(PCW_UNSENT_KEY, JSON.stringify({ chatId: state.chatId, text: composerInputEl.value })); } catch (e) { /* ignore */ }
+  }
+  // null means nothing is kept for this chat; '' means the user emptied the box.
+  function pcwUnsentText() {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(PCW_UNSENT_KEY));
+      return kept && kept.chatId === state.chatId ? kept.text : null;
+    } catch (e) { return null; }
+  }
+  function pcwDropUnsent() {
+    try { sessionStorage.removeItem(PCW_UNSENT_KEY); } catch (e) { /* ignore */ }
+  }
+
   function onComposerInput() {
+    pcwKeepUnsent();
     if (state.draftTimer) clearTimeout(state.draftTimer);
     state.draftTimer = setTimeout(() => { state.draftTimer = null; saveDraft(); }, CONFIG.draftDebounceMs);
     // TASK-8 START (8b — outgoing typing ping)
@@ -4507,7 +4528,8 @@
     const key = getDraftKey();
     try {
       const json = await apiGet('chat-draft.php', { action: 'get', draftKey: key });
-      if (json.success && json.draft && composerInputEl && !composerInputEl.value) { // CHAT-ISSUES TASK-6B (Claude)
+      // CHAT-ISSUES TASK-6B (Claude): text kept in this tab is newer than the saved draft.
+      if (json.success && json.draft && composerInputEl && !composerInputEl.value && pcwUnsentText() === null) {
         composerInputEl.value = json.draft;
       }
     } catch (err) {
