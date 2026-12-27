@@ -154,6 +154,13 @@ define('CHAT_SUPPORTED_LANGUAGES', [
 define('CHAT_DEFAULT_LANGUAGE', 'en');
 // AP4-TASK-3 END
 
+// CHAT-ISSUES TASK-2A (Claude): limits for the emailed 6-digit code.
+define('CHAT_CODE_TTL_SECONDS', 600);          // a code expires after 10 minutes
+define('CHAT_CODE_MAX_TRIES', 5);              // wrong or right, per code
+define('CHAT_CODE_PER_EMAIL_PER_HOUR', 3);
+define('CHAT_CODE_PER_IP', 10);                // per CHAT_CODE_IP_WINDOW_SECONDS
+define('CHAT_CODE_IP_WINDOW_SECONDS', 600);
+
 // ============================================
 // BOT PROFILE (v2.0) — lightweight JSON-file config, no DB table.
 // Stores: bot name, photo, and per-reason/per-scenario message templates.

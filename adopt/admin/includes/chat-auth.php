@@ -579,3 +579,126 @@ function ensure_chat_password_resets_table(): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
 }
+
+// CHAT-ISSUES TASK-2A (Claude) START - emailed one-time codes (issues 6, 34, 49).
+// Written to be reused: Task 5A (forgotten PIN) calls the same functions with its own $purpose.
+// The browser holds a random request id; only its SHA-256 and a password_hash() of the code are stored.
+// Every time comparison is done by the database clock.
+function pcw_code_table_ensure(): void {
+    chatDb()->exec("CREATE TABLE IF NOT EXISTS chat_email_codes (
+        id           INT AUTO_INCREMENT PRIMARY KEY,
+        request_hash CHAR(64) NOT NULL,
+        purpose      VARCHAR(20) NOT NULL,
+        email        VARCHAR(255) NOT NULL,
+        ip           VARCHAR(45) NOT NULL,
+        code_hash    VARCHAR(255) NOT NULL,
+        payload      TEXT NOT NULL,
+        attempts     INT NOT NULL DEFAULT 0,
+        created_at   DATETIME NOT NULL,
+        expires_at   DATETIME NOT NULL,
+        verified_at  DATETIME NULL,
+        used_at      DATETIME NULL,
+        UNIQUE KEY uniq_request (request_hash),
+        INDEX (email, created_at),
+        INDEX (ip, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
+/**
+ * Creates a code and hands it to $send($email, $code): bool.
+ * Returns ['ok'=>true,'requestId'=>...] or ['ok'=>false,'reason'=>'limit'|'send_failed'].
+ * A code that could not be sent is deleted again, so a mail failure changes nothing.
+ */
+function chat_code_create(string $purpose, string $email, array $payload, callable $send): array {
+    pcw_code_table_ensure();
+    $db = chatDb();
+    $ip = chatClientIp();
+    $email = trim($email);
+    $db->exec('DELETE FROM chat_email_codes WHERE created_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
+
+    // Named locks make "count, then insert" atomic, so parallel requests cannot pass the limits.
+    // Always taken in the same order (IP, then email) so two requests cannot deadlock.
+    $locks = ['pcw_code_ip_' . md5($ip), 'pcw_code_em_' . md5(strtolower($email))];
+    $held = [];
+    $id = null;
+    try {
+        foreach ($locks as $name) {
+            $st = $db->prepare('SELECT GET_LOCK(?, 5)');
+            $st->execute([$name]);
+            if ((int)$st->fetchColumn() !== 1) return ['ok' => false, 'reason' => 'limit'];
+            $held[] = $name;
+        }
+        $st = $db->prepare('SELECT COUNT(*) FROM chat_email_codes WHERE email = ? AND created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)');
+        $st->execute([$email]);
+        if ((int)$st->fetchColumn() >= CHAT_CODE_PER_EMAIL_PER_HOUR) return ['ok' => false, 'reason' => 'limit'];
+        $st = $db->prepare('SELECT COUNT(*) FROM chat_email_codes WHERE ip = ? AND created_at > DATE_SUB(NOW(), INTERVAL ? SECOND)');
+        $st->execute([$ip, CHAT_CODE_IP_WINDOW_SECONDS]);
+        if ((int)$st->fetchColumn() >= CHAT_CODE_PER_IP) return ['ok' => false, 'reason' => 'limit'];
+
+        $requestId = bin2hex(random_bytes(32));
+        $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $db->prepare(
+            'INSERT INTO chat_email_codes (request_hash, purpose, email, ip, code_hash, payload, created_at, expires_at)
+             VALUES (?, ?, ?, ?, ?, ?, NOW(), DATE_ADD(NOW(), INTERVAL ? SECOND))'
+        )->execute([hash('sha256', $requestId), $purpose, $email, $ip, password_hash($code, PASSWORD_DEFAULT),
+                    json_encode($payload), CHAT_CODE_TTL_SECONDS]);
+        $id = $db->lastInsertId();
+    } finally {
+        foreach ($held as $name) $db->prepare('SELECT RELEASE_LOCK(?)')->execute([$name]);
+    }
+
+    if (!$send($email, $code)) {
+        $db->prepare('DELETE FROM chat_email_codes WHERE id = ?')->execute([$id]);
+        return ['ok' => false, 'reason' => 'send_failed'];
+    }
+    return ['ok' => true, 'requestId' => $requestId];
+}
+
+function chat_code_row(string $purpose, string $requestId): ?array {
+    pcw_code_table_ensure();
+    $st = chatDb()->prepare('SELECT * FROM chat_email_codes WHERE request_hash = ? AND purpose = ? LIMIT 1');
+    $st->execute([hash('sha256', $requestId), $purpose]);
+    return $st->fetch() ?: null;
+}
+
+/**
+ * Checks a code. Works once. Returns ['status'=>'ok','row'=>...], ['status'=>'wrong','triesLeft'=>n]
+ * or ['status'=>'dead'] (unknown, expired, already used or out of tries).
+ */
+function chat_code_verify(string $purpose, string $requestId, string $code): array {
+    $row = chat_code_row($purpose, $requestId);
+    if (!$row) return ['status' => 'dead'];
+    $db = chatDb();
+    // The try is counted before the code is compared, in one statement, so parallel guesses cannot exceed the limit.
+    $st = $db->prepare('UPDATE chat_email_codes SET attempts = attempts + 1
+                        WHERE id = ? AND verified_at IS NULL AND expires_at > NOW() AND attempts < ?');
+    $st->execute([$row['id'], CHAT_CODE_MAX_TRIES]);
+    if ($st->rowCount() !== 1) return ['status' => 'dead'];
+
+    if (!password_verify($code, $row['code_hash'])) {
+        $st = $db->prepare('SELECT attempts FROM chat_email_codes WHERE id = ?');
+        $st->execute([$row['id']]);
+        $left = CHAT_CODE_MAX_TRIES - (int)$st->fetchColumn();
+        return $left > 0 ? ['status' => 'wrong', 'triesLeft' => $left] : ['status' => 'dead'];
+    }
+    $st = $db->prepare('UPDATE chat_email_codes SET verified_at = NOW() WHERE id = ? AND verified_at IS NULL');
+    $st->execute([$row['id']]);
+    return $st->rowCount() === 1 ? ['status' => 'ok', 'row' => $row] : ['status' => 'dead'];
+}
+
+/** A request whose code was already accepted and is waiting for the next step (the PIN). */
+function chat_code_verified_row(string $purpose, string $requestId): ?array {
+    pcw_code_table_ensure();
+    $st = chatDb()->prepare('SELECT * FROM chat_email_codes WHERE request_hash = ? AND purpose = ? AND used_at IS NULL
+                             AND verified_at > DATE_SUB(NOW(), INTERVAL ? SECOND) LIMIT 1');
+    $st->execute([hash('sha256', $requestId), $purpose, CHAT_CODE_TTL_SECONDS]);
+    return $st->fetch() ?: null;
+}
+
+/** Spends a verified request. True for exactly one caller. */
+function chat_code_consume($id): bool {
+    $st = chatDb()->prepare('UPDATE chat_email_codes SET used_at = NOW() WHERE id = ? AND verified_at IS NOT NULL AND used_at IS NULL');
+    $st->execute([$id]);
+    return $st->rowCount() === 1;
+}
+// CHAT-ISSUES TASK-2A (Claude) END
