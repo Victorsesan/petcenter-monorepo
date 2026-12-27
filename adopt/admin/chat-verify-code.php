@@ -85,7 +85,13 @@ function chat_gate_and_issue_token($thread) {
     if ($pin==='') return ['token'=>null,'authRequired'=>true,'authTier'=>'pin'];
     $throttle=check_pin_throttle($chatId);
     if (!$throttle['allowed']) chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'pin','throttled'=>true,'delaySeconds'=>$throttle['delay_seconds'],'requestId'=>$GLOBALS['requestId'],'error'=>'Too many attempts. Please wait before trying again.']);
-    if (verify_pin($chatId,$pin)) return ['token'=>$grant($chatId),'authRequired'=>false];
+    if (verify_pin($chatId,$pin)) {
+        // CHAT-ISSUES TASK-6A (Claude), issue 22: a correct PIN clears the conversation lock.
+        global $row, $expired;
+        if (!chat_code_consume($row['id'])) chatRespond($expired);
+        chat_lock_release_for_sign_in($chatId);
+        return ['token'=>issue_token($chatId),'authRequired'=>false];
+    }
     chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'pin','requestId'=>$GLOBALS['requestId'],'error'=>'Incorrect PIN. Please try again.']);
 }
 

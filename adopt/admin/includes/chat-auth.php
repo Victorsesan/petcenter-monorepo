@@ -268,8 +268,78 @@ function chatRequireSessionToken($principal_id, $providedToken = null) {
             'code'    => 'SESSION_REQUIRED',
         ], 401);
     }
+    // CHAT-ISSUES TASK-6A (Claude), issue 21: every read and write obeys the conversation lock.
+    if (chat_lock_is_locked($principal_id)) {
+        chatRespond([
+            'success' => false,
+            'error'   => 'This conversation is locked. Enter your PIN to continue.',
+            'code'    => 'CHAT_LOCKED',
+        ], 423);
+    }
 }
 // TASK-1 END
+
+// CHAT-ISSUES TASK-6A (Claude) START: the conversation lock, decided by the database clock.
+/**
+ * True if the chat is locked. Engages the lock first when the delay since the panel closed has
+ * passed. Tokens are kept (all of them are refused while locked), so that unlock can require
+ * one; unlock and sign-in then revoke them.
+ */
+function chat_lock_is_locked($principal_id): bool {
+    $db = chatDb();
+    try {
+        $st = $db->prepare('SELECT enabled, locked FROM chat_lock_prefs WHERE principal_id = ?');
+        $st->execute([$principal_id]);
+        $row = $st->fetch();
+    } catch (PDOException $e) {
+        if ($e->getCode() === '42S02') return false; // the lock has never been used: no table yet
+        throw $e;
+    }
+    if (!$row || (!$row['enabled'] && !$row['locked'])) return false;
+    // A lock cannot exist without a PIN to undo it.
+    if (!chat_requires_pin($principal_id)) { chat_lock_reset($principal_id); return false; }
+    if ($row['locked']) return true;
+
+    $due = $db->prepare("UPDATE chat_lock_prefs SET locked = 1
+        WHERE principal_id = ? AND enabled = 1 AND locked = 0 AND panel_closed_at IS NOT NULL
+          AND (mode = 'immediate' OR panel_closed_at <= DATE_SUB(NOW(), INTERVAL delay_seconds SECOND))");
+    $due->execute([$principal_id]);
+    if ($due->rowCount() > 0) { log_audit($principal_id, 'chat-lock', 'locked'); return true; }
+    // A parallel request may have engaged it between the two statements.
+    $st->execute([$principal_id]);
+    $row = $st->fetch();
+    return $row && $row['locked'];
+}
+
+/** Switches the lock off completely (the PIN was removed). */
+function chat_lock_reset($principal_id): void {
+    try {
+        chatDb()->prepare('UPDATE chat_lock_prefs SET enabled = 0, locked = 0, panel_closed_at = NULL WHERE principal_id = ?')
+            ->execute([$principal_id]);
+    } catch (PDOException $e) {
+        if ($e->getCode() !== '42S02') throw $e;
+    }
+}
+
+/**
+ * Issue 22: called after a correct PIN at sign-in, before the new token is issued. If a lock is
+ * engaged or counting down, older sessions are revoked so that clearing it does not reopen them.
+ */
+function chat_lock_release_for_sign_in($principal_id): void {
+    try {
+        $st = chatDb()->prepare('UPDATE chat_lock_prefs SET locked = 0, panel_closed_at = NULL
+            WHERE principal_id = ? AND (locked = 1 OR panel_closed_at IS NOT NULL)');
+        $st->execute([$principal_id]);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '42S02') return;
+        throw $e;
+    }
+    if ($st->rowCount() > 0) {
+        invalidate_all_tokens($principal_id);
+        log_audit($principal_id, 'chat-verify-code', 'unlocked');
+    }
+}
+// CHAT-ISSUES TASK-6A (Claude) END
 
 // TASK-3 START — PIN authentication tier
 if (!defined('CHAT_PIN_FREE_ATTEMPTS')) define('CHAT_PIN_FREE_ATTEMPTS', 3);
@@ -360,6 +430,7 @@ function set_pin($principal_id,$pin) {
 }
 function remove_pin($principal_id) {
     pcw_pin_table_ensure(); chatDb()->prepare("UPDATE chat_auth SET auth_tier='none',secret_hash=NULL,failed_attempts=0,locked_until=NULL WHERE principal_id=?")->execute([$principal_id]);
+    chat_lock_reset($principal_id); // CHAT-ISSUES TASK-6A (Claude): no lock without a PIN
     invalidate_all_tokens($principal_id); log_audit($principal_id,'pin_remove','pin_removed');
 }
 function chat_requires_pin($principal_id) {
