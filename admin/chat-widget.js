@@ -249,10 +249,13 @@
   body[data-pcw-vzone="top"] .pcw-launcher-btn { top: 84px; bottom: auto; }
   body[data-pcw-vzone="middle"] .pcw-launcher-btn { top: 50%; bottom: auto; margin-top: -30px; }
   body[data-pcw-hside="left"] .pcw-launcher-btn { left: 20px; right: auto; }
+  /* Right-to-left pages: inset-inline-end means left there, so "right" needs its own physical rule. */
+  [dir="rtl"] body[data-pcw-hside="right"] .pcw-launcher-btn { right: 20px; left: auto; }
   @media (min-width: 481px) {
     body[data-pcw-vzone="top"] .pcw-panel { top: 160px; bottom: auto; }
     body[data-pcw-vzone="middle"] .pcw-panel { top: 50%; bottom: auto; transform: translateY(-50%); }
     body[data-pcw-hside="left"] .pcw-panel { left: 20px; right: auto; }
+    [dir="rtl"] body[data-pcw-hside="right"] .pcw-panel { right: 20px; left: auto; }
   }
   .pcw-launcher-btn .pcw-badge {
     position: absolute; top: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px;
@@ -1012,6 +1015,7 @@
     }
     .pcw-launcher-btn { bottom: 16px; inset-inline-end: 16px; }
     body[data-pcw-hside="left"] .pcw-launcher-btn { left: 16px; right: auto; }
+    [dir="rtl"] body[data-pcw-hside="right"] .pcw-launcher-btn { right: 16px; left: auto; }
   }
 
   .pcw-lock-desc {
@@ -4504,9 +4508,6 @@
     try { localStorage.setItem(key, val ? '1' : '0'); } catch (e) { /* ignore */ }
   }
   function chatEdgeSide() {
-    // In right-to-left pages the existing position CSS puts the launcher on
-    // the left for both values, so follow what is actually on screen.
-    if (getComputedStyle(launcherBtn).direction === 'rtl') return 'left';
     return document.body.getAttribute('data-pcw-hside') || 'right';
   }
   function syncChatEdgeSide() {

@@ -1454,8 +1454,6 @@ function pcFreshNode(el) {
     + '@media (max-height:560px){#pcA11yEdgeTab[data-vzone="top"]{top:8px;}}'
     + '@media (prefers-reduced-motion:reduce){#pcA11yEdgeTab,.pc-a11y-collapsed .pc-a11y-trigger,.pc-a11y-restoring .pc-a11y-trigger{transition:none;}#pcA11yEdgeTab .pc-a11y-edge-dot{animation:none;}}'
     + '@keyframes pcA11yEdgePulse{0%,100%{opacity:.55;transform:scale(1);}50%{opacity:1;transform:scale(1.3);}}'
-    // TASK (Swipe-to-Hide): if both tabs land on the same spot (right-to-left pages), stack them.
-    + '@media (max-width: 768px), (pointer: coarse) and (max-height: 500px){body[data-pcw-vzone="bottom"]:has(.pcw-edge-tab.show[data-side="left"]) #pcA11yEdgeTab[data-side="left"][data-vzone="bottom"]{bottom:115px;}body[data-pcw-vzone="middle"]:has(.pcw-edge-tab.show[data-side="left"]) #pcA11yEdgeTab[data-side="left"][data-vzone="middle"]{top:calc(50% - 184px);}body[data-pcw-vzone="top"]:has(.pcw-edge-tab.show[data-side="left"]) #pcA11yEdgeTab[data-side="left"][data-vzone="top"]{top:180px;bottom:auto;}}'
     // TASK (Swipe-to-Hide) END
     // ---- Global page effects (applied to the PAGE, not the widget) ----
     + '.pc-a11y-widget,.pc-a11y-widget *{letter-spacing:normal!important;word-spacing:normal!important;line-height:normal!important;font-family:"Sora",sans-serif!important;}'
