@@ -923,7 +923,7 @@ function pcFreshNode(el) {
   });
 })();
 </script>
-<script src="/admin/chat-widget.js"></script>
+<script src="/admin/chat-widget.js?v=20261227a"></script>
 
 <!-- TASK-1 START — i18n-core.js: applies the language chosen via
      preferences.lang (localStorage) or the URL's own language folder to
@@ -934,7 +934,7 @@ function pcFreshNode(el) {
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20261227a" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -951,7 +951,7 @@ function pcFreshNode(el) {
   PetCenter Accessibility Widget
   ------------------------------
   Single embeddable script. Include with one line on any page:
-    <script src="/assets/js/accessibility-widget.js" defer><\/script>
+    <script src="/assets/js/accessibility-widget.js?v=20261227a" defer><\/script>
   and it builds its own CSS + markup at runtime -- no per-page HTML edits
   needed. This deliberately replaces the earlier approach (Task 9 + the
   Color Vision Accessibility task), where the widget's full style/markup/
@@ -996,7 +996,7 @@ function pcFreshNode(el) {
   // Guard against double-initialization: index.html also carries this
   // exact code inline (byte-for-byte copy, kept in sync whenever this
   // file changes) as a fallback for local file:// testing, where the
-  // external <script src="/assets/js/accessibility-widget.js"> can't
+  // external <script src="/assets/js/accessibility-widget.js?v=20261227a"> can't
   // resolve its root-relative path. When the page IS served normally,
   // both the external file and the inline copy execute -- without this
   // guard that would build the widget's DOM twice, double-register every
@@ -1445,7 +1445,7 @@ function pcFreshNode(el) {
     + '#pcA11yEdgeTab[data-side="left"]{left:0;border-left:none;border-radius:0 10px 10px 0;transform:translateX(-100%);}'
     + '#pcA11yEdgeTab[data-vzone="top"]{top:84px;bottom:auto;}'
     + '#pcA11yEdgeTab[data-vzone="middle"]{top:calc(50% - 72px);bottom:auto;}'
-    + '#pcA11yEdgeTab.in{opacity:1;}'
+    + '#pcA11yEdgeTab.in{opacity:var(--pc-a11y-icon-opacity,1);}'
     + '#pcA11yEdgeTab[data-side].in{transform:translateX(0);}'
     + '#pcA11yEdgeTab .pc-a11y-edge-label{writing-mode:vertical-rl;white-space:nowrap!important;word-break:normal!important;}'
     + '#pcA11yEdgeTab .pc-a11y-edge-dot{width:6px;height:6px;border-radius:50%;background:#ED7624;animation:pcA11yEdgePulse 2.2s ease-in-out infinite;}'

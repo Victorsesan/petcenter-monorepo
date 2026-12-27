@@ -125,3 +125,10 @@ RewriteCond %{HTTP_COOKIE} !(^|;\s*)pc_lang_checked=1(;|$) [NC]
 RewriteRule ^ - [CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
 
 # TASK-2 END
+
+# Chat and accessibility widgets: always revalidate, so deployed updates show immediately.
+<IfModule mod_headers.c>
+  <FilesMatch "^(chat|accessibility)-widget\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
