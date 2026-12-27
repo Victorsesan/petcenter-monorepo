@@ -1095,7 +1095,7 @@
     .pcw-edge-tab[data-side="left"] {
       left: 0; border-left: none; border-radius: 0 10px 10px 0; transform: translateX(-100%);
     }
-    .pcw-edge-tab.in { opacity: 1; }
+    .pcw-edge-tab.in { opacity: var(--pc-a11y-icon-opacity, 1); }
     .pcw-edge-tab[data-side].in { transform: translateX(0); }
     .pcw-edge-tab .pcw-edge-tab-label { writing-mode: vertical-rl; white-space: nowrap; }
     .pcw-edge-tab .pcw-edge-tab-dot {

@@ -518,7 +518,7 @@
     + '#pcA11yEdgeTab[data-side="left"]{left:0;border-left:none;border-radius:0 10px 10px 0;transform:translateX(-100%);}'
     + '#pcA11yEdgeTab[data-vzone="top"]{top:84px;bottom:auto;}'
     + '#pcA11yEdgeTab[data-vzone="middle"]{top:calc(50% - 72px);bottom:auto;}'
-    + '#pcA11yEdgeTab.in{opacity:1;}'
+    + '#pcA11yEdgeTab.in{opacity:var(--pc-a11y-icon-opacity,1);}'
     + '#pcA11yEdgeTab[data-side].in{transform:translateX(0);}'
     + '#pcA11yEdgeTab .pc-a11y-edge-label{writing-mode:vertical-rl;white-space:nowrap!important;word-break:normal!important;}'
     + '#pcA11yEdgeTab .pc-a11y-edge-dot{width:6px;height:6px;border-radius:50%;background:#ED7624;animation:pcA11yEdgePulse 2.2s ease-in-out infinite;}'
