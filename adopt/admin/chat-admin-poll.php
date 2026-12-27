@@ -98,7 +98,10 @@ $userRecording = (bool)$stmt->fetchColumn();
 // Stale claim check — for the staleness indicator in the admin thread list
 $isStale = false;
 if ($thread['status'] === 'active') {
-    $hoursSinceActivity = (time() - strtotime($thread['last_activity_at'])) / 3600;
+    // CHAT-ISSUES TASK-1A (Claude): same database-side comparison as chat-admin-list.php.
+    $ageStmt = $db->prepare("SELECT TIMESTAMPDIFF(HOUR, last_activity_at, NOW()) FROM chat_threads WHERE id = ?");
+    $ageStmt->execute([$thread['id']]);
+    $hoursSinceActivity = (int)$ageStmt->fetchColumn();
     $isStale = $hoursSinceActivity >= CHAT_STALE_CLAIM_HOURS;
 }
 

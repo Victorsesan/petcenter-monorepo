@@ -201,18 +201,18 @@ function chatCheckRememberedDevice($db, string $principalId): bool
     $tokenHash = chatHashRememberToken($token);
 
     $stmt = $db->prepare(
-        'SELECT id, created_at FROM chat_remember_device
+        'SELECT id, (created_at < NOW() - INTERVAL ? DAY) AS is_expired FROM chat_remember_device
          WHERE principal_id = ? AND device_fingerprint = ?'
     );
-    $stmt->execute([$principalId, $tokenHash]);
+    // CHAT-ISSUES TASK-1A (Claude): age is checked by the database clock.
+    $stmt->execute([CHAT_REMEMBER_DEVICE_DAYS, $principalId, $tokenHash]);
     $row = $stmt->fetch();
 
     if (!$row) {
         return false;
     }
 
-    $ageDays = (time() - strtotime($row['created_at'])) / 86400;
-    if ($ageDays > CHAT_REMEMBER_DEVICE_DAYS) {
+    if ((int)$row['is_expired'] === 1) {
         // Expired — clean up the stale row so it doesn't linger forever,
         // and treat this visit as unrecognized.
         $del = $db->prepare('DELETE FROM chat_remember_device WHERE id = ?');

@@ -285,11 +285,11 @@ if ($matched && $principalId !== null) {
 
         set_password_secret_hash($principalId, $secretHash);
 
-        $expiresAt = (new \DateTime('now'))->modify('+' . CHAT_PW_RESET_EXPIRY_MINUTES . ' minutes')->format('Y-m-d H:i:s');
         $insertStmt = $db->prepare(
-            'INSERT INTO chat_password_resets (principal_id, requested_at, expires_at, used_at, request_ip) VALUES (?, NOW(), ?, NULL, ?)'
+            'INSERT INTO chat_password_resets (principal_id, requested_at, expires_at, used_at, request_ip) VALUES (?, NOW(), DATE_ADD(NOW(), INTERVAL ? MINUTE), NULL, ?)'
         );
-        $insertStmt->execute([$principalId, $expiresAt, $_SERVER['REMOTE_ADDR'] ?? null]);
+        // CHAT-ISSUES TASK-1A (Claude), issue 38: expiry computed by the database.
+        $insertStmt->execute([$principalId, CHAT_PW_RESET_EXPIRY_MINUTES, $_SERVER['REMOTE_ADDR'] ?? null]);
 
         $db->commit();
 

@@ -80,13 +80,12 @@ function issue_token($principal_id) {
     $db = chatDb();
     $raw = bin2hex(random_bytes(32)); // 64 hex chars — 256 bits of entropy, opaque and unguessable
     $hash = hash('sha256', $raw);     // see "Why SHA-256, not bcrypt/Argon2" note below verify_token()
-    $expiresAt = date('Y-m-d H:i:s', time() + CHAT_TOKEN_TTL_ABSOLUTE_SECONDS);
-
     $stmt = $db->prepare(
         "INSERT INTO chat_session_token (token_hash, principal_id, issued_at, expires_at)
-         VALUES (?, ?, NOW(), ?)"
+         VALUES (?, ?, NOW(), DATE_ADD(NOW(), INTERVAL ? SECOND))"
     );
-    $stmt->execute([$hash, $principal_id, $expiresAt]);
+    // CHAT-ISSUES TASK-1A (Claude), issue 38: expiry is computed by the database clock.
+    $stmt->execute([$hash, $principal_id, CHAT_TOKEN_TTL_ABSOLUTE_SECONDS]);
 
     log_audit($principal_id, 'issue_token', 'issued');
 
@@ -135,7 +134,7 @@ function verify_token($token_string, $principal_id) {
     $hash = hash('sha256', $token_string);
 
     $stmt = $db->prepare(
-        "SELECT id, issued_at FROM chat_session_token
+        "SELECT id FROM chat_session_token
          WHERE token_hash = ? AND principal_id = ? AND expires_at > NOW()
          LIMIT 1"
     );
@@ -149,10 +148,12 @@ function verify_token($token_string, $principal_id) {
 
     // Sliding idle expiry, never extended past the absolute ceiling computed
     // from the token's original issued_at.
-    $absoluteCeiling = strtotime($row['issued_at']) + CHAT_TOKEN_TTL_ABSOLUTE_SECONDS;
-    $newExpiry = min(time() + CHAT_TOKEN_TTL_IDLE_SECONDS, $absoluteCeiling);
-    $db->prepare("UPDATE chat_session_token SET expires_at = ? WHERE id = ?")
-       ->execute([date('Y-m-d H:i:s', $newExpiry), $row['id']]);
+    // CHAT-ISSUES TASK-1A (Claude), issue 38: both sides are computed in the database.
+    $db->prepare(
+        "UPDATE chat_session_token
+         SET expires_at = LEAST(DATE_ADD(NOW(), INTERVAL ? SECOND), DATE_ADD(issued_at, INTERVAL ? SECOND))
+         WHERE id = ?"
+    )->execute([CHAT_TOKEN_TTL_IDLE_SECONDS, CHAT_TOKEN_TTL_ABSOLUTE_SECONDS, $row['id']]);
 
     /* No audit row on the success path — pending item 5 of
        Task-1-Completion.md. Every successful poll used to write one
@@ -301,7 +302,8 @@ function pcw_audit_log_table_ensure(): void {
 }
 function chat_get_auth_row($principal_id) {
     pcw_pin_table_ensure();
-    $stmt=chatDb()->prepare('SELECT * FROM chat_auth WHERE principal_id = ? LIMIT 1');
+    // CHAT-ISSUES TASK-1A (Claude): lock time left is measured by the database clock.
+    $stmt=chatDb()->prepare('SELECT *, TIMESTAMPDIFF(SECOND, NOW(), locked_until) AS locked_seconds_left FROM chat_auth WHERE principal_id = ? LIMIT 1');
     $stmt->execute([$principal_id]); return $stmt->fetch() ?: null;
 }
 // INTEGRATOR FIX (merge-conflict resolution — this copy was the PIN-only
@@ -314,18 +316,18 @@ function chat_get_auth_row($principal_id) {
 function check_pin_throttle($principal_id) {
     $row=chat_get_auth_row($principal_id);
     if (!$row || ($row['auth_tier'] !== 'pin' && $row['auth_tier'] !== 'password')) return ['allowed'=>true,'delay_seconds'=>0];
-    if ($row['locked_until'] !== null && strtotime($row['locked_until']) > time())
-        return ['allowed'=>false,'delay_seconds'=>max(0,strtotime($row['locked_until'])-time())];
+    if ((int)$row['locked_seconds_left'] > 0)
+        return ['allowed'=>false,'delay_seconds'=>(int)$row['locked_seconds_left']];
     return ['allowed'=>true,'delay_seconds'=>0];
 }
 function record_pin_failure($principal_id) {
     $db=chatDb(); $row=chat_get_auth_row($principal_id); if (!$row) return;
-    $failures=(int)$row['failed_attempts']+1; $lockedUntil=null;
+    $failures=(int)$row['failed_attempts']+1; $delay=null;
     if ($failures > CHAT_PIN_FREE_ATTEMPTS) {
         $delay=min(CHAT_PIN_MAX_DELAY_SECONDS, 1 << min($failures-CHAT_PIN_FREE_ATTEMPTS,30));
-        $lockedUntil=date('Y-m-d H:i:s',time()+$delay);
     }
-    $db->prepare('UPDATE chat_auth SET failed_attempts=?, locked_until=? WHERE principal_id=?')->execute([$failures,$lockedUntil,$principal_id]);
+    // CHAT-ISSUES TASK-1A (Claude): a null delay gives a null locked_until (no lockout yet).
+    $db->prepare('UPDATE chat_auth SET failed_attempts=?, locked_until=DATE_ADD(NOW(), INTERVAL ? SECOND) WHERE principal_id=?')->execute([$failures,$delay,$principal_id]);
     // Logs the real tier instead of hardcoding 'pin_verify' — a failed
     // password attempt was previously mislabeled, which would corrupt
     // Task 7's admin-facing auth-state badge for password-protected threads.
@@ -366,14 +368,15 @@ function was_temp_password_just_consumed($principal_id) {
     ensure_chat_password_resets_table();
     $db = chatDb();
     $stmt = $db->prepare(
-        'SELECT used_at FROM chat_password_resets WHERE principal_id = ? AND used_at IS NOT NULL ORDER BY requested_at DESC LIMIT 1'
+        // CHAT-ISSUES TASK-1A (Claude): age measured by the database clock.
+        'SELECT used_at, TIMESTAMPDIFF(SECOND, used_at, NOW()) AS used_age FROM chat_password_resets WHERE principal_id = ? AND used_at IS NOT NULL ORDER BY requested_at DESC LIMIT 1'
     );
     $stmt->execute([$principal_id]);
     $row = $stmt->fetch();
     if (!$row || $row['used_at'] === null) {
         return false;
     }
-    return (time() - strtotime($row['used_at'])) <= 120;
+    return (int)$row['used_age'] <= 120;
 }
 function set_pin($principal_id,$pin) {
     pcw_pin_table_ensure(); $hash=password_hash((string)$pin,PASSWORD_DEFAULT);
@@ -497,7 +500,8 @@ function is_temp_password_pending(string $principalId): array
 
     $db = chatDb();
     $stmt = $db->prepare(
-        'SELECT expires_at, used_at FROM chat_password_resets WHERE principal_id = ? ORDER BY requested_at DESC LIMIT 1'
+        // CHAT-ISSUES TASK-1A (Claude): expiry compared in the database.
+        'SELECT expires_at, used_at, (expires_at < NOW()) AS is_expired FROM chat_password_resets WHERE principal_id = ? ORDER BY requested_at DESC LIMIT 1'
     );
     $stmt->execute([$principalId]);
     $row = $stmt->fetch();
@@ -506,8 +510,7 @@ function is_temp_password_pending(string $principalId): array
         return ['is_temp' => false, 'expires_at' => null];
     }
 
-    $isExpired = strtotime($row['expires_at']) < time();
-    if ($isExpired) {
+    if ((int)$row['is_expired'] === 1) {
         return ['is_temp' => false, 'expires_at' => null];
     }
 

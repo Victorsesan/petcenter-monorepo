@@ -317,16 +317,25 @@ function chatValidLanguage($lang) {
 }
 // AP4-TASK-3 END
 
+// CHAT-ISSUES TASK-1A (Claude), issue 8: called by chat-lock.php, the admin claim/reply
+// endpoints and both upload endpoints, but was never defined (fatal error).
+// REMOTE_ADDR only: forwarded-for headers can be forged by the caller.
+if (!function_exists('chatClientIp')) {
+    function chatClientIp() {
+        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    }
+}
+
 // ============================================
 // RATE LIMITING — sliding window backed by chat_rate_limits
 // ============================================
 function chatCheckRateLimit($key, $maxAttempts, $windowSeconds) {
     $db = chatDb();
-    $stmt = $db->prepare("SELECT attempts, window_start FROM chat_rate_limits WHERE rate_key = ?");
+    // CHAT-ISSUES TASK-1A (Claude), issue 38: the database measures the window age, so PHP's time
+    // zone no longer matters.
+    $stmt = $db->prepare("SELECT attempts, TIMESTAMPDIFF(SECOND, window_start, NOW()) AS window_age FROM chat_rate_limits WHERE rate_key = ?");
     $stmt->execute([$key]);
     $row = $stmt->fetch();
-
-    $now = time();
 
     if (!$row) {
         $stmt = $db->prepare("INSERT INTO chat_rate_limits (rate_key, attempts, window_start) VALUES (?, 1, NOW())");
@@ -334,8 +343,7 @@ function chatCheckRateLimit($key, $maxAttempts, $windowSeconds) {
         return true;
     }
 
-    $windowStart = strtotime($row['window_start']);
-    if (($now - $windowStart) > $windowSeconds) {
+    if ($row['window_age'] === null || (int)$row['window_age'] > $windowSeconds) {
         // window expired, reset
         $stmt = $db->prepare("UPDATE chat_rate_limits SET attempts = 1, window_start = NOW() WHERE rate_key = ?");
         $stmt->execute([$key]);

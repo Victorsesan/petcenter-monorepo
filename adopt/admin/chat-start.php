@@ -161,10 +161,11 @@ function chat_gate_and_issue_token($thread) {
                 $tempJustUsed = true;
             } else {
                 ensure_chat_password_resets_table();
-                $st = $db->prepare('SELECT expires_at, used_at FROM chat_password_resets WHERE principal_id = ? ORDER BY requested_at DESC LIMIT 1');
+                $st = $db->prepare('SELECT used_at, (expires_at < NOW()) AS is_expired FROM chat_password_resets WHERE principal_id = ? ORDER BY requested_at DESC LIMIT 1');
                 $st->execute([$chatId]);
                 $latest = $st->fetch();
-                if ($latest && $latest['used_at'] === null && strtotime($latest['expires_at']) < time()) {
+                // CHAT-ISSUES TASK-1A (Claude): expiry compared in the database.
+                if ($latest && $latest['used_at'] === null && (int)$latest['is_expired'] === 1) {
                     record_pin_failure($chatId);
                     chatRespond(['success'=>true,'authRequired'=>true,'authTier'=>'password','chatId'=>$chatId,'status'=>$thread['status'],'error'=>'Incorrect password. Please try again.']);
                 }
