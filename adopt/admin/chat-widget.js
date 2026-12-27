@@ -2437,7 +2437,7 @@
     const form = el('form', {});
     const nameField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Your name'),
-      el('input', { type: 'text', name: 'fullName', required: 'required', maxlength: '255' }),
+      el('input', { type: 'text', name: 'fullName', required: 'required', maxlength: '80' } /* CHAT-ISSUES TASK-2C (Claude) */),
     ]);
     const emailField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Email'),

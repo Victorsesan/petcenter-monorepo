@@ -27,6 +27,12 @@ if (empty($input)) {
     $input = $_POST; // allow regular form POST too, not just JSON
 }
 
+// CHAT-ISSUES TASK-2C (Claude)
+chatRequireTextFields($input, ['fullName', 'email', 'reason', 'chatId', 'preferredLanguage']);
+if (isset($input['petContext']) && !is_array($input['petContext'])) {
+    chatRespond(['success' => false, 'error' => 'Invalid value for petContext.'], 400);
+}
+
 $fullName  = trim($input['fullName'] ?? '');
 $email     = trim($input['email'] ?? '');
 $reason    = trim($input['reason'] ?? '');
@@ -39,8 +45,15 @@ if (!chatValidLanguage($preferredLanguage)) {
 }
 
 // ── Validation ───────────────────────────────────────────────────────────
-if ($fullName === '' || mb_strlen($fullName) > 255) {
+if ($fullName === '') {
     chatRespond(['success' => false, 'error' => 'A valid name is required.']);
+}
+if (mb_strlen($fullName) > 80) {
+    chatRespond(['success' => false, 'error' => 'Please keep your name to 80 characters or fewer.'], 400);
+}
+// CHAT-ISSUES TASK-2C (Claude): the name appears in emails and messages, so it may not carry a link.
+if (preg_match('~(://|www\.|[\p{L}\p{N}-]\.(com|net|org|info|biz|io|co|ru|xyz|ly|me|app|dev|ng|uk|site|online|shop|top|link|click)(?![\p{L}\p{N}]))~iu', $fullName)) {
+    chatRespond(['success' => false, 'error' => 'Please enter your name without links.'], 400);
 }
 if (!chatValidEmail($email)) {
     chatRespond(['success' => false, 'error' => 'A valid email is required.']);

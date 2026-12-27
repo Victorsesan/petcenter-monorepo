@@ -326,15 +326,19 @@ function check_pin_throttle($principal_id) {
         return ['allowed'=>false,'delay_seconds'=>(int)$row['locked_seconds_left']];
     return ['allowed'=>true,'delay_seconds'=>0];
 }
-function record_pin_failure($principal_id) {
-    $db=chatDb(); $row=chat_get_auth_row($principal_id); if (!$row) return;
-    $failures=(int)$row['failed_attempts']+1; $delay=null;
-    if ($failures > CHAT_PIN_FREE_ATTEMPTS) {
-        $delay=min(CHAT_PIN_MAX_DELAY_SECONDS, 1 << min($failures-CHAT_PIN_FREE_ATTEMPTS,30));
-    }
-    // CHAT-ISSUES TASK-1A (Claude): a null delay gives a null locked_until (no lockout yet).
-    $db->prepare('UPDATE chat_auth SET failed_attempts=?, locked_until=DATE_ADD(NOW(), INTERVAL ? SECOND) WHERE principal_id=?')->execute([$failures,$delay,$principal_id]);
-    log_audit($principal_id, 'pin_verify', 'failed');
+// CHAT-ISSUES TASK-2C (Claude), issue 25: every PIN check is counted BEFORE the PIN is compared,
+// in one statement that matches no row while a delay is running. A correct PIN then
+// clears the count.
+function claim_pin_attempt($principal_id) {
+    $free = (int)CHAT_PIN_FREE_ATTEMPTS; $max = (int)CHAT_PIN_MAX_DELAY_SECONDS;
+    // MariaDB/MySQL assign left to right: locked_until reads the old failed_attempts.
+    $st = chatDb()->prepare("UPDATE chat_auth SET
+        locked_until = IF(failed_attempts + 1 > $free,
+            DATE_ADD(NOW(), INTERVAL LEAST($max, POW(2, LEAST(failed_attempts + 1 - $free, 30))) SECOND), NULL),
+        failed_attempts = failed_attempts + 1
+        WHERE principal_id = ? AND (locked_until IS NULL OR locked_until <= NOW())");
+    $st->execute([$principal_id]);
+    return $st->rowCount() > 0;
 }
 function reset_pin_failures($principal_id) {
     chatDb()->prepare('UPDATE chat_auth SET failed_attempts=0, locked_until=NULL WHERE principal_id=?')->execute([$principal_id]);
@@ -343,8 +347,9 @@ function reset_pin_failures($principal_id) {
 function verify_pin($principal_id,$pin) {
     $row=chat_get_auth_row($principal_id);
     if (!$row || $row['auth_tier'] !== 'pin' || !$row['secret_hash']) return false;
+    if (!claim_pin_attempt($principal_id)) return false; // a delay is running: do not compare
     $ok=password_verify((string)$pin,$row['secret_hash']);
-    if ($ok) reset_pin_failures($principal_id); else record_pin_failure($principal_id);
+    if ($ok) reset_pin_failures($principal_id); else log_audit($principal_id, 'pin_verify', 'failed');
     return $ok;
 }
 
