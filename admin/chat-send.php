@@ -39,6 +39,18 @@ if (empty($input)) {
     $input = $_POST;
 }
 
+// CHAT-ISSUES TASK-2C (Claude), issue 43
+chatRequireTextFields($input, ['chatId', 'text', 'imageToken', 'audioToken', 'videoToken', 'idempotencyKey', 'sessionToken']);
+foreach (['imageTokens', 'videoTokens'] as $listName) {
+    $list = $input[$listName] ?? [];
+    if (!is_array($list) || count(array_filter($list, 'is_string')) !== count($list)) {
+        chatRespond(['success' => false, 'error' => 'Invalid value for ' . $listName . '.'], 400);
+    }
+}
+if (isset($input['replyToId']) && !is_scalar($input['replyToId'])) {
+    chatRespond(['success' => false, 'error' => 'Invalid value for replyToId.'], 400);
+}
+
 $chatId         = trim($input['chatId'] ?? '');
 $text           = trim($input['text'] ?? '');
 // Accept both old single-token and new array formats
@@ -100,6 +112,12 @@ $wasReopenedFromDone = false;
    below reads or mutates thread/message state. */
 chatRequireSessionToken($chatId, $sessionToken);
 /* TASK-1 END */
+
+// CHAT-ISSUES TASK-2C (Claude), issue 37. Counted after the token check, so only the chat's owner uses
+// up the allowance. Fixed one-minute window.
+if (!chatCheckRateLimit('send:' . $chatId, 20, 60)) {
+    chatRespond(['success' => false, 'error' => 'You are sending messages too quickly. Please wait a minute and try again.'], 429);
+}
 
 $wasReopenedFromDone = false;
 if ($thread['status'] === 'done') {
@@ -178,6 +196,9 @@ $insertStmt = $db->prepare(
 
 try {
     $db->beginTransaction();
+    // CHAT-ISSUES TASK-2C (Claude): lock the thread row first, so parallel sends to one chat
+    // queue instead of deadlocking (message insert, then thread update).
+    $db->prepare('SELECT id FROM chat_threads WHERE id = ? FOR UPDATE')->execute([$thread['id']]);
 
     $insertedIds = [];
 

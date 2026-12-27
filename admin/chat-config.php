@@ -276,6 +276,15 @@ function chatJsonInput() {
     return is_array($data) ? $data : [];
 }
 
+// CHAT-ISSUES TASK-2C (Claude), issue 43: refuse non-text fields instead of crashing on them.
+function chatRequireTextFields($input, array $names) {
+    foreach ($names as $name) {
+        if (isset($input[$name]) && !is_string($input[$name])) {
+            chatRespond(['success' => false, 'error' => 'Invalid value for ' . $name . '.'], 400);
+        }
+    }
+}
+
 function chatRespond($payload, $httpCode = 200) {
     http_response_code($httpCode);
     echo json_encode($payload);
@@ -337,31 +346,17 @@ if (!function_exists('chatClientIp')) {
 // RATE LIMITING — sliding window backed by chat_rate_limits
 // ============================================
 function chatCheckRateLimit($key, $maxAttempts, $windowSeconds) {
+    // CHAT-ISSUES TASK-2C (Claude), issue 25: each step is a single statement, so parallel requests
+    // cannot pass the limit or collide on the first insert.
     $db = chatDb();
-    // CHAT-ISSUES TASK-1A (Claude), issue 38: the database measures the window age, so PHP's time
-    // zone no longer matters.
-    $stmt = $db->prepare("SELECT attempts, TIMESTAMPDIFF(SECOND, window_start, NOW()) AS window_age FROM chat_rate_limits WHERE rate_key = ?");
-    $stmt->execute([$key]);
-    $row = $stmt->fetch();
-
-    if (!$row) {
-        $stmt = $db->prepare("INSERT INTO chat_rate_limits (rate_key, attempts, window_start) VALUES (?, 1, NOW())");
-        $stmt->execute([$key]);
-        return true;
-    }
-
-    if ($row['window_age'] === null || (int)$row['window_age'] > $windowSeconds) {
-        // window expired, reset
-        $stmt = $db->prepare("UPDATE chat_rate_limits SET attempts = 1, window_start = NOW() WHERE rate_key = ?");
-        $stmt->execute([$key]);
-        return true;
-    }
-
-    if ((int)$row['attempts'] >= $maxAttempts) {
-        return false;
-    }
-
-    $stmt = $db->prepare("UPDATE chat_rate_limits SET attempts = attempts + 1 WHERE rate_key = ?");
-    $stmt->execute([$key]);
-    return true;
+    $db->prepare("INSERT IGNORE INTO chat_rate_limits (rate_key, attempts, window_start) VALUES (?, 0, NOW())")
+       ->execute([$key]);
+    $window = (int)$windowSeconds;
+    $expired = "(window_start IS NULL OR window_start < NOW() - INTERVAL $window SECOND)";
+    // attempts is assigned first, while window_start still holds its old value.
+    $stmt = $db->prepare("UPDATE chat_rate_limits
+        SET attempts = IF($expired, 1, attempts + 1), window_start = IF($expired, NOW(), window_start)
+        WHERE rate_key = ? AND ($expired OR attempts < ?)");
+    $stmt->execute([$key, (int)$maxAttempts]);
+    return $stmt->rowCount() > 0;
 }
