@@ -191,6 +191,8 @@
     const chatId = state.chatId;
     const token = state.sessionToken;
     const res = await fetch(url, options);
+    // CHAT-ISSUES TASK-6B (Claude): 423 means the server has locked this chat.
+    if (res.status === 423 && token) pcwOnChatLocked(chatId, token);
     if (res.status === 401 && token) {
       res.clone().json().then(body => {
         if (body && (body.code === 'SESSION_REQUIRED' || body.reason === 'auth_required')) {
@@ -1022,11 +1024,9 @@
     font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.45);
     margin-top: 2px;
   }
-  .pcw-lock-delay-panel {
-    max-height: 0; opacity: 0; overflow: hidden; display: flex; gap: 8px; flex-wrap: wrap;
-    transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
-  }
-  .pcw-lock-delay-panel.open { max-height: 70px; opacity: 1; margin-top: 10px; padding-bottom: 4px; }
+  /* CHAT-ISSUES TASK-6B (Claude), issue 18: the panel takes the height of its content. */
+  .pcw-lock-delay-panel { display: none; }
+  .pcw-lock-delay-panel.open { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-bottom: 4px; }
   .pcw-lock-delay-chip {
     font-family: 'Sora', system-ui, sans-serif; font-size: 12px; font-weight: 600;
     padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.15);
@@ -1035,13 +1035,10 @@
   }
   .pcw-lock-delay-chip:hover { border-color: #ED7624; background: rgba(237,118,36,0.1); }
   .pcw-lock-delay-chip.selected { border-color: #ED7624; background: #ED7624; color: #fff; }
-  .pcw-lock-countdown {
-    font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: #d7bd88; margin-top: 8px;
-  }
-
   .pcw-locked-overlay {
     position: absolute; inset: 0; background: rgba(18,18,18,0.96); z-index: 10003;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    justify-content: center; justify-content: safe center; overflow-y: auto; padding: 16px 0; box-sizing: border-box;
     opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity 0.3s cubic-bezier(0.4,0,0.2,1), visibility 0.3s cubic-bezier(0.4,0,0.2,1);
     border-radius: inherit;
@@ -1061,7 +1058,9 @@
     position: absolute; top: 12px; inset-inline-end: 12px; width: 32px; height: 32px; border-radius: 50%;
     border: none; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;
   }
-  .pcw-locked-overlay .pcw-unlock-err { font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: #ef4444; }
+  /* CHAT-ISSUES TASK-6B (Claude): nothing of a locked chat stays visible underneath. */
+  .pcw-locked-hidden { visibility: hidden; }
+  .pcw-locked-overlay .pcw-pin-forgot { color: #e5e5e5; }
   /* TASK (Swipe-to-Hide) START -- mobile only. Collapsing slides the
      launcher off the edge it sits on and shows a small edge tab instead.
      data-side is set by syncChatEdgeSide(). */
@@ -1320,6 +1319,9 @@
 
   // CHAT-ISSUES TASK-4 (Claude): the password panel, remembered-device list and their helpers were removed.
 
+  // CHAT-ISSUES TASK-6B (Claude): module level, so the lock functions below can reach them.
+  let lockToggleEl, lockImmediateToggleEl, lockDelayPanel, lockDescEl, lockChipsRow;
+
   function buildOptionsSheet() {
     optionsBackdropEl = el('div', { class: 'pcw-sheet-backdrop' });
     const handle = el('div', { class: 'pcw-sheet-handle' });
@@ -1458,9 +1460,9 @@
         if (json.success) {
           // The lock needs a PIN, so removing the PIN also switches the local lock setting off.
           if (action === 'remove') {
-            saveLocalLockPrefs(Object.assign(loadLocalLockPrefs(), { enabled: false }));
-            lockToggleEl.classList.remove('on');
-            lockDelayPanel.classList.remove('open');
+            const off = Object.assign(loadLocalLockPrefs(), { enabled: false });
+            saveLocalLockPrefs(off);
+            pcwRenderLockSettings(off);
           }
           await loadPinStatus(successText);
         } else {
@@ -1480,6 +1482,7 @@
       pinPanel.innerHTML = '';
       // CHAT-ISSUES TASK-5B (Claude): the lock and its timing are offered once a PIN exists.
       lockSection.style.display = authTier === 'pin' ? '' : 'none';
+      if (authTier === 'pin') pcwLockSyncFromServer(); // CHAT-ISSUES TASK-6B (Claude)
       if (authTier === 'none') {
         const newPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'New 6-digit PIN', class: 'pcw-pin-new' });
         const confirmPinInput = el('input', { type: 'password', inputmode: 'numeric', maxlength: '6', placeholder: 'Confirm PIN', class: 'pcw-pin-confirm' });
@@ -1537,25 +1540,11 @@
     ]);
     endSessionRow.addEventListener('click', endChatSession);
 
-    const lockPrefs = JSON.parse(localStorage.getItem('pc_chat_lock_prefs')) || { enabled: false, mode: 'delay', delaySeconds: 300 };
-    const lockToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch' + (lockPrefs.enabled ? ' on' : '') });
-    const lockDescEl = el('div', { class: 'pcw-lock-desc' }, 'Requires your PIN to reopen this chat after it\'s closed.');
-    lockToggleEl.addEventListener('click', async () => {
-      if (!state.chatId) {
-        lockDescEl.textContent = 'Start a chat first, then you can lock it.';
-        lockDescEl.style.color = '#d97706';
-        setTimeout(() => { lockDescEl.textContent = 'Requires your PIN to reopen this chat after it\'s closed.'; lockDescEl.style.color = ''; }, 6000);
-        return;
-      }
-      lockToggleEl.classList.toggle('on');
-      const nowOn = lockToggleEl.classList.contains('on');
-      const before = JSON.parse(localStorage.getItem('pc_chat_lock_prefs')) || { enabled: false, mode: 'delay', delaySeconds: 300 };
-      const p = Object.assign({}, before, { enabled: nowOn });
-      localStorage.setItem('pc_chat_lock_prefs', JSON.stringify(p));
-      const prefsEl = document.querySelector('.pcw-lock-delay-panel');
-      if (prefsEl) prefsEl.classList.toggle('open', nowOn);
-      dlog('lock toggle: enabled = ' + nowOn);
-    });
+    // CHAT-ISSUES TASK-6B (Claude) START: each control saves the setting on the server, which is
+    // what enforces the lock. The rows are redrawn from what was saved.
+    lockToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch', 'aria-label': 'Lock this conversation' });
+    lockDescEl = el('div', { class: 'pcw-lock-desc' }, LOCK_DESC_DEFAULT);
+    lockToggleEl.addEventListener('click', () => pcwChangeLockPrefs({ enabled: !loadLocalLockPrefs().enabled }));
 
     const lockRow = el('div', { class: 'pcw-option-row' }, [
       el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-hourglass-half' })),
@@ -1566,8 +1555,8 @@
       lockToggleEl,
     ]);
 
-    const lockDelayPanel = el('div', { class: 'pcw-lock-delay-panel' + (lockPrefs.enabled ? ' open' : '') });
-    const lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch' + (lockPrefs.mode === 'immediate' ? ' on' : '') });
+    lockDelayPanel = el('div', { class: 'pcw-lock-delay-panel' });
+    lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch', 'aria-label': 'Lock immediately' });
     const immediateRow = el('div', { class: 'pcw-option-row', style: 'border-bottom:none;padding:6px 0 4px;' }, [
       el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('i', { class: 'fas fa-bolt' })),
       el('div', {}, [
@@ -1576,41 +1565,19 @@
       ]),
       lockImmediateToggleEl,
     ]);
+    lockImmediateToggleEl.addEventListener('click', () =>
+      pcwChangeLockPrefs({ mode: loadLocalLockPrefs().mode === 'immediate' ? 'delay' : 'immediate' }));
 
-    const chipsRow = el('div', { class: 'pcw-lock-delay-chips', style: 'display:flex;gap:8px;flex-wrap:wrap;padding:2px 4px 4px;' });
-    [60, 300, 900].forEach((secs) => {
-      const chip = el('button', {
-        type: 'button',
-        class: 'pcw-lock-delay-chip' + (lockPrefs.delaySeconds === secs && lockPrefs.mode !== 'immediate' ? ' selected' : ''),
-      }, secs < 60 ? secs + 's' : Math.round(secs / 60) + ' min');
-      chip.addEventListener('click', () => {
-        chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((c) => c.classList.remove('selected'));
-        chip.classList.add('selected');
-        const p = JSON.parse(localStorage.getItem('pc_chat_lock_prefs')) || { enabled: false, mode: 'delay', delaySeconds: 300 };
-        p.delaySeconds = secs;
-        p.mode = 'delay';
-        localStorage.setItem('pc_chat_lock_prefs', JSON.stringify(p));
-      });
-      chipsRow.appendChild(chip);
+    lockChipsRow = el('div', { class: 'pcw-lock-delay-chips', style: 'display:flex;gap:8px;flex-wrap:wrap;padding:2px 4px 4px;' });
+    LOCK_DELAY_OPTIONS_SECONDS.forEach((secs) => {
+      const chip = el('button', { type: 'button', class: 'pcw-lock-delay-chip', 'data-secs': String(secs) }, Math.round(secs / 60) + ' min');
+      chip.addEventListener('click', () => pcwChangeLockPrefs({ delaySeconds: secs, mode: 'delay' }));
+      lockChipsRow.appendChild(chip);
     });
 
-    const lockCountdownEl = el('div', { class: 'pcw-lock-countdown' });
-
-    lockImmediateToggleEl.addEventListener('click', () => {
-      if (!state.chatId) { lockDescEl.textContent = 'Start a chat first.'; lockDescEl.style.color = '#d97706'; setTimeout(() => { lockDescEl.textContent = 'Requires your PIN to reopen this chat after it\'s closed.'; lockDescEl.style.color = ''; }, 6000); return; }
-      lockImmediateToggleEl.classList.toggle('on');
-      const nowImmediate = lockImmediateToggleEl.classList.contains('on');
-      const p = JSON.parse(localStorage.getItem('pc_chat_lock_prefs')) || { enabled: false, mode: 'delay', delaySeconds: 300 };
-      p.mode = nowImmediate ? 'immediate' : 'delay';
-      localStorage.setItem('pc_chat_lock_prefs', JSON.stringify(p));
-      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((c) => c.classList.remove('selected'));
-      if (!nowImmediate) {
-        const idx = [60, 300, 900].indexOf(p.delaySeconds);
-        if (idx >= 0) chipsRow.children[idx].classList.add('selected');
-      }
-    });
-
-    lockDelayPanel.append(immediateRow, chipsRow, lockCountdownEl);
+    lockDelayPanel.append(immediateRow, lockChipsRow);
+    pcwRenderLockSettings(loadLocalLockPrefs());
+    // CHAT-ISSUES TASK-6B (Claude) END
 
     const languageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
       el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-language' })),
@@ -1787,186 +1754,249 @@
     }, 6000);
   }
 
-  async function persistLockPrefs(prefs) {
-    if (!state.chatId) return { success: false, error: 'No active chat.' };
-    return await apiPost('chat-lock.php', { action: 'set_preference', principalId: state.chatId, prefs });
+  // CHAT-ISSUES TASK-6B (Claude) START: lock settings and lock screen (issues 7, 18).
+  function pcwRenderLockSettings(prefs) {
+    if (!lockDelayPanel) return;
+    const immediate = prefs.mode === 'immediate';
+    lockToggleEl.classList.toggle('on', !!prefs.enabled);
+    lockImmediateToggleEl.classList.toggle('on', immediate);
+    lockToggleEl.setAttribute('aria-pressed', String(!!prefs.enabled));
+    lockImmediateToggleEl.setAttribute('aria-pressed', String(immediate));
+    lockDelayPanel.classList.toggle('open', !!prefs.enabled);
+    lockChipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip) => {
+      chip.classList.toggle('selected', !immediate && Number(chip.getAttribute('data-secs')) === prefs.delaySeconds);
+    });
   }
 
-  async function loadServerLockPrefs() {
-    if (!state.chatId) return null;
-    try {
-      const json = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
-      return (json && json.prefs) || null;
-    } catch (err) {
-      dlog('lock prefs load failed: ' + err.message, 'error');
-      return null;
-    }
+  // Saves run one after another, so the last tap is the one that stays on the server.
+  let lockSaveChain = Promise.resolve(), lockSavesPending = 0;
+  function pcwChangeLockPrefs(change) {
+    const chatId = state.chatId;
+    if (!chatId) return;
+    const prefs = Object.assign(loadLocalLockPrefs(), change);
+    saveLocalLockPrefs(prefs);
+    pcwRenderLockSettings(prefs);
+    lockSavesPending++;
+    lockSaveChain = lockSaveChain.then(async () => {
+      let error = null;
+      try {
+        const json = await apiPost('chat-lock.php', { action: 'set_preference', principalId: chatId, prefs });
+        if (!json.success) error = json.error || 'Could not save the lock setting.';
+      } catch (err) {
+        error = 'Network error. The lock setting was not saved.';
+      }
+      lockSavesPending--;
+      if (error && state.chatId === chatId) {
+        pcwLockShowNotice(error);
+        await pcwLockSyncFromServer(); // show what the server really has
+      }
+    });
   }
 
   async function pcwLockSyncFromServer() {
-    const serverPrefs = await loadServerLockPrefs();
-    if (!serverPrefs) return;
-    saveLocalLockPrefs(serverPrefs);
-    if (!lockToggleEl || !lockImmediateToggleEl || !lockDelayPanel) return;
-    lockToggleEl.classList.toggle('on', serverPrefs.enabled);
-    lockImmediateToggleEl.classList.toggle('on', serverPrefs.mode === 'immediate');
-    if (serverPrefs.enabled) lockDelayPanel.classList.add('open');
-    else lockDelayPanel.classList.remove('open');
-    const chipsRow = lockDelayPanel.querySelector('.pcw-lock-delay-chips');
-    if (chipsRow) {
-      chipsRow.style.display = serverPrefs.mode === 'immediate' ? 'none' : 'flex';
-      chipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip, i) => {
-        chip.classList.toggle('selected', LOCK_DELAY_OPTIONS_SECONDS[i] === serverPrefs.delaySeconds && serverPrefs.mode !== 'immediate');
-      });
+    const chatId = state.chatId;
+    if (!chatId) return;
+    try {
+      const json = await apiPost('chat-lock.php', { action: 'get_preference', principalId: chatId });
+      if (!json || !json.prefs || state.chatId !== chatId || lockSavesPending > 0) return;
+      saveLocalLockPrefs(json.prefs);
+      pcwRenderLockSettings(json.prefs);
+    } catch (err) {
+      dlog('lock prefs load failed: ' + err.message, 'error');
     }
   }
 
-  async function pcwLockBackgroundCheck() {
-    if (state.panelOpen) return;
-    const prefs = loadLocalLockPrefs();
-    if (!prefs.enabled || prefs.mode === 'immediate' || !state.chatId) return;
-    try {
-      await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-    } catch (err) {
-      dlog('lock background check failed: ' + err.message, 'error');
-    }
+  // Tells the server the panel closed, which starts the lock delay. keepalive lets the request
+  // finish when the page itself is being left.
+  function pcwNotifyPanelClosed(after) {
+    if (!state.chatId || !state.sessionToken || lockedOverlayEl) return;
+    const body = JSON.stringify({ action: 'panel_closed', principalId: state.chatId, sessionToken: state.sessionToken });
+    const send = () => fetch(CONFIG.apiBase + 'chat-lock.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true,
+    }).catch((err) => dlog('panel_closed failed: ' + err.message, 'error'));
+    if (after) after.then(send); else send();
   }
 
   function pcwLockOnPanelClosed() {
+    // A draft still waiting to be saved goes first: once locked, the server refuses it.
+    let draftSaved = null;
+    if (state.draftTimer && state.mode === 'live') {
+      clearTimeout(state.draftTimer);
+      state.draftTimer = null;
+      draftSaved = saveDraft();
+    }
+    pcwNotifyPanelClosed(draftSaved);
     const prefs = loadLocalLockPrefs();
-    if (!prefs.enabled || !state.chatId) return;
-    apiPost('chat-lock.php', { action: 'panel_closed', principalId: state.chatId }).catch(() => {});
-    if (prefs.mode === 'immediate' || !lockCountdownEl) return;
-    let remaining = prefs.delaySeconds;
-    lockCountdownEl.style.display = 'block';
-    lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
-    if (window._pcwLockCountdownTimer) clearInterval(window._pcwLockCountdownTimer);
-    window._pcwLockCountdownTimer = setInterval(() => {
-      remaining -= 1;
-      if (remaining <= 0) {
-        clearInterval(window._pcwLockCountdownTimer);
-        lockCountdownEl.style.display = 'none';
-        return;
-      }
-      lockCountdownEl.textContent = 'Locking in ' + remaining + 's';
-    }, 1000);
+    // Immediate mode: put the lock screen up now, so reopening never shows the chat first.
+    if (prefs.enabled && prefs.mode === 'immediate' && state.mode === 'live' && state.chatId) pcwShowLockedOverlay();
   }
 
-  async function pcwLockCheckOnPanelOpen(chatIdOverride) {
-    const principalId = chatIdOverride || state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
-    const prefs = loadLocalLockPrefs();
-    if (!prefs.enabled || !principalId) return;
-    let locked = false;
+  // The server locks first if the delay has passed, and only otherwise stops the clock.
+  async function pcwLockCheckOnPanelOpen() {
+    const chatId = state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
+    if (!chatId || !state.sessionToken) return;
     try {
-      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId });
-      locked = !!(json && json.locked);
+      const json = await apiPost('chat-lock.php', { action: 'panel_opened', principalId: chatId });
+      // A stored chat that is still loading is handled by resumeStoredChat().
+      if (json.locked && state.mode === 'live' && state.chatId === chatId) pcwShowLockedOverlay();
     } catch (err) {
       dlog('lock check failed: ' + err.message, 'error');
     }
-    apiPost('chat-lock.php', { action: 'panel_opened', principalId }).catch(() => {});
-    if (locked) pcwShowLockedOverlay();
   }
 
-  let lockedOverlayEl, lockCheckTimer = null;
-  let lockSuppressedUntil = 0;
+  // Leaving or reloading the page with the panel open also counts as closing it.
+  window.addEventListener('pagehide', () => {
+    if (state.panelOpen && state.mode === 'live') pcwNotifyPanelClosed();
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && state.panelOpen && state.mode === 'live') pcwLockCheckOnPanelOpen();
+  });
+
+  let lockedOverlayEl = null;
+
+  function pcwOnChatLocked(chatId, token) {
+    if (state.tokenRotating) return;
+    if (state.mode !== 'live' || state.chatId !== chatId || state.sessionToken !== token) return;
+    pcwShowLockedOverlay();
+  }
+
+  // Everything behind the lock screen is hidden and cannot be reached by keyboard.
+  function pcwSetChatHidden(hidden) {
+    bodyEl.classList.toggle('pcw-locked-hidden', hidden);
+    Array.from(panelEl.children).forEach((child) => {
+      if (child !== lockedOverlayEl) child.inert = hidden;
+    });
+  }
+
+  function pcwRemoveLockedOverlay() {
+    if (!lockedOverlayEl) return;
+    pcwSetChatHidden(false);
+    lockedOverlayEl.remove();
+    lockedOverlayEl = null;
+  }
 
   function pcwShowLockedOverlay() {
-    if (lockedOverlayEl) return;
+    if (lockedOverlayEl || !state.chatId) return;
+    stopPolling();
+    pcwReleaseMicrophone(false);
+    if (optionsSheetEl && optionsSheetEl.classList.contains('open')) closeOptionsSheet();
+    const closeBtn = el('button', { class: 'pcw-locked-close', type: 'button', title: 'Close', 'aria-label': 'Close lock screen' }, '\u00d7');
+    const gate = pcwRenderAuthGate({
+      principalId: state.chatId,
+      onVerifySuccess: (pin, json) => pcwFinishUnlock(json.sessionToken),
+    });
+    const forgotBtn = el('button', { type: 'button', class: 'pcw-back-link pcw-pin-forgot' }, 'Forgot PIN?');
+    forgotBtn.addEventListener('click', () => pcwForgotPinFromLock(gate, forgotBtn));
+    gate.appendChild(forgotBtn);
     lockedOverlayEl = el('div', { class: 'pcw-locked-overlay' }, [
-      el('button', { class: 'pcw-locked-close', type: 'button', title: 'Close (returns to launcher)' }, '\u00d7'),
+      closeBtn,
       el('h4', {}, 'This conversation is locked'),
       el('p', {}, 'Enter your PIN to unlock and continue.'),
-      el('div', { class: 'pcw-locked-gate' }, pcwRenderAuthGate({
-        principalId: state.chatId,
-        onVerifySuccess: (pin) => { pcwDoUnlock(pin); },
-        onVerifyFail: (errMsg, throttled, delaySeconds) => {
-          const errEl = lockedOverlayEl.querySelector('.pcw-unlock-err');
-          if (errEl) errEl.textContent = errMsg;
-          if (throttled && delaySeconds) {
-            const mins = Math.ceil(delaySeconds / 60);
-            if (errEl) errEl.textContent += ' Please wait ' + mins + ' minute' + (mins > 1 ? 's' : '') + ' before trying again.';
-          }
-        },
-      })),
-      el('div', { class: 'pcw-unlock-err' }),
+      el('div', { class: 'pcw-locked-gate' }, gate),
     ]);
-    lockedOverlayEl.querySelector('.pcw-locked-close').addEventListener('click', () => {
-      stopPolling();
-      state.mode = null;
-      renderLauncher();
-    });
+    closeBtn.addEventListener('click', pcwCloseLockScreen);
     panelEl.insertBefore(lockedOverlayEl, panelEl.firstChild);
-    requestAnimationFrame(() => lockedOverlayEl.classList.add('show'));
+    pcwSetChatHidden(true);
+    requestAnimationFrame(() => { if (lockedOverlayEl) lockedOverlayEl.classList.add('show'); });
+    dlog('chat locked');
   }
 
-  function pcwHideLockedOverlay() {
-    if (!lockedOverlayEl) return;
-    lockedOverlayEl.classList.remove('show');
-    setTimeout(() => {
-      if (lockedOverlayEl && lockedOverlayEl.parentNode) lockedOverlayEl.parentNode.removeChild(lockedOverlayEl);
-      lockedOverlayEl = null;
-    }, 300);
+  // Removes the chat from view and leaves the header in its signed-out state.
+  function pcwClearChatView() {
+    const back = panelEl.querySelector('.pcw-header-back');
+    if (back) back.remove();
+    bodyEl.classList.remove('pcw-chat-body');
+    bodyEl.innerHTML = '';
+    messagesEl = null;
+    composerInputEl = null;
   }
 
-  async function pcwDoUnlock(pin) {
+  // The X: back to the start menu. The chat stays stored, and reopening it shows the lock again.
+  function pcwCloseLockScreen() {
+    pcwRemoveLockedOverlay();
+    stopPolling();
+    pcwClearChatView();
+    state.mode = null;
+    renderLauncher();
+  }
+
+  function pcwOpenUnlockedChat(token) {
+    openLiveThread(state.chatId, state.fullName, state.email, state.status, false, false, token);
+    headerTitleEl.textContent = state.fullName || 'Live Chat';
+    headerSubEl.textContent = state.chatId;
+  }
+
+  // After a correct PIN. An existing chat view is kept, so typed text and attachments survive.
+  function pcwFinishUnlock(token) {
+    state.sessionToken = token;
+    localStorage.setItem(CONFIG.storageKeyChatId, state.chatId);
+    localStorage.setItem(CONFIG.storageKeyToken, token);
+    pcwRemoveLockedOverlay();
+    if (messagesEl && messagesEl.isConnected) {
+      const pill = messagesEl.querySelector('.pcw-chat-id-pill');
+      messagesEl.innerHTML = '';
+      if (pill) messagesEl.appendChild(pill);
+      state.lastMessageId = 0;
+      state.lastEventId = 0;
+      state.pollHasRunOnce = false;
+      loadDraft(); // fills the box only if it is empty (reopening the panel rebuilds it)
+      startPolling();
+    } else {
+      pcwOpenUnlockedChat(token);
+    }
+  }
+
+  // A stored chat that the server reports as locked (after a reload, or after the X).
+  function pcwShowLockedChat(chatId) {
+    state.mode = 'live';
+    state.chatId = chatId;
+    state.sessionToken = state.sessionToken || localStorage.getItem(CONFIG.storageKeyToken);
+    state.fullName = localStorage.getItem('pc_chat_name') || '';
+    state.email = localStorage.getItem('pc_chat_email') || '';
+    pcwClearChatView();
+    headerTitleEl.textContent = state.fullName || 'Live Chat';
+    headerSubEl.textContent = chatId;
+    pcwShowLockedOverlay();
+  }
+
+  // "Forgot PIN?": emailed code, then a new PIN (chat-pin-reset.php).
+  async function pcwForgotPinFromLock(gate, button) {
+    const chatId = state.chatId;
+    const payload = { email: state.email || localStorage.getItem('pc_chat_email') || '', chatId, fullName: state.fullName || '' };
+    const msg = gate.querySelector('.pcw-authgate-msg');
+    const show = (text, isError) => {
+      msg.textContent = text;
+      msg.className = 'pcw-authgate-msg' + (isError ? ' error' : '');
+    };
+    button.disabled = true;
+    show('Sending...');
+    let error = 'Network error. Please try again.';
     try {
-      const json = await apiPost('chat-lock.php', { action: 'unlock', principalId: state.chatId, secret: pin });
-      if (json.success) {
-        if (json.sessionToken) {
-          state.sessionToken = json.sessionToken;
-          localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
-        }
-        pcwHideLockedOverlay();
-        lockSuppressedUntil = Date.now() + 2000;
-        // CHAT-ISSUES TASK-3 (Claude): polling stopped on the 401; reload and resume it.
-        if (state.pollStopped) { rebuildLiveView(); state.pollStopped = false; scheduleNextPoll(); }
-        const prefsJson = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
-        if (prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
-        pcwSyncLockDelayPanelVisibility();
-      } else {
-        const errEl = lockedOverlayEl?.querySelector('.pcw-unlock-err');
-        if (errEl) errEl.textContent = json.error || 'Unlock failed. Please try again.';
+      if (!payload.email) {
+        pcwRemoveLockedOverlay();
+        pcwClearChatView();
+        renderPreChatGate(payload, 'Sign in, then choose "Forgot PIN?" on the PIN screen.');
+        return;
       }
+      const json = await apiPost('chat-pin-reset.php', { action: 'request', email: payload.email, chatId });
+      if (!gate.isConnected) return;
+      if (json.success && json.codeRequired) {
+        pcwRemoveLockedOverlay();
+        pcwClearChatView();
+        renderCodeScreen(payload, json.requestId, { lock: true });
+        return;
+      }
+      error = json.error || 'We could not send the code.';
     } catch (err) {
-      const errEl = lockedOverlayEl?.querySelector('.pcw-unlock-err');
-      if (errEl) errEl.textContent = 'Network error. Please try again.';
-      dlog('unlock error: ' + err.message, 'error');
+      dlog('pin reset request failed: ' + err.message, 'error');
     }
+    show(error, true);
+    button.disabled = false;
   }
-
-  async function pcwMaybeShowLockedOverlayOnOpen() {
-    if (!state.chatId) return;
-    const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-    if (json.success && json.locked) {
-      pcwShowLockedOverlay();
-    }
-  }
-
-  function pcwStartLockIdleChecker() {
-    if (lockCheckTimer) return;
-    lockCheckTimer = setInterval(() => {
-      if (!state.chatId || state.mode !== 'live') return;
-      if (Date.now() < lockSuppressedUntil) return;
-      apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId })
-        .then(json => {
-          if (json.success && json.locked && !lockedOverlayEl) {
-            pcwShowLockedOverlay();
-          }
-        })
-        .catch(() => {});
-    }, 15000);
-  }
-
-  function pcwStopLockIdleChecker() {
-    if (lockCheckTimer) { clearInterval(lockCheckTimer); lockCheckTimer = null; }
-  }
-
-  function pcwSyncLockDelayPanelVisibility() {
-    if (!lockDelayPanel) return;
-    const prefs = loadLocalLockPrefs();
-    if (prefs.enabled) lockDelayPanel.classList.add('open');
-    else lockDelayPanel.classList.remove('open');
-  }
+  // CHAT-ISSUES TASK-6B (Claude) END
 
   async function downloadTranscript() {
     if (!state.chatId) {
@@ -2027,7 +2057,6 @@
     pcwReleaseMicrophone(true);
     stopPolling();
     if (state.draftTimer) { clearTimeout(state.draftTimer); state.draftTimer = null; }
-    if (window._pcwLockCountdownTimer) clearInterval(window._pcwLockCountdownTimer);
 
     const storedToken = localStorage.getItem(CONFIG.storageKeyToken);
     if (endedByCustomer || !storedToken || storedToken === state.sessionToken) {
@@ -2049,13 +2078,8 @@
     updateLauncherButtonState();
     activeDotEl.style.background = '';
     if (optionsSheetEl && optionsSheetEl.classList.contains('open')) closeOptionsSheet();
-    if (lockedOverlayEl) { lockedOverlayEl.remove(); lockedOverlayEl = null; }
-    const back = panelEl.querySelector('.pcw-header-back');
-    if (back) back.remove();
-    bodyEl.classList.remove('pcw-chat-body');
-    bodyEl.innerHTML = '';
-    messagesEl = null;
-    composerInputEl = null;
+    pcwRemoveLockedOverlay(); // CHAT-ISSUES TASK-6B (Claude)
+    pcwClearChatView();
   }
 
   function pcwShowSessionEnded(known) {
@@ -2073,29 +2097,10 @@
     dlog('session ended by the server');
   }
 
-  let sessionCheckBusy = false;
-  async function pcwOnSessionRejected(chatId, token) {
-    const isCurrent = () => state.mode === 'live' && state.chatId === chatId && state.sessionToken === token;
-    if (state.tokenRotating || sessionCheckBusy || !isCurrent()) return; // tokenRotating: CHAT-ISSUES TASK-5B (Claude)
-    sessionCheckBusy = true;
-    stopPolling();
-    let locked;
-    try {
-      // The conversation lock also revokes tokens. A locked chat keeps the unlock screen.
-      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: chatId });
-      locked = !!(json && json.locked);
-    } catch (err) {
-      // Could not ask: poll again later and decide then.
-      sessionCheckBusy = false;
-      if (isCurrent()) { state.pollStopped = false; scheduleNextPoll(); }
-      return;
-    }
-    sessionCheckBusy = false;
-    if (!isCurrent()) return;
-    if (locked) {
-      if (state.panelOpen) pcwShowLockedOverlay(); // polling restarts after unlock
-      return;
-    }
+  function pcwOnSessionRejected(chatId, token) {
+    // tokenRotating: CHAT-ISSUES TASK-5B (Claude)
+    if (state.tokenRotating || state.mode !== 'live' || state.chatId !== chatId || state.sessionToken !== token) return;
+    // CHAT-ISSUES TASK-6B (Claude): a locked chat answers 423, so a 401 always means signed out.
     pcwShowSessionEnded({ fullName: state.fullName || '', email: state.email || '', chatId });
   }
 
@@ -2126,12 +2131,14 @@
     showUnreadBadge(0);
     if (state.chatId) saveUnreadCount(0);
     if (state.mode === 'live' && state.chatId) {
-      rebuildLiveView();
+      if (!lockedOverlayEl) rebuildLiveView(); // CHAT-ISSUES TASK-6B (Claude): keep the lock screen
       pcwLockCheckOnPanelOpen();
       return;
     }
     const storedChatId = localStorage.getItem(CONFIG.storageKeyChatId);
-    if (storedChatId && state.mode !== 'live') {
+    // CHAT-ISSUES TASK-6B (Claude): closing the panel to read the emailed code keeps the reset screen.
+    const resettingPin = !!bodyEl.querySelector('.pcw-reset-screen');
+    if (storedChatId && state.mode !== 'live' && !resettingPin) {
       resumeStoredChat(storedChatId);
     } else if (!state.mode) {
       renderLauncher();
@@ -2823,7 +2830,7 @@
     const verifyBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-code-verify' }, 'Verify');
     const resendBtn = el('button', { type: 'button', class: 'pcw-back-link pcw-code-resend' }, 'Resend code');
     const backBtn = el('button', { type: 'button', class: 'pcw-back-link pcw-code-back' }, 'Back');
-    const wrapper = el('div', { class: 'pcw-authgate pcw-code-screen' }, [
+    const wrapper = el('div', { class: 'pcw-authgate pcw-code-screen' + (reset && reset.lock ? ' pcw-reset-screen' : '') }, [
       el('h3', { class: 'pcw-authgate-title' }, 'Enter the code'),
       el('div', { class: 'pcw-authgate-text' }, 'We emailed a 6-digit code to ' + payload.email + '. It expires in 10 minutes.'),
       input, msg, verifyBtn, resendBtn, backBtn,
@@ -2846,7 +2853,7 @@
           ? await apiPost('chat-pin-reset.php', { action: 'verify', requestId, code })
           : await apiPost('chat-verify-code.php', { requestId, code });
         if (!wrapper.isConnected) return;
-        if (reset && json.success) { renderNewPinScreen(payload, reset.signInRequestId, requestId); return; }
+        if (reset && json.success) { renderNewPinScreen(payload, reset.signInRequestId, requestId, reset.lock); return; }
         if (json.authRequired) { renderSignInPin(payload, requestId); return; }
         if (json.success) { finishSignIn(payload, json); return; }
         input.value = '';
@@ -2883,7 +2890,8 @@
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') verify(); });
     resendBtn.addEventListener('click', resend);
     backBtn.addEventListener('click', () => {
-      if (reset) renderSignInPin(payload, reset.signInRequestId);
+      if (reset && reset.lock) pcwShowLockedChat(payload.chatId); // CHAT-ISSUES TASK-6B (Claude)
+      else if (reset) renderSignInPin(payload, reset.signInRequestId);
       else renderPreChatGate(payload);
     });
     showSignInScreen('Check your email', wrapper);
@@ -2934,7 +2942,7 @@
 
   // CHAT-ISSUES TASK-5B (Claude) START: choose a new PIN after the reset code was accepted, then
   // finish the sign-in that was waiting for the PIN.
-  function renderNewPinScreen(payload, signInRequestId, resetRequestId) {
+  function renderNewPinScreen(payload, signInRequestId, resetRequestId, fromLock) {
     const pinInput = (label) => el('input', {
       type: 'password', inputmode: 'numeric', maxlength: '6', autocomplete: 'new-password',
       placeholder: label, 'aria-label': label, class: 'pcw-authgate-input',
@@ -2944,7 +2952,7 @@
     const msg = el('div', { class: 'pcw-authgate-msg', role: 'status' });
     const saveBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-newpin-save' }, 'Save new PIN');
     const backBtn = el('button', { type: 'button', class: 'pcw-back-link pcw-code-back' }, 'Back');
-    const wrapper = el('div', { class: 'pcw-authgate pcw-newpin-screen' }, [
+    const wrapper = el('div', { class: 'pcw-authgate pcw-newpin-screen' + (fromLock ? ' pcw-reset-screen' : '') }, [
       el('h3', { class: 'pcw-authgate-title' }, 'Choose a new PIN'),
       newInput, confirmInput, msg, saveBtn, backBtn,
     ]);
@@ -2964,11 +2972,25 @@
       saveBtn.textContent = 'Saving...';
       let saved = false;
       try {
-        const json = await apiPost('chat-pin-reset.php', { action: 'save', requestId: resetRequestId, newPin });
+        const json = await apiPost('chat-pin-reset.php', { action: 'save', requestId: resetRequestId, newPin, unlock: !!fromLock });
         if (!wrapper.isConnected) return;
         if (json.code === 'CODE_EXPIRED' || json.code === 'NO_PIN') { renderPreChatGate(payload, json.error); return; }
         if (!json.success) { fail(json.error || 'Could not save the new PIN.'); return; }
         saved = true;
+        // CHAT-ISSUES TASK-6B (Claude): from the lock screen the server signs this browser back in.
+        if (fromLock) {
+          if (json.sessionToken) {
+            state.mode = 'live';
+            state.chatId = payload.chatId;
+            state.fullName = payload.fullName;
+            state.email = payload.email;
+            localStorage.setItem(CONFIG.storageKeyToken, json.sessionToken);
+            pcwOpenUnlockedChat(json.sessionToken);
+          } else {
+            renderPreChatGate(payload, 'Your PIN was changed. Sign in with the new PIN.');
+          }
+          return;
+        }
         const signIn = await apiPost('chat-verify-code.php', { requestId: signInRequestId, pin: newPin });
         if (!wrapper.isConnected) return;
         if (signIn.success && !signIn.authRequired) { finishSignIn(payload, signIn); return; }
@@ -2980,7 +3002,10 @@
 
     saveBtn.addEventListener('click', save);
     [newInput, confirmInput].forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); }));
-    backBtn.addEventListener('click', () => renderSignInPin(payload, signInRequestId));
+    backBtn.addEventListener('click', () => {
+      if (fromLock) pcwShowLockedChat(payload.chatId); // CHAT-ISSUES TASK-6B (Claude)
+      else renderSignInPin(payload, signInRequestId);
+    });
     showSignInScreen('Reset your PIN', wrapper);
     newInput.focus();
   }
@@ -2990,64 +3015,60 @@
   function pcwRenderAuthGate({ principalId, requestId, onVerifySuccess, onVerifyFail }) {
     const wrapper = el('div', { class: 'pcw-authgate' });
     const title = el('h3', { class: 'pcw-authgate-title' }, 'Enter your PIN');
-    const msg = el('div', { class: 'pcw-authgate-msg' });
+    const msg = el('div', { class: 'pcw-authgate-msg', role: 'status' });
     const input = el('input', {
       type: 'password',
       inputmode: 'numeric',
       maxlength: '6',
       placeholder: '6-digit PIN',
+      'aria-label': '6-digit PIN',
       class: 'pcw-authgate-input',
     });
     const submitBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-authgate-submit' }, 'Verify PIN');
 
     let submitted = false;
+    // A wrong PIN or a failed request stays on this screen so the visitor can try again.
+    function retry(text) {
+      msg.textContent = text;
+      msg.className = 'pcw-authgate-msg error';
+      input.value = '';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Verify PIN';
+      submitted = false;
+      input.focus();
+    }
+    const waitText = (json) => (json.throttled && json.delaySeconds ? ' Wait ' + json.delaySeconds + ' seconds.' : '');
     async function doSubmit() {
       if (submitted) return;
       submitted = true;
       submitBtn.disabled = true;
       submitBtn.textContent = 'Verifying...';
       const secret = input.value.trim();
-      if (!/^\d{6}$/.test(secret)) {
-        msg.textContent = 'PIN must be exactly 6 digits.';
-        msg.className = 'pcw-authgate-msg error';
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Verify PIN';
-        submitted = false;
-        return;
-      }
+      if (!/^\d{6}$/.test(secret)) { retry('PIN must be exactly 6 digits.'); return; }
       try {
-        // CHAT-ISSUES TASK-2B (Claude): sign-in sends the verified request id, not the form.
-        const json = requestId
-          ? await apiPost('chat-verify-code.php', { requestId, pin: secret })
-          : await apiPost('chat-start.php', { chatId: principalId, pin: secret });
-        // Wrong PIN during sign-in stays on this screen so the visitor can try again.
-        if (requestId && (json.authRequired || (!json.success && json.code !== 'CODE_EXPIRED'))) {
-          msg.textContent = (json.error || 'Verification failed. Please try again.') +
-            (json.throttled && json.delaySeconds ? ' Wait ' + json.delaySeconds + ' seconds.' : '');
-          msg.className = 'pcw-authgate-msg error';
-          input.value = '';
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Verify PIN';
-          submitted = false;
+        if (requestId) {
+          // CHAT-ISSUES TASK-2B (Claude): sign-in sends the verified request id, not the form.
+          const json = await apiPost('chat-verify-code.php', { requestId, pin: secret });
+          if (json.success && !json.authRequired) onVerifySuccess(secret, json);
+          else if (json.code === 'CODE_EXPIRED') onVerifyFail(json.error);
+          else retry((json.error || 'Verification failed. Please try again.') + waitText(json));
           return;
         }
-        if (json.authRequired) {
-          onVerifyFail(json.error || 'Incorrect PIN. Please try again.', json.throttled, json.delaySeconds);
-        } else if (json.success) {
-          onVerifySuccess(secret, json);
-        } else {
-          onVerifyFail(json.error || 'Verification failed.');
+        // CHAT-ISSUES TASK-6B (Claude), issue 7: the lock screen uses the unlock endpoint.
+        const token = state.sessionToken;
+        state.tokenRotating = true; // unlock replaces the token
+        try {
+          const json = await apiPost('chat-lock.php', { action: 'unlock', principalId, secret });
+          if (json.success && json.sessionToken) onVerifySuccess(secret, json);
+          else if (json.reason === 'auth_required') { state.tokenRotating = false; pcwOnSessionRejected(principalId, token); }
+          else if (json.throttled) retry('Too many attempts.' + waitText(json));
+          else retry(json.error || (json.reason === 'invalid_secret' ? 'Incorrect PIN. Please try again.' : 'Unlock failed. Please try again.'));
+        } finally {
+          state.tokenRotating = false;
         }
       } catch (err) {
-        if (requestId) {
-          msg.textContent = 'Network error. Please try again.';
-          msg.className = 'pcw-authgate-msg error';
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Verify PIN';
-          submitted = false;
-          return;
-        }
-        onVerifyFail('Network error. Please try again.');
+        dlog('PIN check failed: ' + err.message, 'error');
+        retry('Network error. Please try again.');
       }
     }
     submitBtn.addEventListener('click', doSubmit);
@@ -3068,6 +3089,7 @@
       } else {
         // CHAT-ISSUES TASK-3 (Claude), issue 48: an ended session shows the notice and a
         // Sign in again button (TASK-2B's prefilled form). Other errors keep the stored chat.
+        if (json.code === 'CHAT_LOCKED') { pcwShowLockedChat(storedChatId); return; } // CHAT-ISSUES TASK-6B (Claude)
         if (json.code !== 'SESSION_REQUIRED') { renderLauncher(); return; }
         pcwShowSessionEnded({
           fullName: localStorage.getItem('pc_chat_name') || '',
@@ -3142,7 +3164,7 @@
     loadDraft();
     loadUnreadCount();
     // CHAT-ISSUES TASK-3 (Claude): the local lock setting is cleared on logout, so reload it here.
-    loadServerLockPrefs().then(prefs => { if (prefs && state.chatId === chatId) saveLocalLockPrefs(prefs); });
+    pcwLockSyncFromServer(); // CHAT-ISSUES TASK-6B (Claude)
     startPolling();
   }
 
@@ -3675,7 +3697,6 @@
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
     }
-    pcwLockBackgroundCheck();
     state.pollInFlight = false;
     scheduleNextPoll();
   }
@@ -4416,7 +4437,7 @@
 
   function onComposerInput() {
     if (state.draftTimer) clearTimeout(state.draftTimer);
-    state.draftTimer = setTimeout(saveDraft, CONFIG.draftDebounceMs);
+    state.draftTimer = setTimeout(() => { state.draftTimer = null; saveDraft(); }, CONFIG.draftDebounceMs);
     // TASK-8 START (8b — outgoing typing ping)
     pingTyping(); // throttled "user is typing" ping, see pingTyping() below
     // TASK-8 END (8b — outgoing typing ping)
@@ -4486,7 +4507,7 @@
     const key = getDraftKey();
     try {
       const json = await apiGet('chat-draft.php', { action: 'get', draftKey: key });
-      if (json.success && json.draft && composerInputEl) {
+      if (json.success && json.draft && composerInputEl && !composerInputEl.value) { // CHAT-ISSUES TASK-6B (Claude)
         composerInputEl.value = json.draft;
       }
     } catch (err) {

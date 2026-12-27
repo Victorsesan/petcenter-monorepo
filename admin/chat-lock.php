@@ -5,11 +5,9 @@
    --------------------------------------------------------------------------
    Handles: storing a customer's lock preference (enabled/mode/delay),
    recording the server-side idle clock when the widget panel closes, and
-   deciding — server-side, never trusting a client-reported idle value —
-   when a locked chat's idle window has actually elapsed. On the moment a
-   lock is triggered, calls the shared invalidate_all_tokens($principalId)
-   contract from includes/chat-auth.php, per Task 4's explicit requirement
-   that lock triggering must kill any already-open second tab's session.
+   unlocking. CHAT-ISSUES TASK-6A (Claude): the idle window is checked in
+   includes/chat-auth.php on every token-checked request. A locked chat refuses
+   every token; unlock revokes them all and issues a new one.
 
    This file is genuinely new — it does not modify chat-config.php,
    chat-widget.js, or includes/chat-auth.php. It only *calls into* the
@@ -25,14 +23,9 @@
         require a currently-valid session token bound to this principalId.
         Without that gate, anyone who knew a chat ID could switch a victim's
         lock off (no PIN needed) or tamper with the idle clock.
-     2. PRE-AUTH BY NECESSITY (check_lock): lock events call
-        invalidate_all_tokens(), so by the time a client needs to learn "this
-        chat is locked" its token is already dead. Gating this action on a
-        valid token would make the locked state undiscoverable. It reveals
-        only a boolean, and for a chat ID with no row it returns the same
-        answer as a chat with the feature off (no existence oracle).
-     3. PIN-GATED (unlock): the credential IS the PIN, same model as
-        chat-start.php's resume gate; throttled per principal AND per IP.
+     2. NO TOKEN (check_lock): reveals only a boolean, and for a chat ID with no
+        row it returns the same answer as a chat with the feature off.
+     3. TOKEN AND PIN (unlock): throttled per principal AND per IP.
    ========================================================================== */
 
 require_once __DIR__ . '/chat-config.php';       // shared DB connection + constants (existing v2.0 foundation, reused per rule 7)
@@ -104,74 +97,8 @@ function pcw_lock_get_prefs(PDO $db, $principalId) {
     ];
 }
 
-/**
- * pcw_lock_trigger($db, $principalId)
- * Actually engages the lock: flips the `locked` flag and — per Task 4's
- * hard requirement — calls the shared invalidate_all_tokens() contract so
- * any already-open second tab is killed at the same moment, not left
- * valid past the lock.
- *
- * TASK-4 FIX: returns false (and locks nothing) when the thread has no PIN.
- * A lock with no PIN behind it can never be undone — unlock needs a PIN —
- * so it would strand the customer behind an overlay they cannot pass. This
- * covers a PIN removed (chat-pin-manage.php) after the lock was enabled.
- */
-function pcw_lock_trigger(PDO $db, $principalId) {
-    if (!chat_requires_pin($principalId)) {
-        return false;
-    }
-
-    $stmt = $db->prepare("UPDATE chat_lock_prefs SET locked = 1 WHERE principal_id = ?");
-    $stmt->execute([$principalId]);
-
-    invalidate_all_tokens($principalId); // Shared Contract call — required, not optional (Task 4 spec)
-    // Result string is 'locked', per Worker-Sync-Notice-Post-Task1-Task7.md's
-    // proposed audit vocabulary table — exact string match, not this file's
-    // own naming choice, so Task 7's dashboard badge can key on it directly.
-    log_audit($principalId, 'chat-lock.php', 'locked');
-    return true;
-}
-
-/**
- * pcw_lock_check_idle_and_maybe_trigger($db, $principalId, $prefs)
- * The server-side source of truth for whether enough idle time has
- * actually elapsed since the panel closed. This is what "never trust a
- * client-reported idle state alone" means in practice: the client's own
- * countdown (chat-widget.js) is cosmetic only — this function is what
- * actually decides and triggers the lock.
- */
-function pcw_lock_check_idle_and_maybe_trigger(PDO $db, $principalId, $prefs) {
-    if (!$prefs['enabled'] && !$prefs['locked']) return false;
-
-    /* TASK-4 FIX START — a lock cannot exist without a PIN to undo it. If the
-       PIN was removed after the lock was enabled (or a stale locked flag was
-       left behind), clear the whole lock state instead of reporting
-       "locked" forever. */
-    if (!chat_requires_pin($principalId)) {
-        $db->prepare("UPDATE chat_lock_prefs SET enabled = 0, locked = 0, panel_closed_at = NULL WHERE principal_id = ?")
-           ->execute([$principalId]);
-        return false;
-    }
-    /* TASK-4 FIX END */
-
-    if ($prefs['locked']) return true;
-
-    $stmt = $db->prepare("SELECT panel_closed_at, TIMESTAMPDIFF(SECOND, panel_closed_at, NOW()) AS closed_for, mode, delay_seconds FROM chat_lock_prefs WHERE principal_id = ?");
-    $stmt->execute([$principalId]);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$row || !$row['panel_closed_at']) return false; // panel currently open — nothing to check
-
-    if ($row['mode'] === 'immediate') {
-        return pcw_lock_trigger($db, $principalId);
-    }
-
-    // CHAT-ISSUES TASK-1A (Claude), issue 38: elapsed time comes from the database clock.
-    $elapsed = (int) $row['closed_for'];
-    if ($elapsed >= (int) $row['delay_seconds']) {
-        return pcw_lock_trigger($db, $principalId);
-    }
-    return false;
-}
+// CHAT-ISSUES TASK-6A (Claude): the decision whether a chat is locked moved to
+// chat_lock_is_locked() in includes/chat-auth.php, which every token-checked endpoint uses.
 
 $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) $input = []; // TASK-4 FIX — malformed/empty body no longer relies on null-offset behavior below
@@ -193,7 +120,8 @@ pcw_lock_table_ensure($db);
 switch ($action) {
 
     case 'set_preference':
-        pcw_lock_require_token($input, $principalId); // TASK-4 FIX — class 1: token-gated
+        // CHAT-ISSUES TASK-6A (Claude): a locked chat cannot have its lock switched off.
+        chatRequireSessionToken($principalId, (string) ($input['sessionToken'] ?? ''));
 
         $prefs = $input['prefs'] ?? [];
         $enabled = !empty($prefs['enabled']) ? 1 : 0;
@@ -217,14 +145,15 @@ switch ($action) {
         $stmt = $db->prepare(
             "INSERT INTO chat_lock_prefs (principal_id, enabled, mode, delay_seconds)
              VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE enabled = VALUES(enabled), mode = VALUES(mode), delay_seconds = VALUES(delay_seconds)"
+             ON DUPLICATE KEY UPDATE enabled = VALUES(enabled), mode = VALUES(mode), delay_seconds = VALUES(delay_seconds),
+                 panel_closed_at = NULL"
         );
         $stmt->execute([$principalId, $enabled, $mode, $delaySeconds]);
         echo json_encode(['success' => true]);
         break;
 
     case 'get_preference':
-        pcw_lock_require_token($input, $principalId); // TASK-4 FIX — class 1: token-gated
+        chatRequireSessionToken($principalId, (string) ($input['sessionToken'] ?? '')); // CHAT-ISSUES TASK-6A
         echo json_encode(['success' => true, 'prefs' => pcw_lock_get_prefs($db, $principalId)]);
         break;
 
@@ -233,37 +162,37 @@ switch ($action) {
         // Records the server-side idle clock start. This timestamp — not
         // anything the client reports later — is what every future idle
         // check is measured against.
-        $stmt = $db->prepare("UPDATE chat_lock_prefs SET panel_closed_at = NOW() WHERE principal_id = ?");
+        // CHAT-ISSUES TASK-6A (Claude): a clock already running is not restarted.
+        $stmt = $db->prepare("UPDATE chat_lock_prefs SET panel_closed_at = COALESCE(panel_closed_at, NOW()) WHERE principal_id = ?");
         $stmt->execute([$principalId]);
-        // Immediate mode locks right away rather than waiting for a later poll.
-        $prefs = pcw_lock_get_prefs($db, $principalId);
-        if ($prefs['enabled'] && $prefs['mode'] === 'immediate') {
-            pcw_lock_trigger($db, $principalId);
-        }
-        echo json_encode(['success' => true]);
+        // Immediate mode locks right away rather than waiting for a later request.
+        echo json_encode(['success' => true, 'locked' => chat_lock_is_locked($principalId)]);
         break;
 
     case 'panel_opened':
         pcw_lock_require_token($input, $principalId); // TASK-4 FIX — class 1: token-gated
-        // Clears the idle clock (panel is open again, nothing to time).
-        $stmt = $db->prepare("UPDATE chat_lock_prefs SET panel_closed_at = NULL WHERE principal_id = ?");
-        $stmt->execute([$principalId]);
-        echo json_encode(['success' => true]);
+        // CHAT-ISSUES TASK-6A (Claude), issue 21: opening the panel stops the clock only if the
+        // delay has not already passed.
+        $locked = chat_lock_is_locked($principalId);
+        if (!$locked) {
+            $db->prepare("UPDATE chat_lock_prefs SET panel_closed_at = NULL
+                WHERE principal_id = ? AND locked = 0 AND (enabled = 0 OR panel_closed_at IS NULL
+                  OR (mode <> 'immediate' AND panel_closed_at > DATE_SUB(NOW(), INTERVAL delay_seconds SECOND)))")
+               ->execute([$principalId]);
+        }
+        echo json_encode(['success' => true, 'locked' => $locked]);
         break;
 
     case 'check_lock':
-        // class 2 (pre-auth by necessity — see header). Called on panel open,
-        // from the background poll tick, and when a poll is rejected. This is
-        // the real, server-authoritative idle check described in the task
-        // spec. Returns whether the chat is (now) locked, triggering the lock
-        // server-side if the idle window has genuinely elapsed.
-        $prefs = pcw_lock_get_prefs($db, $principalId);
-        $locked = pcw_lock_check_idle_and_maybe_trigger($db, $principalId, $prefs);
-        echo json_encode(['success' => true, 'locked' => $locked]);
+        // class 2 (no token — see header). Reveals only a boolean.
+        echo json_encode(['success' => true, 'locked' => chat_lock_is_locked($principalId)]);
         break;
 
     case 'unlock':
         // class 3 (PIN-gated — see header).
+        // CHAT-ISSUES TASK-6A (Claude): unlock also needs a still-valid session token. Without it,
+        // a chat ID and PIN alone would sign in and skip the emailed code.
+        pcw_lock_require_token($input, $principalId);
         $secret = $input['secret'] ?? '';
         if (!is_string($secret) || $secret === '') {
             // No result string in the proposed vocabulary covers a failed
@@ -333,14 +262,10 @@ switch ($action) {
             // Exact string 'unlocked' per Worker-Sync-Notice-Post-Task1-Task7.md's
             // proposed audit vocabulary table.
             log_audit($principalId, 'chat-lock.php', 'unlocked');
-            /* TASK-3 START — pcw_lock_trigger() called invalidate_all_tokens()
-               at the moment this thread locked, so the client's own token is
-               dead by now — without reissuing one here, every chat-poll.php
-               call after a successful unlock would keep failing 401 forever
-               and the "unlock" would look broken even though the PIN check
-               itself passed. Same reasoning as chat-pin-manage.php's
-               set/change/remove responses, which reissue for the identical
-               reason. */
+            // CHAT-ISSUES TASK-6A (Claude): other tabs and devices are signed out.
+            invalidate_all_tokens($principalId);
+            /* TASK-3 START — every earlier token was just revoked, so the unlocking
+               browser gets a new one and the chat keeps working. */
             $freshToken = issue_token($principalId);
             echo json_encode(['success' => true, 'sessionToken' => $freshToken]);
             /* TASK-3 END */
