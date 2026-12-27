@@ -193,6 +193,17 @@ function invalidate_all_tokens($principal_id) {
 }
 // TASK-1 END
 
+// CHAT-ISSUES TASK-3 (Claude), issue 32: logout revokes only the presented token, so other
+// signed-in devices stay signed in. Returns true if a token was removed.
+function revoke_token($token_string, $principal_id) {
+    pcw_session_token_table_ensure();
+    $st = chatDb()->prepare('DELETE FROM chat_session_token WHERE token_hash = ? AND principal_id = ?');
+    $st->execute([hash('sha256', $token_string), $principal_id]);
+    if ($st->rowCount() < 1) return false;
+    log_audit($principal_id, 'logout', 'logout');
+    return true;
+}
+
 // TASK-1 START — log_audit()
 /**
  * Writes one audit row per verification failure and per state-changing

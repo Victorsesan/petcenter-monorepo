@@ -185,16 +185,32 @@
     return node;
   }
 
+  // CHAT-ISSUES TASK-3 (Claude), issue 48: every chat request goes through here, so a 401 for
+  // the current session is noticed wherever it happens. Replies for an older token are ignored.
+  async function pcwFetch(url, options) {
+    const chatId = state.chatId;
+    const token = state.sessionToken;
+    const res = await fetch(url, options);
+    if (res.status === 401 && token) {
+      res.clone().json().then(body => {
+        if (body && (body.code === 'SESSION_REQUIRED' || body.reason === 'auth_required')) {
+          pcwOnSessionRejected(chatId, token);
+        }
+      }).catch(() => {});
+    }
+    return res;
+  }
+
   async function apiGet(endpoint, params) {
     const merged = state.sessionToken ? Object.assign({ sessionToken: state.sessionToken }, params) : (params || {});
     const qs = new URLSearchParams(merged).toString();
-    const res = await fetch(CONFIG.apiBase + endpoint + (qs ? '?' + qs : ''));
+    const res = await pcwFetch(CONFIG.apiBase + endpoint + (qs ? '?' + qs : ''));
     return res.json();
   }
 
   async function apiPost(endpoint, body) {
     const merged = state.sessionToken ? Object.assign({ sessionToken: state.sessionToken }, body) : (body || {});
-    const res = await fetch(CONFIG.apiBase + endpoint, {
+    const res = await pcwFetch(CONFIG.apiBase + endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(merged),
@@ -2044,6 +2060,8 @@
         }
         pcwHideLockedOverlay();
         lockSuppressedUntil = Date.now() + 2000;
+        // CHAT-ISSUES TASK-3 (Claude): polling stopped on the 401; reload and resume it.
+        if (state.pollStopped) { rebuildLiveView(); state.pollStopped = false; scheduleNextPoll(); }
         const prefsJson = await apiPost('chat-lock.php', { action: 'get_preference', principalId: state.chatId });
         if (prefsJson.success) saveLocalLockPrefs(prefsJson.prefs);
         pcwSyncLockDelayPanelVisibility();
@@ -2128,25 +2146,115 @@
     }
   }
 
+  // CHAT-ISSUES TASK-3 (Claude) START: logout and expired sessions (issues 32, 48)
+  // Revokes one token on the server. If the request cannot be sent, it is retried when the
+  // browser is back online; the token is kept in memory only.
+  function pcwRevokeSession(chatId, token) {
+    fetch(CONFIG.apiBase + 'chat-logout.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chatId, sessionToken: token }),
+      keepalive: true,
+    }).then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+    }).catch(err => {
+      dlog('logout not confirmed: ' + err.message, 'error');
+      window.addEventListener('online', () => pcwRevokeSession(chatId, token), { once: true });
+    });
+  }
+
+  // Forgets the open chat in this tab. Stored data is left alone only when another tab has
+  // already signed in again (different token) and this is not an explicit End chat session.
+  function pcwClearChatSession(endedByCustomer) {
+    pcwReleaseMicrophone(true);
+    stopPolling();
+    if (state.draftTimer) { clearTimeout(state.draftTimer); state.draftTimer = null; }
+    if (window._pcwLockCountdownTimer) clearInterval(window._pcwLockCountdownTimer);
+
+    const storedToken = localStorage.getItem(CONFIG.storageKeyToken);
+    if (endedByCustomer || !storedToken || storedToken === state.sessionToken) {
+      const chatId = state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
+      if (chatId) localStorage.removeItem('pc_ticket_closed_' + chatId);
+      [CONFIG.storageKeyChatId, CONFIG.storageKeyLastMsg, CONFIG.storageKeyToken,
+        CONFIG.storageKeyDraftUuid, 'pc_chat_name', 'pc_chat_email'].forEach(k => localStorage.removeItem(k));
+      if (endedByCustomer) localStorage.removeItem(LOCK_PREF_KEY);
+    }
+
+    Object.assign(state, {
+      sessionToken: null, chatId: null, fullName: null, email: null, status: null,
+      lastMessageId: 0, lastEventId: 0, draftKey: null, unreadCount: 0, pollHasRunOnce: false,
+    });
+    Object.assign(state.composer, { text: '', imageTokens: [], audioToken: null, videoTokens: [], uploadingCount: 0 });
+    state.activeUploadCount = 0;
+
+    showUnreadBadge(0);
+    updateLauncherButtonState();
+    activeDotEl.style.background = '';
+    if (optionsSheetEl && optionsSheetEl.classList.contains('open')) closeOptionsSheet();
+    if (lockedOverlayEl) { lockedOverlayEl.remove(); lockedOverlayEl = null; }
+    const back = panelEl.querySelector('.pcw-header-back');
+    if (back) back.remove();
+    bodyEl.classList.remove('pcw-chat-body');
+    bodyEl.innerHTML = '';
+    messagesEl = null;
+    composerInputEl = null;
+  }
+
+  function pcwShowSessionEnded(known) {
+    pcwClearChatSession(false);
+    state.mode = 'session-ended';
+    headerTitleEl.textContent = 'Chat Live';
+    headerSubEl.textContent = 'Signed out';
+    const signIn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-signin-again' }, 'Sign in again');
+    signIn.addEventListener('click', () => renderPreChatGate(known));
+    bodyEl.appendChild(el('div', { class: 'pcw-authgate pcw-session-ended', role: 'alert' }, [
+      el('h3', { class: 'pcw-authgate-title' }, 'Your session ended'),
+      el('div', { class: 'pcw-authgate-text' }, 'Sign in again to reopen your chat.'),
+      signIn,
+    ]));
+    dlog('session ended by the server');
+  }
+
+  let sessionCheckBusy = false;
+  async function pcwOnSessionRejected(chatId, token) {
+    const isCurrent = () => state.mode === 'live' && state.chatId === chatId && state.sessionToken === token;
+    if (sessionCheckBusy || !isCurrent()) return;
+    sessionCheckBusy = true;
+    stopPolling();
+    let locked;
+    try {
+      // The conversation lock also revokes tokens. A locked chat keeps the unlock screen.
+      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: chatId });
+      locked = !!(json && json.locked);
+    } catch (err) {
+      // Could not ask: poll again later and decide then.
+      sessionCheckBusy = false;
+      if (isCurrent()) { state.pollStopped = false; scheduleNextPoll(); }
+      return;
+    }
+    sessionCheckBusy = false;
+    if (!isCurrent()) return;
+    if (locked) {
+      if (state.panelOpen) pcwShowLockedOverlay(); // polling restarts after unlock
+      return;
+    }
+    pcwShowSessionEnded({ fullName: state.fullName || '', email: state.email || '', chatId });
+  }
+
   function endChatSession() {
     if (!confirm('End this chat session? Your conversation history stays safe with us — you can always find it again with your email or chat ID.')) return;
-    localStorage.removeItem(CONFIG.storageKeyChatId);
-    localStorage.removeItem(CONFIG.storageKeyLastMsg);
-    localStorage.removeItem('pc_chat_name');
-    localStorage.removeItem('pc_chat_email');
-    localStorage.removeItem(CONFIG.storageKeyToken);
-    state.sessionToken = null;
-    localStorage.removeItem(CONFIG.storageKeyDraftUuid);
-    if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
-    stopPolling();
+    // Both the token in this tab and the stored one (they differ if another tab signed in again).
+    const sessions = new Map();
+    if (state.sessionToken) sessions.set(state.sessionToken, state.chatId);
+    const storedToken = localStorage.getItem(CONFIG.storageKeyToken);
+    if (storedToken) sessions.set(storedToken, localStorage.getItem(CONFIG.storageKeyChatId));
+    sessions.forEach((chatId, token) => pcwRevokeSession(chatId || '', token));
+    pcwClearChatSession(true);
     state.mode = null;
-    state.chatId = null;
-    state.fullName = null;
-    state.email = null;
-    closeOptionsSheet();
     renderLauncher();
     dlog('chat session ended by customer');
   }
+  // CHAT-ISSUES TASK-3 (Claude) END
 
   function openPanel() {
     state.panelOpen = true;
@@ -2180,8 +2288,9 @@
     messagesEl.appendChild(el('div', { class: 'pcw-chat-id-pill' }, state.chatId));
     bodyEl.appendChild(messagesEl);
     bodyEl.appendChild(buildComposer());
+    const chatId = state.chatId;
     apiGet('chat-poll.php', { chatId: state.chatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
-      if (json.success) {
+      if (json.success && state.chatId === chatId) { // CHAT-ISSUES TASK-3 (Claude)
         state.lastMessageId = 0;
         state.lastEventId = 0;
         state.pollHasRunOnce = false;
@@ -2191,6 +2300,7 @@
   }
 
   function closePanel() {
+    pcwReleaseMicrophone(false); // CHAT-ISSUES TASK-3 (Claude), issue 46
     state.panelOpen = false;
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
@@ -2217,6 +2327,7 @@
   }
 
   function renderLauncher() {
+    pcwReleaseMicrophone(true); // CHAT-ISSUES TASK-3 (Claude), issue 46
     state.mode = 'launcher';
     headerTitleEl.textContent = 'Pet Center';
     headerSubEl.textContent = 'How can we help?';
@@ -3037,19 +3148,14 @@
         const storedEmail = localStorage.getItem('pc_chat_email') || '';
         openLiveThread(storedChatId, storedName, storedEmail, json.status, false);
       } else {
-        // CHAT-ISSUES TASK-2B (Claude): offer sign-in again with the known details filled in.
-        const known = {
+        // CHAT-ISSUES TASK-3 (Claude), issue 48: an ended session shows the notice and a
+        // Sign in again button (TASK-2B's prefilled form). Other errors keep the stored chat.
+        if (json.code !== 'SESSION_REQUIRED') { renderLauncher(); return; }
+        pcwShowSessionEnded({
           fullName: localStorage.getItem('pc_chat_name') || '',
           email: localStorage.getItem('pc_chat_email') || '',
           chatId: storedChatId,
-        };
-        localStorage.removeItem(CONFIG.storageKeyChatId);
-        localStorage.removeItem(CONFIG.storageKeyLastMsg);
-        localStorage.removeItem('pc_chat_name');
-        localStorage.removeItem('pc_chat_email');
-        localStorage.removeItem(CONFIG.storageKeyToken);
-        state.sessionToken = null;
-        renderPreChatGate(known, 'Please sign in again to reopen your chat.');
+        });
       }
     }).catch(() => renderLauncher());
   }
@@ -3117,6 +3223,8 @@
 
     loadDraft();
     loadUnreadCount();
+    // CHAT-ISSUES TASK-3 (Claude): the local lock setting is cleared on logout, so reload it here.
+    loadServerLockPrefs().then(prefs => { if (prefs && state.chatId === chatId) saveLocalLockPrefs(prefs); });
     startPolling();
   }
 
@@ -3616,10 +3724,12 @@
 
   function startPolling() {
     stopPolling();
+    state.pollStopped = false;
     pollOnce();
   }
 
   function stopPolling() {
+    state.pollStopped = true; // CHAT-ISSUES TASK-3 (Claude): a poll in flight must not reschedule
     if (state.pollTimer) {
       clearTimeout(state.pollTimer);
       state.pollTimer = null;
@@ -3632,16 +3742,17 @@
       return;
     }
     state.pollInFlight = true;
+    const chatId = state.chatId, token = state.sessionToken; // CHAT-ISSUES TASK-3 (Claude)
     try {
       const json = await apiGet('chat-poll.php', {
         chatId: state.chatId,
         lastMessageId: state.lastMessageId,
         lastEventId: state.lastEventId,
       });
-      if (json.success) {
+      // CHAT-ISSUES TASK-3 (Claude): drop replies for an ended or replaced session. A 401 is
+      // handled in pcwFetch (which also covers the lock case).
+      if (json.success && state.chatId === chatId && state.sessionToken === token) {
         handlePollResult(json);
-      } else {
-        pcwLockOnPollRejected();
       }
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
@@ -3652,7 +3763,8 @@
   }
 
   function scheduleNextPoll() {
-    if (state.mode !== 'live') return;
+    if (state.mode !== 'live' || state.pollStopped) return;
+    clearTimeout(state.pollTimer); // CHAT-ISSUES TASK-3 (Claude): never two poll loops
     const interval = (tabFocused && state.panelOpen) ? CONFIG.pollIntervalFocused : CONFIG.pollIntervalBlurred;
     state.pollTimer = setTimeout(pollOnce, interval);
   }
@@ -3870,7 +3982,7 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'Submitting...';
       try {
-        const res = await fetch(CONFIG.apiBase + 'chat-rate.php', {
+        const res = await pcwFetch(CONFIG.apiBase + 'chat-rate.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3911,7 +4023,7 @@
   async function saveUnreadCount(count) {
     if (!state.chatId) return;
     try {
-      await fetch(CONFIG.apiBase + 'chat-draft.php', {
+      await pcwFetch(CONFIG.apiBase + 'chat-draft.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'save', draftKey: 'unread:' + state.chatId, body: String(count), sessionToken: state.sessionToken }),
@@ -3923,7 +4035,7 @@
     if (!state.chatId) return;
     try {
       const tokenQs = state.sessionToken ? '&sessionToken=' + encodeURIComponent(state.sessionToken) : '';
-      const res = await fetch(CONFIG.apiBase + 'chat-draft.php?action=get&draftKey=' + encodeURIComponent('unread:' + state.chatId) + tokenQs);
+      const res = await pcwFetch(CONFIG.apiBase + 'chat-draft.php?action=get&draftKey=' + encodeURIComponent('unread:' + state.chatId) + tokenQs);
       const json = await res.json();
       if (json.success && json.draft) {
         const count = parseInt(json.draft, 10) || 0;
@@ -3995,6 +4107,7 @@
     composer.appendChild(imageInput);
     composer.appendChild(videoInput);
 
+    if (recordedBlob) showVoicePreview(); // CHAT-ISSUES TASK-3 (Claude): recording stopped by Close
     updateSendButtonState();
     return composer;
   }
@@ -4031,6 +4144,7 @@
     dlog(`attaching ${kind}: ${file.name}`);
 
     let tokenSlot = null;
+    const uploadChatId = state.chatId; // CHAT-ISSUES TASK-3 (Claude)
 
     removeBtn.addEventListener('click', () => {
       chip.remove();
@@ -4053,6 +4167,7 @@
         });
         state.composer.uploadingCount = Math.max(0, state.composer.uploadingCount - 1);
         state.activeUploadCount = Math.max(0, state.activeUploadCount - 1);
+        if (state.chatId !== uploadChatId) return; // CHAT-ISSUES TASK-3 (Claude)
         if (token) {
           tokenSlot = token;
           state.composer.videoTokens.push(token);
@@ -4069,10 +4184,11 @@
         fd.append('kind', kind);
         if (state.chatId) fd.append('chatId', state.chatId);
         if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
-        const res = await fetch(CONFIG.apiBase + 'chat-upload-temp.php', { method: 'POST', body: fd });
+        const res = await pcwFetch(CONFIG.apiBase + 'chat-upload-temp.php', { method: 'POST', body: fd });
         const json = await res.json();
         state.composer.uploadingCount = Math.max(0, state.composer.uploadingCount - 1);
         state.activeUploadCount = Math.max(0, state.activeUploadCount - 1);
+        if (state.chatId !== uploadChatId) return; // CHAT-ISSUES TASK-3 (Claude)
         if (json.success) {
           tokenSlot = json.token;
           if (kind === 'image') state.composer.imageTokens.push(json.token);
@@ -4122,7 +4238,7 @@
       if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
 
       try {
-        const res = await fetch(CONFIG.apiBase + 'chat-upload-video-chunk.php', { method: 'POST', body: fd });
+        const res = await pcwFetch(CONFIG.apiBase + 'chat-upload-video-chunk.php', { method: 'POST', body: fd });
         const json = await res.json();
         if (!json.success) {
           dlog('Chunk ' + i + ' failed: ' + json.error, 'error');
@@ -4144,7 +4260,7 @@
       fd.append('fileName', file.name);
       if (state.chatId) fd.append('chatId', state.chatId);
       if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
-      const res = await fetch(CONFIG.apiBase + 'chat-upload-video-chunk.php', { method: 'POST', body: fd });
+      const res = await pcwFetch(CONFIG.apiBase + 'chat-upload-video-chunk.php', { method: 'POST', body: fd });
       const json = await res.json();
       if (json.success) {
         if (onProgress) onProgress(100);
@@ -4160,13 +4276,43 @@
     }
   }
 
+  // CHAT-ISSUES TASK-3 (Claude), issue 46: micRequest changes on every release, so a stream
+  // granted after the panel was closed is stopped at once.
+  let micRequest = 0, micPending = false;
+  function pcwReleaseMicrophone(discard) {
+    micRequest++;
+    micPending = false;
+    if (discard && mediaRecorder) {
+      mediaRecorder.onstop = null;
+      mediaRecorder.ondataavailable = null;
+    }
+    stopRecording();
+    if (discard) {
+      mediaRecorder = null;
+      recordedChunks = [];
+      recordedBlob = null;
+      if (voicePreviewEl) {
+        voicePreviewEl.classList.remove('active');
+        voicePreviewEl.innerHTML = '';
+      }
+    }
+  }
+
   async function toggleRecording() {
     if (mediaRecorder && mediaRecorder.state === 'recording') {
       stopRecording();
       return;
     }
+    if (micPending) return; // a second tap must not open a second stream
+    micPending = true;
+    const request = ++micRequest;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (request !== micRequest) {
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+      micPending = false;
       recordedChunks = [];
       const preferredMime = [
         'audio/webm;codecs=opus',
@@ -4198,6 +4344,8 @@
         }
       }, 500);
     } catch (err) {
+      if (request !== micRequest) return;
+      micPending = false;
       dlog('microphone access failed: ' + err.message, 'error');
       alert("Couldn't access your microphone. Please check your browser permissions.");
     }
@@ -4211,14 +4359,18 @@
     }
     clearInterval(recordingTimer);
     stopRecordingPing();
-    micBtnEl.classList.remove('recording');
-    recordingBarEl.classList.remove('active');
+    if (micBtnEl) micBtnEl.classList.remove('recording');
+    if (recordingBarEl) recordingBarEl.classList.remove('active');
   }
 
   function onRecordingStopped() {
     recordedBlob = new Blob(recordedChunks, { type: recordedMime || 'audio/webm' });
     dlog('voice recording stopped, size=' + recordedBlob.size);
+    showVoicePreview();
+  }
 
+  // CHAT-ISSUES TASK-3 (Claude): also used when the chat view is rebuilt on reopen.
+  function showVoicePreview() {
     voicePreviewEl.innerHTML = '';
     voicePreviewEl.classList.add('active');
     const url = URL.createObjectURL(recordedBlob);
@@ -4278,7 +4430,8 @@
           fd.append('kind', 'audio');
           if (state.chatId) fd.append('chatId', state.chatId);
           if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
-          const res = await fetch(CONFIG.apiBase + 'chat-upload-temp.php', { method: 'POST', body: fd });
+          const res = await pcwFetch(CONFIG.apiBase + 'chat-upload-temp.php', { method: 'POST', body: fd });
+          if (res.status === 401) { sendBtnEl.disabled = false; return; } // CHAT-ISSUES TASK-3 (Claude)
           const json = await res.json();
           if (json.success) {
             audioToken = json.token;
@@ -4332,21 +4485,6 @@
       showFailedBubble(payload, 'Network error');
     }
     sendBtnEl.disabled = false;
-  }
-
-  let lockPollCheckBusy = false;
-  async function pcwLockOnPollRejected() {
-    if (!state.panelOpen || !state.chatId || lockPollCheckBusy) return;
-    if (lockedOverlayEl && lockedOverlayEl.classList.contains('show')) return;
-    if (!loadLocalLockPrefs().enabled) return;
-    lockPollCheckBusy = true;
-    try {
-      const json = await apiPost('chat-lock.php', { action: 'check_lock', principalId: state.chatId });
-      if (json && json.locked) pcwShowLockedOverlay();
-    } catch (err) {
-      dlog('lock poll-reject check failed: ' + err.message, 'error');
-    }
-    lockPollCheckBusy = false;
   }
 
   // ============================================
