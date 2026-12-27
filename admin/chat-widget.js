@@ -1058,6 +1058,63 @@
     border: none; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;
   }
   .pcw-locked-overlay .pcw-unlock-err { font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: #ef4444; }
+  /* TASK (Swipe-to-Hide) START -- mobile only. Collapsing slides the
+     launcher off the edge it sits on and shows a small edge tab instead.
+     data-side is set by syncChatEdgeSide(). */
+  .pcw-edge-tab { display: none; }
+  @media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
+    .pcw-launcher-btn.pcw-collapsed {
+      pointer-events: none; opacity: 0; visibility: hidden;
+      transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
+    }
+    .pcw-launcher-btn.pcw-restoring { transition: transform 0.25s ease, opacity 0.25s ease; }
+    .pcw-launcher-btn.pcw-collapsed[data-side="right"] { transform: translateX(90px); }
+    .pcw-launcher-btn.pcw-collapsed[data-side="left"] { transform: translateX(-90px); }
+
+    .pcw-edge-tab {
+      position: fixed; z-index: 9997; bottom: 20px;
+      flex-direction: column; align-items: center; gap: 7px;
+      box-sizing: border-box; width: 34px; margin: 0; padding: 10px 0;
+      background: linear-gradient(135deg, #10214b, #1a2f5c);
+      border: 2px solid #d7bd88; color: #fff; cursor: pointer;
+      font-family: 'Sora', system-ui, sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.04em; line-height: 1.2;
+      box-shadow: 0 6px 20px rgba(16,33,75,0.35);
+      touch-action: none; -webkit-tap-highlight-color: transparent;
+      opacity: 0; transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    /* wider touch target than the visible 34px pill */
+    .pcw-edge-tab::before { content: ''; position: absolute; top: 0; bottom: 0; left: -8px; right: -8px; }
+    .pcw-edge-tab.show { display: flex; }
+    .pcw-edge-tab[data-side="right"] {
+      right: 0; border-right: none; border-radius: 10px 0 0 10px; transform: translateX(100%);
+    }
+    .pcw-edge-tab[data-side="left"] {
+      left: 0; border-left: none; border-radius: 0 10px 10px 0; transform: translateX(-100%);
+    }
+    .pcw-edge-tab.in { opacity: 1; }
+    .pcw-edge-tab[data-side].in { transform: translateX(0); }
+    .pcw-edge-tab .pcw-edge-tab-label { writing-mode: vertical-rl; white-space: nowrap; }
+    .pcw-edge-tab .pcw-edge-tab-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #10b981;
+      animation: pcwEdgeTabPulse 2.2s ease-in-out infinite;
+    }
+    body[data-pcw-vzone="top"] .pcw-edge-tab { top: 84px; bottom: auto; }
+    body[data-pcw-vzone="middle"] .pcw-edge-tab { top: calc(50% - 44px); bottom: auto; }
+  }
+  /* short screens (landscape phones): keep top tabs clear of middle ones */
+  @media (max-height: 560px) {
+    body[data-pcw-vzone="top"] .pcw-edge-tab { top: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pcw-edge-tab, .pcw-launcher-btn.pcw-collapsed, .pcw-launcher-btn.pcw-restoring { transition: none; }
+    .pcw-edge-tab .pcw-edge-tab-dot { animation: none; }
+  }
+  @keyframes pcwEdgeTabPulse {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.3); }
+  }
+  /* TASK (Swipe-to-Hide) END */
   `;
 
   function injectStyle() {
@@ -1083,13 +1140,23 @@
   // ============================================
   // DOM SCAFFOLD
   // ============================================
-  let launcherBtn, badgeEl, activeDotEl, panelEl, headerTitleEl, headerSubEl, bodyEl, backdropEl;
+  let launcherBtn, badgeEl, activeDotEl, panelEl, headerTitleEl, headerSubEl, bodyEl, backdropEl, edgeTabEl;
 
   function buildScaffold() {
     launcherBtn = el('button', { class: 'pcw-launcher-btn', type: 'button', title: 'Chat with us' }, [
       el('span', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' }),
       (badgeEl = el('span', { class: 'pcw-badge' })),
       (activeDotEl = el('span', { class: 'pcw-active-dot' })),
+    ]);
+
+    // TASK (Swipe-to-Hide): the collapsed-state edge tab. Reuses the same
+    // chat-bubble icon as launcherBtn above so the two are visually tied
+    // together, plus a text label and a small pulsing dot (see CSS) as a
+    // restrained "this is deliberately collapsed, not gone" indicator.
+    edgeTabEl = el('button', { class: 'pcw-edge-tab', type: 'button', title: 'Show chat' }, [
+      el('span', { 'aria-hidden': 'true', style: 'display:flex;', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' }),
+      el('span', { class: 'pcw-edge-tab-label' }, 'Chat'),
+      el('span', { class: 'pcw-edge-tab-dot', 'aria-hidden': 'true' }),
     ]);
 
     headerTitleEl = el('h3', {}, 'Pet Center');
@@ -1122,6 +1189,7 @@
     document.body.appendChild(backdropEl);
     document.body.appendChild(launcherBtn);
     document.body.appendChild(panelEl);
+    document.body.appendChild(edgeTabEl);
     buildOptionsSheet();
   }
 
@@ -1983,6 +2051,8 @@
   // CHAT-ISSUES TASK-3 (Claude) END
 
   function openPanel() {
+    // TASK (Swipe-to-Hide): opening from elsewhere on the page restores a hidden launcher.
+    if (mobileQuery.matches && readFlag(CHAT_COLLAPSE_KEY)) expandChatWidget();
     state.panelOpen = true;
     panelEl.classList.add('open');
     if (backdropEl) backdropEl.classList.add('show');
@@ -4351,6 +4421,9 @@
     function onPointerDown(e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true; moved = false; startX = e.clientX; startY = e.clientY;
+      // TASK (Swipe-to-Hide): a touch drag emits no click, so clear a stale
+      // flag here or it would swallow the next real tap.
+      justDragged = false;
       launcherBtn.classList.add('pcw-dragging');
       try { launcherBtn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     }
@@ -4366,9 +4439,22 @@
     function onPointerUp(e) {
       if (!dragging) return;
       const wasMoved = moved;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
       reset();
       if (!wasMoved) return;
       justDragged = true;
+
+      // TASK (Swipe-to-Hide): a release that moved mostly sideways, toward
+      // the edge the launcher already sits on, is a collapse. Such a motion
+      // could not reposition anything anyway. Everything else falls through
+      // to the unchanged reposition logic. 22px is about 35% of the 62px
+      // launcher; only ~50px separates its centre from the screen edge.
+      if (mobileQuery.matches && Math.abs(dx) >= CHAT_COLLAPSE_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.5
+          && (chatEdgeSide() === 'right' ? dx > 0 : dx < 0)) {
+        collapseChatWidget();
+        return;
+      }
+
       const vh = window.innerHeight, vw = window.innerWidth;
       const vzone = e.clientY < vh / 3 ? 'top' : (e.clientY > (vh * 2) / 3 ? 'bottom' : 'middle');
       const hside = e.clientX < vw / 2 ? 'left' : 'right';
@@ -4400,11 +4486,103 @@
   }
   // TASK (Widget Positioning) END ====================================
 
+  // TASK (Swipe-to-Hide) START ========================================
+  // Per-widget collapse/expand. The only link to the accessibility widget
+  // is its "Hide widgets" setting, which writes this widget's key and then
+  // fires pc:hide-widgets-change. Keys must match accessibility-widget.js.
+  const CHAT_COLLAPSE_KEY = 'pc_chat_widget_collapsed';
+  const A11Y_COLLAPSE_KEY = 'pc_a11y_widget_collapsed';
+  const WIDGETS_HIDDEN_KEY = 'pc_widgets_hidden';
+  const CHAT_COLLAPSE_DISTANCE = 22;
+  const mobileQuery = window.matchMedia('(max-width: 768px), (pointer: coarse) and (max-height: 500px)');
+  let chatRestoreTimer = null;
+
+  function readFlag(key) {
+    try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+  }
+  function writeFlag(key, val) {
+    try { localStorage.setItem(key, val ? '1' : '0'); } catch (e) { /* ignore */ }
+  }
+  function chatEdgeSide() {
+    // In right-to-left pages the existing position CSS puts the launcher on
+    // the left for both values, so follow what is actually on screen.
+    if (getComputedStyle(launcherBtn).direction === 'rtl') return 'left';
+    return document.body.getAttribute('data-pcw-hside') || 'right';
+  }
+  function syncChatEdgeSide() {
+    const side = chatEdgeSide();
+    launcherBtn.setAttribute('data-side', side);
+    edgeTabEl.setAttribute('data-side', side);
+  }
+  function renderChatCollapsed(collapsed) {
+    clearTimeout(chatRestoreTimer);
+    syncChatEdgeSide();
+    if (collapsed) {
+      if (state.panelOpen) closePanel();
+      launcherBtn.classList.remove('pcw-restoring');
+      launcherBtn.classList.add('pcw-collapsed');
+      edgeTabEl.classList.add('show');
+      void edgeTabEl.offsetWidth; // reflow, so the slide-in animates
+      edgeTabEl.classList.add('in');
+    } else if (launcherBtn.classList.contains('pcw-collapsed')) {
+      launcherBtn.classList.add('pcw-restoring');
+      launcherBtn.classList.remove('pcw-collapsed');
+      edgeTabEl.classList.remove('in');
+      chatRestoreTimer = setTimeout(() => {
+        launcherBtn.classList.remove('pcw-restoring');
+        edgeTabEl.classList.remove('show');
+      }, 260);
+    }
+  }
+  function collapseChatWidget() {
+    writeFlag(CHAT_COLLAPSE_KEY, true);
+    renderChatCollapsed(true);
+    dlog('chat widget collapsed to edge tab');
+  }
+  function expandChatWidget() {
+    writeFlag(CHAT_COLLAPSE_KEY, false);
+    // "Hide widgets" switches itself off once both widgets are back.
+    if (!readFlag(A11Y_COLLAPSE_KEY)) writeFlag(WIDGETS_HIDDEN_KEY, false);
+    renderChatCollapsed(false);
+    dlog('chat widget expanded from edge tab');
+  }
+  function applyChatCollapsedState() {
+    renderChatCollapsed(readFlag(CHAT_COLLAPSE_KEY));
+  }
+  function wireChatCollapse() {
+    // Tap (or Enter/Space) always expands.
+    edgeTabEl.addEventListener('click', expandChatWidget);
+    // Swiping the tab toward the screen centre also expands.
+    let tabDragging = false, tabStartX = 0;
+    edgeTabEl.addEventListener('pointerdown', (e) => {
+      tabDragging = true; tabStartX = e.clientX;
+      try { edgeTabEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    edgeTabEl.addEventListener('pointerup', (e) => {
+      if (!tabDragging) return;
+      tabDragging = false;
+      const dx = e.clientX - tabStartX;
+      if (edgeTabEl.getAttribute('data-side') === 'right' ? dx < -20 : dx > 20) expandChatWidget();
+    });
+    edgeTabEl.addEventListener('pointercancel', () => { tabDragging = false; });
+
+    window.addEventListener('pc:hide-widgets-change', applyChatCollapsedState);
+    // The widget may move (other widget's swap) while collapsed.
+    window.addEventListener('pc:widget-positions-change', syncChatEdgeSide);
+    window.addEventListener('storage', (e) => {
+      if (e.key === CHAT_COLLAPSE_KEY) applyChatCollapsedState();
+      if (e.key === WIDGET_POS_KEY) syncChatEdgeSide();
+    });
+    applyChatCollapsedState();
+  }
+  // TASK (Swipe-to-Hide) END ==========================================
+
   function init() {
     injectStyle();
     buildScaffold();
     updateLauncherButtonState();
     wireChatPositionSync();
+    wireChatCollapse(); // TASK (Swipe-to-Hide): after position sync, which it reads
     dlog('widget initialized');
   }
 
