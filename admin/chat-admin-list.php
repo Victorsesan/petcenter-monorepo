@@ -130,28 +130,29 @@ function chatDeriveAuthBadge(array $auditRowsDesc) {
         return $row['endpoint'] !== 'verify_token' && $row['endpoint'] !== 'issue_token';
     }));
 
-    $mostRecent = $meaningful[0] ?? null;
+    // CHAT-ISSUES TASK-5A (Claude), issue 35: the newest tier change decides whether a PIN
+    // exists now. 'pin_removed' ends it. Passwords were removed (TASK-4), so there is no
+    // password badge; an old 'password_set' row means that PIN had been replaced.
+    $hasPin = false;
+    foreach ($meaningful as $row) {
+        if (in_array($row['result'], ['pin_set', 'pin_removed', 'password_set'], true)) {
+            $hasPin = $row['result'] === 'pin_set';
+            break;
+        }
+    }
+    if (!$hasPin) {
+        return 'none';
+    }
 
-    if ($mostRecent && $mostRecent['result'] === 'locked') {
+    // A live lock wins the display, then a fresh PIN check, then the PIN itself.
+    $mostRecent = $meaningful[0]['result'];
+    if ($mostRecent === 'locked') {
         return 'locked';
     }
-
-    if ($mostRecent && $mostRecent['result'] === 'tier_verified') {
+    if ($mostRecent === 'tier_verified') {
         return 'verified_session';
     }
-
-    // Neither locked nor freshly tier-verified right now — fall back to
-    // whichever tier was most recently set.
-    foreach ($meaningful as $row) {
-        if ($row['result'] === 'password_set') {
-            return 'password_set';
-        }
-        if ($row['result'] === 'pin_set') {
-            return 'pin_set';
-        }
-    }
-
-    return 'none';
+    return 'pin_set';
 }
 // <!-- TASK-7 END -->
 
