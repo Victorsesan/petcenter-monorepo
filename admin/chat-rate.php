@@ -16,6 +16,24 @@ require_once __DIR__ . '/includes/chat-auth.php';
 $reviewsDir = __DIR__ . '/reviews/';
 if (!is_dir($reviewsDir)) @mkdir($reviewsDir, 0755, true);
 
+/* CHAT-ISSUES TASK-1B (Claude) START, issue 27: create the deny rule if it
+   is missing, so a fresh install is protected too. Existing files are kept. */
+if (!is_file($reviewsDir . '.htaccess')) {
+    @file_put_contents($reviewsDir . '.htaccess', <<<'HTACCESS'
+# CHAT-ISSUES TASK-1B (Claude), issue 27: saved reviews hold customer emails
+# and comments. No web access; PHP still reads and writes these files.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+HTACCESS, LOCK_EX);
+}
+/* CHAT-ISSUES TASK-1B (Claude) END */
+
 $action = $_REQUEST['action'] ?? 'submit';
 
 // ── Submit a rating ─────────────────────────────────────────────────────

@@ -100,8 +100,10 @@ if ($adminId) {
 }
 
 // ── Time window check ────────────────────────────────────────────────────
-$sentAt = strtotime($message['created_at']);
-$minutesSinceSent = (time() - $sentAt) / 60;
+// CHAT-ISSUES TASK-1A (Claude): message age comes from the database clock.
+$ageStmt = chatDb()->prepare("SELECT TIMESTAMPDIFF(SECOND, created_at, NOW()) FROM chat_messages WHERE id = ?");
+$ageStmt->execute([$message['id']]);
+$minutesSinceSent = (int)$ageStmt->fetchColumn() / 60;
 if (CHAT_EDIT_DELETE_WINDOW_MINUTES > 0 && $minutesSinceSent > CHAT_EDIT_DELETE_WINDOW_MINUTES) {
     chatRespond(['success' => false, 'error' => 'This message is too old to edit (window: ' . CHAT_EDIT_DELETE_WINDOW_MINUTES . ' minutes)'], 403);
 }

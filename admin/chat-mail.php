@@ -112,6 +112,33 @@ function chatMailSendAndLog($recipients, $subject, $html, $context) {
 }
 // TASK-11 END
 
+// CHAT-ISSUES TASK-2A (Claude) START
+/**
+ * Emails the sign-in code. Returns false if the site email function could not send it.
+ * Deliberately takes no name, reason or other visitor text (issue 49).
+ */
+function chatSendSignInCode($email, $code) {
+    if (!function_exists('sendContactEmail') || (defined('EMAIL_ENABLED') && !EMAIL_ENABLED)) {
+        error_log('chat-mail.php: site email is unavailable, sign-in code not sent');
+        return false;
+    }
+    $body = '<p>Enter this code in the chat window to continue:</p>'
+          . '<div class="reference" style="font-size:26px; letter-spacing:6px;">' . htmlspecialchars($code, ENT_QUOTES, 'UTF-8') . '</div>'
+          . '<p style="color:#7a6d5f; font-size:14px;">It expires in 10 minutes and works once. If you did not ask for it, you can ignore this email.</p>';
+    try {
+        $result = sendContactEmail($email, 'Your PetCenter chat code', chatMailShell('Your chat code', 'PetCenter Live Chat', $body));
+    } catch (Throwable $t) {
+        error_log('chat-mail.php: sign-in code email threw: ' . $t->getMessage());
+        return false;
+    }
+    if (empty($result['success'])) {
+        error_log('chat-mail.php: sign-in code email failed: ' . ($result['message'] ?? 'unknown error'));
+        return false;
+    }
+    return true;
+}
+// CHAT-ISSUES TASK-2A (Claude) END
+
 // TASK-11 START
 /**
  * Scenario 1 — a genuinely new chat thread was just created

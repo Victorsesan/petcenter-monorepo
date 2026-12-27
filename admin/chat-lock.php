@@ -156,7 +156,7 @@ function pcw_lock_check_idle_and_maybe_trigger(PDO $db, $principalId, $prefs) {
 
     if ($prefs['locked']) return true;
 
-    $stmt = $db->prepare("SELECT panel_closed_at, mode, delay_seconds FROM chat_lock_prefs WHERE principal_id = ?");
+    $stmt = $db->prepare("SELECT panel_closed_at, TIMESTAMPDIFF(SECOND, panel_closed_at, NOW()) AS closed_for, mode, delay_seconds FROM chat_lock_prefs WHERE principal_id = ?");
     $stmt->execute([$principalId]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row || !$row['panel_closed_at']) return false; // panel currently open — nothing to check
@@ -165,8 +165,8 @@ function pcw_lock_check_idle_and_maybe_trigger(PDO $db, $principalId, $prefs) {
         return pcw_lock_trigger($db, $principalId);
     }
 
-    $closedAt = strtotime($row['panel_closed_at']);
-    $elapsed = time() - $closedAt;
+    // CHAT-ISSUES TASK-1A (Claude), issue 38: elapsed time comes from the database clock.
+    $elapsed = (int) $row['closed_for'];
     if ($elapsed >= (int) $row['delay_seconds']) {
         return pcw_lock_trigger($db, $principalId);
     }

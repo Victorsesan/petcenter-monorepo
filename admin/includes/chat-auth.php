@@ -1,4 +1,6 @@
 <?php
+// CHAT-ISSUES TASK-4 (Claude): the password tier is removed. Comments below that mention
+// passwords are history; the only second step is the PIN.
 /**
  * includes/chat-auth.php
  *
@@ -80,13 +82,12 @@ function issue_token($principal_id) {
     $db = chatDb();
     $raw = bin2hex(random_bytes(32)); // 64 hex chars — 256 bits of entropy, opaque and unguessable
     $hash = hash('sha256', $raw);     // see "Why SHA-256, not bcrypt/Argon2" note below verify_token()
-    $expiresAt = date('Y-m-d H:i:s', time() + CHAT_TOKEN_TTL_ABSOLUTE_SECONDS);
-
     $stmt = $db->prepare(
         "INSERT INTO chat_session_token (token_hash, principal_id, issued_at, expires_at)
-         VALUES (?, ?, NOW(), ?)"
+         VALUES (?, ?, NOW(), DATE_ADD(NOW(), INTERVAL ? SECOND))"
     );
-    $stmt->execute([$hash, $principal_id, $expiresAt]);
+    // CHAT-ISSUES TASK-1A (Claude), issue 38: expiry is computed by the database clock.
+    $stmt->execute([$hash, $principal_id, CHAT_TOKEN_TTL_ABSOLUTE_SECONDS]);
 
     log_audit($principal_id, 'issue_token', 'issued');
 
@@ -135,7 +136,7 @@ function verify_token($token_string, $principal_id) {
     $hash = hash('sha256', $token_string);
 
     $stmt = $db->prepare(
-        "SELECT id, issued_at FROM chat_session_token
+        "SELECT id FROM chat_session_token
          WHERE token_hash = ? AND principal_id = ? AND expires_at > NOW()
          LIMIT 1"
     );
@@ -149,10 +150,12 @@ function verify_token($token_string, $principal_id) {
 
     // Sliding idle expiry, never extended past the absolute ceiling computed
     // from the token's original issued_at.
-    $absoluteCeiling = strtotime($row['issued_at']) + CHAT_TOKEN_TTL_ABSOLUTE_SECONDS;
-    $newExpiry = min(time() + CHAT_TOKEN_TTL_IDLE_SECONDS, $absoluteCeiling);
-    $db->prepare("UPDATE chat_session_token SET expires_at = ? WHERE id = ?")
-       ->execute([date('Y-m-d H:i:s', $newExpiry), $row['id']]);
+    // CHAT-ISSUES TASK-1A (Claude), issue 38: both sides are computed in the database.
+    $db->prepare(
+        "UPDATE chat_session_token
+         SET expires_at = LEAST(DATE_ADD(NOW(), INTERVAL ? SECOND), DATE_ADD(issued_at, INTERVAL ? SECOND))
+         WHERE id = ?"
+    )->execute([CHAT_TOKEN_TTL_IDLE_SECONDS, CHAT_TOKEN_TTL_ABSOLUTE_SECONDS, $row['id']]);
 
     /* No audit row on the success path — pending item 5 of
        Task-1-Completion.md. Every successful poll used to write one
@@ -191,6 +194,17 @@ function invalidate_all_tokens($principal_id) {
     log_audit($principal_id, 'invalidate_all_tokens', 'revoked_all');
 }
 // TASK-1 END
+
+// CHAT-ISSUES TASK-3 (Claude), issue 32: logout revokes only the presented token, so other
+// signed-in devices stay signed in. Returns true if a token was removed.
+function revoke_token($token_string, $principal_id) {
+    pcw_session_token_table_ensure();
+    $st = chatDb()->prepare('DELETE FROM chat_session_token WHERE token_hash = ? AND principal_id = ?');
+    $st->execute([hash('sha256', $token_string), $principal_id]);
+    if ($st->rowCount() < 1) return false;
+    log_audit($principal_id, 'logout', 'logout');
+    return true;
+}
 
 // TASK-1 START — log_audit()
 /**
@@ -301,41 +315,30 @@ function pcw_audit_log_table_ensure(): void {
 }
 function chat_get_auth_row($principal_id) {
     pcw_pin_table_ensure();
-    $stmt=chatDb()->prepare('SELECT * FROM chat_auth WHERE principal_id = ? LIMIT 1');
+    // CHAT-ISSUES TASK-1A (Claude): lock time left is measured by the database clock.
+    $stmt=chatDb()->prepare('SELECT *, TIMESTAMPDIFF(SECOND, NOW(), locked_until) AS locked_seconds_left FROM chat_auth WHERE principal_id = ? LIMIT 1');
     $stmt->execute([$principal_id]); return $stmt->fetch() ?: null;
 }
-// INTEGRATOR FIX (merge-conflict resolution — this copy was the PIN-only
-// reconstruction; three functions below were extended to also cover the
-// 'password' auth tier, and one new function was added, so that
-// chat-password-auth.php's password-tier login/throttle/reset flow and
-// chat-start.php's password-tier entry gate both work correctly against
-// this same chat_auth table. See chat-start.php's own INTEGRATOR FIX for
-// the matching gate change this depends on.
 function check_pin_throttle($principal_id) {
     $row=chat_get_auth_row($principal_id);
-    if (!$row || ($row['auth_tier'] !== 'pin' && $row['auth_tier'] !== 'password')) return ['allowed'=>true,'delay_seconds'=>0];
-    if ($row['locked_until'] !== null && strtotime($row['locked_until']) > time())
-        return ['allowed'=>false,'delay_seconds'=>max(0,strtotime($row['locked_until'])-time())];
+    if (!$row || $row['auth_tier'] !== 'pin') return ['allowed'=>true,'delay_seconds'=>0];
+    if ((int)$row['locked_seconds_left'] > 0)
+        return ['allowed'=>false,'delay_seconds'=>(int)$row['locked_seconds_left']];
     return ['allowed'=>true,'delay_seconds'=>0];
 }
 function record_pin_failure($principal_id) {
     $db=chatDb(); $row=chat_get_auth_row($principal_id); if (!$row) return;
-    $failures=(int)$row['failed_attempts']+1; $lockedUntil=null;
+    $failures=(int)$row['failed_attempts']+1; $delay=null;
     if ($failures > CHAT_PIN_FREE_ATTEMPTS) {
         $delay=min(CHAT_PIN_MAX_DELAY_SECONDS, 1 << min($failures-CHAT_PIN_FREE_ATTEMPTS,30));
-        $lockedUntil=date('Y-m-d H:i:s',time()+$delay);
     }
-    $db->prepare('UPDATE chat_auth SET failed_attempts=?, locked_until=? WHERE principal_id=?')->execute([$failures,$lockedUntil,$principal_id]);
-    // Logs the real tier instead of hardcoding 'pin_verify' — a failed
-    // password attempt was previously mislabeled, which would corrupt
-    // Task 7's admin-facing auth-state badge for password-protected threads.
-    log_audit($principal_id, $row['auth_tier'] === 'password' ? 'password_verify' : 'pin_verify', 'failed');
+    // CHAT-ISSUES TASK-1A (Claude): a null delay gives a null locked_until (no lockout yet).
+    $db->prepare('UPDATE chat_auth SET failed_attempts=?, locked_until=DATE_ADD(NOW(), INTERVAL ? SECOND) WHERE principal_id=?')->execute([$failures,$delay,$principal_id]);
+    log_audit($principal_id, 'pin_verify', 'failed');
 }
 function reset_pin_failures($principal_id) {
-    $row=chat_get_auth_row($principal_id); // read before clearing, purely so the audit label below is correct
     chatDb()->prepare('UPDATE chat_auth SET failed_attempts=0, locked_until=NULL WHERE principal_id=?')->execute([$principal_id]);
-    $tier = $row['auth_tier'] ?? null;
-    log_audit($principal_id, $tier === 'password' ? 'password_verify' : 'pin_verify', 'tier_verified');
+    log_audit($principal_id, 'pin_verify', 'tier_verified');
 }
 function verify_pin($principal_id,$pin) {
     $row=chat_get_auth_row($principal_id);
@@ -344,37 +347,7 @@ function verify_pin($principal_id,$pin) {
     if ($ok) reset_pin_failures($principal_id); else record_pin_failure($principal_id);
     return $ok;
 }
-/**
- * was_temp_password_just_consumed()
- * INTEGRATOR FIX: Task 6's forced-password-reset flow calls
- * chat-password-auth.php's action=set immediately after a temp password
- * verifies, with no "current password" field in that UI at all (the
- * customer only knows the now-consumed temp password). If action=set
- * ever requires the caller's current password to change an EXISTING one
- * (a reasonable hardening that may already be applied elsewhere in this
- * project), that check must be exempted for a reset that just happened,
- * or the forced-reset flow breaks with no way to proceed.
- * is_temp_password_pending() cannot be reused for this exemption — it
- * reports used_at IS NULL (still pending), and by the time action=set
- * runs, consume_temp_password() has already flipped that to used, so it
- * would always read false here. This checks the opposite condition: was
- * THIS principal's temp password consumed within a short, fixed grace
- * window (2 minutes — long enough for one normal verify->set round
- * trip, short enough it can't be revisited later as a standing bypass).
- */
-function was_temp_password_just_consumed($principal_id) {
-    ensure_chat_password_resets_table();
-    $db = chatDb();
-    $stmt = $db->prepare(
-        'SELECT used_at FROM chat_password_resets WHERE principal_id = ? AND used_at IS NOT NULL ORDER BY requested_at DESC LIMIT 1'
-    );
-    $stmt->execute([$principal_id]);
-    $row = $stmt->fetch();
-    if (!$row || $row['used_at'] === null) {
-        return false;
-    }
-    return (time() - strtotime($row['used_at'])) <= 120;
-}
+
 function set_pin($principal_id,$pin) {
     pcw_pin_table_ensure(); $hash=password_hash((string)$pin,PASSWORD_DEFAULT);
     chatDb()->prepare("INSERT INTO chat_auth (principal_id,auth_tier,secret_hash,failed_attempts,locked_until) VALUES (?,'pin',?,0,NULL) ON DUPLICATE KEY UPDATE auth_tier='pin',secret_hash=VALUES(secret_hash),failed_attempts=0,locked_until=NULL")->execute([$principal_id,$hash]);
@@ -389,190 +362,125 @@ function chat_requires_pin($principal_id) {
 }
 // TASK-3 END
 
-/**
- * generate_temp_password()
- * Produces a random, human-typeable temporary password for the reset
- * flow. Uses random_int() (CSPRNG-backed) rather than mt_rand(), and
- * excludes visually ambiguous characters (0/O, 1/l/I) since this string
- * has to be read from an email and typed back in by hand. At the
- * project's chosen length (14), against this 55-character alphabet,
- * that's 14 * log2(55) ~= 81 bits of entropy -- well above the
- * 12-character minimum the CEO's password policy requires, and far
- * beyond what's brute-forceable inside the temp password's short
- * expiry window.
- *
- * @param int $length Number of characters to generate (default 14).
- * @return string
- */
-function generate_temp_password(int $length = 14): string
-{
-    $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-    $max = strlen($alphabet) - 1;
-    $password = '';
-    for ($i = 0; $i < $length; $i++) {
-        $password .= $alphabet[random_int(0, $max)];
-    }
-    return $password;
+// CHAT-ISSUES TASK-2A (Claude) START - emailed one-time codes (issues 6, 34, 49).
+// Written to be reused: Task 5A (forgotten PIN) calls the same functions with its own $purpose.
+// The browser holds a random request id; only its SHA-256 and a password_hash() of the code are stored.
+// Every time comparison is done by the database clock.
+function pcw_code_table_ensure(): void {
+    chatDb()->exec("CREATE TABLE IF NOT EXISTS chat_email_codes (
+        id           INT AUTO_INCREMENT PRIMARY KEY,
+        request_hash CHAR(64) NOT NULL,
+        purpose      VARCHAR(20) NOT NULL,
+        email        VARCHAR(255) NOT NULL,
+        ip           VARCHAR(45) NOT NULL,
+        code_hash    VARCHAR(255) NOT NULL,
+        payload      TEXT NOT NULL,
+        attempts     INT NOT NULL DEFAULT 0,
+        created_at   DATETIME NOT NULL,
+        expires_at   DATETIME NOT NULL,
+        verified_at  DATETIME NULL,
+        used_at      DATETIME NULL,
+        UNIQUE KEY uniq_request (request_hash),
+        INDEX (email, created_at),
+        INDEX (ip, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
 /**
- * set_password_secret_hash()
- * The ONLY write Task 6 performs against the chat_auth table itself,
- * exactly matching the Shared Contract's limit. Called once per issued
- * reset, from chat-password-reset-request.php.
- *
- * @param string $principalId
- * @param string $secretHash  Output of password_hash() -- never the
- *                             plaintext temp password.
- * @return void
+ * Creates a code and hands it to $send($email, $code): bool.
+ * Returns ['ok'=>true,'requestId'=>...] or ['ok'=>false,'reason'=>'limit'|'send_failed'].
+ * A code that could not be sent is deleted again, so a mail failure changes nothing.
  */
-function set_password_secret_hash(string $principalId, string $secretHash): void
-{
+function chat_code_create(string $purpose, string $email, array $payload, callable $send): array {
+    pcw_code_table_ensure();
     $db = chatDb();
-    $stmt = $db->prepare('UPDATE chat_auth SET secret_hash = ?, updated_at = NOW() WHERE principal_id = ?');
-    $stmt->execute([$secretHash, $principalId]);
-}
+    $ip = chatClientIp();
+    $email = trim($email);
+    $db->exec('DELETE FROM chat_email_codes WHERE created_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
 
-/**
- * check_pin_throttle_reset_exempt()
- * Named, greppable stand-in for check_pin_throttle() that the password
- * reset-request flow calls instead of the real throttle. Always reports
- * "allowed" -- an active PIN/password throttle must never block the
- * recovery flow itself (a self-service recovery path that can be
- * throttled defeats its own purpose). Exists purely so that exemption is
- * explicit in code rather than an easy-to-miss "we just never call the
- * throttle here" -- a future edit that accidentally wires
- * check_pin_throttle() into the reset-request endpoint would be an
- * obvious, visible regression against this function's presence.
- *
- * Every other caller in the codebase must keep calling
- * check_pin_throttle() directly, unmodified -- this function must never
- * be used anywhere except the reset-request flow.
- *
- * @param string $principalId Unused -- kept to mirror check_pin_throttle()'s
- *                             signature so the two stay interchangeable.
- * @return array{allowed: bool, delay_seconds: int}
- */
-function check_pin_throttle_reset_exempt(string $principalId): array
-{
-    return ['allowed' => true, 'delay_seconds' => 0];
-}
+    // Named locks make "count, then insert" atomic, so parallel requests cannot pass the limits.
+    // Always taken in the same order (IP, then email) so two requests cannot deadlock.
+    $locks = ['pcw_code_ip_' . md5($ip), 'pcw_code_em_' . md5(strtolower($email))];
+    $held = [];
+    $id = null;
+    try {
+        foreach ($locks as $name) {
+            $st = $db->prepare('SELECT GET_LOCK(?, 5)');
+            $st->execute([$name]);
+            if ((int)$st->fetchColumn() !== 1) return ['ok' => false, 'reason' => 'limit'];
+            $held[] = $name;
+        }
+        $st = $db->prepare('SELECT COUNT(*) FROM chat_email_codes WHERE email = ? AND created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)');
+        $st->execute([$email]);
+        if ((int)$st->fetchColumn() >= CHAT_CODE_PER_EMAIL_PER_HOUR) return ['ok' => false, 'reason' => 'limit'];
+        $st = $db->prepare('SELECT COUNT(*) FROM chat_email_codes WHERE ip = ? AND created_at > DATE_SUB(NOW(), INTERVAL ? SECOND)');
+        $st->execute([$ip, CHAT_CODE_IP_WINDOW_SECONDS]);
+        if ((int)$st->fetchColumn() >= CHAT_CODE_PER_IP) return ['ok' => false, 'reason' => 'limit'];
 
-/**
- * is_temp_password_pending()
- * Reports whether a principal's CURRENT chat_auth.secret_hash is still
- * an unused, unexpired temp password issued by the reset flow, versus a
- * normal standing password. This does not verify any password itself --
- * it only answers "is the secret currently sitting in chat_auth a
- * pending reset, or not."
- *
- * INTEGRATION DEPENDENCY FOR TASK 5A (flagged in Task-6-Completion.md,
- * not built by Task 6 -- outside this task's Scope Lock): whichever file
- * performs password_verify() against chat_auth.secret_hash for a login
- * attempt must, immediately after a successful verify, call this
- * function. If it returns is_temp = true, the login just succeeded using
- * a temp password: that endpoint must call consume_temp_password() below
- * and require the user to set a new password before granting full
- * access, rather than treating it as a normal successful login. This
- * satisfies the task requirement to "force a password change on next
- * successful login" with the temp password, without Task 6 needing to
- * touch Task 5a's login-verification file.
- *
- * @param string $principalId
- * @return array{is_temp: bool, expires_at: ?string}
- */
-function is_temp_password_pending(string $principalId): array
-{
-    // TASK-6 BUGFIX (Round 2): this function is meant to be called from
-    // Task 5a's login-verification code on every password login, not
-    // just from chat-password-reset-request.php. On a fresh install
-    // where no reset has ever been requested yet, chat_password_resets
-    // wouldn't exist, and this function would throw "table doesn't
-    // exist" on PDO's ERRMODE_EXCEPTION -- breaking every normal
-    // password login, not just reset ones. Calling this here (cheap and
-    // idempotent -- CREATE TABLE IF NOT EXISTS) makes this function
-    // self-sufficient instead of silently depending on the
-    // reset-request endpoint having run first.
-    ensure_chat_password_resets_table();
-
-    $db = chatDb();
-    $stmt = $db->prepare(
-        'SELECT expires_at, used_at FROM chat_password_resets WHERE principal_id = ? ORDER BY requested_at DESC LIMIT 1'
-    );
-    $stmt->execute([$principalId]);
-    $row = $stmt->fetch();
-
-    if (!$row || $row['used_at'] !== null) {
-        return ['is_temp' => false, 'expires_at' => null];
+        $requestId = bin2hex(random_bytes(32));
+        $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $db->prepare(
+            'INSERT INTO chat_email_codes (request_hash, purpose, email, ip, code_hash, payload, created_at, expires_at)
+             VALUES (?, ?, ?, ?, ?, ?, NOW(), DATE_ADD(NOW(), INTERVAL ? SECOND))'
+        )->execute([hash('sha256', $requestId), $purpose, $email, $ip, password_hash($code, PASSWORD_DEFAULT),
+                    json_encode($payload), CHAT_CODE_TTL_SECONDS]);
+        $id = $db->lastInsertId();
+    } finally {
+        foreach ($held as $name) $db->prepare('SELECT RELEASE_LOCK(?)')->execute([$name]);
     }
 
-    $isExpired = strtotime($row['expires_at']) < time();
-    if ($isExpired) {
-        return ['is_temp' => false, 'expires_at' => null];
+    if (!$send($email, $code)) {
+        $db->prepare('DELETE FROM chat_email_codes WHERE id = ?')->execute([$id]);
+        return ['ok' => false, 'reason' => 'send_failed'];
     }
+    return ['ok' => true, 'requestId' => $requestId];
+}
 
-    return ['is_temp' => true, 'expires_at' => $row['expires_at']];
+function chat_code_row(string $purpose, string $requestId): ?array {
+    pcw_code_table_ensure();
+    $st = chatDb()->prepare('SELECT * FROM chat_email_codes WHERE request_hash = ? AND purpose = ? LIMIT 1');
+    $st->execute([hash('sha256', $requestId), $purpose]);
+    return $st->fetch() ?: null;
 }
 
 /**
- * consume_temp_password()
- * Marks the principal's most recent pending reset row as used, enforcing
- * single-use regardless of whether the expiry window has elapsed (an
- * already-expired row is simply never returned as "pending" by
- * is_temp_password_pending() above, so this only ever needs to handle
- * the still-valid case). Must be called exactly once, by the login
- * endpoint, immediately after a successful temp-password verification --
- * see the integration dependency note above.
- *
- * @param string $principalId
- * @return void
+ * Checks a code. Works once. Returns ['status'=>'ok','row'=>...], ['status'=>'wrong','triesLeft'=>n]
+ * or ['status'=>'dead'] (unknown, expired, already used or out of tries).
  */
-function consume_temp_password(string $principalId): void
-{
-    // TASK-6: same self-sufficiency reasoning as is_temp_password_pending()
-    // above -- cheap, idempotent, and removes any ordering dependency on
-    // the reset-request endpoint having run first.
-    ensure_chat_password_resets_table();
-
+function chat_code_verify(string $purpose, string $requestId, string $code): array {
+    $row = chat_code_row($purpose, $requestId);
+    if (!$row) return ['status' => 'dead'];
     $db = chatDb();
-    $stmt = $db->prepare(
-        'UPDATE chat_password_resets SET used_at = NOW() WHERE principal_id = ? AND used_at IS NULL ORDER BY requested_at DESC LIMIT 1'
-    );
-    $stmt->execute([$principalId]);
+    // The try is counted before the code is compared, in one statement, so parallel guesses cannot exceed the limit.
+    $st = $db->prepare('UPDATE chat_email_codes SET attempts = attempts + 1
+                        WHERE id = ? AND verified_at IS NULL AND expires_at > NOW() AND attempts < ?');
+    $st->execute([$row['id'], CHAT_CODE_MAX_TRIES]);
+    if ($st->rowCount() !== 1) return ['status' => 'dead'];
+
+    if (!password_verify($code, $row['code_hash'])) {
+        $st = $db->prepare('SELECT attempts FROM chat_email_codes WHERE id = ?');
+        $st->execute([$row['id']]);
+        $left = CHAT_CODE_MAX_TRIES - (int)$st->fetchColumn();
+        return $left > 0 ? ['status' => 'wrong', 'triesLeft' => $left] : ['status' => 'dead'];
+    }
+    $st = $db->prepare('UPDATE chat_email_codes SET verified_at = NOW() WHERE id = ? AND verified_at IS NULL');
+    $st->execute([$row['id']]);
+    return $st->rowCount() === 1 ? ['status' => 'ok', 'row' => $row] : ['status' => 'dead'];
 }
 
-/**
- * ensure_chat_password_resets_table()
- * Lazily creates the chat_password_resets table on first use, mirroring
- * the IF NOT EXISTS idempotent pattern chat-setup.php already uses for
- * every other chat table. This table is entirely new and owned by Task
- * 6 -- it is NOT part of the locked chat_auth shape, so creating it does
- * not conflict with "no further schema changes [to chat_auth] past this
- * point, by anyone." Called at the top of chat-password-reset-request.php
- * and defensively from the two functions above, before any
- * INSERT/SELECT against it.
- *
- * NOTE for CEO/Dev Manager: chat-setup.php is outside Task 6's file
- * scope, so this table is not registered there. Functionally
- * self-sufficient as-is; folding the CREATE TABLE below into
- * chat-setup.php's own migration list at some point would be a
- * reasonable follow-up, not a requirement.
- *
- * @return void
- */
-function ensure_chat_password_resets_table(): void
-{
-    $db = chatDb();
-    $db->exec(
-        'CREATE TABLE IF NOT EXISTS chat_password_resets (
-            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-            principal_id VARCHAR(64) NOT NULL,
-            requested_at DATETIME NOT NULL,
-            expires_at DATETIME NOT NULL,
-            used_at DATETIME NULL,
-            request_ip VARCHAR(45) NULL,
-            PRIMARY KEY (id),
-            INDEX idx_principal_id (principal_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
-    );
+/** A request whose code was already accepted and is waiting for the next step (the PIN). */
+function chat_code_verified_row(string $purpose, string $requestId): ?array {
+    pcw_code_table_ensure();
+    $st = chatDb()->prepare('SELECT * FROM chat_email_codes WHERE request_hash = ? AND purpose = ? AND used_at IS NULL
+                             AND verified_at > DATE_SUB(NOW(), INTERVAL ? SECOND) LIMIT 1');
+    $st->execute([hash('sha256', $requestId), $purpose, CHAT_CODE_TTL_SECONDS]);
+    return $st->fetch() ?: null;
 }
+
+/** Spends a verified request. True for exactly one caller. */
+function chat_code_consume($id): bool {
+    $st = chatDb()->prepare('UPDATE chat_email_codes SET used_at = NOW() WHERE id = ? AND verified_at IS NOT NULL AND used_at IS NULL');
+    $st->execute([$id]);
+    return $st->rowCount() === 1;
+}
+// CHAT-ISSUES TASK-2A (Claude) END
