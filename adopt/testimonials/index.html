@@ -2640,6 +2640,36 @@ function pcFreshNode(el) {
     + '.pc-a11y-widget[data-vzone="middle"] .pc-a11y-panel.open,.pc-a11y-widget[data-vzone="middle"] .pc-a11y-statement.open{transform:translate(-50%,-50%)!important;}'
     + '}'
     // TASK (Widget Positioning) END
+    // TASK (Swipe-to-Hide) START: collapsed state + edge tab, mobile only.
+    // transform goes on the trigger, never the wrapper: a transformed
+    // wrapper would break the panel's position:fixed layout.
+    + '#pcA11yEdgeTab,#pcHideWidgetsRow{display:none;}'
+    + '@media (max-width: 768px), (pointer: coarse) and (max-height: 500px){'
+    + '#pcHideWidgetsRow{display:flex;clear:both;}'
+    + '.pc-a11y-widget.pc-a11y-collapsed{pointer-events:none;}'
+    + '.pc-a11y-widget.pc-a11y-collapsed .pc-a11y-trigger{opacity:0;visibility:hidden;transition:transform .25s ease,opacity .25s ease,visibility 0s linear .25s;}'
+    + '.pc-a11y-widget.pc-a11y-restoring .pc-a11y-trigger{transition:transform .25s ease,opacity .25s ease;}'
+    + '.pc-a11y-widget.pc-a11y-collapsed[data-hside="right"] .pc-a11y-trigger{transform:translateX(90px);}'
+    + '.pc-a11y-widget.pc-a11y-collapsed[data-hside="left"] .pc-a11y-trigger{transform:translateX(-90px);}'
+    + '#pcA11yEdgeTab{position:fixed;z-index:6100;bottom:16px;flex-direction:column;align-items:center;gap:7px;box-sizing:border-box;width:34px;margin:0;padding:10px 0;background:#10214b;border:2px solid #d7bd88;color:#fff;cursor:pointer;font-size:11px;font-weight:700;box-shadow:0 4px 16px rgba(16,33,75,0.35);touch-action:none;-webkit-tap-highlight-color:transparent;opacity:0;transition:transform .25s ease,opacity .25s ease;}'
+    + '#pcA11yEdgeTab,#pcA11yEdgeTab *{font-family:"Sora",sans-serif!important;letter-spacing:.04em!important;word-spacing:normal!important;line-height:1.2!important;}'
+    + '#pcA11yEdgeTab::before{content:"";position:absolute;top:0;bottom:0;left:-8px;right:-8px;}'
+    + '#pcA11yEdgeTab.show{display:flex;}'
+    + '#pcA11yEdgeTab[data-side="right"]{right:0;border-right:none;border-radius:10px 0 0 10px;transform:translateX(100%);}'
+    + '#pcA11yEdgeTab[data-side="left"]{left:0;border-left:none;border-radius:0 10px 10px 0;transform:translateX(-100%);}'
+    + '#pcA11yEdgeTab[data-vzone="top"]{top:84px;bottom:auto;}'
+    + '#pcA11yEdgeTab[data-vzone="middle"]{top:calc(50% - 72px);bottom:auto;}'
+    + '#pcA11yEdgeTab.in{opacity:1;}'
+    + '#pcA11yEdgeTab[data-side].in{transform:translateX(0);}'
+    + '#pcA11yEdgeTab .pc-a11y-edge-label{writing-mode:vertical-rl;white-space:nowrap!important;word-break:normal!important;}'
+    + '#pcA11yEdgeTab .pc-a11y-edge-dot{width:6px;height:6px;border-radius:50%;background:#ED7624;animation:pcA11yEdgePulse 2.2s ease-in-out infinite;}'
+    + '}'
+    + '@media (max-height:560px){#pcA11yEdgeTab[data-vzone="top"]{top:8px;}}'
+    + '@media (prefers-reduced-motion:reduce){#pcA11yEdgeTab,.pc-a11y-collapsed .pc-a11y-trigger,.pc-a11y-restoring .pc-a11y-trigger{transition:none;}#pcA11yEdgeTab .pc-a11y-edge-dot{animation:none;}}'
+    + '@keyframes pcA11yEdgePulse{0%,100%{opacity:.55;transform:scale(1);}50%{opacity:1;transform:scale(1.3);}}'
+    // TASK (Swipe-to-Hide): if both tabs land on the same spot (right-to-left pages), stack them.
+    + '@media (max-width: 768px), (pointer: coarse) and (max-height: 500px){body[data-pcw-vzone="bottom"]:has(.pcw-edge-tab.show[data-side="left"]) #pcA11yEdgeTab[data-side="left"][data-vzone="bottom"]{bottom:115px;}body[data-pcw-vzone="middle"]:has(.pcw-edge-tab.show[data-side="left"]) #pcA11yEdgeTab[data-side="left"][data-vzone="middle"]{top:calc(50% - 184px);}body[data-pcw-vzone="top"]:has(.pcw-edge-tab.show[data-side="left"]) #pcA11yEdgeTab[data-side="left"][data-vzone="top"]{top:180px;bottom:auto;}}'
+    // TASK (Swipe-to-Hide) END
     // ---- Global page effects (applied to the PAGE, not the widget) ----
     + '.pc-a11y-widget,.pc-a11y-widget *{letter-spacing:normal!important;word-spacing:normal!important;line-height:normal!important;font-family:"Sora",sans-serif!important;}'
     // ---- Real Dark Mode (Design System Section 19) -- exact documented
@@ -3048,6 +3078,8 @@ function pcFreshNode(el) {
       + '          <input type="range" id="pcIconOpacitySlider" class="pc-a11y-slider" min="20" max="100" step="5" value="100" role="slider" aria-valuemin="20" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100%"><span class="pc-a11y-slider-value" id="pcIconOpacityValue">100%</span></div>'
       + '        <div class="pc-a11y-row"><label class="pc-a11y-label" for="pcBgOpacitySlider">Widget Background Opacity</label>'
       + '          <input type="range" id="pcBgOpacitySlider" class="pc-a11y-slider" min="20" max="100" step="5" value="90" role="slider" aria-valuemin="20" aria-valuemax="100" aria-valuenow="90" aria-valuetext="90%"><span class="pc-a11y-slider-value" id="pcBgOpacityValue">90%</span></div>'
+      // TASK (Swipe-to-Hide): the one control that collapses both widgets.
+      + '        <div class="pc-a11y-row pc-a11y-toggle-row" id="pcHideWidgetsRow"><label class="pc-a11y-label" style="margin:0;" for="pcHideWidgets">Hide widgets</label><label class="pc-a11y-toggle"><input type="checkbox" id="pcHideWidgets"><span class="pc-a11y-toggle__track"></span><span class="pc-a11y-toggle__thumb"></span></label></div>'
       + '      </div></div></div>'
 
       + '  </div>' // panel__body
@@ -3176,6 +3208,7 @@ function pcFreshNode(el) {
       var posParts = (prefs.widgetPosition || DEFAULTS.widgetPosition).split('-');
       widget.setAttribute('data-vzone', posParts[0]);
       widget.setAttribute('data-hside', posParts[1]);
+      syncEdgeTab(); // TASK (Swipe-to-Hide): keep the tab on the same edge and height
     }
     // TASK (Widget Positioning) END
     html.style.setProperty('--pc-a11y-bg-opacity', (prefs.opacity / 100).toFixed(2));
@@ -3381,6 +3414,101 @@ function pcFreshNode(el) {
   // mode is now nothing more than toggling one attribute on <html>; see
   // setPreferences()'s theme handling in applyAll() below.
 
+  // TASK (Swipe-to-Hide) START ========================================
+  // Keys and threshold mirror chat-widget.js.
+  var A11Y_COLLAPSE_KEY = 'pc_a11y_widget_collapsed';
+  var CHAT_COLLAPSE_KEY = 'pc_chat_widget_collapsed';
+  var WIDGETS_HIDDEN_KEY = 'pc_widgets_hidden';
+  var COLLAPSE_DISTANCE = 22;
+  var mobileQuery = window.matchMedia('(max-width: 768px), (pointer: coarse) and (max-height: 500px)');
+  var restoreTimer = null;
+
+  function readFlag(key) {
+    try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+  }
+  function writeFlag(key, val) {
+    try { localStorage.setItem(key, val ? '1' : '0'); } catch (e) { /* ignore */ }
+  }
+  function syncEdgeTab() {
+    var widget = document.getElementById('pcA11yWidget');
+    var tab = document.getElementById('pcA11yEdgeTab');
+    if (!widget || !tab) return;
+    tab.setAttribute('data-side', widget.getAttribute('data-hside'));
+    tab.setAttribute('data-vzone', widget.getAttribute('data-vzone'));
+  }
+  function renderCollapsed() {
+    var widget = document.getElementById('pcA11yWidget');
+    var tab = document.getElementById('pcA11yEdgeTab');
+    clearTimeout(restoreTimer);
+    syncEdgeTab();
+    setToggle('pcHideWidgets', readFlag(WIDGETS_HIDDEN_KEY));
+    if (readFlag(A11Y_COLLAPSE_KEY)) {
+      widget.classList.remove('pc-a11y-restoring');
+      widget.classList.add('pc-a11y-collapsed');
+      tab.classList.add('show');
+      void tab.offsetWidth; // reflow, so the slide-in animates
+      tab.classList.add('in');
+    } else if (widget.classList.contains('pc-a11y-collapsed')) {
+      widget.classList.add('pc-a11y-restoring');
+      widget.classList.remove('pc-a11y-collapsed');
+      tab.classList.remove('in');
+      restoreTimer = setTimeout(function () {
+        widget.classList.remove('pc-a11y-restoring');
+        tab.classList.remove('show');
+      }, 260);
+    }
+  }
+  function expandA11yWidget() {
+    writeFlag(A11Y_COLLAPSE_KEY, false);
+    // "Hide widgets" switches itself off once both widgets are back.
+    if (!readFlag(CHAT_COLLAPSE_KEY)) writeFlag(WIDGETS_HIDDEN_KEY, false);
+    renderCollapsed();
+  }
+  function setWidgetsHidden(hidden) {
+    writeFlag(WIDGETS_HIDDEN_KEY, hidden);
+    writeFlag(A11Y_COLLAPSE_KEY, hidden);
+    writeFlag(CHAT_COLLAPSE_KEY, hidden);
+    renderCollapsed();
+    try { window.dispatchEvent(new CustomEvent('pc:hide-widgets-change')); } catch (e) { /* older browsers */ }
+  }
+  function buildEdgeTab() {
+    var tab = document.createElement('button');
+    tab.type = 'button';
+    tab.id = 'pcA11yEdgeTab';
+    tab.setAttribute('aria-label', 'Show accessibility settings button');
+    var icon = document.querySelector('#pcA11yTrigger svg').cloneNode(true);
+    icon.setAttribute('width', '16');
+    icon.setAttribute('height', '16');
+    tab.appendChild(icon);
+    var label = document.createElement('span');
+    label.className = 'pc-a11y-edge-label';
+    label.textContent = 'Accessibility';
+    tab.appendChild(label);
+    var dot = document.createElement('span');
+    dot.className = 'pc-a11y-edge-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    tab.appendChild(dot);
+    document.body.appendChild(tab);
+
+    tab.addEventListener('click', expandA11yWidget);
+    var dragging = false, startX = 0;
+    tab.addEventListener('pointerdown', function (e) {
+      dragging = true; startX = e.clientX;
+      try { tab.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    tab.addEventListener('pointerup', function (e) {
+      if (!dragging) return;
+      dragging = false;
+      var dx = e.clientX - startX;
+      if (tab.getAttribute('data-side') === 'right' ? dx < -20 : dx > 20) expandA11yWidget();
+    });
+    tab.addEventListener('pointercancel', function () { dragging = false; });
+    window.addEventListener('storage', function (e) {
+      if (e.key === A11Y_COLLAPSE_KEY || e.key === WIDGETS_HIDDEN_KEY) renderCollapsed();
+    });
+  }
+  // TASK (Swipe-to-Hide) END ==========================================
+
   // ======================================================================
   // Wiring
   // ======================================================================
@@ -3526,6 +3654,7 @@ function pcFreshNode(el) {
     // since it's the only thing on its page touching body overflow.
     var pcA11yLockedScroll = false;
     function openPanel() {
+      setToggle('pcHideWidgets', readFlag(WIDGETS_HIDDEN_KEY)); // TASK (Swipe-to-Hide)
       panel.classList.add('open'); trigger.setAttribute('aria-expanded', 'true');
       if (document.body.style.overflow !== 'hidden') { pcA11yLockedScroll = true; document.body.style.overflow = 'hidden'; }
     }
@@ -3600,6 +3729,12 @@ function pcFreshNode(el) {
     wireToggle('pcBigCursor', 'bigCursor');
     wireToggle('pcFocusReading', 'focusReading');
 
+    // TASK (Swipe-to-Hide)
+    document.getElementById('pcHideWidgets').addEventListener('change', function (e) {
+      if (e.target.checked) closePanel();
+      setWidgetsHidden(e.target.checked);
+    });
+
     document.getElementById('pcFocusDimSlider').addEventListener('input', function (e) {
       applyAll(setPreferences({ focusDim: Number(e.target.value) }));
     });
@@ -3636,6 +3771,7 @@ function pcFreshNode(el) {
       function onPointerDown(e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         dragging = true; moved = false; startX = e.clientX; startY = e.clientY;
+        justDragged = false; // TASK (Swipe-to-Hide): a touch drag emits no click
         widgetEl.classList.add('pc-a11y-dragging');
         try { triggerEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       }
@@ -3654,9 +3790,19 @@ function pcFreshNode(el) {
       function onPointerUp(e) {
         if (!dragging) return;
         var wasMoved = moved;
+        var dx = e.clientX - startX, dy = e.clientY - startY; // TASK (Swipe-to-Hide)
         resetDrag();
         if (!wasMoved) return; // no real drag -- let the ordinary click handler open/close the panel
         justDragged = true;
+        // TASK (Swipe-to-Hide): mostly sideways, toward the current edge =
+        // collapse. Anything else repositions as before.
+        if (mobileQuery.matches && Math.abs(dx) >= COLLAPSE_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.5
+            && (widgetEl.getAttribute('data-hside') === 'right' ? dx > 0 : dx < 0)) {
+          closePanel();
+          writeFlag(A11Y_COLLAPSE_KEY, true);
+          renderCollapsed();
+          return;
+        }
         var vh = window.innerHeight, vw = window.innerWidth;
         var vzone = e.clientY < vh / 3 ? 'top' : (e.clientY > (vh * 2) / 3 ? 'bottom' : 'middle');
         var hside = e.clientX < vw / 2 ? 'left' : 'right';
@@ -3736,6 +3882,7 @@ function pcFreshNode(el) {
     document.getElementById('pcResetAll').addEventListener('click', function () {
       try { localStorage.removeItem(PREFS_KEY); } catch (e) { /* ignore */ }
       applyAll(getPreferences());
+      if (readFlag(WIDGETS_HIDDEN_KEY)) setWidgetsHidden(false); // TASK (Swipe-to-Hide)
     });
 
     document.addEventListener('mousemove', function (e) {
@@ -3824,6 +3971,8 @@ function init() {
   wireControls();
   seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
   applyAll(getPreferences());
+  buildEdgeTab(); // TASK (Swipe-to-Hide): after applyAll has set the position
+  renderCollapsed();
 }
 
   // Wraps everything already in <body> (before the widget is injected) in
