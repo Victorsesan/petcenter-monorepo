@@ -45,6 +45,7 @@ error_reporting(0);
 @ini_set('display_errors', 0);
 
 require_once __DIR__ . '/chat-config.php';
+require_once __DIR__ . '/includes/chat-auth.php'; // CHAT-ISSUES TASK-6A (Claude)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     chatRespond(['success' => false, 'error' => 'POST required'], 405);
@@ -75,6 +76,12 @@ if ($chatId === '' || !$messageId) {
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 if (!chatCheckRateLimit('transcribe_ip:' . $ip, 40, 600)) {
     chatRespond(['success' => false, 'error' => 'Too many transcript requests — please wait a few minutes and try again.'], 429);
+}
+
+// CHAT-ISSUES TASK-6A (Claude), issue 21: this endpoint takes no session
+// token, so check the conversation lock here. Admins are not affected.
+if (!chatIsAdminAuthenticated() && chat_lock_is_locked($chatId)) {
+    chatRespond(['success' => false, 'error' => 'This conversation is locked.', 'code' => 'CHAT_LOCKED'], 423);
 }
 
 $db = chatDb();
