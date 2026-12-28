@@ -43,8 +43,7 @@ if ($action === 'submit' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $chatId    = trim($input['chatId']   ?? '');
     $email     = trim($input['email']    ?? '');
-    $adminId   = (int)($input['adminId'] ?? 0);
-    $adminName = trim($input['adminName'] ?? '');
+    // CHAT-ISSUES TASK-9B (Claude), issue 55: any adminId or adminName sent by the browser is ignored.
     $rating    = (int)($input['rating']  ?? 0);
     $comment   = mb_substr(trim($input['comment'] ?? ''), 0, 500);
 
@@ -80,13 +79,44 @@ if ($action === 'submit' && $_SERVER['REQUEST_METHOD'] === 'POST') {
        state.email, the address the thread was created/resumed with).
        A token for a since-deleted thread also lands here and is
        rejected the same way. */
-    $rateThreadStmt = chatDb()->prepare("SELECT email FROM chat_threads WHERE chat_id = ? LIMIT 1");
+    $rateThreadStmt = chatDb()->prepare("SELECT id, email FROM chat_threads WHERE chat_id = ? LIMIT 1");
     $rateThreadStmt->execute([$chatId]);
-    $rateThreadEmail = $rateThreadStmt->fetchColumn();
-    if ($rateThreadEmail === false || mb_strtolower(trim((string)$rateThreadEmail)) !== mb_strtolower($email)) {
+    $rateThread = $rateThreadStmt->fetch();
+    if (!$rateThread || mb_strtolower(trim((string)$rateThread['email'])) !== mb_strtolower($email)) {
         chatRespond(['success' => false, 'error' => 'Email does not match this chat.'], 403);
     }
     /* INTEGRATOR FIX END */
+
+    /* CHAT-ISSUES TASK-9B (Claude) START, issue 55: one rating for each time a ticket is closed,
+       credited to the admin who closed it (taken from the closing event). */
+    $db = chatDb();
+    $closedStmt = $db->prepare(
+        "SELECT e.id, e.admin_id, e.created_at, a.name AS admin_name
+         FROM chat_events e LEFT JOIN chat_admin_profiles a ON a.id = e.admin_id
+         WHERE e.thread_id = ? AND e.event_type = 'ticket_closed'
+         ORDER BY e.id DESC LIMIT 1");
+    $closedStmt->execute([$rateThread['id']]);
+    $closed = $closedStmt->fetch();
+    if (!$closed) {
+        chatRespond(['success' => false, 'error' => 'A conversation can be rated after it is closed.', 'code' => 'NOT_CLOSED'], 409);
+    }
+    $adminId   = (int)($closed['admin_id'] ?? 0);
+    $adminName = (string)($closed['admin_name'] ?? '');
+    $alreadyRated = ['success' => false, 'error' => 'You have already rated this conversation.', 'code' => 'ALREADY_RATED'];
+
+    // Ratings saved before this change have no claim row below; their time shows which closing they were for.
+    $oldStmt = $db->prepare('SELECT 1 FROM chat_ratings WHERE chat_id = ? AND created_at >= ? LIMIT 1');
+    $oldStmt->execute([$chatId, $closed['created_at']]);
+    if ($oldStmt->fetchColumn()) chatRespond($alreadyRated, 409);
+
+    // The primary key lets exactly one request claim this closing, even if several arrive together.
+    $db->exec("CREATE TABLE IF NOT EXISTS chat_rating_claims (
+        event_id INT PRIMARY KEY, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $claim = $db->prepare('INSERT IGNORE INTO chat_rating_claims (event_id) VALUES (?)');
+    $claim->execute([$closed['id']]);
+    if ($claim->rowCount() !== 1) chatRespond($alreadyRated, 409);
+    /* CHAT-ISSUES TASK-9B (Claude) END */
 
     $file = $reviewsDir . preg_replace('/[^A-Za-z0-9\-]/', '', $chatId) . '.json';
     $reviews = [];
@@ -105,7 +135,9 @@ if ($action === 'submit' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     ];
     $reviews[] = $entry;
 
-    if (file_put_contents($file, json_encode($reviews, JSON_PRETTY_PRINT)) === false) {
+    if (file_put_contents($file, json_encode($reviews, JSON_PRETTY_PRINT), LOCK_EX) === false) {
+        // CHAT-ISSUES TASK-9B (Claude): nothing was saved, so the customer may try again.
+        $db->prepare('DELETE FROM chat_rating_claims WHERE event_id = ?')->execute([$closed['id']]);
         chatRespond(['success' => false, 'error' => 'Failed to save review'], 500);
     }
 

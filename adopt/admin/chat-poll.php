@@ -83,7 +83,8 @@ $stmt = $db->prepare(
      ORDER BY m.id ASC"
 );
 $stmt->execute([$threadId, $lastMessageId]);
-$messages = $stmt->fetchAll();
+// CHAT-ISSUES TASK-9A (Claude), issue 29: signed links, after the session token check above.
+$messages = chatAddMediaUrls($stmt->fetchAll());
 
 // ── New events since lastEventId ─────────────────────────────────────────
 $stmt = $db->prepare(

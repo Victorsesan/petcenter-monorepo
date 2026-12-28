@@ -122,7 +122,9 @@ if ($mode === 'full') {
         chatRespond(['success' => false, 'error' => 'Media not found'], 404);
     }
 
-    chatRespond(['success' => true, 'mediaPath' => $row['media_path'], 'msgType' => $row['msg_type']]);
+    // CHAT-ISSUES TASK-9A (Claude), issue 29: the widget renews an expired link here.
+    chatRespond(['success' => true, 'mediaPath' => $row['media_path'], 'msgType' => $row['msg_type'],
+        'mediaUrl' => chatMediaUrl($row['media_path'])]);
 
 } else {
     chatRespond(['success' => false, 'error' => "mode must be 'full' or 'media'"], 400);

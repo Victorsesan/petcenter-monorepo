@@ -3392,6 +3392,36 @@
     tick();
   }
 
+  // CHAT-ISSUES TASK-9A (Claude) START, issue 29: media links last one hour.
+  async function pcwFreshMediaUrl(msg) {
+    try {
+      const json = await apiGet('chat-history.php', { chatId: state.chatId, mode: 'media', messageId: msg.id });
+      if (json.success && json.mediaUrl) return (msg.media_url = json.mediaUrl);
+    } catch (e) { dlog('media link renewal failed: ' + e.message, 'error'); }
+    return null;
+  }
+
+  function pcwRenewOnError(node, msg) {
+    let lastTry = 0;
+    node.addEventListener('error', async () => {
+      if (Date.now() - lastTry < 30000) return; // a file that is really gone must not loop
+      lastTry = Date.now();
+      const at = node.currentTime || 0;
+      const url = await pcwFreshMediaUrl(msg);
+      if (!url) return;
+      node.src = url;
+      if (at) node.addEventListener('loadedmetadata', () => { node.currentTime = at; }, { once: true });
+    });
+  }
+
+  async function pcwOpenMedia(msg) {
+    const tab = window.open('', '_blank'); // opened during the tap, so it is not blocked as a popup
+    const url = (await pcwFreshMediaUrl(msg)) || msg.media_url;
+    if (tab && url) tab.location.replace(url);
+    else if (tab) tab.close();
+  }
+  // CHAT-ISSUES TASK-9A (Claude) END
+
   function renderMessage(msg) {
     const knownTypes = ['user', 'admin', 'system', 'bot'];
     if (!knownTypes.includes(msg.from_type)) {
@@ -3428,16 +3458,17 @@
       bodyTextEl.textContent = msg.body;
       bubble.appendChild(bodyTextEl);
     } else if (msg.msg_type === 'image') {
-      const p = msg.media_path ? '/admin/' + msg.media_path : '';
-      const img = el('img', { src: p, style: 'max-width:220px;border-radius:8px;display:block;cursor:pointer;' });
-      img.addEventListener('click', () => window.open(p, '_blank'));
+      // CHAT-ISSUES TASK-9A (Claude): signed link from the server, renewed when it has expired.
+      const img = el('img', { src: msg.media_url || '', style: 'max-width:220px;border-radius:8px;display:block;cursor:pointer;' });
+      pcwRenewOnError(img, msg);
+      img.addEventListener('click', () => pcwOpenMedia(msg));
       bubble.appendChild(img);
     } else if (msg.msg_type === 'video') {
-      const p = msg.media_path ? '/admin/' + msg.media_path : '';
-      const vid = el('video', { src: p, controls: 'controls', style: 'max-width:220px;border-radius:8px;display:block;' });
+      const vid = el('video', { src: msg.media_url || '', controls: 'controls', preload: 'metadata', style: 'max-width:220px;border-radius:8px;display:block;' });
+      pcwRenewOnError(vid, msg); // CHAT-ISSUES TASK-9A (Claude)
       bubble.appendChild(vid);
     } else if (msg.msg_type === 'audio') {
-      bubble.appendChild(buildAudioBar('/admin/' + msg.media_path, msg));
+      bubble.appendChild(buildAudioBar(msg.media_url || '', msg)); // CHAT-ISSUES TASK-9A (Claude)
     }
     col.appendChild(bubble);
 
@@ -3644,7 +3675,10 @@
     btn.innerHTML = '<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Transcribing audio...</span>';
 
     try {
-      const audioResponse = await fetch(mediaPath);
+      // CHAT-ISSUES TASK-9A (Claude): never transcribe an "expired link" reply as if it were audio.
+      let audioResponse = await fetch(msg.media_url || mediaPath);
+      if (!audioResponse.ok) audioResponse = await fetch((await pcwFreshMediaUrl(msg)) || mediaPath);
+      if (!audioResponse.ok) throw new Error('Could not load the voice message');
       const audioBlob = await audioResponse.blob();
       const audioArrayBuffer = await audioBlob.arrayBuffer();
 
@@ -3764,6 +3798,7 @@
     const audioEl = document.createElement('audio');
     audioEl.src = src;
     audioEl.controls = true;
+    if (msg && msg.id) pcwRenewOnError(audioEl, msg); // CHAT-ISSUES TASK-9A (Claude)
     audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
     wrap.appendChild(audioEl);
 
@@ -4082,8 +4117,6 @@
             action: 'submit',
             chatId: state.chatId,
             email: state.email,
-            adminId: evt.admin_id || 0,
-            adminName: evt.admin_name || '',
             rating: selectedRating,
             comment: textarea.value.trim(),
             sessionToken: state.sessionToken,
@@ -4093,6 +4126,12 @@
         if (json.success) {
           form.innerHTML = '<div style="text-align:center;padding:16px;color:#10b981;"><i class="fas fa-circle-check" style="font-size:28px;display:block;margin-bottom:8px;"></i><strong>Thank you for your feedback!</strong></div>';
           setTimeout(() => form.remove(), 3000);
+          if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
+        } else if (json.code === 'ALREADY_RATED') {
+          // CHAT-ISSUES TASK-9B (Claude), issue 55: no retry button for a second rating.
+          form.innerHTML = '';
+          form.appendChild(closeBtn);
+          form.appendChild(el('div', { class: 'pcw-rating-form-title', style: 'margin:0;padding-inline-end:28px;' }, json.error));
           if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
         } else {
           errMsg.textContent = json.error || 'Submission failed.';

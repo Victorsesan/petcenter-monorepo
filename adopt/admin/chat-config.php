@@ -62,6 +62,61 @@ if (!is_dir(CHAT_UPLOAD_TEMP_DIR)) {
     @file_put_contents(CHAT_UPLOAD_TEMP_DIR . '.htaccess', "Deny from all\n");
 }
 
+// CHAT-ISSUES TASK-9A (Claude) START, issue 29: media is served only through chat-media.php.
+// Recreated if missing, so a fresh install is protected too. An existing file is kept.
+if (!is_file(CHAT_MEDIA_DIR . '.htaccess')) {
+    @file_put_contents(CHAT_MEDIA_DIR . '.htaccess', "# CHAT-ISSUES TASK-9A (Claude), issue 29: no direct access, chat-media.php serves these files.\n"
+        . "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n"
+        . "<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n", LOCK_EX);
+}
+define('CHAT_MEDIA_LINK_TTL_SECONDS', 3600);
+define('CHAT_MEDIA_PATH_PATTERN', '#^chat-media/[A-Za-z0-9\-]+/[A-Za-z0-9_\-]+\.[A-Za-z0-9]{1,5}$#D');
+
+// The signing key is random, made on first use and kept only in the database.
+function chatMediaSecret() {
+    static $secret = null;
+    if ($secret !== null) return $secret;
+    $db = chatDb();
+    $read = "SELECT value FROM chat_app_secrets WHERE name = 'media_link'";
+    try {
+        $value = $db->query($read)->fetchColumn();
+    } catch (PDOException $e) {
+        if ($e->getCode() !== '42S02') throw $e;
+        $db->exec("CREATE TABLE IF NOT EXISTS chat_app_secrets (
+            name VARCHAR(40) PRIMARY KEY, value CHAR(64) NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $value = false;
+    }
+    if (!$value) {
+        // INSERT IGNORE then re-read: parallel first requests all end up with the same key.
+        $db->prepare("INSERT IGNORE INTO chat_app_secrets (name, value) VALUES ('media_link', ?)")
+           ->execute([bin2hex(random_bytes(32))]);
+        $value = $db->query($read)->fetchColumn();
+    }
+    return $secret = $value;
+}
+
+function chatMediaSignature($path, $expires) {
+    return hash_hmac('sha256', $path . '|' . $expires, chatMediaSecret());
+}
+
+// Call only after the caller is known to be the chat's owner or an admin.
+function chatMediaUrl($path) {
+    if (!is_string($path) || !preg_match(CHAT_MEDIA_PATH_PATTERN, $path)) return null;
+    $expires = time() + CHAT_MEDIA_LINK_TTL_SECONDS;
+    return '/admin/chat-media.php?' . http_build_query(
+        ['f' => $path, 'exp' => $expires, 'sig' => chatMediaSignature($path, $expires)], '', '&');
+}
+
+function chatAddMediaUrls(array $messages) {
+    foreach ($messages as &$m) {
+        if (!empty($m['media_path']) && empty($m['deleted_at'])) $m['media_url'] = chatMediaUrl($m['media_path']);
+    }
+    unset($m);
+    return $messages;
+}
+// CHAT-ISSUES TASK-9A (Claude) END
+
 // ============================================
 // LIMITS (per P2P-CHAT-WIDGET-PLAN.md Section 8)
 // ============================================
