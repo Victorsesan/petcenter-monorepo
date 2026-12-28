@@ -300,15 +300,29 @@
     box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
   }
   .pcw-options-sheet.open { transform: translateY(0); }
+  /* CHAT-ISSUES TASK-7B (Claude), issue 39: a closed sheet is not focusable or read out. */
+  .pcw-options-sheet { visibility: hidden; transition: transform 0.35s cubic-bezier(.32,.72,0,1), visibility 0s linear 0.35s; }
+  .pcw-options-sheet.open { visibility: visible; transition: transform 0.35s cubic-bezier(.32,.72,0,1), visibility 0s; }
+  /* CHAT-ISSUES TASK-7A (Claude), issue 4: the handle and header always drag the sheet. */
+  .pcw-options-sheet .pcw-sheet-handle, .pcw-options-sheet .pcw-sheet-header { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
   .pcw-sheet-handle { width: 36px; height: 4px; background: rgba(255,255,255,0.25); border-radius: 4px; margin: 9px auto 0; flex-shrink: 0; }
   .pcw-sheet-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px 6px; flex-shrink: 0; }
   .pcw-sheet-header h3 { font-family: 'Sora', system-ui, sans-serif; font-size: 16px; color: #fff; font-weight: 700; margin: 0; }
   .pcw-sheet-close { background: none; border: none; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px 8px; opacity: 0.8; }
   .pcw-sheet-close:hover { opacity: 1; }
-  .pcw-sheet-body { overflow-y: auto; padding: 6px 18px 18px; flex: 1; }
+  .pcw-sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 18px 18px; flex: 1; min-height: 0; }
 
   .pcw-option-row { display: flex; align-items: center; gap: 12px; padding: 13px 4px; border-bottom: 1px solid rgba(255,255,255,0.07); }
-  .pcw-option-row:last-of-type { border-bottom: none; }
+  /* CHAT-ISSUES TASK-7B (Claude): rows that act are real buttons. */
+  button.pcw-option-row {
+    width: 100%; margin: 0; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+    font: inherit; color: inherit; text-align: start;
+  }
+  .pcw-sheet-body > .pcw-option-row:last-child { border-bottom: none; }
+  .pcw-panel .pcw-option-row:focus-visible, .pcw-panel .pcw-dropdown-item:focus-visible { outline: 2px solid #ED7624; outline-offset: -2px; }
+  .pcw-panel .pcw-toggle-switch:focus-visible, .pcw-panel .pcw-dropdown-trigger:focus-visible, .pcw-panel .pcw-sheet-close:focus-visible,
+  .pcw-panel .pcw-a11y-icon-btn:focus-visible, .pcw-panel .pcw-lock-delay-chip:focus-visible,
+  .pcw-panel .pcw-pin-actions button:focus-visible { outline: 2px solid #ED7624; outline-offset: 2px; }
   .pcw-option-clickable { cursor: pointer; }
   .pcw-option-clickable:hover { background: rgba(255,255,255,0.04); border-radius: 8px; }
   .pcw-option-icon {
@@ -330,17 +344,13 @@
   .pcw-toggle-switch.on { background: #ED7624; }
   .pcw-toggle-switch.on::after { transform: translateX(18px); }
 
-  .pcw-accessibility-panel {
-    max-height: 0; opacity: 0; overflow: hidden; display: flex; gap: 10px;
-    transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
-  }
-  .pcw-accessibility-panel.open { max-height: 70px; opacity: 1; margin-top: 10px; padding-bottom: 4px; }
-  .pcw-accessibility-panel.ap4-lang-panel.open { max-height: 260px; }
-  .pcw-pin-panel {
-    max-height: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
-    transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
-  }
-  .pcw-pin-panel.open { max-height: 340px; opacity: 1; margin-top: 10px; padding-bottom: 6px; }
+  /* CHAT-ISSUES TASK-7A (Claude), issue 2: open panels take the height of their content.
+     A closed panel is display:none, so nothing in it can be focused. */
+  .pcw-accessibility-panel { display: none; gap: 10px; }
+  .pcw-accessibility-panel.open { display: flex; margin-top: 10px; padding-bottom: 4px; animation: pcwFadeIn 0.2s ease; }
+  .pcw-pin-panel { display: none; flex-direction: column; gap: 10px; }
+  .pcw-pin-panel.open { display: flex; margin-top: 10px; padding-bottom: 6px; animation: pcwFadeIn 0.2s ease; }
+  @keyframes pcwFadeIn { from { opacity: 0; } to { opacity: 1; } }
   .pcw-pin-panel input {
     width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 8px;
     border: 1.5px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04);
@@ -470,7 +480,7 @@
   }
   .pcw-icon-btn:hover { background: rgba(255,255,255,0.22); }
 
-  .pcw-body { flex: 1; overflow-y: auto; padding: 18px; }
+  .pcw-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px; }
 
   .pcw-launcher-intro { font-size: 13.5px; color: #4a4030; line-height: 1.6; margin-bottom: 18px; }
   .pcw-launcher-choices { display: flex; flex-direction: column; gap: 10px; }
@@ -801,18 +811,20 @@
     font-size: 11px; color: #a89c8a; transition: transform 0.2s ease; flex-shrink: 0;
   }
   .pcw-dropdown-trigger.open .pcw-dropdown-chevron { transform: rotate(180deg); }
+  /* CHAT-ISSUES TASK-7A (Claude), issue 2: the list sits in the page flow, so no surrounding
+     panel can clip it, and it has its own scroll. */
   .pcw-dropdown-list {
-    position: absolute; top: calc(100% + 6px); inset-inline-start: 0; inset-inline-end: 0; z-index: 9999;
-    background: #1e2d4e; border-radius: 12px;
-    box-shadow: 0 8px 32px rgba(16,33,75,0.35); overflow: hidden;
-    max-height: 0; opacity: 0; pointer-events: none;
-    transition: max-height 0.25s ease, opacity 0.2s ease;
+    display: none; background: #1e2d4e; border-radius: 12px; box-shadow: 0 8px 32px rgba(16,33,75,0.35);
+    max-height: 280px; max-height: min(280px, 36vh); max-height: min(280px, 36dvh);
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   }
-  .pcw-dropdown-list.open { max-height: 320px; opacity: 1; pointer-events: auto; }
+  .pcw-dropdown-list.open { display: block; margin-top: 6px; animation: pcwFadeIn 0.2s ease; }
   .pcw-dropdown-item {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 18px; cursor: pointer; color: #e8ddd0; font-size: 14px;
     border-bottom: 1px solid rgba(255,255,255,0.07); transition: background 0.15s ease;
+    /* CHAT-ISSUES TASK-7B (Claude): items are buttons. */
+    width: 100%; margin: 0; background: none; border-width: 0 0 1px; font-family: inherit; line-height: 1.4; text-align: start;
   }
   .pcw-dropdown-item:last-child { border-bottom: none; }
   .pcw-dropdown-item:hover { background: rgba(255,255,255,0.07); }
@@ -1168,7 +1180,7 @@
     backdropEl = el('div', { class: 'pcw-backdrop' });
     backdropEl.addEventListener('click', (e) => { if (e.target === backdropEl) closePanel(); });
 
-    const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options' }, el('i', { class: 'fas fa-ellipsis-vertical' }));
+    const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options', 'aria-haspopup': 'dialog' }, el('i', { class: 'fas fa-ellipsis-vertical', 'aria-hidden': 'true' }));
     optionsBtn.addEventListener('click', openOptionsSheet);
 
     panelEl = el('div', { class: 'pcw-panel' }, [
@@ -1194,6 +1206,9 @@
     document.body.appendChild(panelEl);
     document.body.appendChild(edgeTabEl);
     buildOptionsSheet();
+    // CHAT-ISSUES TASK-7A/7B (Claude): one listener each for all dropdowns and keys.
+    document.addEventListener('click', (e) => pcwCloseDropdowns(e.target), true);
+    document.addEventListener('keydown', pcwOnKeydown, true);
   }
 
   function buildPoweredByFooter() {
@@ -1233,43 +1248,183 @@
     });
   }
 
-  function pcwEnableDragToClose(sheetEl, handleEl, onClose) {
-    let startY = 0, currentY = 0, dragging = false, sheetHeight = 0;
-    function pointerDown(e) {
-      dragging = true;
-      startY = (e.touches ? e.touches[0].clientY : e.clientY);
-      currentY = startY;
-      sheetHeight = sheetEl.offsetHeight || 1;
-      sheetEl.style.transition = 'none';
-    }
-    function pointerMove(e) {
-      if (!dragging) return;
-      currentY = (e.touches ? e.touches[0].clientY : e.clientY);
-      const delta = Math.max(0, currentY - startY);
-      sheetEl.style.transform = 'translateY(' + delta + 'px)';
-    }
-    function pointerUp() {
-      if (!dragging) return;
-      dragging = false;
+  // CHAT-ISSUES TASK-7A (Claude) START: sheet dragging (issue 4).
+  let pcwResetSheetDrag = () => {};
+  function pcwEnableDragToClose(sheetEl, handleEl, onClose, headerEl) {
+    const DEAD_ZONE = 10;
+    const NO_DRAG = '.pcw-dropdown, .pcw-dropdown-list, input, textarea, select';
+    const scroller = sheetEl.querySelector('.pcw-sheet-body');
+    let drag = null;
+
+    function reset() {
+      if (!drag) return;
+      drag = null;
       sheetEl.style.transition = '';
-      const delta = Math.max(0, currentY - startY);
-      if (delta > sheetHeight * 0.25) {
-        sheetEl.style.transform = '';
-        onClose();
-      } else {
-        sheetEl.style.transform = '';
-      }
+      sheetEl.style.transform = '';
     }
-    [handleEl, sheetEl].forEach((elm) => {
-      if (!elm) return;
-      elm.addEventListener('touchstart', pointerDown, { passive: true });
-      elm.addEventListener('mousedown', (e) => { if (elm === handleEl) pointerDown(e); });
-    });
-    document.addEventListener('touchmove', pointerMove, { passive: true });
-    document.addEventListener('mousemove', pointerMove);
-    document.addEventListener('touchend', pointerUp);
-    document.addEventListener('mouseup', pointerUp);
+    // The handle and header always drag. Content drags only if it was at the very top.
+    function start(x, y, target) {
+      reset();
+      if (!sheetEl.classList.contains('open') || target.closest(NO_DRAG)) return;
+      const onGrip = handleEl.contains(target) || headerEl.contains(target);
+      if (!onGrip && scroller.scrollTop > 0) return;
+      drag = { x, y, dy: 0, active: false };
+    }
+    function move(x, y, e) {
+      if (!drag) return;
+      const dx = x - drag.x, dy = y - drag.y;
+      drag.dy = dy;
+      if (!drag.active) {
+        if (Math.abs(dx) < DEAD_ZONE && Math.abs(dy) < DEAD_ZONE) {
+          if (dy > 0 && dy > Math.abs(dx) && e.cancelable) e.preventDefault();
+          return;
+        }
+        if (dy <= 0 || dy < Math.abs(dx) * 1.5) { drag = null; return; } // not clearly downward
+        drag.active = true;
+        sheetEl.style.transition = 'none';
+      }
+      if (e.cancelable) e.preventDefault(); // the sheet moves, nothing scrolls with it
+      sheetEl.style.transform = 'translateY(' + Math.max(0, dy - DEAD_ZONE) + 'px)';
+    }
+    function end() {
+      if (!drag) return;
+      const close = drag.active && drag.dy > (sheetEl.offsetHeight || 1) * 0.25;
+      reset();
+      if (close) onClose();
+    }
+
+    sheetEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) { reset(); return; }
+      start(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      // Touch events stay with their first target, even if a redraw removes it.
+      e.target.addEventListener('touchend', end, { once: true });
+      e.target.addEventListener('touchcancel', reset, { once: true });
+    }, { passive: true });
+    sheetEl.addEventListener('touchmove', (e) => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+    sheetEl.addEventListener('touchend', end);
+    sheetEl.addEventListener('touchcancel', reset);
+    [handleEl, headerEl].forEach((grip) => grip.addEventListener('mousedown', (e) => {
+      if (e.button === 0 && !e.target.closest('button')) start(e.clientX, e.clientY, e.target);
+    }));
+    document.addEventListener('mousemove', (e) => { if (drag && e.buttons === 0) reset(); else move(e.clientX, e.clientY, e); });
+    document.addEventListener('mouseup', end);
+    window.addEventListener('blur', reset);
+    pcwResetSheetDrag = reset;
   }
+  // CHAT-ISSUES TASK-7A (Claude) END
+
+  // CHAT-ISSUES TASK-7A/7B (Claude) START: dropdowns, labels and keyboard use (issues 2, 39, 40).
+  let pcwIdSeq = 0;
+  function pcwId(name) { return 'pcw-' + name + '-' + (++pcwIdSeq); }
+
+  // Scrolls only the given container. scrollIntoView() would also shift the chat panel.
+  function pcwRevealInScroller(node, scroller) {
+    if (!node || !scroller) return;
+    const n = node.getBoundingClientRect(), s = scroller.getBoundingClientRect();
+    if (n.bottom > s.bottom) scroller.scrollTop += Math.min(n.bottom - s.bottom, n.top - s.top);
+    else if (n.top < s.top) scroller.scrollTop -= s.top - n.top;
+  }
+
+  function pcwSetDropdown(wrap, open) {
+    const trigger = wrap.querySelector('.pcw-dropdown-trigger');
+    const list = wrap.querySelector('.pcw-dropdown-list');
+    list.classList.toggle('open', open);
+    trigger.classList.toggle('open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    // On short screens the list is also capped to the visible area, so all of it can be reached.
+    const scroller = wrap.closest('.pcw-sheet-body, .pcw-body');
+    list.style.maxHeight = '';
+    if (list.offsetHeight > scroller.clientHeight - 12) list.style.maxHeight = (scroller.clientHeight - 12) + 'px';
+    pcwRevealInScroller(wrap, scroller);
+    pcwRevealInScroller(list, scroller);
+  }
+
+  function pcwCloseDropdowns(exceptNode) {
+    if (!panelEl) return;
+    panelEl.querySelectorAll('.pcw-dropdown-list.open').forEach((list) => {
+      if (!exceptNode || !list.parentNode.contains(exceptNode)) pcwSetDropdown(list.parentNode, false);
+    });
+  }
+
+  function pcwMarkSelected(list, value) {
+    list.querySelectorAll('.pcw-dropdown-item').forEach((item) => {
+      item.classList.toggle('selected', item.dataset.value === value);
+      item.setAttribute('aria-pressed', String(item.dataset.value === value));
+    });
+  }
+
+  // One behaviour for every dropdown. labelEl is the visible label, or null with a name.
+  function pcwWireDropdown(wrap, labelEl, name) {
+    const trigger = wrap.querySelector('.pcw-dropdown-trigger');
+    const list = wrap.querySelector('.pcw-dropdown-list');
+    const value = trigger.querySelector('.pcw-dropdown-label');
+    trigger.id = pcwId('dropdown');
+    value.id = pcwId('value');
+    list.id = pcwId('list');
+    list.setAttribute('role', 'group');
+    trigger.setAttribute('aria-controls', list.id);
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.querySelector('i').setAttribute('aria-hidden', 'true');
+    if (labelEl) {
+      labelEl.id = pcwId('label');
+      pcwLinkLabel(labelEl, trigger);
+      trigger.setAttribute('aria-labelledby', labelEl.id + ' ' + value.id);
+      list.setAttribute('aria-labelledby', labelEl.id);
+    } else {
+      const hidden = el('span', { id: pcwId('label'), hidden: '' }, name);
+      wrap.appendChild(hidden);
+      trigger.setAttribute('aria-labelledby', hidden.id + ' ' + value.id);
+      list.setAttribute('aria-label', name);
+    }
+    trigger.addEventListener('click', () => pcwSetDropdown(wrap, !list.classList.contains('open')));
+    // Choosing with the keyboard returns focus to the trigger, as the list is about to close.
+    list.addEventListener('click', () => {
+      if (list.contains(document.activeElement)) trigger.focus({ preventScroll: true });
+    }, true);
+    wrap.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      setTimeout(() => {
+        if (wrap.contains(document.activeElement)) return;
+        pcwSetDropdown(wrap, false);
+        pcwRevealInScroller(document.activeElement, wrap.closest('.pcw-sheet-body, .pcw-body'));
+      }, 0);
+    });
+  }
+
+  // Tapping a label focuses its field. A dropdown is focused but not opened.
+  function pcwLinkLabel(labelEl, field) {
+    if (!field.id) field.id = pcwId('field');
+    labelEl.setAttribute('for', field.id);
+    if (field.tagName === 'BUTTON') {
+      labelEl.addEventListener('click', (e) => { e.preventDefault(); field.focus(); });
+    }
+  }
+
+  // Escape closes the open dropdown, then the sheet. Tab stays inside the open sheet.
+  function pcwOnKeydown(e) {
+    if (!state.panelOpen) return;
+    const sheetOpen = optionsSheetEl && optionsSheetEl.classList.contains('open');
+    if (e.key === 'Escape') {
+      const list = panelEl.querySelector('.pcw-dropdown-list.open');
+      if (!list && !sheetOpen) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!list) { closeOptionsSheet(); return; }
+      const wrap = list.parentNode;
+      pcwSetDropdown(wrap, false);
+      wrap.querySelector('.pcw-dropdown-trigger').focus();
+    } else if (e.key === 'Tab' && sheetOpen) {
+      const items = Array.from(optionsSheetEl.querySelectorAll('button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])'))
+        .filter((node) => !node.disabled && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden');
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      const outside = !optionsSheetEl.contains(document.activeElement);
+      if (e.shiftKey && (outside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (outside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+    }
+  }
+  // CHAT-ISSUES TASK-7A/7B (Claude) END
 
   let optionsSheetEl, optionsBackdropEl;
   let pcwResetPinSection = null; // CHAT-ISSUES TASK-5B (Claude): set by buildOptionsSheet()
@@ -1325,13 +1480,16 @@
   function buildOptionsSheet() {
     optionsBackdropEl = el('div', { class: 'pcw-sheet-backdrop' });
     const handle = el('div', { class: 'pcw-sheet-handle' });
-    const closeBtn = el('button', { class: 'pcw-sheet-close', type: 'button', title: 'Close' }, '\u00d7');
+    const closeBtn = el('button', { class: 'pcw-sheet-close', type: 'button', title: 'Close', 'aria-label': 'Close options' }, '\u00d7');
 
     const soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== '0';
-    const soundToggle = el('button', { type: 'button', class: 'pcw-toggle-switch' + (soundEnabled ? ' on' : '') });
+    // CHAT-ISSUES TASK-7B (Claude): switches have a name and a state.
+    const soundToggle = el('button', { type: 'button', class: 'pcw-toggle-switch' + (soundEnabled ? ' on' : ''),
+      role: 'switch', 'aria-label': 'Play the sounds', 'aria-checked': String(soundEnabled) });
     soundToggle.addEventListener('click', () => {
       soundToggle.classList.toggle('on');
       const nowOn = soundToggle.classList.contains('on');
+      soundToggle.setAttribute('aria-checked', String(nowOn));
       localStorage.setItem(SOUND_PREF_KEY, nowOn ? '1' : '0');
     });
 
@@ -1341,16 +1499,16 @@
       soundToggle,
     ]);
 
-    const transcriptRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-download' })),
-      el('div', { class: 'pcw-option-label' }, 'Download transcript'),
+    const transcriptRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable' }, [
+      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-download' })),
+      el('span', { class: 'pcw-option-label' }, 'Download transcript'),
     ]);
     transcriptRow.addEventListener('click', downloadTranscript);
 
-    const accessibilityRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-universal-access' })),
-      el('div', { class: 'pcw-option-label' }, 'Accessibility'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+    const accessibilityRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable', 'aria-expanded': 'false' }, [
+      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-universal-access' })),
+      el('span', { class: 'pcw-option-label' }, 'Accessibility'),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron', 'aria-hidden': 'true' }),
     ]);
     const accessibilityPanel = el('div', { class: 'pcw-accessibility-panel' });
 
@@ -1383,7 +1541,7 @@
     A11Y_OPTIONS.forEach(opt => {
       const isOn = !!a11yPrefs[opt.key];
       applyA11yPref(opt, isOn);
-      const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, el('i', { class: 'fas ' + opt.icon }));
+      const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-label': opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, el('i', { class: 'fas ' + opt.icon, 'aria-hidden': 'true' }));
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const nowOn = !btn.classList.contains('active');
@@ -1402,12 +1560,13 @@
     accessibilityRow.addEventListener('click', () => {
       const isOpen = accessibilityPanel.classList.toggle('open');
       accessibilityRow.classList.toggle('open', isOpen);
+      accessibilityRow.setAttribute('aria-expanded', String(isOpen));
     });
 
-    const pinRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-lock' })),
-      el('div', { class: 'pcw-option-label' }, 'PIN Protection'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+    const pinRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable', 'aria-expanded': 'false' }, [
+      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-lock' })),
+      el('span', { class: 'pcw-option-label' }, 'PIN Protection'),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron', 'aria-hidden': 'true' }),
     ]);
     const pinPanel = el('div', { class: 'pcw-pin-panel' });
 
@@ -1465,6 +1624,8 @@
             pcwRenderLockSettings(off);
           }
           await loadPinStatus(successText);
+          // CHAT-ISSUES TASK-7B (Claude): the redraw removed the focused button.
+          if (optionsSheetEl.classList.contains('open') && !optionsSheetEl.contains(document.activeElement)) pinRow.focus({ preventScroll: true });
         } else {
           msgEl.textContent = json.error || failText;
           msgEl.className = 'pcw-pin-msg error';
@@ -1480,6 +1641,14 @@
 
     function renderPinPanel(authTier, successText) {
       pinPanel.innerHTML = '';
+      // CHAT-ISSUES TASK-7B (Claude): PIN fields are named, Enter submits, results are read out.
+      queueMicrotask(() => {
+        pinPanel.querySelectorAll('input').forEach((input) => {
+          input.setAttribute('aria-label', input.placeholder);
+          input.addEventListener('keydown', (e) => { if (e.key === 'Enter') pinPanel.querySelector('.pcw-pin-save').click(); });
+        });
+        pinPanel.querySelector('.pcw-pin-msg').setAttribute('role', 'status');
+      });
       // CHAT-ISSUES TASK-5B (Claude): the lock and its timing are offered once a PIN exists.
       lockSection.style.display = authTier === 'pin' ? '' : 'none';
       if (authTier === 'pin') pcwLockSyncFromServer(); // CHAT-ISSUES TASK-6B (Claude)
@@ -1531,19 +1700,21 @@
     pinRow.addEventListener('click', () => {
       const isOpen = pinPanel.classList.toggle('open');
       pinRow.classList.toggle('open', isOpen);
+      pinRow.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) loadPinStatus();
     });
 
-    const endSessionRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;' }, el('i', { class: 'fas fa-rotate-left' })),
-      el('div', { class: 'pcw-option-label' }, 'End chat session'),
+    const endSessionRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable' }, [
+      el('span', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-rotate-left' })),
+      el('span', { class: 'pcw-option-label' }, 'End chat session'),
     ]);
     endSessionRow.addEventListener('click', endChatSession);
 
     // CHAT-ISSUES TASK-6B (Claude) START: each control saves the setting on the server, which is
     // what enforces the lock. The rows are redrawn from what was saved.
-    lockToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch', 'aria-label': 'Lock this conversation' });
-    lockDescEl = el('div', { class: 'pcw-lock-desc' }, LOCK_DESC_DEFAULT);
+    lockToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch', role: 'switch', 'aria-label': 'Lock this conversation' });
+    lockDescEl = el('div', { class: 'pcw-lock-desc', id: pcwId('lockdesc'), role: 'status' }, LOCK_DESC_DEFAULT);
+    lockToggleEl.setAttribute('aria-describedby', lockDescEl.id);
     lockToggleEl.addEventListener('click', () => pcwChangeLockPrefs({ enabled: !loadLocalLockPrefs().enabled }));
 
     const lockRow = el('div', { class: 'pcw-option-row' }, [
@@ -1556,7 +1727,7 @@
     ]);
 
     lockDelayPanel = el('div', { class: 'pcw-lock-delay-panel' });
-    lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch', 'aria-label': 'Lock immediately' });
+    lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch', role: 'switch', 'aria-label': 'Lock immediately' });
     const immediateRow = el('div', { class: 'pcw-option-row', style: 'border-bottom:none;padding:6px 0 4px;' }, [
       el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('i', { class: 'fas fa-bolt' })),
       el('div', {}, [
@@ -1579,10 +1750,10 @@
     pcwRenderLockSettings(loadLocalLockPrefs());
     // CHAT-ISSUES TASK-6B (Claude) END
 
-    const languageRow = el('div', { class: 'pcw-option-row pcw-option-clickable' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-language' })),
-      el('div', { class: 'pcw-option-label' }, 'Chat language'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron' }),
+    const languageRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable', 'aria-expanded': 'false' }, [
+      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-language' })),
+      el('span', { class: 'pcw-option-label' }, 'Chat language'),
+      el('i', { class: 'fas fa-chevron-down pcw-option-chevron', 'aria-hidden': 'true' }),
     ]);
     const languagePanel = el('div', { class: 'pcw-accessibility-panel ap4-lang-panel', style: 'flex-direction:column;align-items:stretch;gap:10px;' });
 
@@ -1593,13 +1764,16 @@
       el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
     ]);
     const optLangDropdownList = el('div', { class: 'pcw-dropdown-list' });
-    const langSavedMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#10b981;' }, 'Language updated.');
-    const langErrorMsg = el('div', { class: 'pcw-field-hint', style: 'display:none;color:#ef4444;' }, 'Could not update language. Please try again.');
+    const langSavedMsg = el('div', { class: 'pcw-field-hint', role: 'status', style: 'display:none;color:#10b981;' }, 'Language updated.');
+    const langErrorMsg = el('div', { class: 'pcw-field-hint', role: 'alert', style: 'display:none;color:#ef4444;' }, 'Could not update language. Please try again.');
 
     Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
       const nativeName = SUPPORTED_LANGUAGES[code];
-      const item = el('div', {
+      const item = el('button', {
+        type: 'button',
         class: 'pcw-dropdown-item' + (code === optionsSelectedLanguage ? ' selected' : ''),
+        'aria-pressed': String(code === optionsSelectedLanguage),
+        lang: code,
         'data-value': code,
       }, [
         el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
@@ -1609,10 +1783,8 @@
         optionsSelectedLanguage = code;
         localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
         optLangDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
-        optLangDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
-          i.classList.toggle('selected', i.dataset.value === code);
-        });
-        closeOptLangDropdown();
+        pcwMarkSelected(optLangDropdownList, code);
+        pcwSetDropdown(optLangDropdownWrap, false);
         langSavedMsg.style.display = 'none';
         langErrorMsg.style.display = 'none';
         if (state.chatId) {
@@ -1637,25 +1809,9 @@
       optLangDropdownList.appendChild(item);
     });
 
-    let optLangDropdownOpen = false;
-    function openOptLangDropdown() {
-      optLangDropdownOpen = true;
-      optLangDropdownList.classList.add('open');
-      optLangDropdownTrigger.classList.add('open');
-    }
-    function closeOptLangDropdown() {
-      optLangDropdownOpen = false;
-      optLangDropdownList.classList.remove('open');
-      optLangDropdownTrigger.classList.remove('open');
-    }
-    optLangDropdownTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      optLangDropdownOpen ? closeOptLangDropdown() : openOptLangDropdown();
-    });
-    document.addEventListener('click', closeOptLangDropdown);
-
     optLangDropdownWrap.appendChild(optLangDropdownTrigger);
     optLangDropdownWrap.appendChild(optLangDropdownList);
+    pcwWireDropdown(optLangDropdownWrap, null, 'Chat language'); // CHAT-ISSUES TASK-7A/7B (Claude)
 
     const langNotice = el('div', { class: 'pcw-field-hint' },
       'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
@@ -1671,6 +1827,8 @@
     languageRow.addEventListener('click', () => {
       const isOpen = languagePanel.classList.toggle('open');
       languageRow.classList.toggle('open', isOpen);
+      languageRow.setAttribute('aria-expanded', String(isOpen));
+      if (!isOpen) pcwSetDropdown(optLangDropdownWrap, false);
     });
 
     // CHAT-ISSUES TASK-5B (Claude) START: one PIN section, shown only while a chat is open.
@@ -1689,6 +1847,7 @@
     pcwResetPinSection = () => {
       pinSection.style.display = state.mode === 'live' && state.chatId ? '' : 'none';
       pinRow.classList.remove('open');
+      pinRow.setAttribute('aria-expanded', 'false');
       pinPanel.classList.remove('open');
       pinPanel.innerHTML = '';
       pinBody.style.display = 'none';
@@ -1711,22 +1870,33 @@
 
     closeBtn.addEventListener('click', closeOptionsSheet);
     optionsBackdropEl.addEventListener('click', (e) => { if (e.target === optionsBackdropEl) closeOptionsSheet(); });
-    pcwEnableDragToClose(optionsSheetEl, handle, closeOptionsSheet);
+    pcwEnableDragToClose(optionsSheetEl, handle, closeOptionsSheet, optionsSheetEl.querySelector('.pcw-sheet-header'));
 
     panelEl.appendChild(optionsBackdropEl);
     panelEl.appendChild(optionsSheetEl);
   }
 
+  let pcwSheetReturnFocus = null; // CHAT-ISSUES TASK-7B (Claude)
+
   function openOptionsSheet() {
+    if (optionsSheetEl.classList.contains('open')) return;
     pcwResetPinSection(); // CHAT-ISSUES TASK-5B (Claude): PIN rows only with an open chat
+    pcwCloseDropdowns();
+    pcwSheetReturnFocus = document.activeElement;
     optionsSheetEl.classList.add('open');
     optionsBackdropEl.classList.add('show');
     pcwLockBodyScroll();
+    optionsSheetEl.querySelector('.pcw-sheet-close').focus({ preventScroll: true });
   }
   function closeOptionsSheet() {
+    if (!optionsSheetEl.classList.contains('open')) return; // keeps the scroll lock count right
+    pcwResetSheetDrag();
+    pcwCloseDropdowns();
+    const hadFocus = optionsSheetEl.contains(document.activeElement) || document.activeElement === document.body;
     optionsSheetEl.classList.remove('open');
     optionsBackdropEl.classList.remove('show');
     pcwUnlockBodyScroll();
+    if (hadFocus && pcwSheetReturnFocus && pcwSheetReturnFocus.isConnected) pcwSheetReturnFocus.focus({ preventScroll: true });
   }
 
   const LOCK_PREF_KEY = 'pc_chat_lock_prefs';
@@ -1760,11 +1930,13 @@
     const immediate = prefs.mode === 'immediate';
     lockToggleEl.classList.toggle('on', !!prefs.enabled);
     lockImmediateToggleEl.classList.toggle('on', immediate);
-    lockToggleEl.setAttribute('aria-pressed', String(!!prefs.enabled));
-    lockImmediateToggleEl.setAttribute('aria-pressed', String(immediate));
+    lockToggleEl.setAttribute('aria-checked', String(!!prefs.enabled));
+    lockImmediateToggleEl.setAttribute('aria-checked', String(immediate));
     lockDelayPanel.classList.toggle('open', !!prefs.enabled);
     lockChipsRow.querySelectorAll('.pcw-lock-delay-chip').forEach((chip) => {
-      chip.classList.toggle('selected', !immediate && Number(chip.getAttribute('data-secs')) === prefs.delaySeconds);
+      const selected = !immediate && Number(chip.getAttribute('data-secs')) === prefs.delaySeconds;
+      chip.classList.toggle('selected', selected);
+      chip.setAttribute('aria-pressed', String(selected)); // CHAT-ISSUES TASK-7B (Claude)
     });
   }
 
@@ -2169,6 +2341,7 @@
 
   function closePanel() {
     pcwReleaseMicrophone(false); // CHAT-ISSUES TASK-3 (Claude), issue 46
+    closeOptionsSheet(); // CHAT-ISSUES TASK-7A (Claude): no sheet or scroll lock left behind
     state.panelOpen = false;
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
@@ -2296,8 +2469,8 @@
                 </div>
               </div>
               <div class="field full" style="margin-bottom:16px;">
-                <label>Department *</label>
-                <div class="dept-select">
+                <label id="pcwEmailDeptLabel">Department *</label>
+                <div class="dept-select" role="radiogroup" aria-labelledby="pcwEmailDeptLabel" aria-required="true">
                   <div class="dept-option"><input type="radio" id="pcwEmailDeptSupport" name="department" value="support" required><label for="pcwEmailDeptSupport">Support</label></div>
                   <div class="dept-option"><input type="radio" id="pcwEmailDeptSales" name="department" value="sales"><label for="pcwEmailDeptSales">Sales</label></div>
                   <div class="dept-option"><input type="radio" id="pcwEmailDeptAdoption" name="department" value="adoption"><label for="pcwEmailDeptAdoption">Adoption</label></div>
@@ -2335,6 +2508,13 @@
       </div>`;
 
     bodyEl.appendChild(scroll);
+
+    // CHAT-ISSUES TASK-7B (Claude), issue 40: these two labels name a group and a custom control,
+    // which a "for" attribute does not focus.
+    scroll.querySelector('#pcwEmailDeptLabel').addEventListener('click', () =>
+      (scroll.querySelector('input[name="department"]:checked') || scroll.querySelector('input[name="department"]')).focus());
+    scroll.querySelector('label[for="pcwEmailDropZone"]').addEventListener('click', () =>
+      scroll.querySelector('#pcwEmailDropZone').focus());
 
     const previewModal = el('div', { class: 'pcw-email-preview-modal', 'data-email-preview-modal': '' });
     const previewBox = el('div', { class: 'pcw-email-modal-box' });
@@ -2601,7 +2781,7 @@
     const dropdownList = el('div', { class: 'pcw-dropdown-list' });
 
     REASONS.forEach(r => {
-      const item = el('div', { class: 'pcw-dropdown-item', 'data-value': r.value }, [
+      const item = el('button', { type: 'button', class: 'pcw-dropdown-item', 'aria-pressed': 'false', 'data-value': r.value }, [
         el('span', { class: 'pcw-dropdown-item-label' }, r.label),
         el('span', { class: 'pcw-dropdown-item-radio' }),
       ]);
@@ -2610,30 +2790,11 @@
         reasonInput.value = r.value;
         dropdownTrigger.querySelector('.pcw-dropdown-label').textContent = r.label;
         dropdownTrigger.classList.add('has-value');
-        dropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
-          i.classList.toggle('selected', i.dataset.value === r.value);
-        });
-        closeDropdown();
+        pcwMarkSelected(dropdownList, r.value);
+        pcwSetDropdown(dropdownWrap, false);
       });
       dropdownList.appendChild(item);
     });
-
-    let dropdownOpen = false;
-    function openDropdown() {
-      dropdownOpen = true;
-      dropdownList.classList.add('open');
-      dropdownTrigger.classList.add('open');
-    }
-    function closeDropdown() {
-      dropdownOpen = false;
-      dropdownList.classList.remove('open');
-      dropdownTrigger.classList.remove('open');
-    }
-    dropdownTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dropdownOpen ? closeDropdown() : openDropdown();
-    });
-    document.addEventListener('click', closeDropdown);
 
     dropdownWrap.appendChild(reasonInput);
     dropdownWrap.appendChild(dropdownTrigger);
@@ -2661,8 +2822,11 @@
 
     Object.keys(SUPPORTED_LANGUAGES).forEach(code => {
       const nativeName = SUPPORTED_LANGUAGES[code];
-      const item = el('div', {
+      const item = el('button', {
+        type: 'button',
         class: 'pcw-dropdown-item' + (code === selectedLanguage ? ' selected' : ''),
+        'aria-pressed': String(code === selectedLanguage),
+        lang: code,
         'data-value': code,
       }, [
         el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
@@ -2673,30 +2837,11 @@
         languageInput.value = code;
         localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
         langDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
-        langDropdownList.querySelectorAll('.pcw-dropdown-item').forEach(i => {
-          i.classList.toggle('selected', i.dataset.value === code);
-        });
-        closeLangDropdown();
+        pcwMarkSelected(langDropdownList, code);
+        pcwSetDropdown(langDropdownWrap, false);
       });
       langDropdownList.appendChild(item);
     });
-
-    let langDropdownOpen = false;
-    function openLangDropdown() {
-      langDropdownOpen = true;
-      langDropdownList.classList.add('open');
-      langDropdownTrigger.classList.add('open');
-    }
-    function closeLangDropdown() {
-      langDropdownOpen = false;
-      langDropdownList.classList.remove('open');
-      langDropdownTrigger.classList.remove('open');
-    }
-    langDropdownTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      langDropdownOpen ? closeLangDropdown() : openLangDropdown();
-    });
-    document.addEventListener('click', closeLangDropdown);
 
     langDropdownWrap.appendChild(languageInput);
     langDropdownWrap.appendChild(langDropdownTrigger);
@@ -2750,9 +2895,6 @@
         preferredLanguage: selectedLanguage,
       };
 
-      document.removeEventListener('click', closeDropdown);
-      document.removeEventListener('click', closeLangDropdown);
-
       dlog('submitting pre-chat gate: ' + payload.email);
 
       try {
@@ -2777,6 +2919,16 @@
     });
 
     bodyEl.appendChild(form);
+
+    // CHAT-ISSUES TASK-7B (Claude), issue 40: every label is linked to its field.
+    [nameField, emailField, phoneField, chatIdField].forEach((field) =>
+      pcwLinkLabel(field.querySelector('label'), field.querySelector('input')));
+    pcwWireDropdown(dropdownWrap, reasonField.querySelector('label'));
+    pcwWireDropdown(langDropdownWrap, languageField.querySelector('label'));
+    const chatIdHint = chatIdField.querySelector('.pcw-field-hint');
+    chatIdHint.id = pcwId('hint');
+    chatIdField.querySelector('input').setAttribute('aria-describedby', chatIdHint.id);
+    errorMsg.setAttribute('role', 'alert');
 
     // CHAT-ISSUES TASK-2B (Claude): refill what the visitor already typed.
     if (prefill) {
