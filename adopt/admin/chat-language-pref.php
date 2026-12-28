@@ -18,16 +18,23 @@ require_once __DIR__ . '/chat-config.php';
 require_once __DIR__ . '/includes/chat-auth.php';
 /* TASK-1 END */
 
-$validLanguages = ['en', 'es', 'fr', 'de', 'zh-Hans', 'pt', 'it', 'ru', 'ja', 'ko', 'ar', 'hi', 'nl', 'pl', 'tr', 'vi', 'th'];
+// CHAT-ISSUES TASK-11 (Claude): languages are checked with chatValidLanguage(), the same
+// list the widget and chat-update-language.php use. Inputs must be text, and the session
+// token is checked before the thread lookup, so unknown chat IDs are not revealed.
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // GET: retrieve current language preference for a thread
+    chatRequireTextFields($_GET, ['chatId', 'sessionToken']); // CHAT-ISSUES TASK-11 (Claude)
     $chatId = trim($_GET['chatId'] ?? '');
     $sessionToken = trim($_GET['sessionToken'] ?? '');
 
     if ($chatId === '') {
         chatRespond(['success' => false, 'error' => 'chatId is required'], 400);
     }
+
+    /* TASK-1 START — enforce session token */
+    chatRequireSessionToken($chatId, $sessionToken);
+    /* TASK-1 END */
 
     $db = chatDb();
 
@@ -39,10 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (!$thread) {
         chatRespond(['success' => false, 'error' => 'Chat not found'], 404);
     }
-
-    /* TASK-1 START — enforce session token */
-    chatRequireSessionToken($chatId, $sessionToken);
-    /* TASK-1 END */
 
     chatRespond([
         'success' => true,
@@ -58,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = $_POST;
     }
 
+    chatRequireTextFields($input, ['chatId', 'preferredLanguage', 'sessionToken']); // CHAT-ISSUES TASK-11 (Claude)
     $chatId = trim($input['chatId'] ?? '');
     $preferredLanguage = trim($input['preferredLanguage'] ?? '');
     $sessionToken = trim($input['sessionToken'] ?? '');
@@ -66,9 +70,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         chatRespond(['success' => false, 'error' => 'chatId and preferredLanguage are required'], 400);
     }
 
-    if (!in_array($preferredLanguage, $validLanguages, true)) {
+    if (!chatValidLanguage($preferredLanguage)) {
         chatRespond(['success' => false, 'error' => 'Invalid language code'], 400);
     }
+
+    /* TASK-1 START — enforce session token for customer requests */
+    chatRequireSessionToken($chatId, $sessionToken);
+    /* TASK-1 END */
 
     $db = chatDb();
 
@@ -80,10 +88,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$thread) {
         chatRespond(['success' => false, 'error' => 'Chat not found'], 404);
     }
-
-    /* TASK-1 START — enforce session token for customer requests */
-    chatRequireSessionToken($chatId, $sessionToken);
-    /* TASK-1 END */
 
     // Update language preference
     $stmt = $db->prepare("UPDATE chat_threads SET preferred_chat_language = ? WHERE chat_id = ?");
