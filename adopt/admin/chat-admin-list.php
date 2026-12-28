@@ -28,6 +28,13 @@ chatRequireAdmin();
 $db = chatDb();
 $action = $_GET['action'] ?? 'list';
 
+/* CHAT-ISSUES TASK-12A START (Claude) - page size per tab (issue 51). The dashboard asks for 20 rows of
+   each tab and raises a tab's limit by 20 each time "Load more" is pressed. */
+function chatAdminListLimit($param) {
+    return max(20, min(100000, (int)($_GET[$param] ?? 20)));
+}
+/* CHAT-ISSUES TASK-12A END */
+
 // <!-- TASK-7 START -->
 // Task 7 — Admin Auth-State Badge. Read-only helpers that turn a chat's
 // existing log_audit() rows (Task 1's contract) into one of five
@@ -172,36 +179,36 @@ if ($action === 'list') {
                 (SELECT m3.body FROM chat_messages m3 WHERE m3.thread_id = t.id AND m3.deleted_at IS NULL ORDER BY m3.id DESC LIMIT 1) AS last_msg_body
          FROM chat_threads t
          WHERE t.status = 'waiting' AND t.archived = 0
-         ORDER BY t.created_at ASC"
+         ORDER BY t.created_at ASC, t.id ASC
+         LIMIT " . chatAdminListLimit('limitWaiting') /* CHAT-ISSUES TASK-12A (Claude) */
     );
     $waiting = $stmt->fetchAll();
 
     // Active: assigned, split mine vs others. Also flags stale claims
     // (Section 7b — claimed but quiet for CHAT_STALE_CLAIM_HOURS) so the
     // dashboard can surface a staleness indicator without a separate call.
-    $stmt = $db->prepare(
-        "SELECT t.*, a.name AS admin_name, a.position AS admin_position, a.photo_url AS admin_photo, a.blue_check AS admin_blue_check,
-                (SELECT COUNT(*) FROM chat_messages m WHERE m.thread_id = t.id AND m.deleted_at IS NULL) AS message_count,
-                (SELECT m2.msg_type FROM chat_messages m2 WHERE m2.thread_id = t.id AND m2.deleted_at IS NULL ORDER BY m2.id DESC LIMIT 1) AS last_msg_type,
-                (SELECT m3.body FROM chat_messages m3 WHERE m3.thread_id = t.id AND m3.deleted_at IS NULL ORDER BY m3.id DESC LIMIT 1) AS last_msg_body,
-                (TIMESTAMPDIFF(HOUR, t.last_activity_at, NOW()) >= ?) AS is_stale
-         FROM chat_threads t
-         LEFT JOIN chat_admin_profiles a ON a.id = t.assigned_admin_id
-         WHERE t.status = 'active' AND t.archived = 0
-         ORDER BY t.last_activity_at DESC"
-    );
-    $stmt->execute([CHAT_STALE_CLAIM_HOURS]);
-    $activeAll = $stmt->fetchAll();
-
-    $activeMine = [];
-    $activeOthers = [];
-    foreach ($activeAll as $row) {
-        if ($adminId && (int)$row['assigned_admin_id'] === $adminId) {
-            $activeMine[] = $row;
-        } else {
-            $activeOthers[] = $row;
-        }
-    }
+    /* CHAT-ISSUES TASK-12A START (Claude) - mine and others are now two limited queries, so each tab
+       pages on its own. <=> is the NULL-safe comparison: an unassigned active thread
+       counts as "others". */
+    $activeRows = function ($match, $limit) use ($db, $adminId) {
+        $stmt = $db->prepare(
+            "SELECT t.*, a.name AS admin_name, a.position AS admin_position, a.photo_url AS admin_photo, a.blue_check AS admin_blue_check,
+                    (SELECT COUNT(*) FROM chat_messages m WHERE m.thread_id = t.id AND m.deleted_at IS NULL) AS message_count,
+                    (SELECT m2.msg_type FROM chat_messages m2 WHERE m2.thread_id = t.id AND m2.deleted_at IS NULL ORDER BY m2.id DESC LIMIT 1) AS last_msg_type,
+                    (SELECT m3.body FROM chat_messages m3 WHERE m3.thread_id = t.id AND m3.deleted_at IS NULL ORDER BY m3.id DESC LIMIT 1) AS last_msg_body,
+                    (TIMESTAMPDIFF(HOUR, t.last_activity_at, NOW()) >= ?) AS is_stale
+             FROM chat_threads t
+             LEFT JOIN chat_admin_profiles a ON a.id = t.assigned_admin_id
+             WHERE t.status = 'active' AND t.archived = 0 AND $match
+             ORDER BY t.last_activity_at DESC, t.id DESC
+             LIMIT " . (int)$limit
+        );
+        $stmt->execute([CHAT_STALE_CLAIM_HOURS, $adminId]);
+        return $stmt->fetchAll();
+    };
+    $activeMine   = $activeRows('t.assigned_admin_id <=> ?', chatAdminListLimit('limitMine'));
+    $activeOthers = $activeRows('NOT (t.assigned_admin_id <=> ?)', chatAdminListLimit('limitOthers'));
+    /* CHAT-ISSUES TASK-12A END */
 
     // Done: closed/history — archived-done threads are excluded here too,
     // they only show in the Archived listing until unarchived.
@@ -211,8 +218,8 @@ if ($action === 'list') {
          FROM chat_threads t
          LEFT JOIN chat_admin_profiles a ON a.id = t.assigned_admin_id
          WHERE t.status = 'done' AND t.archived = 0
-         ORDER BY t.last_activity_at DESC
-         LIMIT 200"
+         ORDER BY t.last_activity_at DESC, t.id DESC
+         LIMIT " . chatAdminListLimit('limitDone') /* CHAT-ISSUES TASK-12A (Claude) */
     );
     $done = $stmt->fetchAll();
 
@@ -224,10 +231,32 @@ if ($action === 'list') {
          FROM chat_threads t
          LEFT JOIN chat_admin_profiles a ON a.id = t.assigned_admin_id
          WHERE t.archived = 1
-         ORDER BY t.last_activity_at DESC
-         LIMIT 200"
+         ORDER BY t.last_activity_at DESC, t.id DESC
+         LIMIT " . chatAdminListLimit('limitArchived') /* CHAT-ISSUES TASK-12A (Claude) */
     );
     $archived = $stmt->fetchAll();
+
+    /* CHAT-ISSUES TASK-12A START (Claude) - full counts for the tab badges, and every unread open thread for
+       the notification bell, which must not depend on which page of the list is loaded. */
+    $countStmt = $db->prepare(
+        "SELECT COALESCE(SUM(status = 'waiting' AND archived = 0), 0) AS waiting,
+                COALESCE(SUM(status = 'active' AND archived = 0 AND assigned_admin_id <=> ?), 0) AS mine,
+                COALESCE(SUM(status = 'active' AND archived = 0 AND NOT (assigned_admin_id <=> ?)), 0) AS others,
+                COALESCE(SUM(status = 'done' AND archived = 0), 0) AS done,
+                COALESCE(SUM(archived = 1), 0) AS archived
+         FROM chat_threads"
+    );
+    $countStmt->execute([$adminId, $adminId]);
+    $totals = array_map('intval', $countStmt->fetch());
+
+    $unreadThreads = $db->query(
+        "SELECT t.chat_id, t.full_name, t.status, t.unread_for_admin,
+                (SELECT m.body FROM chat_messages m WHERE m.thread_id = t.id AND m.deleted_at IS NULL ORDER BY m.id DESC LIMIT 1) AS last_msg_body
+         FROM chat_threads t
+         WHERE t.unread_for_admin = 1 AND t.status IN ('waiting', 'active') AND t.archived = 0
+         ORDER BY t.status = 'active', t.last_activity_at DESC"
+    )->fetchAll();
+    /* CHAT-ISSUES TASK-12A END */
 
     // <!-- TASK-7 START -->
     // Attach the read-only auth_badge field to every thread across all
@@ -261,6 +290,8 @@ if ($action === 'list') {
         'activeOthers' => $activeOthers,
         'done' => $done,
         'archived' => $archived,
+        'totals' => $totals,               // CHAT-ISSUES TASK-12A (Claude)
+        'unreadThreads' => $unreadThreads, // CHAT-ISSUES TASK-12A (Claude)
     ]);
 
 } elseif ($action === 'lookup') {

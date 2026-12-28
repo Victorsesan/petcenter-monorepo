@@ -28,7 +28,7 @@ if (empty($input)) {
 }
 
 // CHAT-ISSUES TASK-2C (Claude)
-chatRequireTextFields($input, ['fullName', 'email', 'reason', 'chatId', 'preferredLanguage']);
+chatRequireTextFields($input, ['fullName', 'email', 'phone', 'reason', 'chatId', 'preferredLanguage']); // CHAT-ISSUES TASK-12B (Claude): phone added
 if (isset($input['petContext']) && !is_array($input['petContext'])) {
     chatRespond(['success' => false, 'error' => 'Invalid value for petContext.'], 400);
 }
@@ -37,6 +37,7 @@ $fullName  = trim($input['fullName'] ?? '');
 $email     = trim($input['email'] ?? '');
 $reason    = trim($input['reason'] ?? '');
 $chatId    = trim($input['chatId'] ?? '');
+$phone     = trim($input['phone'] ?? ''); // CHAT-ISSUES TASK-12B (Claude), issue 36: optional, shown to admins only
 $petContext = $input['petContext'] ?? null; // { name, petId, thumbUrl, pageUrl } or null, Section 7b
 
 $preferredLanguage = trim($input['preferredLanguage'] ?? '');
@@ -55,6 +56,10 @@ if (mb_strlen($fullName) > 80) {
 if (preg_match('~(://|www\.|[\p{L}\p{N}-]\.(com|net|org|info|biz|io|co|ru|xyz|ly|me|app|dev|ng|uk|site|online|shop|top|link|click)(?![\p{L}\p{N}]))~iu', $fullName)) {
     chatRespond(['success' => false, 'error' => 'Please enter your name without links.'], 400);
 }
+// CHAT-ISSUES TASK-12B (Claude): same 30-character limit as the form field and the database column.
+if (mb_strlen($phone) > 30) {
+    chatRespond(['success' => false, 'error' => 'Please keep your phone number to 30 characters or fewer.'], 400);
+}
 if (!chatValidEmail($email)) {
     chatRespond(['success' => false, 'error' => 'A valid email is required.']);
 }
@@ -66,6 +71,7 @@ if (!chatValidReason($reason)) {
 // 10 minutes) replace the old start_ip limit and are enforced inside chat_code_create().
 $result = chat_code_create('signin', $email, [
     'fullName'          => $fullName,
+    'phone'             => $phone, // CHAT-ISSUES TASK-12B (Claude): saved by chat-verify-code.php after the code
     'reason'            => $reason,
     'chatId'            => $chatId,
     'petContext'        => $petContext,

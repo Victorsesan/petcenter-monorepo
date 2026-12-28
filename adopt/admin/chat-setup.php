@@ -32,6 +32,7 @@ $statements = [
             chat_id             VARCHAR(20) UNIQUE NOT NULL,
             email               VARCHAR(255) NOT NULL,
             full_name           VARCHAR(255) NOT NULL,
+            phone               VARCHAR(30) NULL,
             reason              VARCHAR(50),
             pet_context         JSON NULL,
             status              ENUM('waiting','active','done') DEFAULT 'waiting',
@@ -290,6 +291,19 @@ foreach ($statements as $table => $sql) {
         echo "[FAIL] $table — " . $e->getMessage() . "\n";
     }
 }
+
+/* CHAT-ISSUES TASK-12B START (Claude), issue 36: CREATE TABLE IF NOT EXISTS does not change a table that
+   already exists, so add the phone column to an existing database. Safe to re-run. */
+try {
+    if (!$pdo->query("SHOW COLUMNS FROM chat_threads LIKE 'phone'")->fetch()) {
+        $pdo->exec("ALTER TABLE chat_threads ADD COLUMN phone VARCHAR(30) NULL");
+    }
+    echo "[OK]   chat_threads.phone\n";
+} catch (PDOException $e) {
+    $allOk = false;
+    echo "[FAIL] chat_threads.phone — " . $e->getMessage() . "\n";
+}
+/* CHAT-ISSUES TASK-12B END */
 
 echo "\n";
 
