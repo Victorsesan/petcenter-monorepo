@@ -68,8 +68,33 @@ if (chatIsAdminAuthenticated()) {
 $chunkDir = CHAT_UPLOAD_TEMP_DIR . 'chunks/';
 if (!is_dir($chunkDir)) @mkdir($chunkDir, 0755, true);
 
-$sessionDir = $chunkDir . preg_replace('/[^A-Za-z0-9_\-]/', '', $sessionId ?: $uploadId);
+// CHAT-ISSUES TASK-9A (Claude), issue 33: an id with no usable characters would point at chunks/ itself.
+$sessionName = preg_replace('/[^A-Za-z0-9_\-]/', '', $sessionId ?: $uploadId);
+if ($sessionName === '') {
+    chatRespond(['success' => false, 'error' => 'Invalid uploadId'], 400);
+}
+$sessionDir = $chunkDir . $sessionName;
 if (!is_dir($sessionDir)) @mkdir($sessionDir, 0755, true);
+
+// CHAT-ISSUES TASK-9A (Claude) START, issue 33: total size and real file type.
+define('CHAT_VIDEO_REAL_MIME', ['video/mp4', 'video/x-m4v', 'video/quicktime', 'video/webm', 'video/x-matroska',
+    'video/ogg', 'application/ogg', 'video/x-msvideo', 'video/avi', 'video/vnd.avi', 'video/msvideo',
+    'video/mpeg', 'video/3gpp', 'video/3gpp2']);
+
+function chatDiscardUpload($sessionDir) {
+    foreach (glob($sessionDir . '/*') ?: [] as $f) @unlink($f);
+    @rmdir($sessionDir);
+}
+
+function chatRefuseVideo($sessionDir, $error, $status) {
+    chatDiscardUpload($sessionDir);
+    chatRespond(['success' => false, 'error' => $error], $status);
+}
+
+function chatVideoTooLargeMessage() {
+    return 'Video too large. Max: ' . round(CHAT_VIDEO_MAX_BYTES / 1024 / 1024) . 'MB';
+}
+// CHAT-ISSUES TASK-9A (Claude) END
 
 // ── UPLOAD CHUNK ─────────────────────────────────────────────────────────────
 if ($action === 'upload') {
@@ -103,6 +128,14 @@ if ($action === 'upload') {
     }
 
     $chunkFile = $sessionDir . '/chunk_' . str_pad($chunkIndex, 4, '0', STR_PAD_LEFT);
+    // CHAT-ISSUES TASK-9A (Claude), issue 33: stop as soon as the stored chunks would pass the limit.
+    $storedBytes = 0;
+    foreach (glob($sessionDir . '/chunk_*') ?: [] as $f) {
+        if ($f !== $chunkFile) $storedBytes += filesize($f);
+    }
+    if ($storedBytes + $chunk['size'] > CHAT_VIDEO_MAX_BYTES) {
+        chatRefuseVideo($sessionDir, chatVideoTooLargeMessage(), 413);
+    }
     if (!move_uploaded_file($chunk['tmp_name'], $chunkFile)) {
         echo json_encode(['success' => false, 'error' => 'Failed to save chunk']);
         exit;
@@ -131,12 +164,18 @@ if ($action === 'finalize') {
     }
 
     // Verify all chunks present
+    // CHAT-ISSUES TASK-9A (Claude), issue 33: add up the real sizes before assembling.
+    $totalBytes = 0;
     for ($i = 0; $i < $totalChunks; $i++) {
         $f = $sessionDir . '/chunk_' . str_pad($i, 4, '0', STR_PAD_LEFT);
         if (!file_exists($f)) {
             echo json_encode(['success' => false, 'error' => 'Missing chunk ' . $i]);
             exit;
         }
+        $totalBytes += filesize($f);
+    }
+    if ($totalBytes > CHAT_VIDEO_MAX_BYTES) {
+        chatRefuseVideo($sessionDir, chatVideoTooLargeMessage(), 413);
     }
 
     $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
@@ -159,16 +198,26 @@ if ($action === 'finalize') {
     }
     fclose($fp);
 
-    @unlink($sessionDir . '/filename.txt');
-    @rmdir($sessionDir);
+    // CHAT-ISSUES TASK-9A (Claude): also removes any chunk beyond totalChunks.
+    chatDiscardUpload($sessionDir);
     @chmod($destFile, 0644);
+
+    // CHAT-ISSUES TASK-9A (Claude), issue 33: the file's content decides, not its name.
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mimeType = finfo_file($finfo, $destFile);
+    finfo_close($finfo);
+    if (!in_array($mimeType, CHAT_VIDEO_REAL_MIME, true)) {
+        @unlink($destFile);
+        chatRespond(['success' => false, 'error' => 'This file is not a supported video.'], 415);
+    }
 
     // Write sidecar JSON (same pattern as chat-upload-temp.php)
     $meta = [
         'token'      => $token,
         'kind'       => 'video',
         'original'   => $fileName,
-        'mime'       => 'video/' . $ext,
+        'mime'       => $mimeType, // CHAT-ISSUES TASK-9A (Claude): the detected type
+        'size'       => $totalBytes,
         'extension'  => $ext,
         'created_at' => date('Y-m-d H:i:s'),
         'expires_at' => date('Y-m-d H:i:s', time() + 7200),

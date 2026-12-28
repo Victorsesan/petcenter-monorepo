@@ -6129,6 +6129,42 @@ function buildJoinedBannerAdmin(evt) {
   return banner;
 }
 
+// CHAT-ISSUES TASK-9A (Claude) START, issue 29: media links last one hour.
+async function cadFreshMediaUrl(msg, chatId) {
+  try {
+    const r = await fetch(`chat-admin-poll.php?chatId=${encodeURIComponent(chatId)}&lastMessageId=${Number(msg.id) - 1}`, {
+      headers: { 'X-Admin-Token': getAdminToken() }
+    });
+    const json = await r.json();
+    const found = (json.messages || []).find(m => Number(m.id) === Number(msg.id));
+    if (found && found.media_url) return (msg.media_url = found.media_url);
+  } catch (e) { window.dlog('Chat: media link renewal failed - ' + e.message, 'error'); }
+  return null;
+}
+
+function cadRenewOnError(node, msg) {
+  const chatId = chatAdmin.activeThreadId;
+  let lastTry = 0;
+  node.addEventListener('error', async () => {
+    if (Date.now() - lastTry < 30000) return; // a file that is really gone must not loop
+    lastTry = Date.now();
+    const at = node.currentTime || 0;
+    const url = await cadFreshMediaUrl(msg, chatId);
+    if (!url) return;
+    node.src = url;
+    if (at) node.addEventListener('loadedmetadata', () => { node.currentTime = at; }, { once: true });
+  });
+}
+
+async function cadOpenMedia(msg) {
+  const chatId = chatAdmin.activeThreadId;
+  const tab = window.open('', '_blank'); // opened during the click, so it is not blocked as a popup
+  const url = (await cadFreshMediaUrl(msg, chatId)) || msg.media_url;
+  if (tab && url) tab.location.replace(url);
+  else if (tab) tab.close();
+}
+// CHAT-ISSUES TASK-9A (Claude) END
+
 function renderAdminMessage(msg) {
   const isAdmin = msg.from_type === 'admin';
   const isSystem = msg.from_type === 'system';
@@ -6200,19 +6236,23 @@ function renderAdminMessage(msg) {
     bodyTextEl.textContent = msg.body || '';
     bubble.appendChild(bodyTextEl);
   } else if (msg.msg_type === 'image' || msg.msg_type === 'video' || msg.msg_type === 'audio') {
-    const p = msg.media_path ? '/admin/' + msg.media_path : '';
+    const p = msg.media_url || ''; // CHAT-ISSUES TASK-9A (Claude): signed link, valid 1 hour
     if (msg.msg_type === 'image') {
       const img = document.createElement('img');
       img.src = p; img.style.cssText = 'max-width:220px;border-radius:8px;display:block;cursor:pointer;';
-      img.addEventListener('click', () => window.open(p, '_blank'));
+      cadRenewOnError(img, msg); // CHAT-ISSUES TASK-9A (Claude)
+      img.addEventListener('click', () => cadOpenMedia(msg));
       bubble.appendChild(img);
     } else if (msg.msg_type === 'video') {
       const vid = document.createElement('video');
+      vid.preload = 'metadata';
       vid.src = p; vid.controls = true; vid.style.cssText = 'max-width:220px;border-radius:8px;display:block;';
+      cadRenewOnError(vid, msg); // CHAT-ISSUES TASK-9A (Claude)
       bubble.appendChild(vid);
     } else {
       const aud = document.createElement('audio');
       aud.src = p; aud.controls = true; aud.style.cssText = 'max-width:220px;height:36px;';
+      cadRenewOnError(aud, msg); // CHAT-ISSUES TASK-9A (Claude)
       bubble.appendChild(aud);
 
       /* TASK-admin234-1a START — Transcript button for voice messages */
@@ -6410,7 +6450,10 @@ async function generateTranscriptClientSide(btn, msg, mediaPath, chatId, adminId
 
   try {
     // Fetch audio file
-    const audioResponse = await fetch(mediaPath);
+    // CHAT-ISSUES TASK-9A (Claude): never transcribe an "expired link" reply as if it were audio.
+    let audioResponse = await fetch(msg.media_url || mediaPath);
+    if (!audioResponse.ok) audioResponse = await fetch((await cadFreshMediaUrl(msg, chatId)) || mediaPath);
+    if (!audioResponse.ok) throw new Error('Could not load the voice message');
     const audioBlob = await audioResponse.blob();
     const audioArrayBuffer = await audioBlob.arrayBuffer();
 

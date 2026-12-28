@@ -1,0 +1,8 @@
+# CHAT-ISSUES TASK-9A (Claude), issue 29: no direct access, chat-media.php serves these files.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
