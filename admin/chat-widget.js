@@ -40,7 +40,10 @@
   const CONFIG = {
     apiBase: '/admin/',        // all chat PHP endpoints live in /admin/ alongside admin-dashboard.html
     pollIntervalFocused: 2500,   // 2-3s while tab focused and chat open
-    pollIntervalBlurred: 15000,  // backs off when tab hidden/blurred
+    // CHAT-ISSUES TASK-8A (Claude), issue 64
+    pollIntervalClosed: 15000,   // panel closed: unread count only
+    pollIntervalHidden: 60000,   // browser tab hidden
+    maxMessageChars: 4000,       // CHAT-ISSUES TASK-8B (Claude): same as CHAT_MESSAGE_MAX_CHARS
     typingPingInterval: 3000,
     draftDebounceMs: 10000,      // Tier 1 item 14 — 10 second "stopped typing" debounce
     // editDeleteWindowMinutes removed — edit/delete is unlimited (no time restriction), per decision
@@ -141,6 +144,14 @@
     lastEventId: 0,
     pollTimer: null,
     pollInFlight: false,
+    // CHAT-ISSUES TASK-8A (Claude): generation counters drop replies to outdated requests.
+    pollGen: 0,
+    peekTimer: null,
+    peekGen: 0,
+    peekSeen: false,
+    peekDeadToken: null,   // a token the server has refused is not asked about again
+    changeCursor: 0,       // CHAT-ISSUES TASK-8C (Claude): server time of the last full reply
+    sending: false,        // CHAT-ISSUES TASK-8B (Claude): one new message at a time
     activeUploadCount: 0,  // drives the beforeunload warning (Tier 1 item 13)
     unreadCount: 0,        // drives the launcher button badge while panel is closed
     composer: {
@@ -586,19 +597,12 @@
   .pcw-msg-row.user .pcw-msg-meta-row { justify-content: flex-end; }
   .pcw-msg-meta-row.faded { opacity: 0; transform: translateY(-2px); pointer-events: none; position: absolute; }
   .pcw-msg-time { white-space: nowrap; }
-  .pcw-edited-tag-btn {
-    border: none; background: none; cursor: pointer; font-size: 10px; font-style: italic;
-    color: #a89c8a; padding: 0; text-decoration: underline; text-underline-offset: 2px;
-    transition: color 0.15s ease;
-  }
-  .pcw-edited-tag-btn:hover, .pcw-edited-tag-btn.active { color: #ED7624; }
-  .pcw-original-reveal {
-    max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease;
-    background: rgba(16,33,75,0.05); border-radius: 8px; margin-top: 0;
-  }
-  .pcw-original-reveal.show { max-height: 200px; opacity: 1; margin-top: 6px; padding: 8px 10px; }
-  .pcw-original-reveal-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #a89c8a; margin-bottom: 3px; }
-  .pcw-original-reveal-text { font-size: 12px; color: #4a4030; font-style: italic; line-height: 1.4; }
+  /* CHAT-ISSUES TASK-8C (Claude): a plain label; the original wording is no longer sent to customers. */
+  .pcw-edited-tag { font-size: 10px; font-style: italic; color: #a89c8a; }
+  /* CHAT-ISSUES TASK-8B (Claude) */
+  .pcw-outbox-row .pcw-msg-bubble > div:first-child { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pcw-composer-note { display: none; margin: 0 0 6px; font-size: 12px; line-height: 1.4; color: #b91c1c; }
+  .pcw-composer-note.show { display: block; }
 
   .pcw-msg-actions {
     display: flex; gap: 4px; margin-top: 3px; opacity: 0; max-height: 0; overflow: hidden;
@@ -723,6 +727,11 @@
   .pcw-voice-preview.active { display: flex; }
 
   .pcw-msg-bubble.pcw-msg-failed { background: #fef2f2; border: 1px solid rgba(239,68,68,0.3); }
+  /* CHAT-ISSUES TASK-8B (Claude): without this the customer bubble's navy wins over the failed style. */
+  .pcw-msg-row.user .pcw-msg-bubble.pcw-msg-failed { background: #fef2f2; color: #2c2416; max-width: 100%; }
+  .pcw-msg-failed .pcw-msg-fail-row { flex-wrap: wrap; font-size: 12px; color: #b91c1c; }
+  .pcw-retry-btn:disabled { opacity: 0.6; cursor: default; }
+  .pcw-retry-btn.pcw-discard-btn { background: none; color: #b91c1c; border: 1px solid #b91c1c; }
   .pcw-msg-fail-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #ef4444; }
   .pcw-retry-btn {
     border: none; background: #ef4444; color: #fff; border-radius: 6px; padding: 3px 8px;
@@ -1116,6 +1125,16 @@
     }
     body[data-pcw-vzone="top"] .pcw-edge-tab { top: 84px; bottom: auto; }
     body[data-pcw-vzone="middle"] .pcw-edge-tab { top: calc(50% - 32px); bottom: auto; }
+    /* CHAT-ISSUES TASK-8A (Claude), issue 5: unread count on the collapsed tab. */
+    .pcw-edge-tab-count {
+      display: none; position: absolute; top: -14px; min-width: 20px; height: 20px; box-sizing: border-box;
+      padding: 0 3px; border-radius: 10px; background: #dc2626; color: #fff; border: 1px solid #fff;
+      font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 18px; text-align: center;
+    }
+    .pcw-edge-tab[data-side="right"] .pcw-edge-tab-count { right: 0; }
+    .pcw-edge-tab[data-side="left"] .pcw-edge-tab-count { left: 0; }
+    .pcw-edge-tab.has-unread .pcw-edge-tab-count { display: block; }
+    .pcw-edge-tab.has-unread.in { opacity: 1; }
   }
   /* short screens (landscape phones): keep top tabs clear of middle ones */
   @media (max-height: 560px) {
@@ -1173,6 +1192,7 @@
       el('span', { 'aria-hidden': 'true', style: 'display:flex;', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' }),
       el('span', { class: 'pcw-edge-tab-label' }, 'Chat'),
       el('span', { class: 'pcw-edge-tab-dot', 'aria-hidden': 'true' }),
+      el('span', { class: 'pcw-edge-tab-count', 'aria-hidden': 'true' }), // CHAT-ISSUES TASK-8A (Claude)
     ]);
 
     headerTitleEl = el('h3', {}, 'Pet Center');
@@ -2119,9 +2139,8 @@
       const pill = messagesEl.querySelector('.pcw-chat-id-pill');
       messagesEl.innerHTML = '';
       if (pill) messagesEl.appendChild(pill);
-      state.lastMessageId = 0;
-      state.lastEventId = 0;
-      state.pollHasRunOnce = false;
+      pcwResetCursors();
+      pcwRenderOutbox(); // CHAT-ISSUES TASK-8B (Claude)
       loadDraft(); // fills the box only if it is empty (reopening the panel rebuilds it)
       startPolling();
     } else {
@@ -2254,6 +2273,8 @@
     Object.assign(state.composer, { text: '', imageTokens: [], audioToken: null, videoTokens: [], uploadingCount: 0 });
     state.activeUploadCount = 0;
 
+    state.changeCursor = 0;
+    state.sending = false;
     showUnreadBadge(0);
     updateLauncherButtonState();
     activeDotEl.style.background = '';
@@ -2292,6 +2313,7 @@
     const storedToken = localStorage.getItem(CONFIG.storageKeyToken);
     if (storedToken) sessions.set(storedToken, localStorage.getItem(CONFIG.storageKeyChatId));
     sessions.forEach((chatId, token) => pcwRevokeSession(chatId || '', token));
+    pcwDropOutbox(Array.from(sessions.values()).concat(state.chatId)); // CHAT-ISSUES TASK-8B (Claude)
     pcwClearChatSession(true);
     pcwDropUnsent(); // CHAT-ISSUES TASK-6B (Claude): only once the customer has confirmed
     state.mode = null;
@@ -2309,9 +2331,9 @@
     if (backdropEl) backdropEl.classList.add('show');
     if (!wasOpen) pcwLockBodyScroll(); // one lock per open panel
     dlog('panel opened');
+    pcwStopPeek(); // CHAT-ISSUES TASK-8A (Claude): the open chat polls for itself
     state.unreadCount = 0;
     showUnreadBadge(0);
-    if (state.chatId) saveUnreadCount(0);
     if (state.mode === 'live' && state.chatId) {
       if (!lockedOverlayEl) rebuildLiveView(); // CHAT-ISSUES TASK-6B (Claude): keep the lock screen
       pcwLockCheckOnPanelOpen();
@@ -2337,15 +2359,10 @@
     messagesEl.appendChild(el('div', { class: 'pcw-chat-id-pill' }, state.chatId));
     bodyEl.appendChild(messagesEl);
     bodyEl.appendChild(buildComposer());
-    const chatId = state.chatId;
-    apiGet('chat-poll.php', { chatId: state.chatId, lastMessageId: 0, lastEventId: 0 }).then(json => {
-      if (json.success && state.chatId === chatId) { // CHAT-ISSUES TASK-3 (Claude)
-        state.lastMessageId = 0;
-        state.lastEventId = 0;
-        state.pollHasRunOnce = false;
-        handlePollResult(json);
-      }
-    });
+    // CHAT-ISSUES TASK-8A (Claude): reload the thread and restart the poll loop, which stops on close.
+    pcwResetCursors();
+    pcwRenderOutbox(); // CHAT-ISSUES TASK-8B (Claude)
+    startPolling();
   }
 
   function closePanel() {
@@ -2357,9 +2374,9 @@
     if (backdropEl) backdropEl.classList.remove('show');
     if (wasOpen) pcwUnlockBodyScroll();
     pcwLockOnPanelClosed();
-    if (state.mode !== 'live') {
-      stopPolling();
-    }
+    stopPolling(); // CHAT-ISSUES TASK-8A (Claude): a closed panel only checks the unread count
+    state.peekSeen = false;
+    pcwSchedulePeek();
     dlog('panel closed');
   }
 
@@ -2368,13 +2385,18 @@
     activeDotEl.classList.toggle('show', hasStoredChat);
   }
 
+  // CHAT-ISSUES TASK-8A (Claude), issue 5: the count is shown on the button and on the collapsed tab.
   function showUnreadBadge(count) {
+    const label = count > 9 ? '9+' : String(count);
+    const note = count > 0 ? ', ' + count + (count === 1 ? ' new reply' : ' new replies') : '';
     if (count > 0) {
-      badgeEl.textContent = count > 9 ? '9+' : String(count);
-      badgeEl.classList.add('show');
-    } else {
-      badgeEl.classList.remove('show');
+      badgeEl.textContent = label;
+      edgeTabEl.querySelector('.pcw-edge-tab-count').textContent = label;
     }
+    badgeEl.classList.toggle('show', count > 0);
+    edgeTabEl.classList.toggle('has-unread', count > 0);
+    edgeTabEl.setAttribute('aria-label', 'Show chat' + note);
+    launcherBtn.setAttribute('aria-label', 'Chat with us' + note);
   }
 
   function renderLauncher() {
@@ -3288,6 +3310,7 @@
     state.status = status;
     state.lastMessageId = skipRestore ? (parseInt(localStorage.getItem(CONFIG.storageKeyLastMsg), 10) || 0) : 0;
     state.lastEventId = 0;
+    state.changeCursor = 0; // CHAT-ISSUES TASK-8C (Claude)
     state.draftKey = chatId;
     state.pollHasRunOnce = false;
 
@@ -3324,8 +3347,8 @@
 
     if (playIntroAnimation) triggerBlobIntro();
 
+    pcwRenderOutbox(); // CHAT-ISSUES TASK-8B (Claude)
     loadDraft();
-    loadUnreadCount();
     // CHAT-ISSUES TASK-3 (Claude): the local lock setting is cleared on logout, so reload it here.
     pcwLockSyncFromServer(); // CHAT-ISSUES TASK-6B (Claude)
     startPolling();
@@ -3439,6 +3462,8 @@
     }
 
     const row = el('div', { class: 'pcw-msg-row ' + msg.from_type });
+    row.dataset.msgId = msg.id; // CHAT-ISSUES TASK-8C (Claude)
+    row.dataset.signature = pcwRowSignature(msg);
 
     if (msg.from_type === 'system') {
       row.appendChild(el('div', { class: 'pcw-msg-bubble' }, msg.body));
@@ -3485,26 +3510,11 @@
     const timeEl = el('span', { class: 'pcw-msg-time' }, formatTime(msg.created_at));
     metaRow.appendChild(timeEl);
 
-    let editedBtn = null;
-    let originalRevealEl = null;
+    // CHAT-ISSUES TASK-8C (Claude), issue 23: "Edited" label only; the original is never sent.
     if (msg.msg_type === 'text' && msg.edited_at) {
-      editedBtn = el('button', { type: 'button', class: 'pcw-edited-tag-btn' }, 'Edited');
-      metaRow.appendChild(editedBtn);
-
-      if (msg.original_body) {
-        originalRevealEl = el('div', { class: 'pcw-original-reveal' }, [
-          el('div', { class: 'pcw-original-reveal-label' }, 'Original message'),
-          el('div', { class: 'pcw-original-reveal-text' }, msg.original_body),
-        ]);
-        editedBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isShown = originalRevealEl.classList.toggle('show');
-          editedBtn.classList.toggle('active', isShown);
-        });
-      }
+      metaRow.appendChild(el('span', { class: 'pcw-edited-tag' }, 'Edited'));
     }
     col.appendChild(metaRow);
-    if (originalRevealEl) col.appendChild(originalRevealEl);
 
     if (isUser && msg.msg_type === 'text' && !msg.deleted_at) {
       const actions = el('div', { class: 'pcw-msg-actions' });
@@ -3513,7 +3523,7 @@
       editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleActionsVisible(false);
-        startInlineEdit(msg, bubble, bodyTextEl, metaRow, timeEl, editedBtn, originalRevealEl);
+        startInlineEdit(msg, bubble, bodyTextEl, metaRow);
       });
       deleteBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteOwnMessage(msg, row); });
       actions.appendChild(editBtn);
@@ -3523,8 +3533,6 @@
       function toggleActionsVisible(show) {
         actions.classList.toggle('show', show);
         metaRow.classList.toggle('faded', show);
-        if (originalRevealEl) originalRevealEl.classList.remove('show');
-        if (editedBtn) editedBtn.classList.remove('active');
       }
 
       let autoHideTimer;
@@ -3546,7 +3554,7 @@
     return row;
   }
 
-  function startInlineEdit(msg, bubble, bodyTextEl, metaRow, timeEl, editedBtn, originalRevealEl) {
+  function startInlineEdit(msg, bubble, bodyTextEl, metaRow) {
     const textarea = el('textarea', { class: 'pcw-edit-input', rows: '2' });
     textarea.value = msg.body;
     bubble.innerHTML = '';
@@ -3569,31 +3577,22 @@
         restoreNormalView();
         return;
       }
+      // CHAT-ISSUES TASK-8B (Claude), issue 42: keep the editor open and say why.
+      if (Array.from(newBody).length > CONFIG.maxMessageChars) {
+        pcwShowNote(pcwTooLongText(newBody));
+        return;
+      }
+      pcwShowNote('');
       try {
         const json = await apiPost('chat-message-edit.php', { chatId: state.chatId, messageId: msg.id, body: newBody });
         if (json.success) {
-          if (!msg.original_body) {
-            msg.original_body = msg.body;
-          }
           bodyTextEl.textContent = newBody;
           msg.body = newBody;
           msg.edited_at = new Date().toISOString();
           restoreNormalView();
-
-          if (!editedBtn) {
-            editedBtn = el('button', { type: 'button', class: 'pcw-edited-tag-btn' }, 'Edited');
-            metaRow.appendChild(editedBtn);
-            const reveal = el('div', { class: 'pcw-original-reveal' }, [
-              el('div', { class: 'pcw-original-reveal-label' }, 'Original message'),
-              el('div', { class: 'pcw-original-reveal-text' }, msg.original_body),
-            ]);
-            metaRow.parentNode.insertBefore(reveal, metaRow.nextSibling);
-            editedBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              const isShown = reveal.classList.toggle('show');
-              editedBtn.classList.toggle('active', isShown);
-            });
-          }
+          const row = bubble.closest('.pcw-msg-row');
+          if (row) row.dataset.signature = pcwRowSignature(msg);
+          if (!metaRow.querySelector('.pcw-edited-tag')) metaRow.appendChild(el('span', { class: 'pcw-edited-tag' }, 'Edited'));
           dlog('message edited: ' + msg.id);
         } else {
           alert('Could not edit message: ' + (json.error || 'unknown error'));
@@ -3786,13 +3785,7 @@
       const json = await apiPost('chat-message-delete.php', { chatId: state.chatId, messageId: msg.id });
       if (json.success) {
         pcwPlayDeleteSound();
-        row.querySelector('.pcw-msg-bubble').outerHTML = '<div class="pcw-msg-bubble pcw-msg-deleted-tombstone">This message was deleted</div>';
-        const actions = row.querySelector('.pcw-msg-actions');
-        if (actions) actions.remove();
-        const metaRow = row.querySelector('.pcw-msg-meta-row');
-        if (metaRow) metaRow.remove();
-        const reveal = row.querySelector('.pcw-original-reveal');
-        if (reveal) reveal.remove();
+        pcwMarkRowDeleted(row);
         dlog('message deleted: ' + msg.id);
       } else {
         alert('Could not delete message: ' + (json.error || 'unknown error'));
@@ -3854,11 +3847,25 @@
     return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
 
-  let tabFocused = !document.hidden;
+  // CHAT-ISSUES TASK-8A (Claude) START, issues 5, 30, 31, 64.
+  // Panel open: full polls (the loop below). Panel closed, also after a page load: a light "peek"
+  // that returns only the unread count and never marks anything seen.
   document.addEventListener('visibilitychange', () => {
-    tabFocused = !document.hidden;
-    dlog('tab visibility changed, focused=' + tabFocused);
+    dlog('tab visibility changed, hidden=' + document.hidden);
+    if (!state.panelOpen) {
+      if (document.hidden) pcwSchedulePeek(); else pcwPeek();
+    } else if (state.mode === 'live' && !state.pollStopped) {
+      // Back in view: fetch at once (this also marks replies seen). Hidden: slow down.
+      if (document.hidden) scheduleNextPoll(); else pollOnce();
+    }
   });
+
+  function pcwResetCursors() {
+    state.lastMessageId = 0;
+    state.lastEventId = 0;
+    state.changeCursor = 0;
+    state.pollHasRunOnce = false;
+  }
 
   function startPolling() {
     stopPolling();
@@ -3868,6 +3875,8 @@
 
   function stopPolling() {
     state.pollStopped = true; // CHAT-ISSUES TASK-3 (Claude): a poll in flight must not reschedule
+    state.pollGen++;
+    state.pollInFlight = false;
     if (state.pollTimer) {
       clearTimeout(state.pollTimer);
       state.pollTimer = null;
@@ -3875,35 +3884,129 @@
   }
 
   async function pollOnce() {
-    if (!state.chatId || state.mode !== 'live' || state.pollInFlight) {
+    if (!state.chatId || state.mode !== 'live' || !state.panelOpen || state.pollInFlight) {
       scheduleNextPoll();
       return;
     }
     state.pollInFlight = true;
     const chatId = state.chatId, token = state.sessionToken; // CHAT-ISSUES TASK-3 (Claude)
+    const gen = state.pollGen;
     try {
-      const json = await apiGet('chat-poll.php', {
+      const params = {
         chatId: state.chatId,
         lastMessageId: state.lastMessageId,
         lastEventId: state.lastEventId,
-      });
+        since: state.changeCursor,
+      };
+      if (document.hidden) params.noread = 1;
+      const json = await apiGet('chat-poll.php', params);
       // CHAT-ISSUES TASK-3 (Claude): drop replies for an ended or replaced session. A 401 is
       // handled in pcwFetch (which also covers the lock case).
+      if (gen !== state.pollGen) return;
       if (json.success && state.chatId === chatId && state.sessionToken === token) {
         handlePollResult(json);
       }
     } catch (err) {
       dlog('poll failed: ' + err.message, 'error');
     }
+    if (gen !== state.pollGen) return;
     state.pollInFlight = false;
     scheduleNextPoll();
   }
 
   function scheduleNextPoll() {
-    if (state.mode !== 'live' || state.pollStopped) return;
+    if (state.mode !== 'live' || state.pollStopped || !state.panelOpen) return;
     clearTimeout(state.pollTimer); // CHAT-ISSUES TASK-3 (Claude): never two poll loops
-    const interval = (tabFocused && state.panelOpen) ? CONFIG.pollIntervalFocused : CONFIG.pollIntervalBlurred;
+    const interval = document.hidden ? CONFIG.pollIntervalHidden : CONFIG.pollIntervalFocused;
     state.pollTimer = setTimeout(pollOnce, interval);
+  }
+
+  function pcwStopPeek() {
+    state.peekGen++;
+    clearTimeout(state.peekTimer);
+  }
+
+  function pcwSchedulePeek() {
+    clearTimeout(state.peekTimer);
+    if (state.panelOpen) return;
+    state.peekTimer = setTimeout(pcwPeek, document.hidden ? CONFIG.pollIntervalHidden : CONFIG.pollIntervalClosed);
+  }
+
+  async function pcwPeek() {
+    pcwStopPeek();
+    if (state.panelOpen) return;
+    const gen = state.peekGen;
+    const chatId = localStorage.getItem(CONFIG.storageKeyChatId);
+    const token = localStorage.getItem(CONFIG.storageKeyToken);
+    if (!chatId || !token || token === state.peekDeadToken || state.tokenRotating) {
+      if (!chatId || !token) pcwSetUnread(0);
+      pcwSchedulePeek();
+      return;
+    }
+    try {
+      // Plain fetch: a stored token that differs from this tab's must not end this tab's session.
+      const res = await fetch(CONFIG.apiBase + 'chat-poll.php?' + new URLSearchParams({ chatId, sessionToken: token, peek: 1 }));
+      const json = await res.json();
+      if (gen !== state.peekGen || localStorage.getItem(CONFIG.storageKeyToken) !== token) {
+        if (gen === state.peekGen) pcwSchedulePeek();
+        return;
+      }
+      if (res.status === 401) {
+        state.peekDeadToken = token;
+        pcwSetUnread(0);
+        pcwOnSessionRejected(chatId, token); // shows "Your session ended" if this chat is loaded
+      } else if (json.success) {
+        pcwSetUnread(json.unread);
+        const active = json.status === 'active';
+        activeDotEl.classList.add('show'); // a stored chat keeps its dot (see updateLauncherButtonState)
+        activeDotEl.style.background = active ? '#10b981' : '';
+        // As before this task: a lock that engages while the panel is closed covers the chat.
+        if (json.locked && state.mode === 'live' && state.chatId === chatId) pcwShowLockedOverlay();
+      }
+    } catch (err) {
+      dlog('unread check failed: ' + err.message, 'error');
+    }
+    if (gen === state.peekGen) pcwSchedulePeek();
+  }
+
+  // The sound plays only when the count rises after the first check.
+  function pcwSetUnread(count) {
+    count = Number(count) || 0;
+    if (state.peekSeen && count > state.unreadCount) pcwPlayReceiveSound();
+    state.peekSeen = true;
+    state.unreadCount = count;
+    showUnreadBadge(count);
+  }
+  // CHAT-ISSUES TASK-8A (Claude) END
+
+  // CHAT-ISSUES TASK-8C (Claude), issue 24: apply an admin's edit or deletion to the open chat.
+  function pcwRowSignature(msg) {
+    return JSON.stringify([msg.body, msg.media_path, msg.transcript || '', !!msg.edited_at]);
+  }
+
+  function pcwApplyChanges(changes, botInfo) {
+    if (!messagesEl) return;
+    changes.forEach(change => {
+      const row = messagesEl.querySelector('.pcw-msg-row[data-msg-id="' + Number(change.id) + '"]');
+      if (!row || row.querySelector('.pcw-edit-input')) return; // the customer is editing it
+      if (change.deleted) {
+        if (!row.querySelector('.pcw-msg-deleted-tombstone')) pcwMarkRowDeleted(row);
+        return;
+      }
+      if (row.dataset.signature === pcwRowSignature(change)) return;
+      if (botInfo && change.from_type === 'bot') {
+        change.admin_name = botInfo.name;
+        change.admin_photo = botInfo.photoUrl;
+      }
+      row.replaceWith(renderMessage(change));
+    });
+  }
+
+  // Removes the content and every control of a deleted message.
+  function pcwMarkRowDeleted(row) {
+    const bubble = row.querySelector('.pcw-msg-bubble');
+    if (bubble) bubble.outerHTML = '<div class="pcw-msg-bubble pcw-msg-deleted-tombstone">This message was deleted</div>';
+    row.querySelectorAll('.pcw-msg-actions, .pcw-msg-meta-row').forEach(node => node.remove());
   }
 
   function handlePollResult(json) {
@@ -3969,8 +4072,14 @@
         const isDelayedBotReveal = !!(messagesEl && state.panelOpen) &&
           msg.from_type === 'bot' && isGenuinelyNew && state.pollHasRunOnce;
 
+        // CHAT-ISSUES TASK-8B (Claude): the server has this message, so its failed bubble goes.
+        if (msg.from_type === 'user' && msg.group_id) pcwRemoveFromOutbox(msg.group_id);
+
         if (messagesEl && state.panelOpen) {
-          if (isDelayedBotReveal) {
+          const shown = messagesEl.querySelector('.pcw-msg-row[data-msg-id="' + Number(msg.id) + '"]');
+          if (shown) {
+            shown.replaceWith(renderMessage(msg)); // never draw one message twice
+          } else if (isDelayedBotReveal) {
             appendBotMessageWithDelay(msg);
           } else {
             messagesEl.appendChild(renderMessage(msg));
@@ -3980,15 +4089,15 @@
         if (isGenuinelyNew && (msg.from_type === 'admin' || msg.from_type === 'bot') && state.pollHasRunOnce && !isDelayedBotReveal) {
           pcwPlayReceiveSound();
         }
-
-        if (!state.panelOpen && msg.from_type === 'admin') {
-          state.unreadCount++;
-          showUnreadBadge(state.unreadCount);
-          saveUnreadCount(state.unreadCount);
-        }
       }
     });
     state.pollHasRunOnce = true;
+
+    // CHAT-ISSUES TASK-8C (Claude)
+    pcwApplyChanges(json.changes || [], botInfo);
+    if (json.cursor) state.changeCursor = json.cursor;
+    // CHAT-ISSUES TASK-8B (Claude): unsent messages stay below the conversation.
+    if (messagesEl && merged.length) messagesEl.querySelectorAll('.pcw-outbox-row').forEach(row => messagesEl.appendChild(row));
 
     if (json.messages && json.messages.length) {
       localStorage.setItem(CONFIG.storageKeyLastMsg, String(state.lastMessageId));
@@ -4161,33 +4270,6 @@
     return form;
   }
 
-  async function saveUnreadCount(count) {
-    if (!state.chatId) return;
-    try {
-      await pcwFetch(CONFIG.apiBase + 'chat-draft.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'save', draftKey: 'unread:' + state.chatId, body: String(count), sessionToken: state.sessionToken }),
-      });
-    } catch (e) { /* non-critical */ }
-  }
-
-  async function loadUnreadCount() {
-    if (!state.chatId) return;
-    try {
-      const tokenQs = state.sessionToken ? '&sessionToken=' + encodeURIComponent(state.sessionToken) : '';
-      const res = await pcwFetch(CONFIG.apiBase + 'chat-draft.php?action=get&draftKey=' + encodeURIComponent('unread:' + state.chatId) + tokenQs);
-      const json = await res.json();
-      if (json.success && json.draft) {
-        const count = parseInt(json.draft, 10) || 0;
-        if (count > 0 && !state.panelOpen) {
-          state.unreadCount = count;
-          showUnreadBadge(count);
-        }
-      }
-    } catch (e) { /* non-critical */ }
-  }
-
   function isScrolledToBottom() {
     if (!messagesEl) return true;
     return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 60;
@@ -4245,6 +4327,7 @@
     composer.appendChild(attachRowEl);
     composer.appendChild(voicePreviewEl);
     composer.appendChild(recordingBarEl);
+    composer.appendChild(el('div', { class: 'pcw-composer-note', role: 'alert' })); // CHAT-ISSUES TASK-8B (Claude)
     composer.appendChild(row);
     composer.appendChild(imageInput);
     composer.appendChild(videoInput);
@@ -4255,9 +4338,9 @@
   }
 
   function updateSendButtonState() {
-    const uploading = state.composer.uploadingCount > 0;
-    sendBtnEl.disabled = uploading;
-    if (sendBtnEl) sendBtnEl.style.opacity = uploading ? '0.5' : '1';
+    const busy = state.composer.uploadingCount > 0 || state.sending; // CHAT-ISSUES TASK-8B (Claude)
+    sendBtnEl.disabled = busy;
+    if (sendBtnEl) sendBtnEl.style.opacity = busy ? '0.5' : '1';
   }
 
   async function handleAttach(kind, file) {
@@ -4312,6 +4395,7 @@
         if (state.chatId !== uploadChatId) return; // CHAT-ISSUES TASK-3 (Claude)
         if (token) {
           tokenSlot = token;
+          chip.dataset.token = token; // CHAT-ISSUES TASK-8B (Claude)
           state.composer.videoTokens.push(token);
           chip.classList.remove('uploading'); chip.classList.add('ready');
           chip.querySelector('.pcw-chip-status').textContent = 'Ready';
@@ -4333,6 +4417,7 @@
         if (state.chatId !== uploadChatId) return; // CHAT-ISSUES TASK-3 (Claude)
         if (json.success) {
           tokenSlot = json.token;
+          chip.dataset.token = json.token; // CHAT-ISSUES TASK-8B (Claude)
           if (kind === 'image') state.composer.imageTokens.push(json.token);
           else state.composer.audioToken = json.token;
           chip.classList.remove('uploading'); chip.classList.add('ready');
@@ -4543,102 +4628,205 @@
     voicePreviewEl.appendChild(discardBtn);
   }
 
-  async function sendComposedMessage(retryPayload) {
-    const isRealRetry = retryPayload && typeof retryPayload === 'object' &&
-                        !(retryPayload instanceof Event) && retryPayload.chatId;
+  // CHAT-ISSUES TASK-8B (Claude) START, issues 42, 47.
+  // A message that fails to send is moved out of the composer into its "Not sent" bubble. That is
+  // its only copy; Retry reuses its idempotency key, so the server saves it at most once.
+  async function sendComposedMessage() {
     const c = state.composer;
-    let payload;
-
-    if (!isRealRetry && state.status === 'done') {
-      dismissStaleTicketClosedPrompt();
+    if (state.sending) return;
+    const text = composerInputEl.value.trim();
+    const sentBlob = recordedBlob;
+    if (!text && !c.imageTokens.length && !c.audioToken && !c.videoTokens.length && !sentBlob) return;
+    if (c.uploadingCount > 0) return;
+    // Too long: nothing is sent and the text stays where it is.
+    if (Array.from(text).length > CONFIG.maxMessageChars) {
+      pcwShowNote(pcwTooLongText(text));
+      return;
     }
+    pcwShowNote('');
+    if (state.status === 'done') dismissStaleTicketClosedPrompt();
 
-    if (isRealRetry) {
-      payload = retryPayload;
-      dlog('retrying failed send');
-    } else {
-      const text = composerInputEl.value.trim();
-      if (!text && !c.imageTokens.length && !c.audioToken && !c.videoTokens.length && !recordedBlob) return;
-      if (c.uploadingCount > 0) return;
-
-      sendBtnEl.disabled = true;
-
+    const chatId = state.chatId;
+    state.sending = true;
+    updateSendButtonState();
+    try {
       let audioToken = c.audioToken;
-      if (recordedBlob && !audioToken) {
+      if (sentBlob && !audioToken) {
         try {
           const fd = new FormData();
           const voiceExt = recordedMime.includes('mp4') ? 'mp4' : recordedMime.includes('ogg') ? 'ogg' : 'webm';
-          fd.append('file', recordedBlob, 'voice-message.' + voiceExt);
+          fd.append('file', sentBlob, 'voice-message.' + voiceExt);
           fd.append('kind', 'audio');
           if (state.chatId) fd.append('chatId', state.chatId);
           if (state.sessionToken) fd.append('sessionToken', state.sessionToken);
           const res = await pcwFetch(CONFIG.apiBase + 'chat-upload-temp.php', { method: 'POST', body: fd });
-          if (res.status === 401) { sendBtnEl.disabled = false; return; } // CHAT-ISSUES TASK-3 (Claude)
+          if (res.status === 401) return; // CHAT-ISSUES TASK-3 (Claude)
           const json = await res.json();
-          if (json.success) {
-            audioToken = json.token;
-          } else {
+          if (!json.success) {
             alert('Voice message upload failed: ' + (json.error || 'unknown error'));
-            sendBtnEl.disabled = false;
             return;
           }
+          audioToken = json.token;
         } catch (err) {
           alert('Voice message upload failed. Please try again.');
-          sendBtnEl.disabled = false;
           return;
         }
       }
 
-      payload = {
-        chatId: state.chatId,
+      const payload = {
+        chatId,
         text,
         imageTokens: [...c.imageTokens],
         audioToken: audioToken || '',
         videoTokens: [...c.videoTokens],
         idempotencyKey: uuid(),
       };
+      const error = await pcwPostMessage(payload);
+      if (error !== null) pcwOutbox.push({ payload, error });
+      pcwClearSent(payload, sentBlob, error === null);
+      pcwSaveOutbox();
+      pcwRenderOutbox();
+    } finally {
+      state.sending = false;
+      if (sendBtnEl) updateSendButtonState();
     }
+  }
 
+  // Returns null when the server has the message, otherwise the reason it was not sent.
+  async function pcwPostMessage(payload) {
     dlog('sending composed message');
-    sendBtnEl.disabled = true;
-
     try {
       const json = await apiPost('chat-send.php', payload);
-      if (json.success) {
-        pcwPlaySendSound();
-        if (!isRealRetry) {
-          composerInputEl.value = '';
-          pcwDropUnsent(); // CHAT-ISSUES TASK-6B (Claude)
-          attachRowEl.innerHTML = '';
-          voicePreviewEl.classList.remove('active');
-          voicePreviewEl.innerHTML = '';
-          recordedBlob = null;
-          state.composer.imageTokens = [];
-          state.composer.audioToken = null;
-          state.composer.videoTokens = [];
-          clearDraft();
-        }
-        removeFailedBubble(payload);
-        pollOnce();
-      } else {
-        showFailedBubble(payload, json.error || 'unknown error');
-      }
+      if (!json.success) return json.error || 'unknown error';
+      pcwPlaySendSound();
+      pollOnce();
+      return null;
     } catch (err) {
       dlog('send failed: ' + err.message, 'error');
-      showFailedBubble(payload, 'Network error');
+      return 'Network error';
     }
-    sendBtnEl.disabled = false;
   }
+
+  // Takes what was just sent (or moved to a failed bubble) out of the composer. Anything typed or
+  // attached while the request was running stays.
+  function pcwClearSent(payload, sentBlob, delivered) {
+    // Signed out meanwhile: the composer is gone, and the kept copy must not come back twice.
+    if (state.chatId !== payload.chatId) {
+      if (pcwUnsentChat() === payload.chatId) pcwDropUnsent();
+      return;
+    }
+    if (composerInputEl) {
+      const now = composerInputEl.value.trim();
+      if (payload.text && now.startsWith(payload.text)) composerInputEl.value = now.slice(payload.text.length).trim();
+      pcwKeepUnsent(); // an empty value also stops an older server draft from refilling the box
+      if (state.draftTimer) { clearTimeout(state.draftTimer); state.draftTimer = null; }
+      if (!composerInputEl.value && delivered) clearDraft();
+      else saveDraft();
+    }
+    const sent = new Set(payload.imageTokens.concat(payload.videoTokens, payload.audioToken || []));
+    state.composer.imageTokens = state.composer.imageTokens.filter(t => !sent.has(t));
+    state.composer.videoTokens = state.composer.videoTokens.filter(t => !sent.has(t));
+    if (sent.has(state.composer.audioToken)) state.composer.audioToken = null;
+    if (attachRowEl) {
+      attachRowEl.querySelectorAll('.pcw-attach-chip').forEach(chip => {
+        if (sent.has(chip.dataset.token) || chip.classList.contains('failed')) chip.remove();
+      });
+    }
+    if (sentBlob && recordedBlob === sentBlob) {
+      recordedBlob = null;
+      if (voicePreviewEl) {
+        voicePreviewEl.classList.remove('active');
+        voicePreviewEl.innerHTML = '';
+      }
+    }
+  }
+
+  function pcwTooLongText(text) {
+    const max = CONFIG.maxMessageChars.toLocaleString('en-US');
+    return 'Messages are limited to ' + max + ' characters. This one is ' +
+      Array.from(text).length.toLocaleString('en-US') + '. Please shorten it or send it in parts.';
+  }
+
+  function pcwShowNote(text) {
+    const note = panelEl.querySelector('.pcw-composer-note');
+    if (!note) return;
+    note.textContent = text;
+    note.classList.toggle('show', !!text);
+  }
+
+  // Failed messages are kept for this tab, so they survive closing the panel and reloading.
+  const PCW_OUTBOX_KEY = 'pc_chat_outbox';
+  let pcwOutbox = (function () {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(PCW_OUTBOX_KEY));
+      return Array.isArray(kept) ? kept.filter(e => e && e.payload) : [];
+    } catch (e) { return []; }
+  })();
+
+  function pcwSaveOutbox() {
+    try {
+      sessionStorage.setItem(PCW_OUTBOX_KEY, JSON.stringify(pcwOutbox.map(e => ({ payload: e.payload, error: e.error }))));
+    } catch (e) { /* storage unavailable: kept in memory only */ }
+  }
+
+  function pcwRemoveFromOutbox(key) {
+    const before = pcwOutbox.length;
+    pcwOutbox = pcwOutbox.filter(e => e.payload.idempotencyKey !== key);
+    if (pcwOutbox.length === before) return;
+    pcwSaveOutbox();
+    pcwRenderOutbox();
+  }
+
+  function pcwDropOutbox(chatIds) {
+    pcwOutbox = pcwOutbox.filter(e => !chatIds.includes(e.payload.chatId));
+    pcwSaveOutbox();
+  }
+
+  function pcwRenderOutbox() {
+    if (!messagesEl) return;
+    const atBottom = isScrolledToBottom();
+    messagesEl.querySelectorAll('.pcw-outbox-row').forEach(row => row.remove());
+    pcwOutbox.filter(e => e.payload.chatId === state.chatId).forEach(entry => messagesEl.appendChild(pcwFailedBubble(entry)));
+    if (atBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function pcwFailedBubble(entry) {
+    const payload = entry.payload;
+    const row = el('div', { class: 'pcw-msg-row user pcw-outbox-row' });
+    const bubble = el('div', { class: 'pcw-msg-bubble pcw-msg-failed' });
+    bubble.appendChild(el('div', {}, payload.text || '(attachment)'));
+    const failRow = el('div', { class: 'pcw-msg-fail-row', role: 'status' });
+    failRow.appendChild(el('i', { class: 'fas fa-triangle-exclamation' }));
+    failRow.appendChild(el('span', {}, entry.sending ? 'Sending...' : 'Not sent \u2014 ' + entry.error));
+    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('i', { class: 'fas fa-rotate-right' }), ' Retry']);
+    const removeBtn = el('button', { type: 'button', class: 'pcw-retry-btn pcw-discard-btn' }, 'Remove');
+    retryBtn.disabled = removeBtn.disabled = !!entry.sending;
+    retryBtn.addEventListener('click', async () => {
+      if (entry.sending) return;
+      entry.sending = true;
+      pcwRenderOutbox();
+      const error = await pcwPostMessage(payload);
+      entry.sending = false;
+      if (error === null) {
+        pcwRemoveFromOutbox(payload.idempotencyKey);
+      } else {
+        entry.error = error;
+        pcwSaveOutbox();
+        pcwRenderOutbox();
+      }
+    });
+    removeBtn.addEventListener('click', () => pcwRemoveFromOutbox(payload.idempotencyKey));
+    failRow.appendChild(retryBtn);
+    failRow.appendChild(removeBtn);
+    bubble.appendChild(failRow);
+    row.appendChild(bubble);
+    return row;
+  }
+  // CHAT-ISSUES TASK-8B (Claude) END
 
   // ============================================
   // DRAFTS (Tier 1 item 14 — 10s debounce, pre-thread temp key handoff)
   // ============================================
-  function removeFailedBubble(payload) {
-    if (!messagesEl) return;
-    const matching = messagesEl.querySelector(`[data-failed-payload='${JSON.stringify(payload).replace(/'/g, "\\'")}']`);
-    if (matching) matching.remove();
-  }
-
   // CHAT-ISSUES TASK-6B (Claude): unsent text is kept in this tab as it is typed,
   // so reopening the panel (which rebuilds the box) or reloading does not lose it.
   const PCW_UNSENT_KEY = 'pc_chat_unsent';
@@ -4652,12 +4840,18 @@
       return kept && kept.chatId === state.chatId ? kept.text : null;
     } catch (e) { return null; }
   }
+  function pcwUnsentChat() {
+    try { return JSON.parse(sessionStorage.getItem(PCW_UNSENT_KEY)).chatId; } catch (e) { return null; }
+  }
   function pcwDropUnsent() {
     try { sessionStorage.removeItem(PCW_UNSENT_KEY); } catch (e) { /* ignore */ }
   }
 
   function onComposerInput() {
     pcwKeepUnsent();
+    // CHAT-ISSUES TASK-8B (Claude), issue 42: warn while typing, before Send is tapped.
+    const value = composerInputEl.value.trim();
+    pcwShowNote(Array.from(value).length > CONFIG.maxMessageChars ? pcwTooLongText(value) : '');
     if (state.draftTimer) clearTimeout(state.draftTimer);
     state.draftTimer = setTimeout(() => { state.draftTimer = null; saveDraft(); }, CONFIG.draftDebounceMs);
     // TASK-8 START (8b — outgoing typing ping)
@@ -4744,27 +4938,6 @@
       await apiPost('chat-draft.php', { action: 'clear', draftKey: key });
       localStorage.removeItem(CONFIG.storageKeyDraftUuid);
     } catch (err) { /* non-critical, ignore */ }
-  }
-
-  function showFailedBubble(payload, errorText) {
-    if (!messagesEl) return; // panel may be closed; the retry option appears next time it's opened and re-attempted manually
-    const row = el('div', { class: 'pcw-msg-row user' });
-    const bubble = el('div', { class: 'pcw-msg-bubble pcw-msg-failed' });
-    bubble.appendChild(el('div', {}, payload.text || '(attachment)'));
-    const failRow = el('div', { class: 'pcw-msg-fail-row' });
-    failRow.appendChild(el('i', { class: 'fas fa-triangle-exclamation' }));
-    failRow.appendChild(el('span', {}, 'Not sent — ' + errorText));
-    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('i', { class: 'fas fa-rotate-right' }), ' Retry']);
-    retryBtn.addEventListener('click', () => {
-      row.remove();
-      sendComposedMessage(payload);
-    });
-    failRow.appendChild(retryBtn);
-    bubble.appendChild(failRow);
-    row.appendChild(bubble);
-    row.dataset.failedPayload = JSON.stringify(payload);
-    messagesEl.appendChild(row);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
   // ============================================
@@ -4983,6 +5156,7 @@
     updateLauncherButtonState();
     wireChatPositionSync();
     wireChatCollapse(); // TASK (Swipe-to-Hide): after position sync, which it reads
+    pcwPeek(); // CHAT-ISSUES TASK-8A (Claude), issue 30: replies are checked after every page load
     dlog('widget initialized');
   }
 

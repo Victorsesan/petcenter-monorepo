@@ -42,25 +42,7 @@ const PCW_LOCK_DELAY_OPTIONS = [60, 300, 900];
 const PCW_LOCK_DELAY_DEFAULT = 300;
 /* TASK-4 END */
 
-/**
- * pcw_lock_table_ensure()
- * One-time, idempotent CREATE TABLE for this feature's own storage.
- * Kept local to this file (not chat-setup.php) since this is new-file-only
- * scope for Task 4 — flagged in the completion file as a note for whoever
- * runs the project-wide schema setup, rather than editing chat-setup.php
- * directly (Scope Lock).
- */
-function pcw_lock_table_ensure(PDO $db) {
-    $db->exec("CREATE TABLE IF NOT EXISTS chat_lock_prefs (
-        principal_id VARCHAR(64) PRIMARY KEY,
-        enabled TINYINT(1) NOT NULL DEFAULT 0,
-        mode ENUM('delay','immediate') NOT NULL DEFAULT 'delay',
-        delay_seconds INT NOT NULL DEFAULT 300,
-        panel_closed_at DATETIME NULL,
-        locked TINYINT(1) NOT NULL DEFAULT 0,
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-    )");
-}
+// CHAT-ISSUES TASK-8A (Claude), issue 64: chat_lock_prefs is created by chat-setup.php only.
 
 /* TASK-4 START — pcw_lock_require_token()
    Session-token gate for the token-gated actions (class 1 in the header).
@@ -115,7 +97,6 @@ if (!is_string($principalId) || $principalId === '' || strlen($principalId) > 64
 /* TASK-4 FIX END */
 
 $db = chatDb(); // existing lazy PDO singleton from chat-config.php — reused, not reimplemented
-pcw_lock_table_ensure($db);
 
 switch ($action) {
 

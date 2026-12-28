@@ -74,7 +74,25 @@ if ($chatId === '') {
     chatRespond(['success' => false, 'error' => 'chatId is required'], 400);
 }
 
+// CHAT-ISSUES TASK-8B (Claude), issue 42
+if (chatTextTooLong($text)) {
+    chatRespond(['success' => false, 'error' => chatTooLongError()], 400);
+}
+
 $db = chatDb();
+
+// CHAT-ISSUES TASK-8B (Claude), issue 47: answers "already saved" for a retry that arrives while the
+// first attempt is still being written. The row lock makes this wait for that attempt to finish.
+function chatSendStopIfSaved(PDO $db, $threadId, $key) {
+    if ($key === '') return;
+    $db->beginTransaction();
+    $db->prepare('SELECT id FROM chat_threads WHERE id = ? FOR UPDATE')->execute([$threadId]);
+    $stmt = $db->prepare('SELECT id FROM chat_messages WHERE thread_id = ? AND group_id = ? LIMIT 1');
+    $stmt->execute([$threadId, $key]);
+    $saved = (bool)$stmt->fetch();
+    $db->commit();
+    if ($saved) chatRespond(['success' => true, 'duplicate' => true, 'groupId' => $key]);
+}
 
 // ── Idempotency guard against accidental double-sends ───────────────────
 if ($idempotencyKey !== '') {
@@ -120,6 +138,22 @@ if (!chatCheckRateLimit('send:' . $chatId, 20, 60)) {
 }
 
 $wasReopenedFromDone = false;
+
+// CHAT-ISSUES TASK-8B (Claude), issue 44: a reply may only point to a message in this chat.
+if ($replyToId === '' || $replyToId === 0 || $replyToId === '0') $replyToId = null;
+if ($replyToId !== null) {
+    $found = false;
+    if (ctype_digit((string)$replyToId)) {
+        $stmt = $db->prepare('SELECT 1 FROM chat_messages WHERE id = ? AND thread_id = ?');
+        $stmt->execute([(int)$replyToId, $thread['id']]);
+        $found = (bool)$stmt->fetchColumn();
+    }
+    if (!$found) {
+        chatRespond(['success' => false, 'error' => 'The message you are replying to is not in this chat.'], 400);
+    }
+    $replyToId = (int)$replyToId;
+}
+
 if ($thread['status'] === 'done') {
     // Sending into a Done thread re-opens it into the waiting queue.
     // Per-reason welcome messages (Scenario B) are handled entirely in
@@ -174,17 +208,17 @@ $resolved = []; // [ ['kind'=>'image','path'=>'...'], ... ]
 
 foreach ($imageTokens as $tok) {
     $path = chatResolveStagedToken($tok);
-    if (!$path) chatRespond(['success' => false, 'error' => "Image upload not found or expired (token: $tok)"], 410);
+    if (!$path) { chatSendStopIfSaved($db, $thread['id'], $idempotencyKey); chatRespond(['success' => false, 'error' => "Image upload not found or expired (token: $tok)"], 410); }
     $resolved[] = ['kind' => 'image', 'path' => $path];
 }
 if ($audioToken !== '') {
     $path = chatResolveStagedToken($audioToken);
-    if (!$path) chatRespond(['success' => false, 'error' => "Audio upload not found or expired"], 410);
+    if (!$path) { chatSendStopIfSaved($db, $thread['id'], $idempotencyKey); chatRespond(['success' => false, 'error' => "Audio upload not found or expired"], 410); }
     $resolved[] = ['kind' => 'audio', 'path' => $path];
 }
 foreach ($videoTokens as $tok) {
     $path = chatResolveStagedToken($tok);
-    if (!$path) chatRespond(['success' => false, 'error' => "Video upload not found or expired (token: $tok)"], 410);
+    if (!$path) { chatSendStopIfSaved($db, $thread['id'], $idempotencyKey); chatRespond(['success' => false, 'error' => "Video upload not found or expired (token: $tok)"], 410); }
     $resolved[] = ['kind' => 'video', 'path' => $path];
 }
 
@@ -199,6 +233,17 @@ try {
     // CHAT-ISSUES TASK-2C (Claude): lock the thread row first, so parallel sends to one chat
     // queue instead of deadlocking (message insert, then thread update).
     $db->prepare('SELECT id FROM chat_threads WHERE id = ? FOR UPDATE')->execute([$thread['id']]);
+
+    // CHAT-ISSUES TASK-8B (Claude), issue 47: checked again under the lock, so two attempts with one
+    // idempotency key can never both be saved.
+    if ($idempotencyKey !== '') {
+        $stmt = $db->prepare('SELECT id FROM chat_messages WHERE thread_id = ? AND group_id = ? LIMIT 1');
+        $stmt->execute([$thread['id'], $idempotencyKey]);
+        if ($stmt->fetch()) {
+            $db->rollBack();
+            chatRespond(['success' => true, 'duplicate' => true, 'groupId' => $idempotencyKey]);
+        }
+    }
 
     $insertedIds = [];
 

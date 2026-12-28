@@ -38,9 +38,9 @@
  * records PIN verification outcomes through the shared audit log. It is not a
  * placeholder or always-allowed stub.
  *
- * chat_session_token TABLE and chat_auth_audit_log TABLE — lazily ensured
- * by pcw_session_token_table_ensure() / pcw_audit_log_table_ensure() below,
- * called from issue_token()/verify_token()/invalidate_all_tokens() and
+ * chat_session_token TABLE and chat_auth_audit_log TABLE — created by
+ * chat-setup.php and used by
+ * issue_token()/verify_token()/invalidate_all_tokens() and
  * log_audit() respectively. The standalone one-time setup script
  * chat-session-token-setup.php (same CREATE TABLE IF NOT EXISTS /
  * delete-after-running pattern as chat-setup.php) is NOT needed at runtime
@@ -78,7 +78,6 @@ define('CHAT_TOKEN_TTL_ABSOLUTE_SECONDS', 60 * 60 * 24);  // 24 hour hard ceilin
  * valid-until-expiry by design.
  */
 function issue_token($principal_id) {
-    pcw_session_token_table_ensure();
     $db = chatDb();
     $raw = bin2hex(random_bytes(32)); // 64 hex chars — 256 bits of entropy, opaque and unguessable
     $hash = hash('sha256', $raw);     // see "Why SHA-256, not bcrypt/Argon2" note below verify_token()
@@ -124,14 +123,14 @@ function issue_token($principal_id) {
  * an actively-used token doesn't die out from under an open conversation,
  * while a genuinely abandoned one still expires on schedule.
  */
-function verify_token($token_string, $principal_id) {
+// CHAT-ISSUES TASK-8A (Claude): $slide is false for the closed-panel unread check, so that
+// background polling does not keep an idle session alive.
+function verify_token($token_string, $principal_id, $slide = true) {
     if ($token_string === '' || $token_string === null || $principal_id === '' || $principal_id === null) {
-        pcw_audit_log_table_ensure();
         log_audit($principal_id ?: 'unknown', 'verify_token', 'missing_input');
         return false;
     }
 
-    pcw_session_token_table_ensure();
     $db = chatDb();
     $hash = hash('sha256', $token_string);
 
@@ -147,6 +146,8 @@ function verify_token($token_string, $principal_id) {
         log_audit($principal_id, 'verify_token', 'invalid_or_expired');
         return false;
     }
+
+    if (!$slide) return true; // CHAT-ISSUES TASK-8A (Claude)
 
     // Sliding idle expiry, never extended past the absolute ceiling computed
     // from the token's original issued_at.
@@ -187,7 +188,6 @@ function verify_token($token_string, $principal_id) {
  * shape, with zero schema deviation to flag.
  */
 function invalidate_all_tokens($principal_id) {
-    pcw_session_token_table_ensure();
     $db = chatDb();
     $db->prepare("DELETE FROM chat_session_token WHERE principal_id = ?")
        ->execute([$principal_id]);
@@ -198,7 +198,6 @@ function invalidate_all_tokens($principal_id) {
 // CHAT-ISSUES TASK-3 (Claude), issue 32: logout revokes only the presented token, so other
 // signed-in devices stay signed in. Returns true if a token was removed.
 function revoke_token($token_string, $principal_id) {
-    pcw_session_token_table_ensure();
     $st = chatDb()->prepare('DELETE FROM chat_session_token WHERE token_hash = ? AND principal_id = ?');
     $st->execute([hash('sha256', $token_string), $principal_id]);
     if ($st->rowCount() < 1) return false;
@@ -231,7 +230,6 @@ function revoke_token($token_string, $principal_id) {
  * populated from day one — not something to add later once it's "needed."
  */
 function log_audit($principal_id, $endpoint, $result) {
-    pcw_audit_log_table_ensure();
     $db = chatDb();
     $db->prepare(
         "INSERT INTO chat_auth_audit_log (principal_id, endpoint, result, created_at) VALUES (?, ?, ?, NOW())"
@@ -256,12 +254,15 @@ function log_audit($principal_id, $endpoint, $result) {
  * mirroring chatIsAdminAuthenticated()'s own dual POST-field/header
  * pattern for the admin token.
  */
-function chatRequireSessionToken($principal_id, $providedToken = null) {
+// CHAT-ISSUES TASK-8A (Claude): $peek is for the unread COUNT only (chat-poll.php?peek=1). It still
+// needs a valid token, but does not extend it, and reports the lock (returns true) instead of
+// refusing, so a locked chat can show a number. No message content may be sent when it is used.
+function chatRequireSessionToken($principal_id, $providedToken = null, $peek = false) {
     $token = ($providedToken !== null && $providedToken !== '')
         ? $providedToken
         : ($_SERVER['HTTP_X_CHAT_TOKEN'] ?? '');
 
-    if ($token === '' || !verify_token($token, $principal_id)) {
+    if ($token === '' || !verify_token($token, $principal_id, !$peek)) {
         chatRespond([
             'success' => false,
             'error'   => 'A valid chat session is required. Please reopen this chat from the start screen.',
@@ -269,13 +270,15 @@ function chatRequireSessionToken($principal_id, $providedToken = null) {
         ], 401);
     }
     // CHAT-ISSUES TASK-6A (Claude), issue 21: every read and write obeys the conversation lock.
-    if (chat_lock_is_locked($principal_id)) {
+    $locked = chat_lock_is_locked($principal_id);
+    if ($locked && !$peek) {
         chatRespond([
             'success' => false,
             'error'   => 'This conversation is locked. Enter your PIN to continue.',
             'code'    => 'CHAT_LOCKED',
         ], 423);
     }
+    return $locked;
 }
 // TASK-1 END
 
@@ -344,47 +347,9 @@ function chat_lock_release_for_sign_in($principal_id): void {
 // TASK-3 START — PIN authentication tier
 if (!defined('CHAT_PIN_FREE_ATTEMPTS')) define('CHAT_PIN_FREE_ATTEMPTS', 3);
 if (!defined('CHAT_PIN_MAX_DELAY_SECONDS')) define('CHAT_PIN_MAX_DELAY_SECONDS', 900);
-function pcw_pin_table_ensure(): void {
-    $db = chatDb();
-    $db->exec("CREATE TABLE IF NOT EXISTS chat_auth (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        principal_id VARCHAR(20) NOT NULL,
-        auth_tier ENUM('none','pin','password') NOT NULL DEFAULT 'none',
-        secret_hash VARCHAR(255) NULL,
-        salt VARCHAR(255) NULL,
-        failed_attempts INT NOT NULL DEFAULT 0,
-        locked_until TIMESTAMP NULL DEFAULT NULL,
-        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        UNIQUE KEY uniq_principal (principal_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
-function pcw_session_token_table_ensure(): void {
-    $db = chatDb();
-    $db->exec("CREATE TABLE IF NOT EXISTS chat_session_token (
-        id            INT AUTO_INCREMENT PRIMARY KEY,
-        token_hash    CHAR(64) NOT NULL,
-        principal_id  VARCHAR(20) NOT NULL,
-        issued_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        expires_at    TIMESTAMP NOT NULL,
-        INDEX (token_hash),
-        INDEX (principal_id),
-        INDEX (expires_at)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
-function pcw_audit_log_table_ensure(): void {
-    $db = chatDb();
-    $db->exec("CREATE TABLE IF NOT EXISTS chat_auth_audit_log (
-        id            INT AUTO_INCREMENT PRIMARY KEY,
-        principal_id  VARCHAR(20) NOT NULL,
-        endpoint      VARCHAR(100) NOT NULL,
-        result        VARCHAR(50) NOT NULL,
-        created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        INDEX (principal_id, created_at)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
+// CHAT-ISSUES TASK-8A (Claude), issue 64: chat_auth, chat_session_token and chat_auth_audit_log
+// are created by chat-setup.php only, not on every request.
 function chat_get_auth_row($principal_id) {
-    pcw_pin_table_ensure();
     // CHAT-ISSUES TASK-1A (Claude): lock time left is measured by the database clock.
     $stmt=chatDb()->prepare('SELECT *, TIMESTAMPDIFF(SECOND, NOW(), locked_until) AS locked_seconds_left FROM chat_auth WHERE principal_id = ? LIMIT 1');
     $stmt->execute([$principal_id]); return $stmt->fetch() ?: null;
@@ -424,12 +389,12 @@ function verify_pin($principal_id,$pin) {
 }
 
 function set_pin($principal_id,$pin) {
-    pcw_pin_table_ensure(); $hash=password_hash((string)$pin,PASSWORD_DEFAULT);
+    $hash=password_hash((string)$pin,PASSWORD_DEFAULT);
     chatDb()->prepare("INSERT INTO chat_auth (principal_id,auth_tier,secret_hash,failed_attempts,locked_until) VALUES (?,'pin',?,0,NULL) ON DUPLICATE KEY UPDATE auth_tier='pin',secret_hash=VALUES(secret_hash),failed_attempts=0,locked_until=NULL")->execute([$principal_id,$hash]);
     invalidate_all_tokens($principal_id); log_audit($principal_id,'pin_set','pin_set');
 }
 function remove_pin($principal_id) {
-    pcw_pin_table_ensure(); chatDb()->prepare("UPDATE chat_auth SET auth_tier='none',secret_hash=NULL,failed_attempts=0,locked_until=NULL WHERE principal_id=?")->execute([$principal_id]);
+    chatDb()->prepare("UPDATE chat_auth SET auth_tier='none',secret_hash=NULL,failed_attempts=0,locked_until=NULL WHERE principal_id=?")->execute([$principal_id]);
     chat_lock_reset($principal_id); // CHAT-ISSUES TASK-6A (Claude): no lock without a PIN
     invalidate_all_tokens($principal_id); log_audit($principal_id,'pin_remove','pin_removed');
 }
@@ -442,6 +407,9 @@ function chat_requires_pin($principal_id) {
 // Written to be reused: Task 5A (forgotten PIN) calls the same functions with its own $purpose.
 // The browser holds a random request id; only its SHA-256 and a password_hash() of the code are stored.
 // Every time comparison is done by the database clock.
+// CHAT-ISSUES TASK-8A (Claude), issue 64: chat-setup.php creates this table. The function below runs
+// only when a query has just failed because the table is missing (setup not re-run on an older
+// install), so that sign-in cannot break. Normal requests never execute it.
 function pcw_code_table_ensure(): void {
     chatDb()->exec("CREATE TABLE IF NOT EXISTS chat_email_codes (
         id           INT AUTO_INCREMENT PRIMARY KEY,
@@ -468,11 +436,17 @@ function pcw_code_table_ensure(): void {
  * A code that could not be sent is deleted again, so a mail failure changes nothing.
  */
 function chat_code_create(string $purpose, string $email, array $payload, callable $send): array {
-    pcw_code_table_ensure();
     $db = chatDb();
     $ip = chatClientIp();
     $email = trim($email);
-    $db->exec('DELETE FROM chat_email_codes WHERE created_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
+    // CHAT-ISSUES TASK-8A (Claude): first query on the table, so a missing table is repaired here.
+    $purge = 'DELETE FROM chat_email_codes WHERE created_at < DATE_SUB(NOW(), INTERVAL 1 DAY)';
+    try {
+        $db->exec($purge);
+    } catch (PDOException $e) {
+        if ($e->getCode() !== '42S02') throw $e;
+        pcw_code_table_ensure();
+    }
 
     // Named locks make "count, then insert" atomic, so parallel requests cannot pass the limits.
     // Always taken in the same order (IP, then email) so two requests cannot deadlock.
@@ -513,7 +487,6 @@ function chat_code_create(string $purpose, string $email, array $payload, callab
 }
 
 function chat_code_row(string $purpose, string $requestId): ?array {
-    pcw_code_table_ensure();
     $st = chatDb()->prepare('SELECT * FROM chat_email_codes WHERE request_hash = ? AND purpose = ? LIMIT 1');
     $st->execute([hash('sha256', $requestId), $purpose]);
     return $st->fetch() ?: null;
@@ -546,7 +519,6 @@ function chat_code_verify(string $purpose, string $requestId, string $code): arr
 
 /** A request whose code was already accepted and is waiting for the next step (the PIN). */
 function chat_code_verified_row(string $purpose, string $requestId): ?array {
-    pcw_code_table_ensure();
     $st = chatDb()->prepare('SELECT * FROM chat_email_codes WHERE request_hash = ? AND purpose = ? AND used_at IS NULL
                              AND verified_at > DATE_SUB(NOW(), INTERVAL ? SECOND) LIMIT 1');
     $st->execute([hash('sha256', $requestId), $purpose, CHAT_CODE_TTL_SECONDS]);

@@ -38,6 +38,12 @@ $lastEventId   = (int)($_GET['lastEventId'] ?? 0);
    here is read (querystring), since this is a GET endpoint */
 $sessionToken  = trim($_GET['sessionToken'] ?? '');
 /* TASK-1 END */
+// CHAT-ISSUES TASK-8A (Claude): peek=1 is the closed-panel check (unread count only); noread=1 is
+// an open panel in a hidden browser tab (full reply, nothing marked seen).
+$peek   = !empty($_GET['peek']);
+$noRead = !empty($_GET['noread']);
+// CHAT-ISSUES TASK-8C (Claude): cursor from the previous reply, to report later edits and deletions.
+$since  = max(0, (int)($_GET['since'] ?? 0));
 
 if ($chatId === '') {
     chatRespond(['success' => false, 'error' => 'chatId is required'], 400);
@@ -58,20 +64,42 @@ if (!$thread) {
    rather than a generic 401), but BEFORE anything below reads or mutates
    any message/event/typing state for this thread. This is the actual fix:
    chatId alone no longer reaches any real data past this point. */
-chatRequireSessionToken($chatId, $sessionToken);
+$locked = chatRequireSessionToken($chatId, $sessionToken, $peek);
 /* TASK-1 END */
 
 $threadId = $thread['id'];
 
-// ── Mark admin messages as seen (read receipts groundwork) ──────────────
-$db->prepare(
-    "UPDATE chat_messages SET status = 'seen'
-     WHERE thread_id = ? AND from_type = 'admin' AND status != 'seen' AND deleted_at IS NULL"
-)->execute([$threadId]);
+// CHAT-ISSUES TASK-8A (Claude) START, issues 5, 30, 31: count only. Nothing is marked as read.
+if ($peek) {
+    $stmt = $db->prepare(
+        "SELECT COUNT(*) FROM chat_messages
+         WHERE thread_id = ? AND from_type = 'admin' AND status != 'seen' AND deleted_at IS NULL"
+    );
+    $stmt->execute([$threadId]);
+    chatRespond([
+        'success' => true,
+        'unread'  => (int)$stmt->fetchColumn(),
+        'status'  => $thread['status'],
+        'locked'  => $locked,
+    ]);
+}
+// CHAT-ISSUES TASK-8A (Claude) END
 
-// Clear the customer's own unread flag now that they're actively polling
-if ($thread['unread_for_user']) {
-    $db->prepare("UPDATE chat_threads SET unread_for_user = 0 WHERE id = ?")->execute([$threadId]);
+// CHAT-ISSUES TASK-8C (Claude): taken before reading, with a small overlap; applying twice is harmless.
+$cursor = (int)$db->query('SELECT UNIX_TIMESTAMP(NOW()) - 2')->fetchColumn();
+
+// ── Mark admin messages as seen (read receipts groundwork) ──────────────
+// CHAT-ISSUES TASK-8A (Claude), issue 31: only while the customer can actually see the chat.
+if (!$noRead) {
+    $db->prepare(
+        "UPDATE chat_messages SET status = 'seen'
+         WHERE thread_id = ? AND from_type = 'admin' AND status != 'seen' AND deleted_at IS NULL"
+    )->execute([$threadId]);
+
+    // Clear the customer's own unread flag now that they're actively polling
+    if ($thread['unread_for_user']) {
+        $db->prepare("UPDATE chat_threads SET unread_for_user = 0 WHERE id = ?")->execute([$threadId]);
+    }
 }
 
 // ── New messages since lastMessageId ─────────────────────────────────────
@@ -84,7 +112,29 @@ $stmt = $db->prepare(
 );
 $stmt->execute([$threadId, $lastMessageId]);
 // CHAT-ISSUES TASK-9A (Claude), issue 29: signed links, after the session token check above.
-$messages = chatAddMediaUrls($stmt->fetchAll());
+// CHAT-ISSUES TASK-8C (Claude): only customer-safe columns leave the server.
+$messages = array_map('chatCustomerMessage', chatAddMediaUrls($stmt->fetchAll()));
+
+// CHAT-ISSUES TASK-8C (Claude) START, issue 24: edits and deletions are recorded on the message row
+// (edited_at, deleted_at). Report those made since the last poll. A deleted message sends its id only.
+$changes = [];
+if ($since > 0) {
+    $stmt = $db->prepare(
+        "SELECT m.*, a.name AS admin_name, a.position AS admin_position, a.photo_url AS admin_photo, a.blue_check AS admin_blue_check
+         FROM chat_messages m
+         LEFT JOIN chat_admin_profiles a ON a.id = m.admin_id
+         WHERE m.thread_id = ? AND m.id <= ?
+           AND (m.edited_at >= FROM_UNIXTIME(?) OR m.deleted_at >= FROM_UNIXTIME(?))
+         ORDER BY m.id ASC"
+    );
+    $stmt->execute([$threadId, $lastMessageId, $since, $since]);
+    foreach ($stmt->fetchAll() as $row) {
+        $changes[] = $row['deleted_at']
+            ? ['id' => $row['id'], 'deleted' => true]
+            : chatCustomerMessage(chatAddMediaUrls([$row])[0]);
+    }
+}
+// CHAT-ISSUES TASK-8C (Claude) END
 
 // ── New events since lastEventId ─────────────────────────────────────────
 $stmt = $db->prepare(
@@ -132,6 +182,8 @@ chatRespond([
     'success'        => true,
     'status'         => $thread['status'],
     'messages'       => $messages,
+    'changes'        => $changes, // CHAT-ISSUES TASK-8C (Claude)
+    'cursor'         => $cursor,  // CHAT-ISSUES TASK-8C (Claude)
     'events'         => $events,
     'adminTyping'    => $adminTyping,
     /* TASK-8 START (8b — expose adminRecording in the response) */
