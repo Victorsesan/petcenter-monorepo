@@ -2377,7 +2377,7 @@ function closeStatusPopup() {
 })();
 // TASK-3 END
 </script>
-<script src="/admin/chat-widget.js?v=20261227a"></script>
+<script src="/admin/chat-widget.js?v=20261228a"></script>
 
 <!-- TASK-1 START — i18n-core.js: applies the language chosen via
      preferences.lang (localStorage) or the URL's own language folder to
@@ -2388,7 +2388,7 @@ function closeStatusPopup() {
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js?v=20261227a" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20261228a" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -2405,7 +2405,7 @@ function closeStatusPopup() {
   PetCenter Accessibility Widget
   ------------------------------
   Single embeddable script. Include with one line on any page:
-    <script src="/assets/js/accessibility-widget.js?v=20261227a" defer><\/script>
+    <script src="/assets/js/accessibility-widget.js?v=20261228a" defer><\/script>
   and it builds its own CSS + markup at runtime -- no per-page HTML edits
   needed. This deliberately replaces the earlier approach (Task 9 + the
   Color Vision Accessibility task), where the widget's full style/markup/
@@ -2450,7 +2450,7 @@ function closeStatusPopup() {
   // Guard against double-initialization: index.html also carries this
   // exact code inline (byte-for-byte copy, kept in sync whenever this
   // file changes) as a fallback for local file:// testing, where the
-  // external <script src="/assets/js/accessibility-widget.js?v=20261227a"> can't
+  // external <script src="/assets/js/accessibility-widget.js?v=20261228a"> can't
   // resolve its root-relative path. When the page IS served normally,
   // both the external file and the inline copy execute -- without this
   // guard that would build the widget's DOM twice, double-register every
@@ -2464,7 +2464,7 @@ function closeStatusPopup() {
   var DEFAULTS = {
     lang: 'en',
     opacity: 90,
-    widgetOpacity: 100,
+    widgetOpacity: 30,
     colorVision: 'normal',
     theme: 'light',
     fontSize: 100,
@@ -2621,7 +2621,19 @@ function closeStatusPopup() {
     } catch (e) { return { opacity: DEFAULTS.opacity, widgetOpacity: DEFAULTS.widgetOpacity }; }
   }
 
+  // Pet detail page only: its own widget defaults on every visit, held in
+  // memory so nothing here changes what the other pages have saved.
+  var PET_DETAIL = document.documentElement.getAttribute('data-pc-widget-page') === 'pet-detail';
+  var petPosition = 'middle-left';
+  var petFlags = { pc_a11y_widget_collapsed: true, pc_widgets_hidden: true, pc_chat_widget_collapsed: false };
+
   function getPreferences() {
+    var prefs = readPreferences();
+    if (PET_DETAIL) prefs.widgetPosition = petPosition;
+    return prefs;
+  }
+
+  function readPreferences() {
     var adminDefaults = readAdminDefaults();
     try {
       var raw = localStorage.getItem(PREFS_KEY);
@@ -2652,11 +2664,13 @@ function closeStatusPopup() {
   }
 
   function setPreferences(partial) {
-    var current = getPreferences();
+    var current = readPreferences();
     var next = {};
     for (var k in current) next[k] = current[k];
     for (var p in partial) if (Object.prototype.hasOwnProperty.call(partial, p)) next[p] = partial[p];
+    if (PET_DETAIL && partial.widgetPosition) { petPosition = partial.widgetPosition; next.widgetPosition = current.widgetPosition; }
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch (e) { /* storage unavailable -- in-memory state still applies for this tab */ }
+    if (PET_DETAIL) next.widgetPosition = petPosition;
     return next;
   }
 
@@ -2884,21 +2898,21 @@ function closeStatusPopup() {
     // transform goes on the trigger, never the wrapper: a transformed
     // wrapper would break the panel's position:fixed layout.
     + '#pcA11yEdgeTab,#pcHideWidgetsRow{display:none;}'
-    + '@media (max-width: 768px), (pointer: coarse) and (max-height: 500px){'
+    + '@media all{'
     + '#pcHideWidgetsRow{display:flex;clear:both;}'
     + '.pc-a11y-widget.pc-a11y-collapsed{pointer-events:none;}'
     + '.pc-a11y-widget.pc-a11y-collapsed .pc-a11y-trigger{opacity:0;visibility:hidden;transition:transform .25s ease,opacity .25s ease,visibility 0s linear .25s;}'
     + '.pc-a11y-widget.pc-a11y-restoring .pc-a11y-trigger{transition:transform .25s ease,opacity .25s ease;}'
     + '.pc-a11y-widget.pc-a11y-collapsed[data-hside="right"] .pc-a11y-trigger{transform:translateX(90px);}'
     + '.pc-a11y-widget.pc-a11y-collapsed[data-hside="left"] .pc-a11y-trigger{transform:translateX(-90px);}'
-    + '#pcA11yEdgeTab{position:fixed;z-index:6100;bottom:16px;flex-direction:column;align-items:center;gap:7px;box-sizing:border-box;width:34px;margin:0;padding:10px 0;background:#10214b;border:2px solid #d7bd88;color:#fff;cursor:pointer;font-size:11px;font-weight:700;box-shadow:0 4px 16px rgba(16,33,75,0.35);touch-action:none;-webkit-tap-highlight-color:transparent;opacity:0;transition:transform .25s ease,opacity .25s ease;}'
-    + '#pcA11yEdgeTab,#pcA11yEdgeTab *{font-family:"Sora",sans-serif!important;letter-spacing:.04em!important;word-spacing:normal!important;line-height:1.2!important;}'
+    + '#pcA11yEdgeTab{position:fixed;z-index:6100;bottom:16px;flex-direction:column;direction:ltr;gap:3px;box-sizing:border-box;width:20px;margin:0;padding:4px 0 0;background:#10214b;border:2px solid #d7bd88;color:#fff;cursor:pointer;font-size:11px;font-weight:700;box-shadow:0 4px 16px rgba(16,33,75,0.35);touch-action:none;-webkit-tap-highlight-color:transparent;opacity:0;transition:transform .25s ease,opacity .25s ease;}'
+    + '#pcA11yEdgeTab,#pcA11yEdgeTab *{font-family:"Sora",sans-serif!important;letter-spacing:.04em!important;word-spacing:normal!important;line-height:1!important;}'
     + '#pcA11yEdgeTab::before{content:"";position:absolute;top:0;bottom:0;left:-8px;right:-8px;}'
     + '#pcA11yEdgeTab.show{display:flex;}'
-    + '#pcA11yEdgeTab[data-side="right"]{right:0;border-right:none;border-radius:10px 0 0 10px;transform:translateX(100%);}'
-    + '#pcA11yEdgeTab[data-side="left"]{left:0;border-left:none;border-radius:0 10px 10px 0;transform:translateX(-100%);}'
+    + '#pcA11yEdgeTab[data-side="right"]{right:0;align-items:flex-end;border-right:none;border-radius:8px 0 0 8px;transform:translateX(100%);}'
+    + '#pcA11yEdgeTab[data-side="left"]{left:0;align-items:flex-start;border-left:none;border-radius:0 8px 8px 0;transform:translateX(-100%);}'
     + '#pcA11yEdgeTab[data-vzone="top"]{top:84px;bottom:auto;}'
-    + '#pcA11yEdgeTab[data-vzone="middle"]{top:calc(50% - 72px);bottom:auto;}'
+    + '#pcA11yEdgeTab[data-vzone="middle"]{top:calc(50% - 58px);bottom:auto;}'
     + '#pcA11yEdgeTab.in{opacity:var(--pc-a11y-icon-opacity,1);}'
     + '#pcA11yEdgeTab[data-side].in{transform:translateX(0);}'
     + '#pcA11yEdgeTab .pc-a11y-edge-label{writing-mode:vertical-rl;white-space:nowrap!important;word-break:normal!important;}'
@@ -2907,6 +2921,8 @@ function closeStatusPopup() {
     + '@media (max-height:560px){#pcA11yEdgeTab[data-vzone="top"]{top:8px;}}'
     + '@media (prefers-reduced-motion:reduce){#pcA11yEdgeTab,.pc-a11y-collapsed .pc-a11y-trigger,.pc-a11y-restoring .pc-a11y-trigger{transition:none;}#pcA11yEdgeTab .pc-a11y-edge-dot{animation:none;}}'
     + '@keyframes pcA11yEdgePulse{0%,100%{opacity:.55;transform:scale(1);}50%{opacity:1;transform:scale(1.3);}}'
+    // An open panel sits above everything, including the other widget and its tab.
+    + '.pc-a11y-widget:has(.pc-a11y-panel.open),.pc-a11y-widget:has(.pc-a11y-statement.open){z-index:20000;}'
     // TASK (Swipe-to-Hide) END
     // ---- Global page effects (applied to the PAGE, not the widget) ----
     + '.pc-a11y-widget,.pc-a11y-widget *{letter-spacing:normal!important;word-spacing:normal!important;line-height:normal!important;font-family:"Sora",sans-serif!important;}'
@@ -3387,6 +3403,8 @@ function closeStatusPopup() {
   function moveWidgetTo(target) {
     var current = getPreferences().widgetPosition;
     if (target === current) return;
+    // Never moves or swaps the docked chat button on the pet detail page.
+    if (PET_DETAIL) { applyAll(setPreferences({ widgetPosition: target })); return; }
     var positions = readWidgetPositions();
     var updated = { a11y: target, chat: positions.chat };
     if (positions.chat === target) updated.chat = current; // swap: chat takes our old spot
@@ -3619,7 +3637,7 @@ function closeStatusPopup() {
     // (not only inside moveWidgetTo), so it's always correct even the
     // very first time this runs, before any drag/D-pad move has happened.
     var syncedPositions = readWidgetPositions();
-    if (syncedPositions.a11y !== prefs.widgetPosition) writeWidgetPositions({ a11y: prefs.widgetPosition, chat: syncedPositions.chat });
+    if (!PET_DETAIL && syncedPositions.a11y !== prefs.widgetPosition) writeWidgetPositions({ a11y: prefs.widgetPosition, chat: syncedPositions.chat });
 
     renderProfileList(prefs);
   }
@@ -3658,13 +3676,15 @@ function closeStatusPopup() {
   var CHAT_COLLAPSE_KEY = 'pc_chat_widget_collapsed';
   var WIDGETS_HIDDEN_KEY = 'pc_widgets_hidden';
   var COLLAPSE_DISTANCE = 22;
-  var mobileQuery = window.matchMedia('(max-width: 768px), (pointer: coarse) and (max-height: 500px)');
   var restoreTimer = null;
 
+  // Hidden is the default: only an explicit '0' means shown.
   function readFlag(key) {
-    try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+    if (PET_DETAIL) return petFlags[key];
+    try { return localStorage.getItem(key) !== '0'; } catch (e) { return false; }
   }
   function writeFlag(key, val) {
+    if (PET_DETAIL) { if (key !== CHAT_COLLAPSE_KEY) petFlags[key] = val; return; }
     try { localStorage.setItem(key, val ? '1' : '0'); } catch (e) { /* ignore */ }
   }
   function syncEdgeTab() {
@@ -4034,7 +4054,7 @@ function closeStatusPopup() {
         justDragged = true;
         // TASK (Swipe-to-Hide): mostly sideways, toward the current edge =
         // collapse. Anything else repositions as before.
-        if (mobileQuery.matches && Math.abs(dx) >= COLLAPSE_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.5
+        if (Math.abs(dx) >= COLLAPSE_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.5
             && (widgetEl.getAttribute('data-hside') === 'right' ? dx > 0 : dx < 0)) {
           closePanel();
           writeFlag(A11Y_COLLAPSE_KEY, true);
@@ -4105,22 +4125,32 @@ function closeStatusPopup() {
     // (bottom-left) -- the clearest, least ambiguous reading of the
     // illustration's center "on" button for a position picker that has no
     // other obvious use for a 5th button beyond the four directions.
-    if (dpadCenter) dpadCenter.addEventListener('click', function () { moveWidgetTo(DEFAULTS.widgetPosition); });
+    if (dpadCenter) dpadCenter.addEventListener('click', function () { moveWidgetTo(PET_DETAIL ? 'middle-left' : DEFAULTS.widgetPosition); });
 
     // Same-tab reaction when the CHAT widget's own drag/D-pad swaps us out
     // of our current spot (storage events don't fire in the tab that made
     // the change, only other tabs -- this custom event covers this tab).
     window.addEventListener('pc:widget-positions-change', function (e) {
-      if (e.detail && e.detail.a11y && e.detail.a11y !== getPreferences().widgetPosition) {
+      if (!PET_DETAIL && e.detail && e.detail.a11y && e.detail.a11y !== getPreferences().widgetPosition) {
         applyAll(setPreferences({ widgetPosition: e.detail.a11y }));
       }
     });
     // TASK (Widget Positioning) END ================================
 
     document.getElementById('pcResetAll').addEventListener('click', function () {
-      try { localStorage.removeItem(PREFS_KEY); } catch (e) { /* ignore */ }
+      closePanel();
+      try {
+        [PREFS_KEY, WIDGET_POS_KEY, A11Y_COLLAPSE_KEY, CHAT_COLLAPSE_KEY, WIDGETS_HIDDEN_KEY].forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) { /* ignore */ }
+      petPosition = 'middle-left'; petFlags.pc_a11y_widget_collapsed = true; petFlags.pc_widgets_hidden = true;
+      var positions = { a11y: DEFAULTS.widgetPosition, chat: 'bottom-right' };
+      writeWidgetPositions(positions);
       applyAll(getPreferences());
-      if (readFlag(WIDGETS_HIDDEN_KEY)) setWidgetsHidden(false); // TASK (Swipe-to-Hide)
+      renderCollapsed();
+      try {
+        window.dispatchEvent(new CustomEvent('pc:widget-positions-change', { detail: positions }));
+        window.dispatchEvent(new CustomEvent('pc:hide-widgets-change'));
+      } catch (e) { /* older browsers */ }
     });
 
     document.addEventListener('mousemove', function (e) {
