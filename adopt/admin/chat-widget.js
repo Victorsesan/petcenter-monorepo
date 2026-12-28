@@ -1243,9 +1243,16 @@
     document.body.style.left = '';
     document.body.style.right = '';
     document.body.style.width = '';
+    // Restore in the same task, so the page is never painted at the top, and
+    // with smooth scrolling off: the site sets html { scroll-behavior: smooth },
+    // which would animate this from the top down to the saved position.
+    const root = document.documentElement;
+    const prevBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, _pcwScrollLockY);
+    root.style.scrollBehavior = prevBehavior;
     requestAnimationFrame(function () {
-      window.scrollTo(0, _pcwScrollLockY);
-      document.body.style.overflowAnchor = '';
+      if (_pcwScrollLockCount === 0) document.body.style.overflowAnchor = '';
     });
   }
 
@@ -2296,10 +2303,11 @@
   function openPanel() {
     // TASK (Swipe-to-Hide): opening from elsewhere on the page restores a hidden launcher.
     if (!PET_DETAIL && readFlag(CHAT_COLLAPSE_KEY)) expandChatWidget();
+    const wasOpen = state.panelOpen;
     state.panelOpen = true;
     panelEl.classList.add('open');
     if (backdropEl) backdropEl.classList.add('show');
-    pcwLockBodyScroll();
+    if (!wasOpen) pcwLockBodyScroll(); // one lock per open panel
     dlog('panel opened');
     state.unreadCount = 0;
     showUnreadBadge(0);
@@ -2343,10 +2351,11 @@
   function closePanel() {
     pcwReleaseMicrophone(false); // CHAT-ISSUES TASK-3 (Claude), issue 46
     closeOptionsSheet(); // CHAT-ISSUES TASK-7A (Claude): no sheet or scroll lock left behind
+    const wasOpen = state.panelOpen;
     state.panelOpen = false;
     panelEl.classList.remove('open');
     if (backdropEl) backdropEl.classList.remove('show');
-    pcwUnlockBodyScroll();
+    if (wasOpen) pcwUnlockBodyScroll();
     pcwLockOnPanelClosed();
     if (state.mode !== 'live') {
       stopPolling();
