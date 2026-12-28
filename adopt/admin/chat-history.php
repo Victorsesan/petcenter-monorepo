@@ -103,7 +103,8 @@ if ($mode === 'full') {
         return $row;
     }, $rows);
 
-    chatRespond(['success' => true, 'messages' => $messages]);
+    // CHAT-ISSUES TASK-8C (Claude), issue 23: never send original_body to the customer.
+    chatRespond(['success' => true, 'messages' => array_map('chatCustomerMessage', $messages)]);
 
 } elseif ($mode === 'media') {
 

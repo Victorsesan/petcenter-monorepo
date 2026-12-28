@@ -97,6 +97,11 @@ if ($adminId) {
        branch, same as every other customer-facing write in this task. */
     chatRequireSessionToken($chatId, $sessionToken);
     /* TASK-1 END */
+
+    // CHAT-ISSUES TASK-8B (Claude), issue 42: an edit obeys the same limit as a new message.
+    if (chatTextTooLong($newBody)) {
+        chatRespond(['success' => false, 'error' => chatTooLongError()], 400);
+    }
 }
 
 // ── Time window check ────────────────────────────────────────────────────
@@ -108,6 +113,7 @@ if (CHAT_EDIT_DELETE_WINDOW_MINUTES > 0 && $minutesSinceSent > CHAT_EDIT_DELETE_
     chatRespond(['success' => false, 'error' => 'This message is too old to edit (window: ' . CHAT_EDIT_DELETE_WINDOW_MINUTES . ' minutes)'], 403);
 }
 
+// CHAT-ISSUES TASK-8C (Claude): edited_at is the record that open chats pick up (chat-poll.php).
 // Preserve original_body only on the first edit
 $originalBody = $message['original_body'] ?? $message['body'];
 

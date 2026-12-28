@@ -388,6 +388,27 @@ function chatValidLanguage($lang) {
 }
 // AP4-TASK-3 END
 
+// CHAT-ISSUES TASK-8B (Claude) START, issue 42: longest text a customer can send or edit to.
+// Counted in characters (not bytes), the same way chat-widget.js counts them.
+if (!defined('CHAT_MESSAGE_MAX_CHARS')) define('CHAT_MESSAGE_MAX_CHARS', 4000);
+function chatTextTooLong($text) {
+    $length = function_exists('mb_strlen') ? mb_strlen($text, 'UTF-8') : preg_match_all('/./su', $text);
+    return $length > CHAT_MESSAGE_MAX_CHARS;
+}
+function chatTooLongError() {
+    return 'Messages are limited to ' . number_format(CHAT_MESSAGE_MAX_CHARS) . ' characters. Please shorten it or send it in parts.';
+}
+// CHAT-ISSUES TASK-8B (Claude) END
+
+// CHAT-ISSUES TASK-8C (Claude), issue 23: the only message fields a customer may receive.
+// original_body and deleted_at are deliberately not listed.
+function chatCustomerMessage(array $row) {
+    static $allowed = ['id', 'from_type', 'admin_id', 'msg_type', 'body', 'media_path', 'media_url', 'media_placeholder',
+        'status', 'reply_to_id', 'reaction', 'group_id', 'edited_at', 'transcript', 'transcript_status',
+        'created_at', 'admin_name', 'admin_position', 'admin_photo', 'admin_blue_check'];
+    return array_intersect_key($row, array_flip($allowed));
+}
+
 // CHAT-ISSUES TASK-1A (Claude), issue 8: called by chat-lock.php, the admin claim/reply
 // endpoints and both upload endpoints, but was never defined (fatal error).
 // REMOTE_ADDR only: forwarded-for headers can be forged by the caller.

@@ -252,6 +252,28 @@ $statements = [
             INDEX idx_principal_id (principal_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ",
+
+    /* CHAT-ISSUES TASK-8A (Claude), issue 64: previously created on first use by
+       includes/chat-auth.php (emailed one-time codes). Keep both shapes in sync. */
+    'chat_email_codes' => "
+        CREATE TABLE IF NOT EXISTS chat_email_codes (
+            id           INT AUTO_INCREMENT PRIMARY KEY,
+            request_hash CHAR(64) NOT NULL,
+            purpose      VARCHAR(20) NOT NULL,
+            email        VARCHAR(255) NOT NULL,
+            ip           VARCHAR(45) NOT NULL,
+            code_hash    VARCHAR(255) NOT NULL,
+            payload      TEXT NOT NULL,
+            attempts     INT NOT NULL DEFAULT 0,
+            created_at   DATETIME NOT NULL,
+            expires_at   DATETIME NOT NULL,
+            verified_at  DATETIME NULL,
+            used_at      DATETIME NULL,
+            UNIQUE KEY uniq_request (request_hash),
+            INDEX (email, created_at),
+            INDEX (ip, created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ",
 ];
 
 echo "Live Chat Widget — Database Setup\n";
