@@ -1246,6 +1246,7 @@ p { color: var(--muted); }
 /* ─── Fixed Bottom Bar ───────────────────────────────────────────────────────── */
 .pc-bottom-bar {
   position: fixed;
+  transform: translateZ(0); /* own layer, to keep it steady while scrolling */
   bottom: 0; left: 0; right: 0;
   z-index: 2000;
   background: #fff;
@@ -4299,8 +4300,8 @@ function showShareToast(message) {
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plyr/3.8.4/plyr.polyfilled.min.js"></script>
-<script src="/admin/chat-widget.js?v=20261228b"></script>
-<script src="/assets/js/accessibility-widget.js?v=20261228a" defer></script>
+<script src="/admin/chat-widget.js?v=20261228d"></script>
+<script src="/assets/js/accessibility-widget.js?v=20261228d" defer></script>
 <script>
 /* ─── Dock chat widget launcher into the bottom bar ───────────────────────────
    chat-widget.js builds its launcher button and appends it directly to

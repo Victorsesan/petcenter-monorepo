@@ -265,7 +265,7 @@
   /* Right-to-left pages: inset-inline-end means left there, so "right" needs its own physical rule. */
   [dir="rtl"] body[data-pcw-hside="right"] .pcw-launcher-btn { right: 20px; left: auto; }
   @media (min-width: 481px) {
-    body[data-pcw-vzone="top"] .pcw-panel { top: 160px; bottom: auto; }
+    body[data-pcw-vzone="top"] .pcw-panel { top: 160px; bottom: auto; max-height: calc(100vh - 168px); }
     body[data-pcw-vzone="middle"] .pcw-panel { top: 50%; bottom: auto; transform: translateY(-50%); }
     body[data-pcw-hside="left"] .pcw-panel { left: 20px; right: auto; }
     [dir="rtl"] body[data-pcw-hside="right"] .pcw-panel { right: 20px; left: auto; }
@@ -1097,8 +1097,8 @@
 
     .pcw-edge-tab {
       position: fixed; z-index: 9997; bottom: 20px;
-      flex-direction: column; gap: 3px; direction: ltr;
-      box-sizing: border-box; width: 20px; margin: 0; padding: 4px 0 0;
+      flex-direction: column; gap: 8px; direction: ltr;
+      box-sizing: border-box; width: 20px; margin: 0; padding: 10px 0 8px;
       background: linear-gradient(135deg, #10214b, #1a2f5c);
       border: 2px solid #d7bd88; color: #fff; cursor: pointer;
       font-family: 'Sora', system-ui, sans-serif; font-size: 11px; font-weight: 700;
@@ -1124,7 +1124,7 @@
       animation: pcwEdgeTabPulse 2.2s ease-in-out infinite;
     }
     body[data-pcw-vzone="top"] .pcw-edge-tab { top: 84px; bottom: auto; }
-    body[data-pcw-vzone="middle"] .pcw-edge-tab { top: calc(50% - 32px); bottom: auto; }
+    body[data-pcw-vzone="middle"] .pcw-edge-tab { top: calc(50% - 44px); bottom: auto; }
     /* CHAT-ISSUES TASK-8A (Claude), issue 5: unread count on the collapsed tab. */
     .pcw-edge-tab-count {
       display: none; position: absolute; top: -14px; min-width: 20px; height: 20px; box-sizing: border-box;
@@ -1149,6 +1149,8 @@
     50% { opacity: 1; transform: scale(1.3); }
   }
   html[data-pc-widget-page="pet-detail"] .pcw-launcher-btn { opacity: 1; }
+  html[data-a11y-large-targets] body button.pcw-edge-tab { min-width: 0 !important; padding: 10px 0 8px !important; }
+  html[data-a11y-large-targets] .pcw-edge-tab::before { left: -24px; right: -24px; }
   /* TASK (Swipe-to-Hide) END */
   `;
 
@@ -5124,7 +5126,10 @@
   function wireChatCollapse() {
     if (PET_DETAIL) return;
     // Tap (or Enter/Space) always expands.
-    edgeTabEl.addEventListener('click', expandChatWidget);
+    edgeTabEl.addEventListener('click', (e) => {
+      expandChatWidget();
+      if (e.detail === 0) launcherBtn.focus(); // keyboard: keep focus on the widget
+    });
     // Swiping the tab toward the screen centre also expands.
     let tabDragging = false, tabStartX = 0;
     edgeTabEl.addEventListener('pointerdown', (e) => {
