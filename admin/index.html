@@ -2844,6 +2844,47 @@ html.dark .dash-theme-toggle__seg.active {
 .cad-bubble--system { }
 .chat-admin-banner { }
 /* TASK-4 END (base defaults) */
+
+/* CHAT-ISSUES TASK-12A START (Claude) - admin chat screen (issues 50, 51). */
+/* Long words and links wrap instead of widening the conversation, the cards or the page. */
+.cad-two-col, .cad-two-col > #chatThreadList, .cad-two-col > #chatThreadDetail { min-width: 0; }
+#chatThreadList, #chatThreadDetail { overflow-wrap: anywhere; }
+#chatThreadDetail .pc-btn, #chatThreadList .pc-btn { overflow-wrap: normal; }
+#chatThreadDetail .chat-admin-banner div, #chatThreadDetail .admin-joined-banner div,
+#chatThreadDetail .cad-msg-row, #chatThreadDetail .cad-msg-row > div, .chat-thread-card > div { min-width: 0; }
+#chatThreadDetail .cad-bubble { max-width: 100%; }
+#chatThreadDetail .cad-bubble img, #chatThreadDetail .cad-bubble video, #chatThreadDetail .cad-bubble audio { max-width: min(220px, 100%) !important; }
+#chatAdminMessages { min-height: 0; overflow-x: hidden; }
+.chat-thread-meta { flex-wrap: wrap; }
+#chatThreadList > * { flex-shrink: 0; }
+.cad-load-more { justify-content: center; }
+.cad-back-bar { display: none; }
+
+@media (max-width: 768px) {
+  /* The list uses the page scroll; an opened conversation covers the whole screen. */
+  .cad-two-col > #chatThreadList { height: auto !important; max-height: none !important; overflow: visible !important; }
+  .cad-two-col:not(.cad-thread-open) > #chatThreadDetail { display: none !important; }
+  .cad-two-col.cad-thread-open > #chatThreadDetail {
+    position: fixed; inset: 0; z-index: 10000; width: 100%;
+    height: 100vh !important; height: 100dvh !important; max-height: none !important;
+    border-radius: 0 !important;
+  }
+  .cad-thread-open .cad-back-bar { display: flex; flex-shrink: 0; background: #fff; border-bottom: 1px solid rgba(16,33,75,0.08); padding: 4px 8px; }
+  .cad-back-btn {
+    border: none; background: none; cursor: pointer; min-height: 44px; padding: 0 12px;
+    display: flex; align-items: center; gap: 8px; color: #10214b; font: 600 14px 'Sora', system-ui, sans-serif;
+  }
+  .cad-thread-open .chat-admin-banner { max-height: 45vh; overflow-y: auto; }
+  .cad-thread-open .cad-composer { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+/* CHAT-ISSUES TASK-12A END */
+
+/* CHAT-ISSUES TASK-12A-EXTRA (Claude): below 480px the header icons ran off the right edge and widened the
+   whole dashboard to about 430px, which also shrank the chat screen. Let the header wrap. */
+@media (max-width: 480px) {
+  .admin-topbar, .admin-topbar .dash-header-left { flex-wrap: wrap; }
+  .admin-topbar .dash-icon-utils { margin-inline-start: auto; }
+}
 </style>
 
 <style>
@@ -3601,20 +3642,20 @@ function buildNotifications() {
      resolved, not notification-worthy. No real timestamp exists on a
      thread, so none is fabricated here — see notifTimeAgo()'s handling
      of an empty time and the render step's placement of these first. */
-  ['waiting', 'mine', 'others'].forEach(bucket => {
-    (chatAdmin?.threads?.[bucket] || []).forEach(t => {
-      if (!t.unread_for_admin || t.status === 'done') return;
-      const id = `msg:${t.chat_id}`;
-      if (deletedSet.has(id)) return;
-      list.push({
-        id, type: 'message', chatId: t.chat_id,
-        title: `New message from ${t.full_name || 'a customer'}`,
-        meta: 'Live Chat',
-        snippet: t.last_msg_body || '',
-        time: '',
-        unread: !readSet.has(id),
-        archived: archivedSet.has(id),
-      });
+  /* CHAT-ISSUES TASK-12A (precise JS edit, Claude): the thread list is now paged, so read the server's full
+     list of unread threads instead of only the loaded pages. */
+  (chatAdmin?.unreadThreads || []).forEach(t => {
+    if (!t.unread_for_admin || t.status === 'done') return;
+    const id = `msg:${t.chat_id}`;
+    if (deletedSet.has(id)) return;
+    list.push({
+      id, type: 'message', chatId: t.chat_id,
+      title: `New message from ${t.full_name || 'a customer'}`,
+      meta: 'Live Chat',
+      snippet: t.last_msg_body || '',
+      time: '',
+      unread: !readSet.has(id),
+      archived: archivedSet.has(id),
     });
   });
 
@@ -5524,6 +5565,12 @@ const chatAdmin = {
   adminId: null,       // currently selected profile for this tab (sessionStorage)
   activeTab: 'waiting',
   threads: { waiting: [], mine: [], others: [], done: [], archived: [] },
+  // CHAT-ISSUES TASK-12A START (Claude): paging state (issue 51), 20 rows per tab at a time
+  limits: { waiting: 20, mine: 20, others: 20, done: 20, archived: 20 },
+  totals: {},
+  unreadThreads: [],
+  listRequest: 0,
+  // CHAT-ISSUES TASK-12A END
   selectedChatIds: new Set(), // for bulk archive/delete/unarchive
   activeThreadId: null,
   // AP4-TASK-3: full thread row (incl. preferred_chat_language) for the
@@ -5616,9 +5663,15 @@ async function loadAdminProfilesForSelect() {
 async function loadChatThreads() {
   try {
     const token = getAdminToken();
-    const url = 'chat-admin-list.php?action=list' + (chatAdmin.adminId ? '&adminId=' + chatAdmin.adminId : '');
+    let url = 'chat-admin-list.php?action=list' + (chatAdmin.adminId ? '&adminId=' + chatAdmin.adminId : '');
+    // CHAT-ISSUES TASK-12A (Claude): send each tab's limit, and ignore a reply that a newer request has replaced
+    Object.entries(chatAdmin.limits).forEach(([k, v]) => { url += '&limit' + k[0].toUpperCase() + k.slice(1) + '=' + v; });
+    const request = ++chatAdmin.listRequest;
     const r = await fetch(url, { headers: { 'X-Admin-Token': token } });
     const json = await r.json();
+    if (request !== chatAdmin.listRequest) return;
+    chatAdmin.totals = json.totals || {};
+    chatAdmin.unreadThreads = json.unreadThreads || [];
     window.dlog('Chat: thread list loaded', 'info');
     chatAdmin.threads.waiting = json.waiting || [];
     chatAdmin.threads.mine    = json.activeMine || [];
@@ -5636,15 +5689,20 @@ async function loadChatThreads() {
 
 function updateTabCounts() {
   const t = chatAdmin.threads;
-  setEl('chatTabCountWaiting', t.waiting.length || '');
-  setEl('chatTabCountMine',    t.mine.length    || '');
-  setEl('chatTabCountOthers',  t.others.length  || '');
+  // CHAT-ISSUES TASK-12A (precise JS edit, Claude): count every thread, not only the loaded page
+  setEl('chatTabCountWaiting', chatAdmin.totals.waiting ?? (t.waiting.length || ''));
+  setEl('chatTabCountMine',    chatAdmin.totals.mine    ?? (t.mine.length    || ''));
+  setEl('chatTabCountOthers',  chatAdmin.totals.others  ?? (t.others.length  || ''));
+  ['Waiting', 'Mine', 'Others'].forEach(n => {
+    const el = document.getElementById('chatTabCount' + n);
+    if (el && el.textContent === '0') el.textContent = '';
+  });
 }
 
 function updateNavBadge() {
   const badge = document.getElementById('liveChatNavBadge');
   if (!badge) return;
-  const waiting = chatAdmin.threads.waiting.length;
+  const waiting = chatAdmin.totals.waiting ?? chatAdmin.threads.waiting.length; // CHAT-ISSUES TASK-12A (Claude)
   if (waiting > 0) {
     badge.textContent = waiting;
     badge.style.display = 'inline-flex';
@@ -5683,6 +5741,9 @@ function renderThreadList() {
   const list = document.getElementById('chatThreadList');
   if (!list) return;
   const threads = chatAdmin.threads[threadBucketForTab(chatAdmin.activeTab)];
+  // CHAT-ISSUES TASK-12A (Claude): keep the scroll position when the same tab is redrawn (for example after "Load more")
+  const keepScroll = list.dataset.tab === chatAdmin.activeTab ? list.scrollTop : 0;
+  list.dataset.tab = chatAdmin.activeTab;
   list.innerHTML = '';
   if (!threads.length) {
     list.innerHTML = '<div style="color:#a89c8a;font-size:13px;padding:16px;">No conversations here.</div>';
@@ -5742,6 +5803,24 @@ function renderThreadList() {
     card.addEventListener('click', () => openThreadDetail(t.chat_id));
     list.appendChild(card);
   });
+
+  // CHAT-ISSUES TASK-12A START (Claude), issue 51: the next 20 threads of this tab
+  const bucket = threadBucketForTab(chatAdmin.activeTab);
+  const remaining = (chatAdmin.totals[bucket] || 0) - threads.length;
+  if (remaining > 0) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'pc-btn pc-btn--ghost cad-load-more';
+    more.textContent = 'Load more (' + remaining + ' more)';
+    more.addEventListener('click', () => {
+      more.disabled = true;
+      chatAdmin.limits[bucket] = threads.length + 20;
+      loadChatThreads().finally(() => { more.disabled = false; });
+    });
+    list.appendChild(more);
+  }
+  list.scrollTop = keepScroll;
+  // CHAT-ISSUES TASK-12A END
 }
 
 function updateBulkActionBar() {
@@ -5788,9 +5867,7 @@ async function chatBulkAction(action) {
     loadChatThreads();
     // If the currently-open thread detail was just deleted/archived, clear it
     if (chatIds.includes(chatAdmin.activeThreadId)) {
-      chatAdmin.activeThreadId = null;
-      document.getElementById('chatThreadDetail').innerHTML =
-        '<div style="padding:60px 20px;text-align:center;color:#a89c8a;font-size:13px;">Select a conversation from the list to view it here.</div>';
+      closeThreadView(); // CHAT-ISSUES TASK-12A (Claude): also leaves the phone conversation view
     }
   } catch (e) {
     alert('Bulk action failed: ' + e.message);
@@ -5831,8 +5908,72 @@ function escapeHtml(str) {
   return d.innerHTML;
 }
 
+/* CHAT-ISSUES TASK-12A START (Claude) - admin chat screen helpers (issues 41, 51). */
+
+// chat_threads.pet_context reaches the dashboard as JSON text. Returns { name, url } or null when
+// there is nothing to show. url is kept only for http and https links.
+function chatParsePetContext(raw) {
+  let pet = raw;
+  if (typeof pet === 'string') {
+    try { pet = JSON.parse(pet); } catch (e) { return null; }
+  }
+  if (!pet || typeof pet !== 'object') return null;
+  const name = typeof pet.name === 'string' ? pet.name.trim() : '';
+  if (!name) return null;
+  let url = '';
+  if (typeof pet.pageUrl === 'string' && pet.pageUrl.trim()) {
+    try {
+      const parsed = new URL(pet.pageUrl.trim(), location.origin);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') url = parsed.href;
+    } catch (e) { /* not a usable link */ }
+  }
+  return { name, url };
+}
+
+// Banner badge for the pet the customer asked about. The values come from the customer, so
+// quotes are escaped too (escapeHtml alone is not safe inside an attribute).
+function chatPetBadgeHtml(raw) {
+  const pet = chatParsePetContext(raw);
+  if (!pet) return '';
+  const attr = v => escapeHtml(v).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const label = `<i class="fas fa-paw"></i> ${escapeHtml(pet.name)}`;
+  const inner = pet.url
+    ? `<a href="${attr(pet.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${label}</a>`
+    : label;
+  return `<span class="cad-pet-badge" title="Asking about: ${attr(pet.name)}" style="font-size:11px;color:#7a6d5f;">${inner}</span>`;
+}
+
+// Leaves the open conversation: the Back button on phones, and after archive or delete.
+function closeThreadView() {
+  // Drop a voice recording in progress so the microphone does not stay on
+  if (chatAdmin.mediaRecorder?.state === 'recording') {
+    chatAdmin.mediaRecorder.onstop = null;
+    stopAdminRecording();
+  }
+  stopAdminRecordingPing();
+  stopAdminPolling();
+  chatAdmin.activeThreadId = null;
+  chatAdmin.activeThreadMeta = null;
+  // The composer is removed, so staged attachments must not carry over to the next chat
+  chatAdmin.composer.imageTokens = [];
+  chatAdmin.composer.videoTokens = [];
+  chatAdmin.composer.audioToken = null;
+  chatAdmin.recordedBlob = null;
+  const detail = document.getElementById('chatThreadDetail');
+  const layout = detail.closest('.cad-two-col');
+  const wasOpen = layout.classList.contains('cad-thread-open');
+  layout.classList.remove('cad-thread-open');
+  detail.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#a89c8a;font-size:13px;">Select a conversation from the list to view it here.</div>';
+  renderThreadList();
+  loadChatThreads();
+  if (wasOpen && window.matchMedia('(max-width: 768px)').matches) window.scrollTo(0, chatAdmin.listScrollY || 0);
+}
+/* CHAT-ISSUES TASK-12A END */
+
 // ── Thread detail view ───────────────────────────────────────────────────
 async function openThreadDetail(chatId) {
+  // CHAT-ISSUES TASK-12A (Claude): remember where the list was, so Back returns to the same place on phones
+  if (!document.querySelector('.cad-two-col.cad-thread-open')) chatAdmin.listScrollY = window.scrollY;
   chatAdmin.activeThreadId = chatId;
   chatAdmin.activeThreadMeta = null; // AP4-TASK-3: clear stale meta from whatever thread was open before; adminPollOnce() repopulates it for the new chatId
   chatAdmin.lastMsgId = 0;
@@ -5866,11 +6007,28 @@ async function openThreadDetail(chatId) {
   messagesEl.style.cssText = 'flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:4px;';
   messagesEl.innerHTML = '<div style="color:#a89c8a;font-size:12px;text-align:center;">Loading...</div>';
 
+  // CHAT-ISSUES TASK-12A START (Claude), issue 51: on phones the conversation is its own view with Back.
+  // The bar is built here, not with the banner, so Back works even if loading fails.
+  const backBar = document.createElement('div');
+  backBar.className = 'cad-back-bar';
+  const backBtn = document.createElement('button');
+  backBtn.type = 'button';
+  backBtn.className = 'cad-back-btn';
+  backBtn.innerHTML = '<i class="fas fa-arrow-left" aria-hidden="true"></i> Back';
+  backBtn.addEventListener('click', closeThreadView);
+  backBar.appendChild(backBtn);
+  detail.appendChild(backBar);
+  detail.closest('.cad-two-col').classList.add('cad-thread-open');
+  // CHAT-ISSUES TASK-12A END
+
   detail.appendChild(messagesEl);
   detail.appendChild(buildAdminComposer(chatId));
 
   window.dlog('Chat: opened thread detail ' + chatId);
   await adminPollOnce(chatId, true);
+  // CHAT-ISSUES TASK-12A (Claude): if Back or another chat was tapped meanwhile, do not replace the newer
+  // chat's polling timer with this one (the newer chat would never load).
+  if (chatAdmin.activeThreadId !== chatId) return;
   startAdminPolling(chatId);
 }
 
@@ -5934,7 +6092,7 @@ function buildAdminBanner(chatId, thread) {
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         ${langBadge}
-        ${thread.pet_context ? `<span title="Asking about: ${escapeHtml(thread.pet_context?.name || '')}" style="font-size:11px;color:#7a6d5f;"><i class="fas fa-paw"></i> ${escapeHtml(thread.pet_context?.name || '')}</span>` : ''}
+        ${chatPetBadgeHtml(thread.pet_context) /* CHAT-ISSUES TASK-12A (Claude), issue 41 */}
         ${thread.status !== 'done' ? `<button onclick="claimOrDone('${chatId}','${thread.status}')" class="pc-btn" style="padding:5px 12px;font-size:12px;">${thread.status === 'waiting' ? 'Claim' : 'Mark Done'}</button>` : ''}
         ${thread.archived
           ? `<button onclick="chatBulkActionSingle('${chatId}','unarchive')" class="pc-btn pc-btn--ghost" style="padding:5px 10px;font-size:12px;" title="Unarchive"><i class="fas fa-box-open"></i></button>`
@@ -5946,6 +6104,7 @@ function buildAdminBanner(chatId, thread) {
     </div>
     <div style="font-size:11px;color:#a89c8a;margin-top:4px;">
       Chat ID: ${escapeHtml(chatId)} &middot; Reason: ${escapeHtml(thread.reason || '—')}
+      ${thread.phone ? '&middot; Phone: <span class="cad-thread-phone">' + escapeHtml(thread.phone) + '</span>' : '' /* CHAT-ISSUES TASK-12B (Claude), issue 36 */}
       <!-- AP4-TASK-3 START — displays the customer's selected chat language
            to agents, native name (never the English name), same &middot;
            -separated meta-line style as Chat ID / Reason above. Falls back
@@ -5984,6 +6143,10 @@ function renderAdminPollResult(json, chatId, fresh) {
   if (!messagesEl || chatAdmin.activeThreadId !== chatId) return;
 
   const detail = document.getElementById('chatThreadDetail');
+
+  // CHAT-ISSUES TASK-12A (Claude): if the first request was skipped because the previous chat's poll was still
+  // running, this later reply still has to build the banner.
+  if (!detail.querySelector('.chat-admin-banner')) fresh = true;
 
   // On fresh open, render the thread header with live status
   if (fresh) {
@@ -6093,7 +6256,7 @@ async function loadThreadMeta(chatId) {
     });
     const json = await r.json();
     const thread = (json.results || [])[0];
-    if (thread) {
+    if (thread && chatAdmin.activeThreadId === chatId) { // CHAT-ISSUES TASK-12A (Claude): ignore a late reply for a chat already left
       // AP4-TASK-3: keep the raw thread row (preferred_chat_language
       // included) available on shared state, not just rendered into the
       // banner's HTML — see the activeThreadMeta comment above for why.
@@ -7080,6 +7243,8 @@ async function toggleAdminRecording(chatId) {
   }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    // CHAT-ISSUES TASK-12A (Claude): the chat may have been left while the browser asked for permission
+    if (chatAdmin.activeThreadId !== chatId) { stream.getTracks().forEach(t => t.stop()); return; }
     chatAdmin.recordedChunks = [];
 
     // Cross-browser MIME detection — same as customer widget. iOS Safari

@@ -65,7 +65,36 @@ $reason            = (string)($data['reason'] ?? '');
 $chatId            = (string)($data['chatId'] ?? '');
 $petContext        = $data['petContext'] ?? null;
 $preferredLanguage = (string)($data['preferredLanguage'] ?? CHAT_DEFAULT_LANGUAGE);
+$phone             = (string)($data['phone'] ?? ''); // CHAT-ISSUES TASK-12B (Claude)
 $db = chatDb();
+
+/* CHAT-ISSUES TASK-12B START (Claude), issue 36: keep the phone number. Called only after the emailed code
+   (and the PIN, if any). An empty field leaves the stored number as it is. If an existing
+   database has no phone column yet, it is added here; a failure is logged and never blocks
+   signing in. last_activity_at is kept so saving a number does not reorder the admin list. */
+function chatSavePhone($db, $chatId, $phone) {
+    if ($phone === '') return;
+    $save = function () use ($db, $chatId, $phone) {
+        $db->prepare('UPDATE chat_threads SET phone = ?, last_activity_at = last_activity_at WHERE chat_id = ?')
+           ->execute([$phone, $chatId]);
+    };
+    try {
+        $save();
+    } catch (PDOException $e) {
+        try {
+            if ($e->getCode() !== '42S22') throw $e; // 42S22: unknown column
+            try {
+                $db->exec('ALTER TABLE chat_threads ADD COLUMN phone VARCHAR(30) NULL');
+            } catch (PDOException $alter) {
+                if ($alter->getCode() !== '42S21') throw $alter; // 42S21: added by a parallel request
+            }
+            $save();
+        } catch (PDOException $failed) {
+            error_log('chat-verify-code: phone number not saved: ' . $failed->getMessage());
+        }
+    }
+}
+/* CHAT-ISSUES TASK-12B END */
 
 // A token is granted only once per verified code.
 $grant = function ($forChatId) use ($row, $expired) {
@@ -114,6 +143,7 @@ if ($thread) {
     if ($gate['authRequired']) {
         chatRespond(['success' => true, 'authRequired' => true, 'authTier' => $gate['authTier'], 'requestId' => $requestId]);
     }
+    chatSavePhone($db, $thread['chat_id'], $phone); // CHAT-ISSUES TASK-12B (Claude)
 
     // Reason-change welcome-back message for a closed chat. Posted only after the
     // code and the PIN have passed (issue 34).
@@ -167,6 +197,7 @@ $stmt->execute([
 ]);
 
 $threadId = $db->lastInsertId();
+chatSavePhone($db, $newChatId, $phone); // CHAT-ISSUES TASK-12B (Claude)
 
 // Insert the reason-aware automated first response as real thread history
 // (Section 8 — content-aware per reason, not generic).
