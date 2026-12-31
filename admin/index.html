@@ -3574,6 +3574,8 @@ function selectDashActingAdmin(id) {
   if (typeof chatAdmin === 'object' && chatAdmin) chatAdmin.adminId = dashActingAdminId;
   const sel = document.getElementById('chatActingAdminSelect');
   if (sel) sel.value = dashActingAdminId || '';
+  const selWrap = sel?.closest('.custom-select-wrapper');
+  if (selWrap) syncCustomSelectDisplay(selWrap); // WEBSITE-ISSUES TASK-15 (Claude), issue 7
   renderDashProfileMenu();
   renderDashAdminsSubmenu();
   document.getElementById('dashAdminsSubmenu')?.classList.remove('open');
@@ -5663,6 +5665,28 @@ function initChatPanel() {
   }
 }
 
+// WEBSITE-ISSUES TASK-15 (Claude), issue 7 START
+// The styled dropdown copies a select's options only when it is built, so it is rebuilt after they change.
+function cadRebuildCustomSelect(select) {
+  const wrap = select.closest('.custom-select-wrapper');
+  if (wrap) {
+    const style = wrap.getAttribute('style');
+    if (style) select.setAttribute('style', style);
+    select.classList.remove('hidden-select');
+    wrap.replaceWith(select);
+  }
+  upgradeNativeSelectsToCustom();
+  initCustomSelects();
+}
+
+// Keeps the profile menu in step with a choice made in the Live Chat dropdown.
+function cadFollowActingAdmin() {
+  dashActingAdminId = parseInt(document.getElementById('chatActingAdminSelect').value, 10) || null;
+  renderDashProfileMenu();
+  renderDashAdminsSubmenu();
+}
+// WEBSITE-ISSUES TASK-15 (Claude), issue 7 END
+
 async function loadAdminProfilesForSelect() {
   try {
     const token = getAdminToken();
@@ -5685,6 +5709,17 @@ async function loadAdminProfilesForSelect() {
       chatAdmin.adminId = json.profiles[0].id;
       sel.value = chatAdmin.adminId;
       sessionStorage.setItem('chatActingAdminId', chatAdmin.adminId);
+    }
+    // WEBSITE-ISSUES TASK-15 (Claude), issue 7: forget a deleted admin, rebuild the list, update the menu.
+    if (Array.isArray(json.profiles)) {
+      if (chatAdmin.adminId && !json.profiles.some(p => p.id === chatAdmin.adminId)) {
+        chatAdmin.adminId = null;
+        sessionStorage.removeItem('chatActingAdminId');
+      }
+      dashAdminProfilesCache = json.profiles;
+      cadRebuildCustomSelect(sel);
+      cadFollowActingAdmin();
+      sel.addEventListener('change', cadFollowActingAdmin); // same function, so attached once
     }
     cadSyncTranslateSelect(); // WEBSITE-ISSUES TASK-18B (Claude, worker 18)
   } catch (e) {
