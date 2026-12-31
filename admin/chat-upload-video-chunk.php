@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 /**
  * chat-upload-video-chunk.php
  *
@@ -29,41 +30,23 @@ if (!$uploadId) {
     exit;
 }
 
-/* TASK-1 START — same structural limit as chat-upload-temp.php's TASK-1
-   block above (see that file for the full reasoning on why full
-   enforcement isn't possible here without an out-of-scope chat-widget.js
-   change) — with one additional, genuinely free improvement specific to
-   this file: ADMIN_DASHBOARD_PROJECT_SUMMARY.md documents that the admin
-   dashboard ALREADY sends an X-Admin-Token header to this endpoint today,
-   even though nothing here has ever checked it. That means the admin path
-   can be fully, correctly hardened right now with zero frontend changes —
-   only the customer (chat widget) path needs the same soft/rate-limited
-   fallback as chat-upload-temp.php, since chat-widget.js doesn't send a
-   chatId here today.
-   Precedence: a valid admin token wins outright (this endpoint is
-   genuinely shared by both sides, unlike every other file in this task).
-   Otherwise, an explicit chatId+sessionToken pair is verified for real if
-   supplied (ready for whenever chat-widget.js is updated to send them).
-   Otherwise, rate-limited + audit-logged, matching the customer widget's
-   actual behavior today. */
+/* WEBSITE-ISSUES TASK-28A (Claude, worker 28) START, issue 34: same rule as chat-upload-temp.php. Every chunk
+   and the finalize step belong to one chat: the admin names the open chat, a customer proves the
+   session (TASK-1). */
+chatRequireTextFields($_POST, ['chatId', 'sessionToken', 'uploadId', 'sessionId']);
+$uploadChatId = trim($_POST['chatId'] ?? '');
 if (chatIsAdminAuthenticated()) {
+    if ($uploadChatId === '') {
+        chatRespond(['success' => false, 'error' => 'chatId is required. Reload the dashboard and try again.'], 400);
+    }
+    $uploadOwner = chatStagedOwner('admin', $uploadChatId);
     log_audit('admin', 'chat-upload-video-chunk', $action . '_admin');
 } else {
-    $uploadChatId = trim($_POST['chatId'] ?? '');
-    $uploadSessionToken = trim($_POST['sessionToken'] ?? '');
-    if ($uploadChatId !== '') {
-        chatRequireSessionToken($uploadChatId, $uploadSessionToken);
-        log_audit($uploadChatId, 'chat-upload-video-chunk', $action);
-    } else {
-        $uploadIp = chatClientIp();
-        if (!chatCheckRateLimit('chat_upload_video_ip:' . $uploadIp, 60, 600)) { // 60 chunk calls / 10 min / IP — chunked uploads mean many small calls per real video, so this ceiling is higher than the single-shot chat-upload-temp.php limit
-            echo json_encode(['success' => false, 'error' => 'Too many uploads. Please wait a few minutes and try again.']);
-            exit;
-        }
-        log_audit('unknown', 'chat-upload-video-chunk', $action . '_no_session');
-    }
+    chatRequireSessionToken($uploadChatId, trim($_POST['sessionToken'] ?? ''));
+    $uploadOwner = chatStagedOwner('user', $uploadChatId);
+    log_audit($uploadChatId, 'chat-upload-video-chunk', $action);
 }
-/* TASK-1 END */
+/* WEBSITE-ISSUES TASK-28A (Claude, worker 28) END */
 
 $chunkDir = CHAT_UPLOAD_TEMP_DIR . 'chunks/';
 if (!is_dir($chunkDir)) @mkdir($chunkDir, 0755, true);
@@ -75,6 +58,16 @@ if ($sessionName === '') {
 }
 $sessionDir = $chunkDir . $sessionName;
 if (!is_dir($sessionDir)) @mkdir($sessionDir, 0755, true);
+
+// WEBSITE-ISSUES TASK-28A (Claude, worker 28), issue 34: the first request owns the upload. 'x' mode
+// creates the file only if it is missing, so two chats cannot both claim one upload.
+$ownerFile = $sessionDir . '/owner.txt';
+if ($handle = @fopen($ownerFile, 'x')) {
+    fwrite($handle, $uploadOwner);
+    fclose($handle);
+} elseif (@file_get_contents($ownerFile) !== $uploadOwner) {
+    chatRespond(['success' => false, 'error' => 'This upload belongs to another chat.'], 403);
+}
 
 // CHAT-ISSUES TASK-9A (Claude) START, issue 33: total size and real file type.
 define('CHAT_VIDEO_REAL_MIME', ['video/mp4', 'video/x-m4v', 'video/quicktime', 'video/webm', 'video/x-matroska',
@@ -214,6 +207,7 @@ if ($action === 'finalize') {
     // Write sidecar JSON (same pattern as chat-upload-temp.php)
     $meta = [
         'token'      => $token,
+        'owner'      => $uploadOwner, // WEBSITE-ISSUES TASK-28A (Claude, worker 28)
         'kind'       => 'video',
         'original'   => $fileName,
         'mime'       => $mimeType, // CHAT-ISSUES TASK-9A (Claude): the detected type

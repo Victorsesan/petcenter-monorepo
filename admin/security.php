@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 session_start();
 header('Content-Type: application/json');
 
@@ -111,7 +112,8 @@ function readEnvToken() {
 // ── Router ────────────────────────────────────────────────────────────────────
 
 $action         = $_POST['action'] ?? '';
-$provided_token = $_POST['token']  ?? ($_SERVER['HTTP_X_ADMIN_TOKEN'] ?? null);
+// WEBSITE-ISSUES TASK-28A (Claude, worker 28), issue 36: header only
+$provided_token = $_SERVER['HTTP_X_ADMIN_TOKEN'] ?? null;
 $current_token  = readEnvToken();
 
 if (!$current_token) {

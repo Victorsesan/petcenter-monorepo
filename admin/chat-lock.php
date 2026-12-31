@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 /* ==========================================================================
    TASK-4 START — chat-lock.php (new file)
    Live Chat Security & Session Overhaul — Task 4 (Lock Toggle)

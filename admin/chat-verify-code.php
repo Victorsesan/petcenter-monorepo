@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 /**
  * chat-verify-code.php
  *

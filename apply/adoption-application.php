@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../admin/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 // adoption-application.php
 // Screenshot method: browser generates the PDF via html2canvas+jsPDF and sends it here.
 // PHP just receives it, saves files, attaches PDF to admin email, returns PDF for download.

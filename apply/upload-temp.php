@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../admin/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 // upload-temp.php
 // Receives a single file upload immediately when the user selects it.
 // Saves to a temp directory and returns a token the main submit can reference.

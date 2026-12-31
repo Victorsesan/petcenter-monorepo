@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 /**
  * chat-admin-reply.php
  *
@@ -128,19 +129,21 @@ if (!is_dir($mediaDir)) {
     @mkdir($mediaDir, 0755, true);
 }
 
+// WEBSITE-ISSUES TASK-28A (Claude, worker 28), issue 34: only uploads staged by this side for this chat.
+$stagedOwner = chatStagedOwner('admin', $thread['chat_id']);
 $resolved = [];
 foreach ($imageTokens as $tok) {
-    $path = chatResolveStagedToken($tok);
+    $path = chatResolveStagedToken($tok, $stagedOwner);
     if (!$path) chatRespond(['success' => false, 'error' => "Image upload not found or expired (token: $tok)"], 410);
     $resolved[] = ['kind' => 'image', 'path' => $path];
 }
 if ($audioToken !== '') {
-    $path = chatResolveStagedToken($audioToken);
+    $path = chatResolveStagedToken($audioToken, $stagedOwner);
     if (!$path) chatRespond(['success' => false, 'error' => "Audio upload not found or expired"], 410);
     $resolved[] = ['kind' => 'audio', 'path' => $path];
 }
 foreach ($videoTokens as $tok) {
-    $path = chatResolveStagedToken($tok);
+    $path = chatResolveStagedToken($tok, $stagedOwner);
     if (!$path) chatRespond(['success' => false, 'error' => "Video upload not found or expired (token: $tok)"], 410);
     $resolved[] = ['kind' => 'video', 'path' => $path];
 }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 /**
  * Live Chat Widget — Shared Configuration
  *
@@ -342,8 +343,9 @@ function chatIsAdminAuthenticated() {
     preg_match('/ADMIN_TOKEN=(.+)/', file_get_contents($env_file), $m);
     $admin_token = isset($m[1]) ? trim($m[1]) : null;
     if (!$admin_token) return false;
-    $provided = $_POST['token'] ?? ($_SERVER['HTTP_X_ADMIN_TOKEN'] ?? null);
-    return $provided && hash_equals($admin_token, $provided);
+    // WEBSITE-ISSUES TASK-28A (Claude, worker 28), issue 36: header only. A form field is never read.
+    $provided = $_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '';
+    return $provided !== '' && hash_equals($admin_token, $provided);
 }
 
 function chatRequireAdmin() {
@@ -430,16 +432,28 @@ function chatValidEmail($email) {
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
+// WEBSITE-ISSUES TASK-28A (Claude, worker 28) START, issue 34: a staged upload belongs to the side and chat that
+// made it. The owner is written to the upload's .json sidecar and checked before it is attached.
+function chatStagedOwner($side, $chatId) {
+    return $side . ':' . strtoupper($chatId); // $side is 'user' or 'admin'
+}
+
 // Resolve a staged upload token to its temp file path. Used by both
 // chat-send.php and chat-admin-reply.php — kept here, shared, rather than
 // duplicated in each, so the two can't silently drift apart.
-function chatResolveStagedToken($token) {
-    if ($token === '') return null;
+// Returns null for an unknown token and for another owner's token alike, so a refusal tells
+// the caller nothing about other chats.
+function chatResolveStagedToken($token, $owner) {
+    // The exact shape chatGenerateUploadToken() makes. Without this, glob() would accept "*".
+    if (!is_string($token) || !preg_match('/^[a-f0-9]{32}$/D', $token)) return null;
+    $meta = json_decode((string)@file_get_contents(CHAT_UPLOAD_TEMP_DIR . $token . '.json'), true);
+    if (!is_array($meta) || !hash_equals($owner, (string)($meta['owner'] ?? ''))) return null;
     $matches = glob(CHAT_UPLOAD_TEMP_DIR . $token . '.*');
     // exclude the .json sidecar itself
     $matches = array_values(array_filter($matches, fn($f) => !str_ends_with($f, '.json')));
     return $matches[0] ?? null;
 }
+// WEBSITE-ISSUES TASK-28A (Claude, worker 28) END
 
 function chatValidReason($reason) {
     return array_key_exists($reason, CHAT_REASONS);

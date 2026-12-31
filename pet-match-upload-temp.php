@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/admin/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 // TASK-5b START — Form Hardening requirement #2: server-side max-file-size
 // + MIME-type allowlist on the Pet Match reference-image upload. This form
 // is a wider, less-trusted public audience than the gated adoption flow

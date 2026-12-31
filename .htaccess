@@ -126,6 +126,16 @@ RewriteRule ^ - [CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
 
 # TASK-2 END
 
+# WEBSITE-ISSUES TASK-28A (Claude, worker 28), issue 35: other sites may not show these pages (and
+# the chat panel on them) inside a frame. PHP replies set the same in admin/includes/security-headers.php.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html?$">
+    Header always set Content-Security-Policy "frame-ancestors 'self'"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+  </FilesMatch>
+</IfModule>
+
 # Chat and accessibility widgets: always revalidate, so deployed updates show immediately.
 <IfModule mod_headers.c>
   <FilesMatch "^(chat|accessibility)-widget\.js$">
