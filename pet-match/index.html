@@ -1539,8 +1539,8 @@ button { font-family: inherit; }
         <input type="text" id="pmWebsiteHP" name="website" tabindex="-1" autocomplete="off">
       </div>
       <input type="hidden" id="pmFormRenderedAt" name="form_rendered_at" value="">
-      <!-- SYNC-SWEEP FIX (2026-12-15): data-size="invisible" is not a valid Turnstile size (only compact/flexible/normal exist) and threw an uncaught TurnstileError on page load. "compact" is the smallest valid size. NOTE: sitekey/secret are still placeholders (YOUR_TURNSTILE_SITE_KEY) — real keys must be provisioned by the CEO/customer or submissions fail closed by design (Task 9). -->
-      <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="pmOnTurnstileSuccess" data-size="compact"></div>
+      <!-- SYNC-SWEEP FIX (2026-12-15): data-size="invisible" is not a valid Turnstile size (only compact/flexible/normal exist) and threw an uncaught TurnstileError on page load. "compact" is the smallest valid size. WEBSITE-ISSUES TASK-23D (Claude, worker 23): owner's widget values added; submissions are still refused if verification fails. -->
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAHLPTrqspyTZj4AF" data-callback="pmOnTurnstileSuccess" data-size="compact"></div>
       <input type="hidden" id="pmTurnstileToken" name="turnstile_token" value="">
       <!-- TASK-5b END -->
     </div>
