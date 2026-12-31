@@ -6891,12 +6891,17 @@ async function startAdminInlineEdit(msg, bubble, bodyTextEl, metaRow, editedBtn)
     if (bubble._cadHideActions) bubble._cadHideActions();
   };
 
+  // WEBSITE-ISSUES TASK-16B follow-up (Claude, worker 16): closing the editor removes the focused textarea,
+  // which fires blur. Without this flag that blur saved text the user had cancelled with Escape.
+  let closed = false;
   const finishEdit = async (save) => {
+    if (closed) return;
     if (textarea.dataset.cancelled) return; // WEBSITE-ISSUES TASK-16B (Claude, worker 16): deleted while open
-    if (!save) { restoreNormalView(); return; }
+    if (!save) { closed = true; restoreNormalView(); return; }
     const newBody = textarea.value.trim();
     // WEBSITE-ISSUES TASK-16B (Claude, worker 16): untouched text is never saved over a newer edit.
-    if (!newBody || newBody === msg.body || newBody === textAtOpen) { restoreNormalView(); return; }
+    if (!newBody || newBody === msg.body || newBody === textAtOpen) { closed = true; restoreNormalView(); return; }
+    closed = true; // one request per editor, even if focus is lost while it is in flight
     try {
       const token = getAdminToken();
       const r = await fetch('chat-message-edit.php', {
