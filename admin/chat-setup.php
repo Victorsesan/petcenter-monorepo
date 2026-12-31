@@ -33,6 +33,7 @@ $statements = [
             email               VARCHAR(255) NOT NULL,
             full_name           VARCHAR(255) NOT NULL,
             phone               VARCHAR(30) NULL,
+            bot_reopen_ack_pending TINYINT(1) NOT NULL DEFAULT 0, -- WEBSITE-ISSUES TASK-19A (Claude, worker 19)
             reason              VARCHAR(50),
             pet_context         JSON NULL,
             status              ENUM('waiting','active','done') DEFAULT 'waiting',

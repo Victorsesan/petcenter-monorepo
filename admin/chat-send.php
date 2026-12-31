@@ -119,8 +119,6 @@ if (!$thread) {
     chatRespond(['success' => false, 'error' => 'Chat not found'], 404);
 }
 
-$wasReopenedFromDone = false;
-
 /* TASK-1 START — this was the customer's own message-send endpoint, and
    previously the single biggest piece of the vulnerability this task
    exists to close: anyone who guessed/enumerated a chatId could send
@@ -137,7 +135,8 @@ if (!chatCheckRateLimit('send:' . $chatId, 20, 60)) {
     chatRespond(['success' => false, 'error' => 'You are sending messages too quickly. Please wait a minute and try again.'], 429);
 }
 
-$wasReopenedFromDone = false;
+// WEBSITE-ISSUES TASK-19A (Claude, worker 19): set only if this request reopens the chat.
+$reopenedHere = false;
 
 // CHAT-ISSUES TASK-8B (Claude), issue 44: a reply may only point to a message in this chat.
 if ($replyToId === '' || $replyToId === 0 || $replyToId === '0') $replyToId = null;
@@ -156,16 +155,13 @@ if ($replyToId !== null) {
 
 if ($thread['status'] === 'done') {
     // Sending into a Done thread re-opens it into the waiting queue.
-    // Per-reason welcome messages (Scenario B) are handled entirely in
-    // chat-start.php now — fired only when the customer goes back through
-    // the pre-chat gate and picks a DIFFERENT reason than the thread's
-    // original one. This endpoint (the customer's actual message arriving)
-    // is where the separate "Scenario B customer's first message" response
-    // belongs instead — see below, after the customer's message is inserted.
-    $db->prepare("UPDATE chat_threads SET status = 'waiting', assigned_admin_id = NULL WHERE id = ?")
-       ->execute([$thread['id']]);
-    $wasReopenedFromDone = true;
-
+    // The message for a return from the start screen is sent by chat-verify-code.php;
+    // the reply to the customer's first message after a reopen is sent below, after
+    // that message is inserted.
+    // WEBSITE-ISSUES TASK-19A (Claude, worker 19): one request wins the reopen.
+    $reopenedHere = chatReopenThread($db, $thread['id']);
+}
+if ($reopenedHere) {
     // TASK 11: Scenario 2 of the two email-notification triggers — admin-only
     // notification that a done thread was just reopened. Fired HERE, right
     // at the actual state transition, not after the message below finishes
@@ -191,17 +187,6 @@ $mediaDir = CHAT_MEDIA_DIR . $chatId . '/';
 if (!is_dir($mediaDir)) {
     @mkdir($mediaDir, 0755, true);
 }
-
-// Detect whether this is the customer's first-ever message in this thread —
-// checked BEFORE this send's own insert, so the count reflects prior state
-// only. Used below to fire the "we've received your message" bot ack,
-// exactly once per thread, right after the very first customer message
-// (whether this thread was brand new or just re-opened from Done — in the
-// re-open case the reopen message already covers "welcome back", so this
-// ack only fires for a thread's actual first-ever customer message).
-$stmtCount = $db->prepare("SELECT COUNT(*) FROM chat_messages WHERE thread_id = ? AND from_type = 'user'");
-$stmtCount->execute([$thread['id']]);
-$isFirstUserMessage = ((int)$stmtCount->fetchColumn() === 0);
 
 // ── Resolve all tokens to staged temp files BEFORE the transaction ──────
 $resolved = []; // [ ['kind'=>'image','path'=>'...'], ... ]
@@ -232,7 +217,10 @@ try {
     $db->beginTransaction();
     // CHAT-ISSUES TASK-2C (Claude): lock the thread row first, so parallel sends to one chat
     // queue instead of deadlocking (message insert, then thread update).
-    $db->prepare('SELECT id FROM chat_threads WHERE id = ? FOR UPDATE')->execute([$thread['id']]);
+    // WEBSITE-ISSUES TASK-19A (Claude, worker 19): the row read under the lock decides the bot reply.
+    $lockStmt = $db->prepare('SELECT * FROM chat_threads WHERE id = ? FOR UPDATE');
+    $lockStmt->execute([$thread['id']]);
+    $current = $lockStmt->fetch();
 
     // CHAT-ISSUES TASK-8B (Claude), issue 47: checked again under the lock, so two attempts with one
     // idempotency key can never both be saved.
@@ -244,6 +232,12 @@ try {
             chatRespond(['success' => true, 'duplicate' => true, 'groupId' => $idempotencyKey]);
         }
     }
+
+    // Is this the customer's first-ever message in this thread? Counted under the lock and before
+    // this turn's insert, so two quick first messages cannot both get the bot reply.
+    $stmtCount = $db->prepare("SELECT COUNT(*) FROM chat_messages WHERE thread_id = ? AND from_type = 'user'");
+    $stmtCount->execute([$thread['id']]);
+    $isFirstUserMessage = ((int)$stmtCount->fetchColumn() === 0);
 
     $insertedIds = [];
 
@@ -273,32 +267,32 @@ try {
     $db->prepare("UPDATE chat_threads SET last_activity_at = NOW(), unread_for_admin = 1 WHERE id = ?")
        ->execute([$thread['id']]);
 
-    // v2.0 Scenario A: bot acknowledges the customer's first-ever message in
-    // a brand-new thread — fired once, right after their first real message.
-    if ($isFirstUserMessage && !$wasReopenedFromDone) {
+    // WEBSITE-ISSUES TASK-19A START (Claude, worker 19), issue 5: at most one bot reply per message.
+    // Scenario B: the first message after a reopen gets reopenFirstMessageAck, whether the message
+    // or a return from the start screen reopened the chat. Scenario A: otherwise the first-ever
+    // message gets firstMessageAck. The two are separate fields and never share a message.
+    $reopenReplyDue = array_key_exists('bot_reopen_ack_pending', $current)
+        ? !empty($current['bot_reopen_ack_pending'])
+        : $reopenedHere;
+    $ackField = null;
+    if ($reopenReplyDue) {
+        // No bot reply if an admin has already picked the chat up.
+        if ($current['status'] === 'waiting') $ackField = 'reopenFirstMessageAck';
+        if (array_key_exists('bot_reopen_ack_pending', $current)) {
+            $db->prepare('UPDATE chat_threads SET bot_reopen_ack_pending = 0 WHERE id = ?')->execute([$thread['id']]);
+        }
+    } elseif ($isFirstUserMessage) {
+        $ackField = 'firstMessageAck';
+    }
+    if ($ackField !== null) {
         $botProfile = chatGetBotProfile();
-        if (!empty($botProfile['active']) && !empty($botProfile['firstMessageAck'])) {
-            $ackBody = chatBotSubstitute($botProfile['firstMessageAck'], $thread['full_name']);
+        if (!empty($botProfile['active']) && !empty($botProfile[$ackField])) {
+            $ackBody = chatBotSubstitute($botProfile[$ackField], $thread['full_name']);
             $db->prepare("INSERT INTO chat_messages (thread_id, from_type, msg_type, body, status) VALUES (?, 'bot', 'text', ?, 'sent')")
                ->execute([$thread['id'], $ackBody]);
         }
     }
-
-    // v2.0 Scenario B: bot's OWN separate first-message-ack, fired when the
-    // customer's message just reopened a done thread — this is a distinct
-    // field from Scenario A's, per the explicit requirement that the two
-    // can't share the same message. Fires every time a done thread is
-    // reopened by a message (regardless of whether the reason changed —
-    // the reason-change welcome message, if any, already fired separately
-    // in chat-start.php before this request even happened).
-    if ($wasReopenedFromDone) {
-        $botProfile = chatGetBotProfile();
-        if (!empty($botProfile['active']) && !empty($botProfile['reopenFirstMessageAck'])) {
-            $ackBody = chatBotSubstitute($botProfile['reopenFirstMessageAck'], $thread['full_name']);
-            $db->prepare("INSERT INTO chat_messages (thread_id, from_type, msg_type, body, status) VALUES (?, 'bot', 'text', ?, 'sent')")
-               ->execute([$thread['id'], $ackBody]);
-        }
-    }
+    // WEBSITE-ISSUES TASK-19A END
 
     // Clear any draft now that the message actually sent (Tier 1 item 14)
     $db->prepare("DELETE FROM chat_drafts WHERE draft_key = ?")->execute([$chatId]);

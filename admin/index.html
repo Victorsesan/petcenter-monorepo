@@ -2660,7 +2660,7 @@ html.dark .dash-theme-toggle__seg.active {
         </div>
 
         <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin-bottom:6px;">Scenario B — When a closed chat is re-opened</h3>
-        <p style="color:#888;font-size:13px;margin-bottom:16px;">The messages below only fire if the customer goes back to the start screen and picks a <em>different</em> reason than the one their closed chat originally had — based on that thread's original reason, not whatever they're asking now. If they just keep typing into the same reopened chat without picking a new reason, none of these fire.</p>
+        <p style="color:#888;font-size:13px;margin-bottom:16px;"><!-- WEBSITE-ISSUES TASK-19B (Claude, worker 19): text matches the new rule -->Sent once when a customer goes back to the start screen and returns to their closed chat, with any reason. The message is the one for the reason they just picked. The chat goes back to Waiting and the team is emailed. If they only type into the closed chat, this message is not sent.</p>
         <div id="chatBotReopenFields" style="display:flex;flex-direction:column;gap:14px;margin-bottom:14px;"></div>
         <div class="pc-form-group" style="margin-bottom:28px;">
           <label class="pc-form-label">Fallback (used if a reason above is left blank)</label>
@@ -2668,7 +2668,7 @@ html.dark .dash-theme-toggle__seg.active {
         </div>
 
         <h3 style="font-family:'Cormorant Garamond',serif;color:#10214b;margin-bottom:6px;">Scenario B — customer's first message</h3>
-        <p style="color:#888;font-size:13px;margin-bottom:16px;">Sent once, right after the customer's message that reopened their closed chat — fires every time a chat is reopened this way, regardless of whether they picked a new reason above. This is a separate message from Scenario A's version above; they can't share the same text.</p>
+        <p style="color:#888;font-size:13px;margin-bottom:16px;">Sent once, right after the customer's first message after their chat was closed, whether they typed straight into it or came back through the start screen. This is a separate message from Scenario A's version above; they can't share the same text.</p>
         <div class="pc-form-group" style="margin-bottom:28px;">
           <label class="pc-form-label">Message</label>
           <textarea id="chatBotReopenFirstMessageAck" class="pc-form-input" rows="2" maxlength="1000" placeholder="e.g. Thanks for the update, {name} — we're on it and will get back to you shortly."></textarea>
