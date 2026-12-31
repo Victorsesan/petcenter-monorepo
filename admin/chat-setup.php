@@ -79,8 +79,10 @@ $statements = [
         CREATE TABLE IF NOT EXISTS chat_events (
             id            INT AUTO_INCREMENT PRIMARY KEY,
             thread_id     INT NOT NULL,
-            event_type    ENUM('admin_joined','admin_left_done','ticket_closed') NOT NULL,
+            /* WEBSITE-ISSUES TASK-16A (Claude, worker 16): two message event types and message_id. */
+            event_type    ENUM('admin_joined','admin_left_done','ticket_closed','message_edited','message_deleted') NOT NULL,
             admin_id      INT NULL,
+            message_id    INT NULL,
             created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (thread_id) REFERENCES chat_threads(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
@@ -304,6 +306,16 @@ try {
     echo "[FAIL] chat_threads.phone — " . $e->getMessage() . "\n";
 }
 /* CHAT-ISSUES TASK-12B END */
+
+/* WEBSITE-ISSUES TASK-16A START (Claude, worker 16), issue 1: upgrade an existing chat_events table. */
+try {
+    chatEnsureMessageEventSchema($pdo);
+    echo "[OK]   chat_events message events\n";
+} catch (PDOException $e) {
+    $allOk = false;
+    echo "[FAIL] chat_events message events — " . $e->getMessage() . "\n";
+}
+/* WEBSITE-ISSUES TASK-16A END */
 
 echo "\n";
 

@@ -409,6 +409,81 @@ function chatCustomerMessage(array $row) {
     return array_intersect_key($row, array_flip($allowed));
 }
 
+// WEBSITE-ISSUES TASK-16A (Claude, worker 16) START, issue 1: edits and deletions are events in
+// chat_events, so both pollers can report them to an already open chat. The event stores only the
+// message id; the text is read from the message row when polled.
+
+// Upgrades an existing chat_events table. Safe to re-run. The column is added last, so when it
+// exists the two new event types exist too.
+function chatEnsureMessageEventSchema(PDO $db) {
+    $type = $db->query("SHOW COLUMNS FROM chat_events LIKE 'event_type'")->fetch();
+    if ($type && strpos($type['Type'], "'message_deleted'") === false) {
+        $db->exec("ALTER TABLE chat_events MODIFY event_type
+            ENUM('admin_joined','admin_left_done','ticket_closed','message_edited','message_deleted') NOT NULL");
+    }
+    if (!$db->query("SHOW COLUMNS FROM chat_events LIKE 'message_id'")->fetch()) {
+        $db->exec("ALTER TABLE chat_events ADD COLUMN message_id INT NULL");
+    }
+}
+
+// Never throws: the edit or deletion is already saved when this runs. A database that chat-setup.php
+// has not been re-run against is upgraded on the first failed insert.
+function chatRecordMessageEvent(PDO $db, $threadId, $eventType, $messageId, $adminId = null) {
+    for ($attempt = 1; $attempt <= 2; $attempt++) {
+        try {
+            $db->prepare("INSERT INTO chat_events (thread_id, event_type, admin_id, message_id) VALUES (?, ?, ?, ?)")
+               ->execute([$threadId, $eventType, $adminId ?: null, $messageId]);
+            return true;
+        } catch (PDOException $e) {
+            if ($attempt === 2) {
+                error_log('Chat message event not recorded: ' . $e->getMessage());
+                return false;
+            }
+            try {
+                chatEnsureMessageEventSchema($db);
+            } catch (PDOException $schemaError) {
+                error_log('Chat events upgrade failed: ' . $schemaError->getMessage());
+            }
+        }
+    }
+    return false;
+}
+
+// Adds the current message to each edit event. A message that has since been deleted is reported as
+// deleted, with no text. Customers only receive the columns allowed by chatCustomerMessage().
+function chatAttachEventMessages(PDO $db, $threadId, array $events, $forCustomer) {
+    $ids = [];
+    foreach ($events as $event) {
+        if (!empty($event['message_id'])) $ids[(int)$event['message_id']] = true;
+    }
+    if (!$ids) return $events;
+
+    $marks = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $db->prepare(
+        "SELECT m.*, a.name AS admin_name, a.position AS admin_position, a.photo_url AS admin_photo, a.blue_check AS admin_blue_check
+         FROM chat_messages m
+         LEFT JOIN chat_admin_profiles a ON a.id = m.admin_id
+         WHERE m.thread_id = ? AND m.id IN ($marks)"
+    );
+    $stmt->execute(array_merge([$threadId], array_keys($ids)));
+    $rows = [];
+    foreach ($stmt->fetchAll() as $row) $rows[(int)$row['id']] = $row;
+
+    foreach ($events as &$event) {
+        if (empty($event['message_id'])) continue;
+        $row = $rows[(int)$event['message_id']] ?? null;
+        if (!$row || $row['deleted_at']) {
+            $event['event_type'] = 'message_deleted';
+            continue;
+        }
+        $row = chatAddMediaUrls([$row])[0];
+        $event['message'] = $forCustomer ? chatCustomerMessage($row) : $row;
+    }
+    unset($event);
+    return $events;
+}
+// WEBSITE-ISSUES TASK-16A END
+
 // CHAT-ISSUES TASK-1A (Claude), issue 8: called by chat-lock.php, the admin claim/reply
 // endpoints and both upload endpoints, but was never defined (fatal error).
 // REMOTE_ADDR only: forwarded-for headers can be forged by the caller.

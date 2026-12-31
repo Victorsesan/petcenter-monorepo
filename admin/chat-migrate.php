@@ -19,8 +19,13 @@ $pdo = chatDb();
 echo "Running chat migrations...\n\n";
 
 $migrations = [
-    "Add ticket_closed to chat_events ENUM" =>
-        "ALTER TABLE chat_events MODIFY event_type ENUM('admin_joined','admin_left_done','ticket_closed') NOT NULL",
+    // WEBSITE-ISSUES TASK-16A (Claude, worker 16): the list keeps the message event types, so
+    // re-running this file cannot remove them again.
+    "Add ticket_closed and message event types to chat_events ENUM" =>
+        "ALTER TABLE chat_events MODIFY event_type ENUM('admin_joined','admin_left_done','ticket_closed','message_edited','message_deleted') NOT NULL",
+
+    "Add message_id to chat_events (Task 16A)" =>
+        "ALTER TABLE chat_events ADD COLUMN message_id INT NULL",
 
     "Add archived column to chat_threads" =>
         "ALTER TABLE chat_threads ADD COLUMN IF NOT EXISTS archived TINYINT(1) NOT NULL DEFAULT 0",

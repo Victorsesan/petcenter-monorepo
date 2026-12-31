@@ -150,7 +150,6 @@
     peekGen: 0,
     peekSeen: false,
     peekDeadToken: null,   // a token the server has refused is not asked about again
-    changeCursor: 0,       // CHAT-ISSUES TASK-8C (Claude): server time of the last full reply
     sending: false,        // CHAT-ISSUES TASK-8B (Claude): one new message at a time
     activeUploadCount: 0,  // drives the beforeunload warning (Tier 1 item 13)
     unreadCount: 0,        // drives the launcher button badge while panel is closed
@@ -2447,7 +2446,6 @@
     Object.assign(state.composer, { text: '', imageTokens: [], audioToken: null, videoTokens: [], uploadingCount: 0 });
     state.activeUploadCount = 0;
 
-    state.changeCursor = 0;
     state.sending = false;
     showUnreadBadge(0);
     updateLauncherButtonState();
@@ -3505,7 +3503,6 @@
     state.status = status;
     state.lastMessageId = skipRestore ? (parseInt(localStorage.getItem(CONFIG.storageKeyLastMsg), 10) || 0) : 0;
     state.lastEventId = 0;
-    state.changeCursor = 0; // CHAT-ISSUES TASK-8C (Claude)
     state.draftKey = chatId;
     state.pollHasRunOnce = false;
 
@@ -3740,9 +3737,21 @@
   function startInlineEdit(msg, bubble, bodyTextEl, metaRow) {
     const textarea = el('textarea', { class: 'pcw-edit-input', rows: '2' });
     textarea.value = msg.body;
+    const textAtOpen = msg.body.trim(); // WEBSITE-ISSUES TASK-16B (Claude, worker 16)
     bubble.innerHTML = '';
     bubble.appendChild(textarea);
     textarea.focus();
+
+    // WEBSITE-ISSUES TASK-16B (Claude, worker 16): the same message edited elsewhere while this editor
+    // is open. Update the text behind the editor and leave what is being typed alone.
+    const editedRow = bubble.closest('.pcw-msg-row');
+    if (editedRow) editedRow._pcwRemoteEdit = (latest) => {
+      msg.body = latest.body;
+      msg.edited_at = latest.edited_at;
+      bodyTextEl.textContent = latest.body;
+      editedRow.dataset.signature = pcwRowSignature(msg);
+      if (!metaRow.querySelector('.pcw-edited-tag')) metaRow.appendChild(el('span', { class: 'pcw-edited-tag' }, 'Edited'));
+    };
 
     const restoreNormalView = () => {
       bubble.innerHTML = '';
@@ -3751,12 +3760,14 @@
     };
 
     const finishEdit = async (save) => {
+      if (textarea.dataset.cancelled) return; // WEBSITE-ISSUES TASK-16B (Claude, worker 16): deleted while open
       if (!save) {
         restoreNormalView();
         return;
       }
       const newBody = textarea.value.trim();
-      if (!newBody || newBody === msg.body) {
+      // WEBSITE-ISSUES TASK-16B (Claude, worker 16): untouched text is never saved over a newer edit.
+      if (!newBody || newBody === msg.body || newBody === textAtOpen) {
         restoreNormalView();
         return;
       }
@@ -4046,7 +4057,6 @@
   function pcwResetCursors() {
     state.lastMessageId = 0;
     state.lastEventId = 0;
-    state.changeCursor = 0;
     state.pollHasRunOnce = false;
   }
 
@@ -4079,7 +4089,6 @@
         chatId: state.chatId,
         lastMessageId: state.lastMessageId,
         lastEventId: state.lastEventId,
-        since: state.changeCursor,
       };
       if (document.hidden) params.noread = 1;
       const json = await apiGet('chat-poll.php', params);
@@ -4162,31 +4171,55 @@
   }
   // CHAT-ISSUES TASK-8A (Claude) END
 
-  // CHAT-ISSUES TASK-8C (Claude), issue 24: apply an admin's edit or deletion to the open chat.
+  // CHAT-ISSUES TASK-8C (Claude), issue 24: apply an edit or deletion to the open chat.
   function pcwRowSignature(msg) {
     return JSON.stringify([msg.body, msg.media_path, msg.transcript || '', !!msg.edited_at]);
   }
 
-  function pcwApplyChanges(changes, botInfo) {
+  // WEBSITE-ISSUES TASK-16B START (Claude, worker 16), issue 1: message_edited and message_deleted
+  // events from chat-poll.php. Only the changed bubble is touched; the composer is not.
+  function pcwApplyMessageEvent(evt, preferredLang) {
     if (!messagesEl) return;
-    changes.forEach(change => {
-      const row = messagesEl.querySelector('.pcw-msg-row[data-msg-id="' + Number(change.id) + '"]');
-      if (!row || row.querySelector('.pcw-edit-input')) return; // the customer is editing it
-      if (change.deleted) {
-        if (!row.querySelector('.pcw-msg-deleted-tombstone')) pcwMarkRowDeleted(row);
-        return;
-      }
-      if (row.dataset.signature === pcwRowSignature(change)) return;
-      if (botInfo && change.from_type === 'bot') {
-        change.admin_name = botInfo.name;
-        change.admin_photo = botInfo.photoUrl;
-      }
-      row.replaceWith(renderMessage(change));
-    });
+    const row = messagesEl.querySelector('.pcw-msg-row[data-msg-id="' + Number(evt.message_id) + '"]');
+    // A deleted row stays deleted, even if an older edit event arrives after it.
+    if (!row || row.querySelector('.pcw-msg-deleted-tombstone')) return;
+    if (evt.event_type === 'message_deleted') {
+      pcwKeepScroll(row, () => pcwMarkRowDeleted(row));
+      return;
+    }
+    const msg = evt.message;
+    if (!msg) return;
+    msg.preferred_chat_language = preferredLang;
+    if (row.querySelector('.pcw-edit-input')) {
+      if (row._pcwRemoteEdit) row._pcwRemoteEdit(msg);
+      return;
+    }
+    if (row.dataset.signature === pcwRowSignature(msg)) return; // already shown
+    pcwKeepScroll(row, () => row.replaceWith(renderMessage(msg)));
   }
+
+  // Keeps the reader's place when a bubble changes height: at the bottom stays at the bottom,
+  // otherwise the first other row in view stays where it is.
+  function pcwKeepScroll(row, change) {
+    const box = messagesEl;
+    const atBottom = isScrolledToBottom();
+    const top = box.getBoundingClientRect().top;
+    const anchor = Array.from(box.children).find(node => node !== row && node.getBoundingClientRect().top >= top);
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    box.style.overflowAnchor = 'none'; // the browser must not adjust a second time
+    change();
+    if (atBottom) box.scrollTop = box.scrollHeight;
+    else if (anchor) box.scrollTop += anchor.getBoundingClientRect().top - before;
+    void box.offsetHeight;
+    box.style.overflowAnchor = '';
+  }
+  // WEBSITE-ISSUES TASK-16B END
 
   // Removes the content and every control of a deleted message.
   function pcwMarkRowDeleted(row) {
+    // WEBSITE-ISSUES TASK-16B (Claude, worker 16): removing a focused editor fires blur; do not save.
+    const editor = row.querySelector('.pcw-edit-input');
+    if (editor) editor.dataset.cancelled = '1';
     const bubble = row.querySelector('.pcw-msg-bubble');
     if (bubble) bubble.outerHTML = '<div class="pcw-msg-bubble pcw-msg-deleted-tombstone">This message was deleted</div>';
     row.querySelectorAll('.pcw-msg-actions, .pcw-msg-meta-row').forEach(node => node.remove());
@@ -4212,7 +4245,11 @@
       });
     }
 
-    const events = (json.events || []).map(e => ({ ...e, _kind: 'event', _time: new Date((e.created_at || '').replace(' ', 'T')).getTime() || 0 }));
+    // WEBSITE-ISSUES TASK-16B (Claude, worker 16): edit and delete events change existing bubbles, so
+    // they are applied after new messages are drawn and take no place in the timeline.
+    const isMessageEvent = e => e.event_type === 'message_edited' || e.event_type === 'message_deleted';
+    const messageEvents = (json.events || []).filter(isMessageEvent);
+    const events = (json.events || []).filter(e => !isMessageEvent(e)).map(e => ({ ...e, _kind: 'event', _time: new Date((e.created_at || '').replace(' ', 'T')).getTime() || 0 }));
     const messages = (json.messages || []).map(m => ({ ...m, _kind: 'message', _time: new Date((m.created_at || '').replace(' ', 'T')).getTime() || 0 }));
     const merged = [...events, ...messages].sort((a, b) => {
       if (a._time !== b._time) return a._time - b._time;
@@ -4276,9 +4313,11 @@
     });
     state.pollHasRunOnce = true;
 
-    // CHAT-ISSUES TASK-8C (Claude)
-    pcwApplyChanges(json.changes || [], botInfo);
-    if (json.cursor) state.changeCursor = json.cursor;
+    // WEBSITE-ISSUES TASK-16B (Claude, worker 16), issue 1
+    messageEvents.forEach(evt => {
+      state.lastEventId = Math.max(state.lastEventId, evt.id);
+      pcwApplyMessageEvent(evt, preferredLang);
+    });
     // CHAT-ISSUES TASK-8B (Claude): unsent messages stay below the conversation.
     if (messagesEl && merged.length) messagesEl.querySelectorAll('.pcw-outbox-row').forEach(row => messagesEl.appendChild(row));
 

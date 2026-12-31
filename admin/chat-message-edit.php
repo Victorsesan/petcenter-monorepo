@@ -113,7 +113,6 @@ if (CHAT_EDIT_DELETE_WINDOW_MINUTES > 0 && $minutesSinceSent > CHAT_EDIT_DELETE_
     chatRespond(['success' => false, 'error' => 'This message is too old to edit (window: ' . CHAT_EDIT_DELETE_WINDOW_MINUTES . ' minutes)'], 403);
 }
 
-// CHAT-ISSUES TASK-8C (Claude): edited_at is the record that open chats pick up (chat-poll.php).
 // Preserve original_body only on the first edit
 $originalBody = $message['original_body'] ?? $message['body'];
 
@@ -121,5 +120,7 @@ $stmt = $db->prepare(
     "UPDATE chat_messages SET body = ?, original_body = ?, edited_at = NOW() WHERE id = ?"
 );
 $stmt->execute([$newBody, $originalBody, $messageId]);
+// WEBSITE-ISSUES TASK-16A (Claude, worker 16), issue 1: tell open chats on both sides.
+chatRecordMessageEvent($db, $threadId, 'message_edited', $messageId, $adminId);
 
 chatRespond(['success' => true, 'messageId' => $messageId, 'body' => $newBody]);

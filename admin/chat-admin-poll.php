@@ -75,7 +75,8 @@ $stmt = $db->prepare(
      ORDER BY e.id ASC"
 );
 $stmt->execute([$threadId, $lastEventId]);
-$events = $stmt->fetchAll();
+// WEBSITE-ISSUES TASK-16A (Claude, worker 16), issue 1: edit and delete events, after chatRequireAdmin() above.
+$events = chatAttachEventMessages($db, $threadId, $stmt->fetchAll(), false);
 
 // Typing status from the customer side (admin sees if user is typing)
 $stmt = $db->prepare(

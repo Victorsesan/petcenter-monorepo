@@ -105,7 +105,8 @@ if (CHAT_EDIT_DELETE_WINDOW_MINUTES > 0 && $minutesSinceSent > CHAT_EDIT_DELETE_
     chatRespond(['success' => false, 'error' => 'This message is too old to delete (window: ' . CHAT_EDIT_DELETE_WINDOW_MINUTES . ' minutes)'], 403);
 }
 
-// CHAT-ISSUES TASK-8C (Claude): deleted_at is the record that open chats pick up (chat-poll.php).
 $db->prepare("UPDATE chat_messages SET deleted_at = NOW() WHERE id = ?")->execute([$messageId]);
+// WEBSITE-ISSUES TASK-16A (Claude, worker 16), issue 1: tell open chats on both sides.
+chatRecordMessageEvent($db, $threadId, 'message_deleted', $messageId, $adminId);
 
 chatRespond(['success' => true, 'messageId' => $messageId]);

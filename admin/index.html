@@ -6197,7 +6197,11 @@ function renderAdminPollResult(json, chatId, fresh) {
   // rendered in one pass then all messages in a second pass, regardless
   // of actual timing, which misplaced anything event-driven (like a
   // ticket_closed card) relative to the messages around it.
-  const events = (json.events || []).map(e => ({ ...e, _kind: 'event', _time: new Date((e.created_at || '').replace(' ', 'T')).getTime() || 0 }));
+  // WEBSITE-ISSUES TASK-16B (Claude, worker 16): edit and delete events change existing bubbles, so
+  // they are applied after new messages are drawn and take no place in the timeline.
+  const isMessageEvent = e => e.event_type === 'message_edited' || e.event_type === 'message_deleted';
+  const messageEvents = (json.events || []).filter(isMessageEvent);
+  const events = (json.events || []).filter(e => !isMessageEvent(e)).map(e => ({ ...e, _kind: 'event', _time: new Date((e.created_at || '').replace(' ', 'T')).getTime() || 0 }));
   const messages = (json.messages || []).map(m => ({ ...m, _kind: 'message', _time: new Date((m.created_at || '').replace(' ', 'T')).getTime() || 0 }));
   const merged = [...events, ...messages].sort((a, b) => a._time - b._time);
 
@@ -6221,6 +6225,12 @@ function renderAdminPollResult(json, chatId, fresh) {
         cadPlayReceiveSound();
       }
     }
+  });
+
+  // WEBSITE-ISSUES TASK-16B (Claude, worker 16), issue 1
+  messageEvents.forEach(evt => {
+    chatAdmin.lastEventId = Math.max(chatAdmin.lastEventId, evt.id);
+    cadApplyMessageEvent(evt, messagesEl, preferredLang);
   });
 
   // TASK-8 START (8b — live typing + recording indicator, customer → admin)
@@ -6247,6 +6257,63 @@ function renderAdminPollResult(json, chatId, fresh) {
 
   if (wasAtBottom || fresh) messagesEl.scrollTop = messagesEl.scrollHeight;
 }
+
+// WEBSITE-ISSUES TASK-16B START (Claude, worker 16), issue 1: message_edited and message_deleted events
+// from chat-admin-poll.php. Only the changed bubble is redrawn; the composer is not touched.
+function cadRowSignature(msg) {
+  return JSON.stringify([msg.body || '', !!msg.edited_at]);
+}
+
+function cadApplyMessageEvent(evt, messagesEl, preferredLang) {
+  const row = messagesEl.querySelector('.cad-msg-row[data-msg-id="' + Number(evt.message_id) + '"]');
+  // A deleted row stays deleted, even if an older edit event arrives after it.
+  if (!row || row.dataset.deleted) return;
+
+  if (evt.event_type === 'message_deleted') {
+    const editor = row.querySelector('.cad-edit-input');
+    if (editor) editor.dataset.cancelled = '1'; // removing a focused editor fires blur; do not save
+    cadKeepScroll(messagesEl, row, () => {
+      const next = renderAdminMessage({ ...row._cadMsg, deleted_at: evt.created_at, original_body: null });
+      next.dataset.deleted = '1';
+      row.replaceWith(next);
+    });
+    return;
+  }
+
+  const msg = evt.message;
+  if (!msg) return;
+  msg.preferred_chat_language = preferredLang;
+  if (row.querySelector('.cad-edit-input')) {
+    if (row._cadRemoteEdit) row._cadRemoteEdit(msg);
+    return;
+  }
+  if (row.dataset.signature === cadRowSignature(msg)) return; // already shown
+  cadKeepScroll(messagesEl, row, () => {
+    const originalWasOpen = !!row.querySelector('.cad-original-reveal.show');
+    const next = renderAdminMessage(msg);
+    if (originalWasOpen) {
+      next.querySelector('.cad-original-reveal')?.classList.add('show');
+      next.querySelector('.cad-edited-tag-btn')?.classList.add('active');
+    }
+    row.replaceWith(next);
+  });
+}
+
+// Keeps the reader's place when a bubble changes height: at the bottom stays at the bottom,
+// otherwise the first other row in view stays where it is.
+function cadKeepScroll(box, row, change) {
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  const top = box.getBoundingClientRect().top;
+  const anchor = Array.from(box.children).find(node => node !== row && node.getBoundingClientRect().top >= top);
+  const before = anchor ? anchor.getBoundingClientRect().top : 0;
+  box.style.overflowAnchor = 'none'; // the browser must not adjust a second time
+  change();
+  if (atBottom) box.scrollTop = box.scrollHeight;
+  else if (anchor) box.scrollTop += anchor.getBoundingClientRect().top - before;
+  void box.offsetHeight;
+  box.style.overflowAnchor = '';
+}
+// WEBSITE-ISSUES TASK-16B END
 
 async function loadThreadMeta(chatId) {
   try {
@@ -6345,6 +6412,10 @@ function renderAdminMessage(msg) {
   /* BUGFIX-2 END */
   const row = document.createElement('div');
   row.className = 'cad-msg-row';
+  // WEBSITE-ISSUES TASK-16B (Claude, worker 16): lets a later edit or delete event find this bubble.
+  row.dataset.msgId = msg.id;
+  row.dataset.signature = cadRowSignature(msg);
+  row._cadMsg = msg;
   row.style.cssText = `display:flex;gap:8px;max-width:88%;margin-bottom:2px;align-self:${isAdmin ? 'flex-end' : 'flex-start'};${isAdmin ? 'flex-direction:row-reverse' : ''};`;
 
   let avatarEl = null;
@@ -6769,9 +6840,50 @@ async function startAdminInlineEdit(msg, bubble, bodyTextEl, metaRow, editedBtn)
   textarea.className = 'cad-edit-input';
   textarea.rows = 2;
   textarea.value = msg.body;
+  const textAtOpen = (msg.body || '').trim(); // WEBSITE-ISSUES TASK-16B (Claude, worker 16)
   bubble.innerHTML = '';
   bubble.appendChild(textarea);
   textarea.focus();
+
+  // WEBSITE-ISSUES TASK-16B (Claude, worker 16): the same message edited in another dashboard tab while
+  // this editor is open. Update the text behind the editor and leave what is being typed alone.
+  const editedRow = bubble.closest('.cad-msg-row');
+  if (editedRow) editedRow._cadRemoteEdit = (latest) => {
+    msg.body = latest.body;
+    msg.edited_at = latest.edited_at;
+    msg.original_body = latest.original_body;
+    bodyTextEl.textContent = latest.body;
+    ensureEditedTag();
+    editedRow.dataset.signature = cadRowSignature(msg);
+  };
+
+  // WEBSITE-ISSUES TASK-16B (Claude, worker 16): shared by a local save and a remote edit.
+  const ensureEditedTag = () => {
+    // Add persistent "Edited" tag if this was the first edit
+    if (!metaRow || editedBtn || metaRow.querySelector('.cad-edited-tag-btn')) return;
+    editedBtn = document.createElement('button');
+    editedBtn.type = 'button';
+    editedBtn.className = 'cad-edited-tag-btn';
+    editedBtn.textContent = 'Edited';
+    metaRow.appendChild(editedBtn);
+
+    const reveal = document.createElement('div');
+    reveal.className = 'cad-original-reveal';
+    const revealLabel = document.createElement('div');
+    revealLabel.className = 'cad-original-reveal-label';
+    revealLabel.textContent = 'Original message';
+    const revealText = document.createElement('div');
+    revealText.className = 'cad-original-reveal-text';
+    revealText.textContent = msg.original_body;
+    reveal.appendChild(revealLabel);
+    reveal.appendChild(revealText);
+    metaRow.parentNode.insertBefore(reveal, metaRow.nextSibling);
+    editedBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isShown = reveal.classList.toggle('show');
+      editedBtn.classList.toggle('active', isShown);
+    });
+  };
 
   const restoreNormalView = () => {
     bubble.innerHTML = '';
@@ -6780,9 +6892,11 @@ async function startAdminInlineEdit(msg, bubble, bodyTextEl, metaRow, editedBtn)
   };
 
   const finishEdit = async (save) => {
+    if (textarea.dataset.cancelled) return; // WEBSITE-ISSUES TASK-16B (Claude, worker 16): deleted while open
     if (!save) { restoreNormalView(); return; }
     const newBody = textarea.value.trim();
-    if (!newBody || newBody === msg.body) { restoreNormalView(); return; }
+    // WEBSITE-ISSUES TASK-16B (Claude, worker 16): untouched text is never saved over a newer edit.
+    if (!newBody || newBody === msg.body || newBody === textAtOpen) { restoreNormalView(); return; }
     try {
       const token = getAdminToken();
       const r = await fetch('chat-message-edit.php', {
@@ -6796,32 +6910,11 @@ async function startAdminInlineEdit(msg, bubble, bodyTextEl, metaRow, editedBtn)
         bodyTextEl.textContent = newBody;
         msg.body = newBody; msg.edited_at = new Date().toISOString();
         restoreNormalView();
+        // WEBSITE-ISSUES TASK-16B (Claude, worker 16): the matching event must not redraw this bubble.
+        const savedRow = bubble.closest('.cad-msg-row');
+        if (savedRow) savedRow.dataset.signature = cadRowSignature(msg);
 
-        // Add persistent "Edited" tag if this was the first edit
-        if (!editedBtn && metaRow) {
-          editedBtn = document.createElement('button');
-          editedBtn.type = 'button';
-          editedBtn.className = 'cad-edited-tag-btn';
-          editedBtn.textContent = 'Edited';
-          metaRow.appendChild(editedBtn);
-
-          const reveal = document.createElement('div');
-          reveal.className = 'cad-original-reveal';
-          const revealLabel = document.createElement('div');
-          revealLabel.className = 'cad-original-reveal-label';
-          revealLabel.textContent = 'Original message';
-          const revealText = document.createElement('div');
-          revealText.className = 'cad-original-reveal-text';
-          revealText.textContent = msg.original_body;
-          reveal.appendChild(revealLabel);
-          reveal.appendChild(revealText);
-          metaRow.parentNode.insertBefore(reveal, metaRow.nextSibling);
-          editedBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isShown = reveal.classList.toggle('show');
-            editedBtn.classList.toggle('active', isShown);
-          });
-        }
+        ensureEditedTag();
         window.dlog('Chat admin: message edited ' + msg.id);
       } else {
         alert('Could not edit: ' + (json.error || 'unknown error'));
@@ -6851,7 +6944,8 @@ async function deleteAdminMessage(msg, row) {
     const json = await r.json();
     if (json.success) {
       cadPlayDeleteSound();
-      row.remove();
+      // WEBSITE-ISSUES TASK-16B (Claude, worker 16): the poll may already have replaced this row.
+      (document.querySelector(`#chatAdminMessages [data-msg-id="${msg.id}"]`) || row).remove();
       window.dlog('Chat admin: message deleted ' + msg.id);
     } else {
       alert('Could not delete: ' + (json.error || 'unknown error'));
