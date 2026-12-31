@@ -31,6 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $input = chatJsonInput();
+// CHAT-ISSUES TASK-11 (Claude): a non-text value gets a 400, not a PHP fatal error from trim().
+chatRequireTextFields($input, ['chatId', 'preferredLanguage', 'sessionToken']);
 $chatId = trim($input['chatId'] ?? '');
 $language = trim($input['preferredLanguage'] ?? '');
 // apiPost() (chat-widget.js) auto-attaches state.sessionToken as

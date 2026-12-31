@@ -83,6 +83,15 @@
   const DEFAULT_LANGUAGE = 'en';
   const LANGUAGE_STORAGE_KEY = 'pc_chat_preferred_language'; // last explicit customer choice, this browser only
 
+  // CHAT-ISSUES TASK-11 (Claude) START, issues 16, 26, 54.
+  // One notice for the start screen and the options sheet. No translation is promised.
+  const LANGUAGE_NOTICE = 'We always try our absolute best to provide ease of communications to our users of all nationalities, ' +
+    'however on some occasions during peak hours we might have mostly English speaking customer care on standby.';
+  let pcwLangSeq = 0;               // bumps on every pick, so older save or poll replies are ignored
+  let pcwLangSaving = 0;            // saves still waiting for the server
+  let pcwSyncLanguagePicker = null; // set by buildOptionsSheet()
+  // CHAT-ISSUES TASK-11 (Claude) END
+
   // Resolves the language to pre-select in the picker, in priority order:
   //  1. This browser's own last explicit choice (LANGUAGE_STORAGE_KEY) — a
   //     returning customer's own prior pick always wins over re-detecting.
@@ -2155,7 +2164,7 @@
     ]);
     const languagePanel = el('div', { class: 'pcw-accessibility-panel ap4-lang-panel', style: 'flex-direction:column;align-items:stretch;gap:10px;' });
 
-    let optionsSelectedLanguage = state.preferredLanguage || resolveDefaultLanguage();
+    let optionsSelectedLanguage = resolveDefaultLanguage();
     const optLangDropdownWrap = el('div', { class: 'pcw-dropdown' });
     const optLangDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
       el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[optionsSelectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
@@ -2177,33 +2186,43 @@
         el('span', { class: 'pcw-dropdown-item-label' }, nativeName),
         el('span', { class: 'pcw-dropdown-item-radio' }),
       ]);
+      // CHAT-ISSUES TASK-11 (Claude) START: a failed save puts the saved language back.
       item.addEventListener('click', async () => {
-        optionsSelectedLanguage = code;
+        const chatId = state.chatId;
+        const previous = (chatId && state.preferredLanguage) || optionsSelectedLanguage; // last saved value
+        const seq = ++pcwLangSeq;
         localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
-        optLangDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = nativeName;
-        pcwMarkSelected(optLangDropdownList, code);
+        showOptionsLanguage(code);
         pcwSetDropdown(optLangDropdownWrap, false);
         langSavedMsg.style.display = 'none';
         langErrorMsg.style.display = 'none';
-        if (state.chatId) {
-          try {
-            const json = await apiPost('chat-update-language.php', { chatId: state.chatId, preferredLanguage: code });
-            if (json.success) {
-              state.preferredLanguage = code;
-              langSavedMsg.style.display = 'block';
-              dlog('chat language updated to ' + code);
-            } else {
-              langErrorMsg.style.display = 'block';
-              dlog('chat language update failed: ' + (json.error || 'unknown'), 'error');
-            }
-          } catch (e) {
-            langErrorMsg.style.display = 'block';
-            dlog('chat language update network error: ' + e.message, 'error');
-          }
-        } else {
+        if (!chatId) {
           langSavedMsg.style.display = 'block';
+          return;
+        }
+        let failure = null;
+        pcwLangSaving++;
+        try {
+          const json = await apiPost('chat-update-language.php', { chatId, preferredLanguage: code });
+          if (!json.success) failure = json.error || 'unknown';
+        } catch (e) {
+          failure = e.message;
+        }
+        pcwLangSaving--;
+        if (state.chatId && state.chatId !== chatId) return; // another chat is open now
+        if (failure === null) state.preferredLanguage = code;
+        if (seq !== pcwLangSeq) return; // a newer pick owns the screen
+        if (failure === null) {
+          langSavedMsg.style.display = 'block';
+          dlog('chat language updated to ' + code);
+        } else {
+          localStorage.setItem(LANGUAGE_STORAGE_KEY, previous);
+          showOptionsLanguage(previous);
+          langErrorMsg.style.display = 'block';
+          dlog('chat language update failed: ' + failure, 'error');
         }
       });
+      // CHAT-ISSUES TASK-11 (Claude) END
       optLangDropdownList.appendChild(item);
     });
 
@@ -2211,11 +2230,25 @@
     optLangDropdownWrap.appendChild(optLangDropdownList);
     pcwWireDropdown(optLangDropdownWrap, null, 'Chat language'); // CHAT-ISSUES TASK-7A/7B (Claude)
 
-    const langNotice = el('div', { class: 'pcw-field-hint' },
-      'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
-      'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
-      'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
-    );
+    const langNotice = el('div', { class: 'pcw-field-hint' }, LANGUAGE_NOTICE); // CHAT-ISSUES TASK-11 (Claude)
+
+    // CHAT-ISSUES TASK-11 (Claude) START: the sheet is built once, so the picker is
+    // refreshed each time it opens and when the server reports the chat's language.
+    function showOptionsLanguage(code) {
+      optionsSelectedLanguage = code;
+      optLangDropdownTrigger.querySelector('.pcw-dropdown-label').textContent = SUPPORTED_LANGUAGES[code];
+      pcwMarkSelected(optLangDropdownList, code);
+    }
+    pcwSyncLanguagePicker = (clearMessages) => {
+      if (clearMessages) {
+        langSavedMsg.style.display = 'none';
+        langErrorMsg.style.display = 'none';
+      }
+      if (pcwLangSaving) return; // the pick being saved stays on screen
+      const saved = state.chatId && SUPPORTED_LANGUAGES[state.preferredLanguage] ? state.preferredLanguage : null;
+      showOptionsLanguage(saved || resolveDefaultLanguage());
+    };
+    // CHAT-ISSUES TASK-11 (Claude) END
 
     languagePanel.appendChild(optLangDropdownWrap);
     languagePanel.appendChild(langSavedMsg);
@@ -2286,6 +2319,7 @@
   function openOptionsSheet() {
     if (optionsSheetEl.classList.contains('open')) return;
     pcwResetPinSection(); // CHAT-ISSUES TASK-5B (Claude): PIN rows only with an open chat
+    pcwSyncLanguagePicker(true); // CHAT-ISSUES TASK-11 (Claude)
     pcwCloseDropdowns();
     pcwSheetReturnFocus = document.activeElement;
     optionsSheetEl.classList.add('open');
@@ -2645,6 +2679,7 @@
     Object.assign(state, {
       sessionToken: null, chatId: null, fullName: null, email: null, status: null,
       lastMessageId: 0, lastEventId: 0, draftKey: null, unreadCount: 0, pollHasRunOnce: false,
+      preferredLanguage: null, // CHAT-ISSUES TASK-11 (Claude)
     });
     Object.assign(state.composer, { text: '', imageTokens: [], audioToken: null, videoTokens: [], uploadingCount: 0 });
     state.activeUploadCount = 0;
@@ -3287,11 +3322,10 @@
     const languageField = el('div', { class: 'pcw-field' }, [
       el('label', {}, 'Preferred language'),
       langDropdownWrap,
+      // CHAT-ISSUES TASK-11 (Claude)
       el('div', { class: 'pcw-field-hint' },
         'You can change your language anytime from the chat options panel, and doing so will also update what our team sees on their end. ' +
-        'We always try our absolute best to provide ease of communications to our user\'s of all nationality, ' +
-        'however on some occasions during peak hours we might have mostly English speaking customer care on standby ' +
-        'whom might be able to chat with your selected language only through text(via our auto-translate) and not verbally.'
+        LANGUAGE_NOTICE
       ),
     ]);
 
@@ -4246,6 +4280,7 @@
     state.pollInFlight = true;
     const chatId = state.chatId, token = state.sessionToken; // CHAT-ISSUES TASK-3 (Claude)
     const gen = state.pollGen;
+    const langSeq = pcwLangSeq; // CHAT-ISSUES TASK-11 (Claude)
     try {
       const params = {
         chatId: state.chatId,
@@ -4258,6 +4293,15 @@
       // handled in pcwFetch (which also covers the lock case).
       if (gen !== state.pollGen) return;
       if (json.success && state.chatId === chatId && state.sessionToken === token) {
+        // CHAT-ISSUES TASK-11 (Claude) START: the server's value is the saved one (reload,
+        // another device). Skipped if a pick was made while this poll was in flight.
+        const serverLang = json.preferred_chat_language;
+        if (langSeq === pcwLangSeq && !pcwLangSaving && SUPPORTED_LANGUAGES[serverLang] &&
+            serverLang !== state.preferredLanguage) {
+          state.preferredLanguage = serverLang;
+          if (pcwSyncLanguagePicker) pcwSyncLanguagePicker(false);
+        }
+        // CHAT-ISSUES TASK-11 (Claude) END
         handlePollResult(json);
       }
     } catch (err) {
