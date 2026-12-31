@@ -435,3 +435,6 @@ Hostinger auto-deploys adopt-deploy root → `public_html/adopt` ~45s after the 
 **Verified locally:** 110/110 Playwright form checks (phone and desktop, local SMTP stand-in); run-checks `--all adopt` PASS=155 FAIL=0 SKIP=0. **Not verified:** live site, real Hostinger mail, real Cloudflare.
 
 **Seen outside scope:** contact handler has no spam protection or rate limit; it does not escape `phone` in the admin email; `{count($attachments)}` and `{date(...)}` print literally in that email; the website issues report sits in the adopt-deploy root.
+
+## 2026-12-31 — WEBSITE-ISSUES Task 23D update (Claude, worker 23)
+Owner supplied the Turnstile pair for Pet Match; added to `admin/chat-config.php` and `pet-match/index.html`. Owner will test live, then replace the values. Live verification still pending.

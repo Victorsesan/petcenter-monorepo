@@ -143,7 +143,7 @@ define('CHAT_VIDEO_MAX_BYTES', 50 * 1024 * 1024); // matches existing pet-video 
 // actually verify until both are real. Guarded with defined() so a future
 // environment-provided value cannot collide with this placeholder.
 if (!defined('TURNSTILE_SECRET_KEY')) {
-    define('TURNSTILE_SECRET_KEY', 'REPLACE_WITH_YOUR_TURNSTILE_SECRET_KEY');
+    define('TURNSTILE_SECRET_KEY', '0x4AAAAAAHLPTv6hvjxIQaYsWo5uMsp3vJQ');
 }
 
 // ============================================
