@@ -330,6 +330,16 @@ try {
 }
 /* WEBSITE-ISSUES TASK-18A END */
 
+/* WEBSITE-ISSUES TASK-27A START (Claude, worker 27), issue 33: saved typed message translations. */
+try {
+    chatEnsureTranslationSchema($pdo);
+    echo "[OK]   message translations\n";
+} catch (PDOException $e) {
+    $allOk = false;
+    echo "[FAIL] message translations — " . $e->getMessage() . "\n";
+}
+/* WEBSITE-ISSUES TASK-27A END */
+
 echo "\n";
 
 if ($allOk) {

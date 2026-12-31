@@ -691,6 +691,10 @@
   .pcw-msg-time { white-space: nowrap; }
   /* CHAT-ISSUES TASK-8C (Claude): a plain label; the original wording is no longer sent to customers. */
   .pcw-edited-tag { font-size: 12px; font-style: italic; color: #6b5f52; }
+  /* WEBSITE-ISSUES TASK-27B (Claude, worker 27): under a translated bubble */
+  .pcw-tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; max-width: 100%; font-size: 12px; }
+  .pcw-tr-note { color: #6b5f52; background: #fff; border-radius: 8px; padding: 4px 8px; }
+  .pcw-tr-btn { font: inherit; font-weight: 600; color: #10214b; background: #fff; border: 1px solid rgba(16,33,75,0.18); border-radius: 999px; padding: 2px 10px; margin-top: 4px; cursor: pointer; }
   /* CHAT-ISSUES TASK-8B (Claude) */
   .pcw-outbox-row .pcw-msg-bubble > div:first-child { white-space: pre-wrap; overflow-wrap: anywhere; }
   .pcw-composer-note { display: none; margin: 0 0 6px; font-size: 12px; line-height: 1.4; color: #b91c1c; }
@@ -1333,7 +1337,7 @@
   }
   .pcw-panel .pcw-toggle-switch.on::before { background: #ED7624; }
   .pcw-panel .pcw-toggle-switch::after { top: 12px; left: 3px; right: auto; }
-  .pcw-panel .pcw-back-link, .pcw-panel .pcw-msg-action-btn, .pcw-panel .pcw-edited-tag-btn, .pcw-panel .pcw-transcript-btn,
+  .pcw-panel .pcw-back-link, .pcw-panel .pcw-msg-action-btn, .pcw-panel .pcw-edited-tag-btn, .pcw-panel .pcw-transcript-btn, .pcw-panel .pcw-tr-btn,
   .pcw-panel .pcw-transcript-panel__btn, .pcw-panel .pcw-retry-btn, .pcw-panel .pcw-lock-delay-chip,
   .pcw-panel .pcw-pin-actions button, .pcw-panel .pcw-rating-dismiss-btn, .pcw-panel .pcw-primary-btn,
   .pcw-panel .pcw-unlock-btn, .pcw-panel .pcw-dropdown-trigger, .pcw-panel .pcw-dropdown-item,
@@ -2623,7 +2627,10 @@
         }
         pcwLangSaving--;
         if (state.chatId && state.chatId !== chatId) return; // another chat is open now
-        if (failure === null) state.preferredLanguage = code;
+        if (failure === null) {
+          state.preferredLanguage = code;
+          pcwQueueTranslations(); // WEBSITE-ISSUES TASK-27B (Claude, worker 27): redraw in the new language
+        }
         else if (seq === pcwLangSeq) pcwForgetLanguageChoice(hadChoice); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
         pcwBellRender(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
         if (seq !== pcwLangSeq) return; // a newer pick owns the screen
@@ -4285,11 +4292,20 @@
       placeholder.replaceWith(row);
       if (stillBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
       pcwPlayReceiveSound();
-      if (msg.msg_type === 'text') {
+      // WEBSITE-ISSUES TASK-27B (Claude, worker 27): a translation already drawn is left as it is; otherwise
+      // translation waits until the typing effect has finished.
+      if (msg.msg_type === 'text' && !row.querySelector('.pcw-tr')) {
         const textEl = row.querySelector('.pcw-msg-bubble > span');
+        row.dataset.typing = '1';
+        delete row.dataset.translation;
         typewriterReveal(textEl, msg.body || '', () => {
           if (stillBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
+          if (textEl.textContent.length >= (msg.body || '').length) {
+            delete row.dataset.typing;
+            pcwQueueTranslations();
+          }
         });
+        if (!msg.body) delete row.dataset.typing;
       }
     }, delay);
   }
@@ -4495,8 +4511,116 @@
     }
 
     row.appendChild(col);
+    // WEBSITE-ISSUES TASK-27B (Claude, worker 27), issue 33: incoming typed messages are translated.
+    if (!isUser && msg.msg_type === 'text' && !msg.deleted_at && msg.id) {
+      row.dataset.translatable = '1';
+      row._pcwSource = msg.body || '';
+      pcwShowTranslation(row); // a saved result is drawn at once, with no flash of the original
+      pcwQueueTranslations();
+    }
     return row;
   }
+
+  // ============================================
+  // WEBSITE-ISSUES TASK-27B START (Claude, worker 27), issue 33: translated bubbles. The server
+  // (chat-translate.php) uses the chat language and saves each result, so this only asks and draws.
+  // ============================================
+  const pcwTranslations = new Map(); // chat, message, language and source text -> server result
+  let pcwTranslateTimer = null;
+  let pcwTranslateBusy = false;
+
+  function pcwTranslationKey(row) {
+    return JSON.stringify([state.chatId, row.dataset.msgId, state.preferredLanguage || DEFAULT_LANGUAGE, row._pcwSource]);
+  }
+
+  function pcwShowTranslation(row) {
+    const textEl = row.querySelector('.pcw-msg-bubble > span');
+    if (!textEl || row.dataset.typing) return;
+    const key = pcwTranslationKey(row);
+    const result = pcwTranslations.get(key);
+    const shownKey = result ? key + (result.error || '') : '';
+    if ((row.dataset.translation || '') === shownKey) return;
+
+    const old = row.querySelector('.pcw-tr');
+    if (old) { old.remove(); textEl.textContent = row._pcwSource; }
+    textEl.removeAttribute('dir');
+    delete row.dataset.translation;
+    if (!result) return;
+    row.dataset.translation = shownKey;
+    if (!result.translated && !result.error) return;
+
+    const box = el('div', { class: 'pcw-tr' });
+    if (result.error) {
+      // The original stays, with the reason and a button to try again.
+      box.appendChild(el('span', { class: 'pcw-tr-note', role: 'status' }, result.error));
+      const retry = el('button', { type: 'button', class: 'pcw-tr-btn' }, 'Translate');
+      retry.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // Every waiting message is retried together, in one request.
+        pcwTranslations.forEach((value, k) => { if (value.error) pcwTranslations.delete(k); });
+        messagesEl.querySelectorAll('.pcw-msg-row[data-translatable]').forEach(pcwShowTranslation);
+        pcwQueueTranslations();
+      });
+      box.appendChild(retry);
+    } else {
+      textEl.textContent = result.text;
+      textEl.setAttribute('dir', 'auto');
+      const toggle = el('button', { type: 'button', class: 'pcw-tr-btn', 'aria-pressed': 'false' }, 'Show original');
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const original = toggle.getAttribute('aria-pressed') !== 'true';
+        toggle.setAttribute('aria-pressed', String(original));
+        toggle.textContent = original ? 'Show translation' : 'Show original';
+        textEl.textContent = original ? row._pcwSource : result.text;
+      });
+      box.appendChild(toggle);
+    }
+    row.querySelector('.pcw-msg-bubble').after(box);
+  }
+
+  function pcwQueueTranslations() {
+    clearTimeout(pcwTranslateTimer);
+    pcwTranslateTimer = setTimeout(pcwTranslateRows, 60); // gathers a whole poll into one request
+  }
+
+  async function pcwTranslateRows() {
+    if (!messagesEl || !state.chatId || state.mode !== 'live') return;
+    const rows = Array.from(messagesEl.querySelectorAll('.pcw-msg-row[data-translatable]'));
+    const atBottom = isScrolledToBottom();
+    rows.forEach(pcwShowTranslation);
+    if (atBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
+    if (pcwTranslateBusy) return; // runs again when the request in flight returns
+
+    const wanted = rows.filter(row => !row.dataset.typing && !pcwTranslations.has(pcwTranslationKey(row))).slice(-30);
+    if (!wanted.length) return;
+    const chatId = state.chatId;
+    const language = state.preferredLanguage || DEFAULT_LANGUAGE;
+    const keys = new Map(wanted.map(row => [Number(row.dataset.msgId), pcwTranslationKey(row)]));
+    let again = false;
+    pcwTranslateBusy = true;
+    try {
+      const json = await apiPost('chat-translate.php', { chatId, messageIds: Array.from(keys.keys()) });
+      // A locked or ended chat is not a translation failure: nothing is remembered, so it runs again later.
+      if (!json.success && (json.code || json.reason || json.locked)) { pcwTranslateBusy = false; return; }
+      if (!json.success) throw new Error(json.error || 'failed');
+      // A language change still being saved: the next poll asks again.
+      if (json.targetLanguage === language) {
+        const results = new Map(json.results.map(r => [Number(r.messageId), r]));
+        keys.forEach((key, id) => {
+          const result = results.get(id) || { translated: false };
+          if (!result.more) pcwTranslations.set(key, result);
+        });
+        again = true;
+      }
+    } catch (err) {
+      dlog('translation failed: ' + err.message, 'error');
+      keys.forEach(key => pcwTranslations.set(key, { error: 'Translation is not available right now.' }));
+      again = true;
+    }
+    pcwTranslateBusy = false;
+    if (again || chatId !== state.chatId) pcwQueueTranslations();
+  }
+  // WEBSITE-ISSUES TASK-27B END
 
   function startInlineEdit(msg, bubble, bodyTextEl, metaRow) {
     const textarea = el('textarea', { class: 'pcw-edit-input', rows: '2' });
@@ -4804,6 +4928,7 @@
             serverLang !== state.preferredLanguage) {
           state.preferredLanguage = serverLang;
           if (pcwSyncLanguagePicker) pcwSyncLanguagePicker(false);
+          pcwQueueTranslations(); // WEBSITE-ISSUES TASK-27B (Claude, worker 27)
         }
         // CHAT-ISSUES TASK-11 (Claude) END
         handlePollResult(json);
@@ -4932,7 +5057,7 @@
     if (editor) editor.dataset.cancelled = '1';
     const bubble = row.querySelector('.pcw-msg-bubble');
     if (bubble) bubble.outerHTML = '<div class="pcw-msg-bubble pcw-msg-deleted-tombstone">This message was deleted</div>';
-    row.querySelectorAll('.pcw-msg-actions, .pcw-msg-meta-row, .pcw-msg-more').forEach(node => node.remove());
+    row.querySelectorAll('.pcw-msg-actions, .pcw-msg-meta-row, .pcw-msg-more, .pcw-tr').forEach(node => node.remove());
   }
 
   function handlePollResult(json) {
@@ -5029,6 +5154,7 @@
       }
     });
     state.pollHasRunOnce = true;
+    pcwQueueTranslations(); // WEBSITE-ISSUES TASK-27B (Claude, worker 27): picks up anything still waiting
 
     // WEBSITE-ISSUES TASK-16B (Claude, worker 16), issue 1
     messageEvents.forEach(evt => {

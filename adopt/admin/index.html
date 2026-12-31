@@ -2773,6 +2773,10 @@ html.dark .dash-theme-toggle__seg.active {
 /* WEBSITE-ISSUES TASK-18B (Claude, worker 18): messages under a voice bubble */
 .cad-transcript-panel__actions { flex-wrap: wrap; }
 .cad-transcript-panel__btn[hidden], .cad-transcript-error[hidden] { display: none; }
+/* WEBSITE-ISSUES TASK-27B (Claude, worker 27): under a translated bubble */
+.cad-tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 3px; font-size: 12px; }
+.cad-tr-note { color: #6b5f52; background: #fff; border-radius: 8px; padding: 4px 8px; }
+.cad-tr-btn { font: inherit; font-weight: 600; color: #10214b; background: #fff; border: 1px solid rgba(16,33,75,0.18); border-radius: 999px; padding: 3px 12px; min-height: 30px; cursor: pointer; }
 .cad-transcript-error { margin-top: 6px; max-width: 220px; font-size: 12px; line-height: 1.4; color: #b91c1c; background: #fff; border-radius: 8px; padding: 6px 8px; }
 .cad-transcript-panel__header {
   display: flex; align-items: center; justify-content: space-between;
@@ -6675,8 +6679,120 @@ function renderAdminMessage(msg) {
 
   if (avatarEl) row.appendChild(avatarEl);
   row.appendChild(col);
+  // WEBSITE-ISSUES TASK-27B (Claude, worker 27), issue 33: the customer's typed messages are translated.
+  if (msg.from_type === 'user' && msg.msg_type === 'text' && !msg.deleted_at && msg.id) {
+    row.dataset.translatable = '1';
+    row._cadSource = msg.body || '';
+    cadShowTranslation(row); // a saved result is drawn at once
+    cadQueueTranslations();
+  }
   return row;
 }
+
+/* WEBSITE-ISSUES TASK-27B START (Claude, worker 27), issue 33: translated bubbles. chat-translate.php
+   translates into the admin's "Translate to" language and saves each result. */
+const cadTranslations = new Map(); // chat, message, language and source text -> server result
+let cadTranslateTimer = null;
+let cadTranslateBusy = false;
+
+function cadTranslationKey(row, chatId) {
+  return JSON.stringify([chatId, row.dataset.msgId, cadTranslateTarget(), row._cadSource]);
+}
+
+function cadShowTranslation(row) {
+  const textEl = row.querySelector('.cad-bubble > span');
+  if (!textEl) return; // being edited or deleted
+  const key = cadTranslationKey(row, chatAdmin.activeThreadId);
+  const result = cadTranslations.get(key);
+  const shownKey = result ? key + (result.error || '') : '';
+  if ((row.dataset.translation || '') === shownKey) return;
+
+  const old = row.querySelector('.cad-tr');
+  if (old) { old.remove(); textEl.textContent = row._cadSource; }
+  textEl.removeAttribute('dir');
+  delete row.dataset.translation;
+  if (!result) return;
+  row.dataset.translation = shownKey;
+  if (!result.translated && !result.error) return;
+
+  const box = document.createElement('div');
+  box.className = 'cad-tr';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'cad-tr-btn';
+  if (result.error) {
+    // The original stays, with the reason and a button to try again.
+    const note = document.createElement('span');
+    note.className = 'cad-tr-note';
+    note.setAttribute('role', 'status');
+    note.textContent = result.error;
+    box.appendChild(note);
+    button.textContent = 'Translate';
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // Every waiting message is retried together, in one request.
+      cadTranslations.forEach((value, k) => { if (value.error) cadTranslations.delete(k); });
+      document.querySelectorAll('#chatAdminMessages .cad-msg-row[data-translatable]').forEach(cadShowTranslation);
+      cadQueueTranslations();
+    });
+  } else {
+    textEl.textContent = result.text;
+    textEl.setAttribute('dir', 'auto');
+    button.textContent = 'Show original';
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const original = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(original));
+      button.textContent = original ? 'Show translation' : 'Show original';
+      textEl.textContent = original ? row._cadSource : result.text;
+    });
+  }
+  box.appendChild(button);
+  row.querySelector('.cad-bubble').after(box);
+}
+
+function cadQueueTranslations() {
+  clearTimeout(cadTranslateTimer);
+  cadTranslateTimer = setTimeout(cadTranslateRows, 60); // gathers a whole poll into one request
+}
+
+async function cadTranslateRows() {
+  const box = document.getElementById('chatAdminMessages');
+  const chatId = chatAdmin.activeThreadId;
+  if (!box || !chatId) return;
+  const rows = Array.from(box.querySelectorAll('.cad-msg-row[data-translatable]'));
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  rows.forEach(cadShowTranslation);
+  if (atBottom) box.scrollTop = box.scrollHeight;
+  if (cadTranslateBusy) return; // runs again when the request in flight returns
+
+  const wanted = rows.filter(row => !cadTranslations.has(cadTranslationKey(row, chatId))).slice(-30);
+  if (!wanted.length) return;
+  const target = cadTranslateTarget();
+  const keys = new Map(wanted.map(row => [Number(row.dataset.msgId), cadTranslationKey(row, chatId)]));
+  cadTranslateBusy = true;
+  try {
+    const r = await fetch('chat-translate.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Token': getAdminToken() },
+      body: JSON.stringify({ chatId: chatId, messageIds: Array.from(keys.keys()), targetLanguage: target })
+    });
+    const json = await r.json();
+    if (!json.success) throw new Error(json.error || 'failed');
+    const results = new Map(json.results.map(x => [Number(x.messageId), x]));
+    keys.forEach((key, id) => {
+      const result = results.get(id) || { translated: false };
+      if (!result.more) cadTranslations.set(key, result);
+    });
+  } catch (e) {
+    window.dlog('Chat: translation failed - ' + e.message, 'error');
+    keys.forEach(key => cadTranslations.set(key, { error: 'Translation is not available right now.' }));
+  }
+  cadTranslateBusy = false;
+  cadQueueTranslations();
+}
+/* WEBSITE-ISSUES TASK-27B END */
 
 /* WEBSITE-ISSUES TASK-18B START (Claude, worker 18), issue 2: the server transcribes and translates
    into the admin's "Translate to" language. Results and errors sit under the message, no pop-ups. */
@@ -6693,6 +6809,7 @@ function cadSyncTranslateSelect() {
   const select = document.getElementById('chatTranslateSelect');
   if (!select) return;
   select.value = cadTranslateTarget();
+  cadQueueTranslations(); // WEBSITE-ISSUES TASK-27B (Claude, worker 27): each admin reads their own language
   const wrap = select.closest('.custom-select-wrapper');
   if (wrap) syncCustomSelectDisplay(wrap);
 }
@@ -6706,6 +6823,7 @@ function cadInitTranslateSelect() {
     try { localStorage.setItem(cadTranslateKey(), select.value); } catch (e) { /* private mode: kept for this tab */ }
     // Open transcripts are in the old language.
     document.querySelectorAll('.cad-transcript-panel, .cad-transcript-error').forEach(n => n.remove());
+    cadQueueTranslations(); // WEBSITE-ISSUES TASK-27B (Claude, worker 27)
   });
   document.getElementById('chatActingAdminSelect').addEventListener('change', () => setTimeout(cadSyncTranslateSelect, 0));
   cadSyncTranslateSelect();

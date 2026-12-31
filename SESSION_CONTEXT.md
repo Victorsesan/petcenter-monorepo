@@ -438,3 +438,9 @@ Hostinger auto-deploys adopt-deploy root → `public_html/adopt` ~45s after the 
 
 ## 2026-12-31 — WEBSITE-ISSUES Task 23D update (Claude, worker 23)
 Owner supplied the Turnstile pair for Pet Match; added to `admin/chat-config.php` and `pet-match/index.html`. Owner will test live, then replace the values. Live verification still pending.
+
+## 2026-12-31 - WEBSITE-ISSUES TASK-27 (Claude, worker 27): typed message translation (issue 33)
+- 27A: `adopt/admin/chat-translate.php` (new), batch translation in `includes/chat-groq.php`, table `chat_translations` (created on first use and by `chat-setup.php`).
+- 27B: translated bubbles with "Show original" in `chat-widget.js` and `admin/index.html`; widget version 20261231j. The admin language dropdown (18B) and saving the customer's choice already existed.
+- Tested with PHP, MariaDB and Playwright against a mock Groq server. Still to check on the live site with real Groq.
+- Seen, not changed (issue 7): the "Who are you" modern dropdown listed no admin names in testing.
