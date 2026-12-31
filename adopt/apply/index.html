@@ -4556,7 +4556,7 @@ function pcFreshNode(el) {
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js?v=20261231w22" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270101w22" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -6167,9 +6167,6 @@ function pcFreshNode(el) {
 
     document.getElementById('pcDarkModeToggle').addEventListener('change', function (e) {
       applyAll(setPreferences({ theme: e.target.checked ? 'dark' : 'light' }));
-      // WEBSITE-ISSUES TASK-22B (Claude, worker 22): on the admin dashboard this switch works its own theme.
-      var dashSeg = document.querySelector('.dash-theme-toggle__seg[data-theme="' + (e.target.checked ? 'dark' : 'light') + '"]');
-      if (dashSeg) dashSeg.click();
     });
 
     document.getElementById('pcFontSizeDown').addEventListener('click', function () {
@@ -6468,16 +6465,16 @@ function init() {
   // Added as the last element of <body> because dark-mode.css wins over page styles by order.
   // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
   // resolve, so the parent folders are tried instead.
-  var DARK_CSS_VERSION = '20261231';
+  var DARK_CSS_VERSION = '20261231b';
   function loadDarkStylesheet() {
     var html = document.documentElement;
-    // The admin dashboard has its own Light/Dark/System theme (html.dark); leave it in charge.
-    if (document.querySelector('.dash-theme-toggle')) return;
+    // The admin dashboard has its own class names, so it gets its own stylesheet.
+    var sheet = /\/admin\/(index\.html)?$/.test(window.location.pathname) ? 'dark-mode-admin.css' : 'dark-mode.css';
     var slug = window.location.pathname.replace(/index\.html$/, '').replace(/^\/+|\/+$/g, '');
     html.setAttribute('data-dm-page', slug || 'home');
     var hrefs = window.location.protocol === 'file:'
-      ? ['assets/css/dark-mode.css', '../assets/css/dark-mode.css', '../../assets/css/dark-mode.css']
-      : ['/assets/css/dark-mode.css?v=' + DARK_CSS_VERSION];
+      ? ['assets/css/' + sheet, '../assets/css/' + sheet, '../../assets/css/' + sheet]
+      : ['/assets/css/' + sheet + '?v=' + DARK_CSS_VERSION];
     var links = hrefs.map(function (href) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
