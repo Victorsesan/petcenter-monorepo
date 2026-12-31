@@ -4640,9 +4640,8 @@ async function validateToken() {
   if (!adminToken) return false;
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('action', 'validate');
-    const res = await fetch('./security.php', { method: 'POST', body: fd });
+    const res = await fetch('./security.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     
     if (!json.valid) {
@@ -4694,8 +4693,7 @@ async function handleLogin(e) {
   if (!token) return;
   try {
     const fd = new FormData();
-    fd.append('token', token);
-    const res = await fetch('./admin-auth.php', { method: 'POST', body: fd });
+    const res = await fetch('./admin-auth.php', { method: 'POST', headers: { 'X-Admin-Token': token }, body: fd });
     const text = await res.text();
     let json;
     try {
@@ -4760,8 +4758,7 @@ async function loadDashboardStats() {
   if (!adminToken) return;
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
-    const res = await fetch('./stats.php', { method: 'POST', body: fd });
+    const res = await fetch('./stats.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const stats = await res.json();
     if (stats.success || stats.total_available !== undefined) {
       document.getElementById('statAvailable').textContent = stats.total_available || 0;
@@ -5197,10 +5194,9 @@ async function publishAllPets() {
 
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('pets', JSON.stringify(pets));
 
-    const res = await fetch('./publish-pet.php', { method: 'POST', body: fd });
+    const res = await fetch('./publish-pet.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     if (json.success) {
       PC.toast(`${pets.length} pet${pets.length !== 1 ? 's' : ''} published successfully!`);
@@ -5227,10 +5223,9 @@ async function loadPetsForCategory(bustCache) {
   if (!category) { document.getElementById('petsList').innerHTML = ''; return; }
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('category', category);
     if (bustCache) fd.append('_ts', Date.now());
-    const res = await fetch('./get-pets.php?' + (bustCache ? Date.now() : ''), { method: 'POST', body: fd });
+    const res = await fetch('./get-pets.php?' + (bustCache ? Date.now() : ''), { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const data = await res.json();
     const list = document.getElementById('petsList');
     list.innerHTML = '';
@@ -5287,10 +5282,9 @@ async function openEditPetModal(petId, category) {
 
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('pet_id', petId);
     fd.append('category', category);
-    const res = await fetch('./get-pets.php', { method: 'POST', body: fd });
+    const res = await fetch('./get-pets.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const jsonResponse = await res.json();
     const pet = jsonResponse.pet || jsonResponse;
 
@@ -5416,7 +5410,6 @@ async function savePetChanges() {
 
   // Build FormData with all fields
   const fd = new FormData();
-  fd.append('token',                 adminToken);
   fd.append('pet_id',                pet.pet_id);
   fd.append('category',              pet.category);
   fd.append('name',                  name);
@@ -5472,7 +5465,7 @@ async function savePetChanges() {
   try {
     // Send directly to update-pet.php — no token pre-check fetch needed
     // (token is included in FormData above)
-    const res  = await fetch('./update-pet.php?' + Date.now(), { method: 'POST', body: fd });
+    const res  = await fetch('./update-pet.php?' + Date.now(), { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const text = await res.text();
 
     let json;
@@ -5517,9 +5510,8 @@ async function deletePet(petId) {
   window.dlog(`Delete Pet: pet_id=${petId}`, 'info');
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('pet_id', petId);
-    const res = await fetch('./delete-pet.php', { method: 'POST', body: fd });
+    const res = await fetch('./delete-pet.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     if (json.success) {
       PC.toast('Pet deleted');
@@ -7151,7 +7143,7 @@ async function handleAdminAttach(kind, file, chatId) {
 
   try {
     if (kind === 'video') {
-      const token = await adminUploadVideoChunked(file, (pct) => {
+      const token = await adminUploadVideoChunked(file, chatId, (pct) => {
         statusSpan.textContent = Math.round(pct) + '%';
       });
       chatAdmin.activeUploadCount--;
@@ -7171,6 +7163,7 @@ async function handleAdminAttach(kind, file, chatId) {
       const fd = new FormData();
       fd.append('file', file);
       fd.append('kind', kind);
+      fd.append('chatId', chatId); // WEBSITE-ISSUES TASK-28A (Claude, worker 28): bind the upload to this chat
       const token = getAdminToken();
       const r = await fetch('chat-upload-temp.php', { method: 'POST', headers: { 'X-Admin-Token': token }, body: fd });
       const json = await r.json();
@@ -7200,7 +7193,8 @@ async function handleAdminAttach(kind, file, chatId) {
 }
 
 // Chunked video upload for admin — mirrors the customer widget's uploadVideoChunked()
-async function adminUploadVideoChunked(file, onProgress) {
+// WEBSITE-ISSUES TASK-28A (Claude, worker 28): every chunk names its chat
+async function adminUploadVideoChunked(file, chatId, onProgress) {
   const CHUNK_SIZE = 512 * 1024;
   const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
   const uploadId = 'admin_' + Date.now() + '_' + Math.random().toString(36).slice(2);
@@ -7213,6 +7207,7 @@ async function adminUploadVideoChunked(file, onProgress) {
     const chunk = file.slice(start, end);
     const fd = new FormData();
     fd.append('action', 'upload');
+    fd.append('chatId', chatId);
     fd.append('uploadId', uploadId);
     fd.append('sessionId', uploadId);
     fd.append('chunkIndex', i);
@@ -7231,6 +7226,7 @@ async function adminUploadVideoChunked(file, onProgress) {
   try {
     const fd = new FormData();
     fd.append('action', 'finalize');
+    fd.append('chatId', chatId);
     fd.append('uploadId', uploadId);
     fd.append('sessionId', uploadId);
     fd.append('totalChunks', totalChunks);
@@ -7384,6 +7380,7 @@ async function sendAdminMessage(chatId, retryPayload) {
         const voiceExt = (chatAdmin.recordedMime||'').includes('mp4') ? 'mp4' : (chatAdmin.recordedMime||'').includes('ogg') ? 'ogg' : 'webm';
         fd.append('file', chatAdmin.recordedBlob, 'voice-message.' + voiceExt);
         fd.append('kind', 'audio');
+        fd.append('chatId', chatId); // WEBSITE-ISSUES TASK-28A (Claude, worker 28)
         const token = getAdminToken();
         const r = await fetch('chat-upload-temp.php', { method: 'POST', headers: { 'X-Admin-Token': token }, body: fd });
         const json = await r.json();
@@ -7580,7 +7577,6 @@ async function openAdminProfileForm(id) {
     const fd = new FormData(e.target);
     fd.append('action', id ? 'update' : 'create');
     if (id) fd.append('id', id);
-    fd.append('token', token); // belt-and-suspenders: also in POST body alongside X-Admin-Token header
     if (!fd.get('blueCheck')) fd.delete('blueCheck'); // unchecked checkboxes don't appear in FormData
     try {
       const r = await fetch('chat-admin-profiles.php', { method: 'POST', headers: { 'X-Admin-Token': token }, body: fd });
@@ -7609,7 +7605,6 @@ async function deleteAdminProfile(id, name) {
     const fd = new FormData();
     fd.append('action', 'delete');
     fd.append('id', id);
-    fd.append('token', token);
     const r = await fetch('chat-admin-profiles.php', { method: 'POST', headers: { 'X-Admin-Token': token }, body: fd });
     const json = await r.json();
     if (json.success) {
@@ -7716,7 +7711,6 @@ async function deleteChatReview(chatId) {
     const token = getAdminToken();
     const fd = new FormData();
     fd.append('chatId', chatId);
-    fd.append('token', token);
     await fetch('chat-rate.php?action=delete', { method: 'POST', headers: { 'X-Admin-Token': token }, body: fd });
     loadChatReviews();
     window.dlog('Chat: review deleted for ' + chatId);
@@ -7806,7 +7800,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const token = getAdminToken();
         const fd = new FormData();
         fd.append('photo', file);
-        fd.append('token', token);
         const r = await fetch('chat-bot-profile.php?action=uploadPhoto', { method: 'POST', headers: { 'X-Admin-Token': token }, body: fd });
         const json = await r.json();
         if (json.success) {
@@ -7879,8 +7872,7 @@ async function loadApplications() {
   if (!await checkTokenBeforeAction('loadApplications')) return;
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
-    const res  = await fetch('./get-applications.php', { method: 'POST', body: fd });
+    const res  = await fetch('./get-applications.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     allApplications = Array.isArray(json.applications) ? json.applications : [];
     // Sort newest first (applied_at descending)
@@ -8215,9 +8207,8 @@ async function loadPetMatchRequests() {
   }
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('category', currentPetMatchCategory);
-    const res  = await fetch('./get-pet-match-requests.php', { method: 'POST', body: fd });
+    const res  = await fetch('./get-pet-match-requests.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     allPetMatchRequests = Array.isArray(json.requests) ? json.requests : [];
     allPetMatchRequests.sort((a, b) => (b.submitted_at || '').localeCompare(a.submitted_at || ''));
@@ -8663,7 +8654,6 @@ async function submitPmFulfill() {
   // TASK-7a END
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('category', target.category || currentPetMatchCategory);
     fd.append('request_code', code);
     fd.append('status', 'FULFILLED');
@@ -8674,7 +8664,7 @@ async function submitPmFulfill() {
     fd.append('matched_pet_id', petId);
     // TASK-7a END
     window.dlog(`Fulfill Pet Match Request: code=${code}`, 'info');
-    const res = await fetch('./update-pet-match-request.php', { method: 'POST', body: fd });
+    const res = await fetch('./update-pet-match-request.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     if (json.success) {
       PC.toast('Marked as fulfilled');
@@ -8712,13 +8702,12 @@ async function submitPmClose() {
   const closedNotes = document.getElementById('pmCloseNotes').value.trim();
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('category', target.category || currentPetMatchCategory);
     fd.append('request_code', code);
     fd.append('status', 'CLOSED');
     fd.append('closed_notes', closedNotes);
     window.dlog(`Close Pet Match Request: code=${code}`, 'info');
-    const res = await fetch('./update-pet-match-request.php', { method: 'POST', body: fd });
+    const res = await fetch('./update-pet-match-request.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     if (json.success) {
       PC.toast('Marked as closed');
@@ -8767,11 +8756,10 @@ async function submitPmRemove() {
   const code = target.request_code || '';
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('category', target.category || currentPetMatchCategory);
     fd.append('request_code', code);
     window.dlog(`Remove Pet Match Request: code=${code}`, 'info');
-    const res = await fetch('./delete-pet-match-request.php', { method: 'POST', body: fd });
+    const res = await fetch('./delete-pet-match-request.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     if (json.success) {
       PC.toast('Request removed');
@@ -8838,9 +8826,8 @@ async function viewApplication(code) {
 
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('code', code);
-    const res  = await fetch('./get-applications.php', { method: 'POST', body: fd });
+    const res  = await fetch('./get-applications.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     const app  = json.application || {};
 
@@ -9018,7 +9005,6 @@ async function submitApprove() {
   if (!code) return;
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('code', code);
     fd.append('status', 'APPROVED');
     fd.append('checkout_url', checkout);
@@ -9027,7 +9013,7 @@ async function submitApprove() {
     fd.append('approved_position', approvedPosition);
     // TASK-10 END
     window.dlog(`Approve Application: code=${code}`, 'info');
-    const res  = await fetch('./update-adoption.php', { method: 'POST', body: fd });
+    const res  = await fetch('./update-adoption.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     if (json.success) {
       PC.toast('Approved! Link saved.');
@@ -9073,12 +9059,11 @@ async function submitReject() {
   if (!code) return;
   try {
     const fd = new FormData();
-    fd.append('token', adminToken);
     fd.append('code', code);
     fd.append('status', 'REJECTED');
     fd.append('rejection_notes', reason);
     window.dlog(`Reject Application: code=${code}`, 'info');
-    const res  = await fetch('./update-adoption.php', { method: 'POST', body: fd });
+    const res  = await fetch('./update-adoption.php', { method: 'POST', headers: { 'X-Admin-Token': adminToken }, body: fd });
     const json = await res.json();
     if (json.success) {
       PC.toast('Rejected. Note saved.');

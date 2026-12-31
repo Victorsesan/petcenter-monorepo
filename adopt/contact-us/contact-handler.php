@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../admin/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 /**
  * Contact Form Handler
  * For: docs.petcenterco.com/contact-us/contact-handler.php

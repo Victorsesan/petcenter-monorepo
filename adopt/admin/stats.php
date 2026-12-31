@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 session_start();
 header('Content-Type: application/json');
 
@@ -8,7 +9,8 @@ function isAuthenticated() {
     preg_match('/ADMIN_TOKEN=(.+)/', file_get_contents($env_file), $m);
     $admin_token = isset($m[1]) ? trim($m[1]) : null;
     if (!$admin_token) return false;
-    $provided = $_POST['token'] ?? null;
+    // WEBSITE-ISSUES TASK-28A (Claude, worker 28), issue 36: header only
+    $provided = $_SERVER['HTTP_X_ADMIN_TOKEN'] ?? null;
     if ($provided === $admin_token) {
         $_SESSION['admin_token'] = $provided;
         return true;

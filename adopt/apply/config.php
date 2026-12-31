@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../admin/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 // config.php - Site-wide helper for sending PDF emails (Dompdf + PHPMailer)
 // Requires: composer require dompdf/dompdf phpmailer/phpmailer
 // Usage: require_once __DIR__ . '/config.php'; $result = sendPdfEmail(['zeusvictor88@gmail.com','adopt@petcenterco.com'], 'New application', $html, 'application.pdf', $attachments);

@@ -97,7 +97,6 @@ const VideoUploadManager = {
       fd.append('fileName', file.name);
       fd.append('fileSize', file.size);
       fd.append('chunk', chunk);
-      fd.append('token', window.adminToken || '');
 
       const xhr = new XMLHttpRequest();
 
@@ -120,6 +119,8 @@ const VideoUploadManager = {
         xhr.onerror = () => { clearTimeout(timeoutId); reject(new Error('Network')); };
         xhr.onabort = () => { clearTimeout(timeoutId); reject(new Error('Timeout')); };
         xhr.open('POST', './upload-video-chunk.php');
+        // WEBSITE-ISSUES TASK-28A (Claude, worker 28), issue 36: token in the header only
+        xhr.setRequestHeader('X-Admin-Token', window.adminToken || '');
         xhr.send(fd);
       }).then(res => {
         const result = JSON.parse(res);
@@ -157,9 +158,8 @@ const VideoUploadManager = {
       fd.append('sessionId', upload.sessionId);
       fd.append('totalChunks', upload.totalChunks);
       fd.append('fileName', upload.file.name);
-      fd.append('token', window.adminToken || '');
 
-      const res = await fetch('./upload-video-chunk.php', { method: 'POST', body: fd });
+      const res = await fetch('./upload-video-chunk.php', { method: 'POST', headers: { 'X-Admin-Token': window.adminToken || '' }, body: fd });
       const result = await res.json();
 
       if (result.success) {

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../admin/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 /**
  * geo-filter.php — TASK-3b addition (moves Haversine off the client per the
  * Recommended Enhancement, and moves pet-location geocoding onto the server

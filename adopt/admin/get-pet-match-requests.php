@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/security-headers.php'; // WEBSITE-ISSUES TASK-28A (Claude, worker 28): security headers
 /**
  * get-pet-match-requests.php
  *
@@ -55,7 +56,8 @@ if ($storedToken === null) {
     exit;
 }
 
-$incomingToken = $_POST['token'] ?? ($_SERVER['HTTP_X_ADMIN_TOKEN'] ?? null);
+// WEBSITE-ISSUES TASK-28A (Claude, worker 28), issue 36: header only
+$incomingToken = $_SERVER['HTTP_X_ADMIN_TOKEN'] ?? null;
 if ($incomingToken === null || !hash_equals($storedToken, $incomingToken)) {
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Invalid token']);
