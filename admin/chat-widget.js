@@ -760,6 +760,13 @@
   }
   @keyframes pcwSpin { to { transform: rotate(360deg); } }
 
+  /* WEBSITE-ISSUES TASK-21 (Claude, worker 21), issue 8: these styles were lost in an earlier deploy
+     (commit a053d55), which left the "typing" dots with no size, so they could not be seen. */
+  .pcw-typing-dots { display: flex; flex-shrink: 0; gap: 3px; padding: 9px 13px; align-self: flex-start; }
+  .pcw-typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: #a89c8a; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
+  .pcw-typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .pcw-typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes pcwTypingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
   .pcw-typing-dots--recording { gap: 7px; padding: 8px 13px; }
   .pcw-typing-dots--recording .pcw-icon { color: #a34a0c; font-size: 12px; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
   .pcw-typing-dots--recording span { width: auto; height: auto; border-radius: 0; background: none; animation: none; font-size: 12px; color: #6b5f52; font-style: italic; }
@@ -1413,6 +1420,74 @@
     .pcw-panel .pcw-header-btns { gap: 0; }
   }
   /* WEBSITE-ISSUES TASK-26A/26B (Claude, worker 26) END */
+
+  /* WEBSITE-ISSUES TASK-21 (Claude, worker 21) START */
+  /* Issue 17: the panel's close button keeps its round shape whatever the host page styles.
+     44px is the touch target from CHAT-ISSUES TASK-10D. Panel transparency is not set here,
+     so the see-through setting works as before. */
+  .pcw-panel .pcw-header .pcw-header-btns button.pcw-header-close,
+  .pcw-panel button.pcw-icon-btn.pcw-wall-close, .pcw-panel button.pcw-icon-btn.pcw-bell-close {
+    -webkit-appearance: none !important; appearance: none !important; box-sizing: border-box !important;
+    display: flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 auto !important;
+    width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important;
+    background: rgba(255,255,255,0.12) !important; color: #fff !important; box-shadow: none !important;
+    font-size: 14px !important; line-height: 1 !important; text-shadow: none !important; transform: none !important;
+  }
+  .pcw-panel .pcw-header .pcw-header-btns button.pcw-header-close:hover,
+  .pcw-panel button.pcw-icon-btn.pcw-wall-close:hover, .pcw-panel button.pcw-icon-btn.pcw-bell-close:hover { background: rgba(255,255,255,0.22) !important; }
+  .pcw-panel .pcw-header .pcw-header-btns button.pcw-header-close:focus-visible,
+  .pcw-panel button.pcw-icon-btn.pcw-wall-close:focus-visible, .pcw-panel button.pcw-icon-btn.pcw-bell-close:focus-visible { outline: 2px solid #ED7624 !important; outline-offset: 2px !important; }
+  .pcw-panel .pcw-header .pcw-header-btns button.pcw-header-close .pcw-icon,
+  .pcw-panel button.pcw-icon-btn.pcw-wall-close .pcw-icon, .pcw-panel button.pcw-icon-btn.pcw-bell-close .pcw-icon {
+    width: 14px !important; height: 14px !important; margin: 0 !important; padding: 0 !important;
+  }
+
+  /* High contrast (CHAT-ISSUES TASK-10C) keeps black buttons here, like the other header buttons. */
+  .pcw-panel.pcw-a11y-high-contrast .pcw-header .pcw-header-btns button.pcw-header-close,
+  .pcw-panel.pcw-a11y-high-contrast button.pcw-icon-btn.pcw-wall-close,
+  .pcw-panel.pcw-a11y-high-contrast button.pcw-icon-btn.pcw-bell-close { background: #000 !important; }
+
+  /* Issue 21: errors and questions are shown inside the chat instead of browser pop-ups. */
+  .pcw-inline-error {
+    box-sizing: border-box; display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 0; padding: 6px 8px;
+    max-width: 260px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;
+    font-family: 'Sora', system-ui, sans-serif; font-size: 12px; line-height: 1.4; text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .pcw-sheet-body .pcw-inline-error { max-width: none; margin: 6px 0 8px; }
+  .pcw-panel .pcw-inline-error button {
+    flex: 0 0 auto; margin: 0; margin-inline-start: auto; padding: 0 2px; border: 0; background: none;
+    color: inherit; font-size: 15px; line-height: 1; cursor: pointer;
+    min-width: 44px; min-height: 44px; margin-block: -6px; margin-inline-end: -8px;
+  }
+  .pcw-confirm {
+    position: absolute; inset: 0; z-index: 10002; display: flex; align-items: center; justify-content: center;
+    padding: 20px; box-sizing: border-box; background: rgba(12,24,48,0.55); font-family: 'Sora', system-ui, sans-serif;
+  }
+  .pcw-confirm-box {
+    box-sizing: border-box; width: 100%; max-width: 300px; max-height: 100%; overflow-y: auto; padding: 18px;
+    border-radius: 14px; background: #fdfcfa; box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  }
+  .pcw-confirm-text { margin: 0 0 16px; color: #10214b; font-size: 13.5px; line-height: 1.55; }
+  .pcw-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .pcw-panel .pcw-confirm-actions button {
+    margin: 0; min-height: 44px; padding: 9px 16px; border-radius: 9px; border: 1.5px solid #10214b; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; text-transform: none;
+  }
+  .pcw-panel .pcw-confirm-actions button.pcw-confirm-cancel { background: transparent; color: #10214b; }
+  .pcw-panel .pcw-confirm-actions button.pcw-confirm-ok { background: #10214b; color: #fff; }
+  .pcw-panel .pcw-confirm-actions button:focus-visible { outline: 2px solid #ED7624; outline-offset: 2px; }
+  .pcw-panel.pcw-a11y-large-text .pcw-confirm-text,
+  .pcw-panel.pcw-a11y-large-text .pcw-confirm-actions button,
+  .pcw-panel.pcw-a11y-large-text .pcw-inline-error { font-size: 16px !important; }
+  .pcw-panel.pcw-a11y-high-contrast .pcw-confirm-box { background: #000; border: 2px solid #ffdd00; }
+  .pcw-panel.pcw-a11y-high-contrast .pcw-confirm-text { color: #fff; }
+  .pcw-panel.pcw-a11y-high-contrast .pcw-confirm-actions button.pcw-confirm-cancel { border-color: #ffdd00; color: #fff; }
+  .pcw-panel.pcw-a11y-high-contrast .pcw-confirm-actions button.pcw-confirm-ok { border-color: #ffdd00; background: #ffdd00; color: #000; }
+  .pcw-panel.pcw-a11y-high-contrast .pcw-inline-error { background: #000; border-color: #ffdd00; color: #ffdd00; }
+  /* WEBSITE-ISSUES TASK-21 END */
 `;
 
   function injectStyle() {
@@ -1911,9 +1986,81 @@
     }
   }
 
+  // WEBSITE-ISSUES TASK-21 (Claude, worker 21) START, issue 21: no browser pop-ups.
+  // An error is placed directly after (or, with before = true, above) the thing that failed.
+  function pcwClearError(anchor, before) {
+    const node = anchor && (before ? anchor.previousElementSibling : anchor.nextElementSibling);
+    if (node && node.classList.contains('pcw-inline-error')) node.remove();
+  }
+
+  function pcwShowError(anchor, text, before) {
+    if (!anchor || !anchor.parentNode) return;
+    pcwClearError(anchor, before);
+    const dismiss = el('button', { type: 'button', title: 'Dismiss', 'aria-label': 'Dismiss message' }, '\u00d7');
+    const note = el('div', { class: 'pcw-inline-error', role: 'alert' }, [el('span', { dir: 'auto' }, text), dismiss]);
+    dismiss.addEventListener('click', (e) => { e.stopPropagation(); note.remove(); });
+    anchor.parentNode.insertBefore(note, before ? anchor : anchor.nextSibling);
+    const scroller = note.closest('.pcw-messages, .pcw-sheet-body, .pcw-body');
+    pcwRevealInScroller(note, scroller);
+  }
+
+  // The error for one message sits under its bubble, above the time.
+  function pcwShowRowError(row, text) {
+    if (row) pcwShowError(row.querySelector('.pcw-msg-meta-row'), text, true);
+  }
+
+  // A yes/no question inside the chat panel. Resolves true only when the action button is tapped.
+  let pcwConfirmClose = null;
+
+  function pcwCancelConfirm() {
+    if (pcwConfirmClose) pcwConfirmClose(false);
+  }
+
+  function pcwConfirm(text, okLabel) {
+    if (pcwConfirmClose) return Promise.resolve(false); // one question at a time
+    return new Promise((resolve) => {
+      const returnFocus = document.activeElement;
+      const textEl = el('p', { class: 'pcw-confirm-text', id: pcwId('confirm'), dir: 'auto' }, text);
+      const cancel = el('button', { type: 'button', class: 'pcw-confirm-cancel' }, 'Cancel');
+      const ok = el('button', { type: 'button', class: 'pcw-confirm-ok' }, okLabel);
+      const overlay = el('div', { class: 'pcw-confirm' }, el('div', { class: 'pcw-confirm-box', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': textEl.id }, [
+        textEl,
+        el('div', { class: 'pcw-confirm-actions' }, [cancel, ok]),
+      ]));
+      pcwConfirmClose = (answer) => {
+        pcwConfirmClose = null;
+        overlay.remove();
+        if (returnFocus && returnFocus.isConnected && returnFocus !== document.body) returnFocus.focus({ preventScroll: true });
+        resolve(answer);
+      };
+      // Taps stay inside the question, so nothing behind it reacts to them.
+      overlay.addEventListener('click', (e) => e.stopPropagation());
+      cancel.addEventListener('click', () => pcwConfirmClose && pcwConfirmClose(false));
+      ok.addEventListener('click', () => pcwConfirmClose && pcwConfirmClose(true));
+      panelEl.appendChild(overlay);
+      cancel.focus({ preventScroll: true });
+    });
+  }
+
+  // Escape answers Cancel; Tab stays on the two buttons.
+  function pcwConfirmKeydown(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      pcwCancelConfirm();
+    } else if (e.key === 'Tab') {
+      const buttons = Array.from(panelEl.querySelectorAll('.pcw-confirm-actions button'));
+      const next = buttons[(buttons.indexOf(document.activeElement) + 1) % buttons.length];
+      e.preventDefault();
+      next.focus();
+    }
+  }
+  // WEBSITE-ISSUES TASK-21 END
+
   // Escape closes the open dropdown, then the sheet. Tab stays inside the open sheet.
   function pcwOnKeydown(e) {
     if (!state.panelOpen) return;
+    if (pcwConfirmClose) { pcwConfirmKeydown(e); return; } // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
     // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     if (e.key === 'Escape' && bellViewEl && bellViewEl.classList.contains('open')) {
       e.preventDefault(); e.stopPropagation(); pcwCloseBellView(true); return;
@@ -2335,7 +2482,8 @@
         actions.querySelector('.pcw-pin-remove').addEventListener('click', async () => {
           const curr = currPinInput.value.trim();
           if (!/^\d{6}$/.test(curr)) { msgEl.textContent = 'Enter your current PIN to remove it.'; msgEl.className = 'pcw-pin-msg error'; return; }
-          if (!confirm('Remove PIN protection from this chat? Signing in will then need only the emailed code.')) return;
+          // WEBSITE-ISSUES TASK-21 (Claude, worker 21), issue 21: asked inside the chat.
+          if (!(await pcwConfirm('Remove PIN protection from this chat? Signing in will then need only the emailed code.', 'Remove PIN'))) return;
           await submitPinChange('remove', { currentPin: curr }, msgEl, 'PIN removed.', 'Failed to remove PIN.');
         });
         pinPanel.append(currPinInput, newPinInput, confirmPinInput, msgEl, actions);
@@ -2584,6 +2732,7 @@
   function openOptionsSheet() {
     if (optionsSheetEl.classList.contains('open')) return;
     pcwResetPinSection(); // CHAT-ISSUES TASK-5B (Claude): PIN rows only with an open chat
+    optionsSheetEl.querySelectorAll('.pcw-inline-error').forEach(node => node.remove()); // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
     pcwSyncLanguagePicker(true); // CHAT-ISSUES TASK-11 (Claude)
     pcwCloseDropdowns();
     pcwSheetReturnFocus = document.activeElement;
@@ -2757,6 +2906,7 @@
   }
 
   function pcwShowLockedOverlay() {
+    pcwCancelConfirm(); // WEBSITE-ISSUES TASK-21 (Claude, worker 21): never ask over a locked chat
     if (lockedOverlayEl || !state.chatId) return;
     stopPolling();
     pcwReleaseMicrophone(false);
@@ -2874,14 +3024,16 @@
   }
   // CHAT-ISSUES TASK-6B (Claude) END
 
-  async function downloadTranscript() {
+  async function downloadTranscript(e) {
+    const rowEl = e && e.currentTarget; // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
+    pcwClearError(rowEl);
     if (!state.chatId) {
-      alert('Start a chat first to download a transcript.');
+      pcwShowError(rowEl, 'Start a chat first to download a transcript.');
       return;
     }
     try {
       const json = await apiGet('chat-history.php', { chatId: state.chatId, mode: 'full' });
-      if (!json.success) { alert('Could not load transcript.'); return; }
+      if (!json.success) { pcwShowError(rowEl, 'Could not load transcript.'); return; }
       const lines = [`Chat Transcript — ${state.chatId}`, '='.repeat(40), ''];
       (json.messages || []).forEach(m => {
         const who = m.from_type === 'user' ? (state.fullName || 'You')
@@ -2905,7 +3057,7 @@
       URL.revokeObjectURL(url);
       dlog('transcript downloaded: ' + state.chatId);
     } catch (err) {
-      alert('Failed to download transcript.');
+      pcwShowError(rowEl, 'Failed to download transcript.');
       dlog('transcript download error: ' + err.message, 'error');
     }
   }
@@ -2930,6 +3082,7 @@
   // Forgets the open chat in this tab. Stored data is left alone only when another tab has
   // already signed in again (different token) and this is not an explicit End chat session.
   function pcwClearChatSession(endedByCustomer) {
+    pcwCancelConfirm(); // WEBSITE-ISSUES TASK-21 (Claude, worker 21): the chat it asked about is gone
     pcwReleaseMicrophone(true);
     stopPolling();
     if (state.draftTimer) { clearTimeout(state.draftTimer); state.draftTimer = null; }
@@ -2984,8 +3137,9 @@
     pcwShowSessionEnded({ fullName: state.fullName || '', email: state.email || '', chatId });
   }
 
-  function endChatSession() {
-    if (!confirm('End this chat session? Your conversation history stays safe with us — you can always find it again with your email or chat ID.')) return;
+  async function endChatSession() {
+    // WEBSITE-ISSUES TASK-21 (Claude, worker 21), issue 21: asked inside the chat.
+    if (!(await pcwConfirm('End this chat session? Your conversation history stays safe with us — you can always find it again with your email or chat ID.', 'End session'))) return;
     // Both the token in this tab and the stored one (they differ if another tab signed in again).
     const sessions = new Map();
     if (state.sessionToken) sessions.set(state.sessionToken, state.chatId);
@@ -3053,6 +3207,7 @@
   }
 
   function closePanel() {
+    pcwCancelConfirm(); // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
     pcwCloseBellView(false); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     pcwCloseWallpaperView();
     pcwReleaseMicrophone(false); // CHAT-ISSUES TASK-3 (Claude), issue 46
@@ -3111,9 +3266,10 @@
     pcwLeaveChatLayout();
     bodyEl.innerHTML = '';
     bodyEl.appendChild(el('div', { class: 'pcw-launcher-intro' },
-      'Choose how you\'d like to reach us. ' +
-      '"Chat by Email" sends a one-time message and we\'ll reply by email. ' +
-      '"Chat Live" opens a real conversation saved under a chat ID, so you can pick up right where you left off any time.'
+      // WEBSITE-ISSUES TASK-21 (Claude, worker 21), issue 9: plainer wording.
+      'Choose how you\'d like to reach us. Chat by Email sends us a message and we\'ll reply by email. ' +
+      'Chat Live connects you with one of our customer care team in real time. ' +
+      'You\'ll get a chat ID so you can pick up right where you left off.'
     ));
 
     const choices = el('div', { class: 'pcw-launcher-choices' });
@@ -3131,7 +3287,7 @@
       el('div', { class: 'pcw-choice-icon' }, pcwIcon('comments')),
       el('div', {}, [
         el('div', { class: 'pcw-choice-title' }, 'Chat Live'),
-        el('div', { class: 'pcw-choice-desc' }, 'Real-time conversation, saved to your chat ID'),
+        el('div', { class: 'pcw-choice-desc' }, 'Talk live with our customer care team'),
       ]),
     ]);
     liveChoice.addEventListener('click', () => renderPreChatGate()); // CHAT-ISSUES TASK-2B (Claude): no event as prefill
@@ -3155,8 +3311,9 @@
   }
 
   function pcwSetLiveBack() {
-    pcwSetHeaderBack(() => {
-      if (confirm('Go back to the start? Your current chat will still be saved under your chat ID — you can return to it anytime.')) {
+    pcwSetHeaderBack(async () => {
+      // WEBSITE-ISSUES TASK-21 (Claude, worker 21), issue 21: asked inside the chat.
+      if (await pcwConfirm('Go back to the start? Your current chat will still be saved under your chat ID — you can return to it anytime.', 'Go back')) {
         stopPolling();
         state.mode = null;
         renderLauncher();
@@ -4319,6 +4476,7 @@
         return;
       }
       pcwShowNote('');
+      pcwClearError(metaRow, true); // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
       closed = true; // one request per editor, even if focus is lost while it is in flight
       try {
         const json = await apiPost('chat-message-edit.php', { chatId: state.chatId, messageId: msg.id, body: newBody });
@@ -4332,12 +4490,12 @@
           if (!metaRow.querySelector('.pcw-edited-tag')) metaRow.appendChild(el('span', { class: 'pcw-edited-tag' }, 'Edited'));
           dlog('message edited: ' + msg.id);
         } else {
-          alert('Could not edit message: ' + (json.error || 'unknown error'));
           restoreNormalView();
+          pcwShowRowError(bubble.closest('.pcw-msg-row'), 'Could not edit message: ' + (json.error || 'unknown error'));
         }
       } catch (err) {
-        alert('Network error — could not edit message.');
         restoreNormalView();
+        pcwShowRowError(bubble.closest('.pcw-msg-row'), 'Network error — could not edit message.');
       }
     };
 
@@ -4439,7 +4597,12 @@
   // WEBSITE-ISSUES TASK-18B END
 
   async function deleteOwnMessage(msg, row) {
-    if (!confirm('Delete this message?')) return;
+    // WEBSITE-ISSUES TASK-21 (Claude, worker 21), issue 21: asked inside the chat.
+    pcwClearError(row.querySelector('.pcw-msg-meta-row'), true);
+    if (!(await pcwConfirm('Delete this message?', 'Delete'))) return;
+    // Polling continues while the question is open, so the bubble may have been redrawn or removed.
+    row = (messagesEl && messagesEl.querySelector('.pcw-msg-row[data-msg-id="' + Number(msg.id) + '"]')) || row;
+    if (row.querySelector('.pcw-msg-deleted-tombstone')) return;
     try {
       const json = await apiPost('chat-message-delete.php', { chatId: state.chatId, messageId: msg.id });
       if (json.success) {
@@ -4447,10 +4610,10 @@
         pcwMarkRowDeleted(row);
         dlog('message deleted: ' + msg.id);
       } else {
-        alert('Could not delete message: ' + (json.error || 'unknown error'));
+        pcwShowRowError(row, 'Could not delete message: ' + (json.error || 'unknown error'));
       }
     } catch (err) {
-      alert('Network error — could not delete message.');
+      pcwShowRowError(row, 'Network error — could not delete message.');
     }
   }
 
@@ -5074,7 +5237,7 @@
       const files = Array.from(e.target.files || []);
       const remaining = 10 - state.composer.imageTokens.length;
       files.slice(0, remaining).forEach(f => handleAttach('image', f));
-      if (files.length > remaining) alert(`You can attach up to 10 images. ${files.length - remaining} file(s) were skipped.`);
+      if (files.length > remaining) pcwShowNote(`You can attach up to 10 images. ${files.length - remaining} file(s) were skipped.`); // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
       imageInput.value = '';
     });
     imageBtn.addEventListener('click', () => imageInput.click());
@@ -5085,7 +5248,7 @@
       const files = Array.from(e.target.files || []);
       const remaining = 5 - state.composer.videoTokens.length;
       files.slice(0, remaining).forEach(f => handleAttach('video', f));
-      if (files.length > remaining) alert(`You can attach up to 5 videos. ${files.length - remaining} file(s) were skipped.`);
+      if (files.length > remaining) pcwShowNote(`You can attach up to 5 videos. ${files.length - remaining} file(s) were skipped.`); // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
       videoInput.value = '';
     });
     videoBtn.addEventListener('click', () => videoInput.click());
@@ -5312,6 +5475,7 @@
     if (micPending) return; // a second tap must not open a second stream
     micPending = true;
     const request = ++micRequest;
+    pcwShowNote(''); // WEBSITE-ISSUES TASK-21 (Claude, worker 21): an earlier microphone message is stale
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (request !== micRequest) {
@@ -5353,7 +5517,7 @@
       if (request !== micRequest) return;
       micPending = false;
       dlog('microphone access failed: ' + err.message, 'error');
-      alert("Couldn't access your microphone. Please check your browser permissions.");
+      pcwShowNote("Couldn't access your microphone. Please check your browser permissions."); // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
     }
   }
 
@@ -5442,12 +5606,12 @@
           if (res.status === 401) return; // CHAT-ISSUES TASK-3 (Claude)
           const json = await res.json();
           if (!json.success) {
-            alert('Voice message upload failed: ' + (json.error || 'unknown error'));
+            pcwShowNote('Voice message upload failed: ' + (json.error || 'unknown error')); // WEBSITE-ISSUES TASK-21 (Claude, worker 21)
             return;
           }
           audioToken = json.token;
         } catch (err) {
-          alert('Voice message upload failed. Please try again.');
+          pcwShowNote('Voice message upload failed. Please try again.');
           return;
         }
       }
