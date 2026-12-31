@@ -42,8 +42,6 @@ $sessionToken  = trim($_GET['sessionToken'] ?? '');
 // an open panel in a hidden browser tab (full reply, nothing marked seen).
 $peek   = !empty($_GET['peek']);
 $noRead = !empty($_GET['noread']);
-// CHAT-ISSUES TASK-8C (Claude): cursor from the previous reply, to report later edits and deletions.
-$since  = max(0, (int)($_GET['since'] ?? 0));
 
 if ($chatId === '') {
     chatRespond(['success' => false, 'error' => 'chatId is required'], 400);
@@ -85,9 +83,6 @@ if ($peek) {
 }
 // CHAT-ISSUES TASK-8A (Claude) END
 
-// CHAT-ISSUES TASK-8C (Claude): taken before reading, with a small overlap; applying twice is harmless.
-$cursor = (int)$db->query('SELECT UNIX_TIMESTAMP(NOW()) - 2')->fetchColumn();
-
 // ── Mark admin messages as seen (read receipts groundwork) ──────────────
 // CHAT-ISSUES TASK-8A (Claude), issue 31: only while the customer can actually see the chat.
 if (!$noRead) {
@@ -115,27 +110,6 @@ $stmt->execute([$threadId, $lastMessageId]);
 // CHAT-ISSUES TASK-8C (Claude): only customer-safe columns leave the server.
 $messages = array_map('chatCustomerMessage', chatAddMediaUrls($stmt->fetchAll()));
 
-// CHAT-ISSUES TASK-8C (Claude) START, issue 24: edits and deletions are recorded on the message row
-// (edited_at, deleted_at). Report those made since the last poll. A deleted message sends its id only.
-$changes = [];
-if ($since > 0) {
-    $stmt = $db->prepare(
-        "SELECT m.*, a.name AS admin_name, a.position AS admin_position, a.photo_url AS admin_photo, a.blue_check AS admin_blue_check
-         FROM chat_messages m
-         LEFT JOIN chat_admin_profiles a ON a.id = m.admin_id
-         WHERE m.thread_id = ? AND m.id <= ?
-           AND (m.edited_at >= FROM_UNIXTIME(?) OR m.deleted_at >= FROM_UNIXTIME(?))
-         ORDER BY m.id ASC"
-    );
-    $stmt->execute([$threadId, $lastMessageId, $since, $since]);
-    foreach ($stmt->fetchAll() as $row) {
-        $changes[] = $row['deleted_at']
-            ? ['id' => $row['id'], 'deleted' => true]
-            : chatCustomerMessage(chatAddMediaUrls([$row])[0]);
-    }
-}
-// CHAT-ISSUES TASK-8C (Claude) END
-
 // ── New events since lastEventId ─────────────────────────────────────────
 $stmt = $db->prepare(
     "SELECT e.*, a.name AS admin_name, a.position AS admin_position, a.photo_url AS admin_photo, a.blue_check AS admin_blue_check
@@ -145,7 +119,8 @@ $stmt = $db->prepare(
      ORDER BY e.id ASC"
 );
 $stmt->execute([$threadId, $lastEventId]);
-$events = $stmt->fetchAll();
+// WEBSITE-ISSUES TASK-16A (Claude, worker 16), issue 1: edit and delete events, customer-safe columns only.
+$events = chatAttachEventMessages($db, $threadId, $stmt->fetchAll(), true);
 
 // ── Typing status from the other side (admin typing, shown to customer) ──
 $stmt = $db->prepare(
@@ -182,8 +157,6 @@ chatRespond([
     'success'        => true,
     'status'         => $thread['status'],
     'messages'       => $messages,
-    'changes'        => $changes, // CHAT-ISSUES TASK-8C (Claude)
-    'cursor'         => $cursor,  // CHAT-ISSUES TASK-8C (Claude)
     'events'         => $events,
     'adminTyping'    => $adminTyping,
     /* TASK-8 START (8b — expose adminRecording in the response) */
