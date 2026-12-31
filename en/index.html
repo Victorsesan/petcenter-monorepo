@@ -2152,7 +2152,7 @@ p { color: var(--muted); }
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js?v=20261228d" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20261231w22" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -2169,7 +2169,7 @@ p { color: var(--muted); }
   PetCenter Accessibility Widget
   ------------------------------
   Single embeddable script. Include with one line on any page:
-    <script src="/assets/js/accessibility-widget.js?v=20261228d" defer><\/script>
+    <script src="/assets/js/accessibility-widget.js" defer><\/script>
   and it builds its own CSS + markup at runtime -- no per-page HTML edits
   needed. This deliberately replaces the earlier approach (Task 9 + the
   Color Vision Accessibility task), where the widget's full style/markup/
@@ -2211,10 +2211,43 @@ p { color: var(--muted); }
 (function () {
   'use strict';
 
+  // WEBSITE-ISSUES TASK-25A (Claude, worker 25) START: load the shared image
+  // and video protection. Sits above the iframe and double-load guards so
+  // embedded pages and the homepage's inline copy are covered too.
+  if (!document.querySelector('script[data-pc-media-protect]')) {
+    var protect = document.createElement('script');
+    protect.src = '/assets/js/media-protect.js';
+    protect.setAttribute('data-pc-media-protect', '');
+    (document.head || document.documentElement).appendChild(protect);
+  }
+  // TASK-25A END
+
+  // TASK-FIX (embedded-iframe self-skip) START -- every page includes this
+  // script directly, including /contact-us/. The chat widget's "Chat by
+  // Email" option loads /contact-us/ inside an iframe so its form can be
+  // shown without leaving the chat panel; without this guard, that nested
+  // copy of the page still runs this entire script, building a second
+  // floating gear-icon trigger button and settings panel INSIDE the chat
+  // widget's iframe, on top of the embedded contact form. That is the
+  // floating gear button confirmed sitting over the "Phone Number" field in
+  // testing, and it (and the layout/CSS it injects into that document) is
+  // part of why the embedded form's height came out wrong. Bail out
+  // immediately whenever this script detects it is running inside another
+  // window (an iframe) rather than as the top-level page -- chat-widget.js
+  // now has the identical guard for the same reason.
+  try {
+    if (window.self !== window.top) {
+      return;
+    }
+  } catch (e) {
+    return;
+  }
+  // TASK-FIX (embedded-iframe self-skip) END
+
   // Guard against double-initialization: index.html also carries this
   // exact code inline (byte-for-byte copy, kept in sync whenever this
   // file changes) as a fallback for local file:// testing, where the
-  // external <script src="/assets/js/accessibility-widget.js?v=20261228d"> can't
+  // external <script src="/assets/js/accessibility-widget.js"> can't
   // resolve its root-relative path. When the page IS served normally,
   // both the external file and the inline copy execute -- without this
   // guard that would build the widget's DOM twice, double-register every
@@ -3730,6 +3763,9 @@ p { color: var(--muted); }
 
     document.getElementById('pcDarkModeToggle').addEventListener('change', function (e) {
       applyAll(setPreferences({ theme: e.target.checked ? 'dark' : 'light' }));
+      // WEBSITE-ISSUES TASK-22B (Claude, worker 22): on the admin dashboard this switch works its own theme.
+      var dashSeg = document.querySelector('.dash-theme-toggle__seg[data-theme="' + (e.target.checked ? 'dark' : 'light') + '"]');
+      if (dashSeg) dashSeg.click();
     });
 
     document.getElementById('pcFontSizeDown').addEventListener('click', function () {
@@ -4019,9 +4055,40 @@ function init() {
   wireControls();
   seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
   applyAll(getPreferences());
+  loadDarkStylesheet(); // WEBSITE-ISSUES TASK-22B (Claude, worker 22): after wrapPageContent, so it stays last
   buildEdgeTab(); // TASK (Swipe-to-Hide): after applyAll has set the position
   renderCollapsed();
 }
+
+  // WEBSITE-ISSUES TASK-22B START (Claude, worker 22) -- shared dark stylesheet (issue 11).
+  // Added as the last element of <body> because dark-mode.css wins over page styles by order.
+  // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
+  // resolve, so the parent folders are tried instead.
+  var DARK_CSS_VERSION = '20261231';
+  function loadDarkStylesheet() {
+    var html = document.documentElement;
+    // The admin dashboard has its own Light/Dark/System theme (html.dark); leave it in charge.
+    if (document.querySelector('.dash-theme-toggle')) return;
+    var slug = window.location.pathname.replace(/index\.html$/, '').replace(/^\/+|\/+$/g, '');
+    html.setAttribute('data-dm-page', slug || 'home');
+    var hrefs = window.location.protocol === 'file:'
+      ? ['assets/css/dark-mode.css', '../assets/css/dark-mode.css', '../../assets/css/dark-mode.css']
+      : ['/assets/css/dark-mode.css?v=' + DARK_CSS_VERSION];
+    var links = hrefs.map(function (href) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.setAttribute('data-pc-dark-css', '');
+      return link;
+    });
+    function place() {
+      links.forEach(function (link) { (document.body || document.head).appendChild(link); });
+    }
+    place();
+    // The inline copy of this script runs mid-parse; move the link below any later styles.
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place);
+  }
+  // WEBSITE-ISSUES TASK-22B END
 
   // Wraps everything already in <body> (before the widget is injected) in
   // one element, so page-level visual effects (filter, zoom, cursor) can

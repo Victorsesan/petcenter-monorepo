@@ -1596,6 +1596,9 @@
 
     document.getElementById('pcDarkModeToggle').addEventListener('change', function (e) {
       applyAll(setPreferences({ theme: e.target.checked ? 'dark' : 'light' }));
+      // WEBSITE-ISSUES TASK-22B (Claude, worker 22): on the admin dashboard this switch works its own theme.
+      var dashSeg = document.querySelector('.dash-theme-toggle__seg[data-theme="' + (e.target.checked ? 'dark' : 'light') + '"]');
+      if (dashSeg) dashSeg.click();
     });
 
     document.getElementById('pcFontSizeDown').addEventListener('click', function () {
@@ -1885,9 +1888,40 @@ function init() {
   wireControls();
   seedLangFromAutoDetect(); // TASK-2 FOLLOWUP: must run before the first getPreferences() read below
   applyAll(getPreferences());
+  loadDarkStylesheet(); // WEBSITE-ISSUES TASK-22B (Claude, worker 22): after wrapPageContent, so it stays last
   buildEdgeTab(); // TASK (Swipe-to-Hide): after applyAll has set the position
   renderCollapsed();
 }
+
+  // WEBSITE-ISSUES TASK-22B START (Claude, worker 22) -- shared dark stylesheet (issue 11).
+  // Added as the last element of <body> because dark-mode.css wins over page styles by order.
+  // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
+  // resolve, so the parent folders are tried instead.
+  var DARK_CSS_VERSION = '20261231';
+  function loadDarkStylesheet() {
+    var html = document.documentElement;
+    // The admin dashboard has its own Light/Dark/System theme (html.dark); leave it in charge.
+    if (document.querySelector('.dash-theme-toggle')) return;
+    var slug = window.location.pathname.replace(/index\.html$/, '').replace(/^\/+|\/+$/g, '');
+    html.setAttribute('data-dm-page', slug || 'home');
+    var hrefs = window.location.protocol === 'file:'
+      ? ['assets/css/dark-mode.css', '../assets/css/dark-mode.css', '../../assets/css/dark-mode.css']
+      : ['/assets/css/dark-mode.css?v=' + DARK_CSS_VERSION];
+    var links = hrefs.map(function (href) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.setAttribute('data-pc-dark-css', '');
+      return link;
+    });
+    function place() {
+      links.forEach(function (link) { (document.body || document.head).appendChild(link); });
+    }
+    place();
+    // The inline copy of this script runs mid-parse; move the link below any later styles.
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place);
+  }
+  // WEBSITE-ISSUES TASK-22B END
 
   // Wraps everything already in <body> (before the widget is injected) in
   // one element, so page-level visual effects (filter, zoom, cursor) can
