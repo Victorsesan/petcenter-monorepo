@@ -412,3 +412,26 @@ Plus their `let` declarations (`lastTypingPingAt`, `recordingPingTimer`, `lockPo
 
 ### Live trigger / recovery
 Hostinger auto-deploys adopt-deploy root → `public_html/adopt` ~45s after the resync push (302e494) → live picks up the corrected file. Git-level deploy + §4 identity verified; live pickup expected via auto-deploy (no direct Hostinger access). Corrected file also saved to `/artifacts/chat-widget.js.deployed-corrected` + recoverable from blob 2f40d58 in both branches. `tmp-chat-widget.js` (reconstruction source) committed to the working branch.
+
+---
+
+## 2026-12-31 — WEBSITE-ISSUES Task 23 (A-D), Claude, worker 23
+
+**Done:** 23A rehoming form; 23C foster, partners, volunteer and sign-in waitlist now send through `contact-us/contact-handler.php`; Section 24 dropdown on rehoming, foster, partners and signup (`adopt/assets/js/pc-forms.js`); Contact Us "Health Claim" was rejected by the handler (value fixed to `health-claim`). The 2026-12-15 "CEO decision pending" notes on these forms were replaced.
+
+**23B audit (forms that did not reach a server / old-style dropdowns)**
+- rehoming-resources `#pcRehomingForm`, `#rhPetType`: fixed
+- foster `#pcFosterFormEl`, `#fHome`: fixed
+- partners `#pcPartnerForm`, `#pType`: fixed
+- volunteer `#pcVolunteerFormEl`: fixed
+- signin `#notifyEmail`: fixed
+- signup `select[name=gender]`: fixed
+- contact-us "Health Claim": fixed
+- gift-my-adoption `#pcLookupForm` (sends nothing): NOT fixed, belongs to Task 24C
+- original-adoption-application.html (posts to `/adoption-application.php` and `/upload-temp.php`, not at those paths; no links found): NOT changed
+
+**23D: BLOCKED on owner keys.** Turnstile keys are still placeholders, so Pet Match rejects every submission. The check stays on. Put the real secret in `admin/chat-config.php` and the site key in `pet-match/index.html`. With Cloudflare simulated locally, requests were accepted and shown on the dashboard.
+
+**Verified locally:** 110/110 Playwright form checks (phone and desktop, local SMTP stand-in); run-checks `--all adopt` PASS=155 FAIL=0 SKIP=0. **Not verified:** live site, real Hostinger mail, real Cloudflare.
+
+**Seen outside scope:** contact handler has no spam protection or rate limit; it does not escape `phone` in the admin email; `{count($attachments)}` and `{date(...)}` print literally in that email; the website issues report sits in the adopt-deploy root.

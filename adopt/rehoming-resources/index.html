@@ -646,7 +646,7 @@ p { color: var(--muted); }
       <h2>Talk To Our Team</h2>
       <p>Whether you want to explore an alternative or need to start the intake conversation, tell us a bit about your situation and we'll follow up.</p>
 
-      <!-- SYNC-SWEEP NOTE (2026-12-15): no server endpoint yet — this form validates in the browser and directs the visitor to /contact-us/ (Task-2-Completion, Bugs Found Outside Task Scope #5). A real handler is needed before submissions can be stored/emailed; CEO decision pending. -->
+      <!-- WEBSITE-ISSUES TASK-23A (Claude, worker 23): sends through /contact-us/contact-handler.php. -->
 <form id="pcRehomingForm" novalidate>
         <div class="pc-form-grid">
           <div class="pc-field">
@@ -663,7 +663,7 @@ p { color: var(--muted); }
           </div>
           <div class="pc-field">
             <label for="rhPetType">Pet Type</label>
-            <select id="rhPetType" name="petType" required>
+            <select data-pc-select id="rhPetType" name="petType" required>
               <option value="" disabled selected>Select one</option>
               <option>Dog</option><option>Cat</option><option>Bird</option>
               <option>Reptile</option><option>Small Mammal</option>
@@ -681,7 +681,7 @@ p { color: var(--muted); }
         </div>
         <div class="pc-form-success" id="rhFormSuccess">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Thanks — your message is ready to send. For the fastest response right now, please also reach our team directly at <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">docs.petcenterco.com/contact-us</a>.</span>
+          <span></span>
         </div>
       </form>
     </div>
@@ -978,6 +978,7 @@ function pcFreshNode(el) {
 </script>
 <!-- TASK-7a END -->
 
+<script src="/assets/js/pc-forms.js?v=20261231w23"></script>
 <script>
 'use strict';
 
@@ -991,27 +992,26 @@ function pcFreshNode(el) {
 // [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
 
 
-// Rehoming-help contact form — new for this page.
-// NOTE: no submission backend exists yet for this form (out of this task's file-touch scope —
-// see completion file's Bugs Found Outside Task Scope). This handles client-side validation and
-// shows an honest, non-misleading confirmation that also points to the site's existing contact
-// channel, rather than silently pretending a message was sent to a server that doesn't exist.
+// Rehoming-help contact form.
+// WEBSITE-ISSUES TASK-23 (Claude, worker 23): sends through the Contact Us handler.
 (function () {
   var form = document.getElementById('pcRehomingForm');
-  var success = document.getElementById('rhFormSuccess');
-  var submitBtn = document.getElementById('rhSubmitBtn');
-  if (!form) return;
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
+  if (!form || !window.PCForms) return;
+  var v = function (name) { return form.elements[name].value.trim(); };
+  var ticked = function (name) {
+    return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'),
+      function (el) { return el.parentNode.textContent.trim(); }).join(', ') || 'none chosen';
+  };
+  PCForms.wire({
+    form: form,
+    button: document.getElementById('rhSubmitBtn'),
+    success: document.getElementById('rhFormSuccess'),
+    sentText: "Thanks, your message has been sent. We will reply by email.",
+    collect: function () {
+      return { fullName: v('name'), email: v('email'), phone: v('phone'), department: 'adoption',
+        subject: 'Rehoming help: ' + v('petType'),
+        message: 'Pet type: ' + v('petType') + '\n\n' + v('message') };
     }
-    submitBtn.disabled = true;
-    success.classList.add('show');
-    form.reset();
-    setTimeout(function () { submitBtn.disabled = false; }, 600);
   });
 })();
 </script>

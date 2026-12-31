@@ -672,14 +672,14 @@ p { color: var(--muted); }
     <div class="pc-contact-section" id="pcFosterForm">
       <h2>Apply to Foster</h2>
       <p>Tell us about your home and what kind of foster situation you're open to — we'll follow up to schedule your orientation call.</p>
-      <!-- SYNC-SWEEP NOTE (2026-12-15): no server endpoint yet — this form validates in the browser and directs the visitor to /contact-us/ (Task-2-Completion, Bugs Found Outside Task Scope #5). A real handler is needed before submissions can be stored/emailed; CEO decision pending. -->
+      <!-- WEBSITE-ISSUES TASK-23C (Claude, worker 23): sends through /contact-us/contact-handler.php. -->
 <form id="pcFosterFormEl" novalidate>
         <div class="pc-form-grid">
           <div class="pc-field"><label for="fName">Full Name</label><input type="text" id="fName" name="name" required></div>
           <div class="pc-field"><label for="fEmail">Email</label><input type="email" id="fEmail" name="email" required></div>
           <div class="pc-field"><label for="fPhone">Phone <span style="text-transform:none;font-weight:400;opacity:.6;">(optional)</span></label><input type="tel" id="fPhone" name="phone"></div>
           <div class="pc-field"><label for="fHome">Home Type</label>
-            <select id="fHome" name="homeType" required>
+            <select data-pc-select id="fHome" name="homeType" required>
               <option value="" disabled selected>Select one</option>
               <option>Apartment</option><option>House with yard</option><option>House without yard</option><option>Other</option>
             </select>
@@ -703,7 +703,7 @@ p { color: var(--muted); }
         </div>
         <div class="pc-form-success" id="fFormSuccess">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Thanks for applying! For the fastest response, you can also reach our foster coordinator directly at <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">docs.petcenterco.com/contact-us</a>.</span>
+          <span></span>
         </div>
       </form>
     </div>
@@ -999,6 +999,7 @@ function pcFreshNode(el) {
 </script>
 <!-- TASK-7a END -->
 
+<script src="/assets/js/pc-forms.js?v=20261231w23"></script>
 <script>
 'use strict';
 // [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
@@ -1007,17 +1008,26 @@ function pcFreshNode(el) {
 
 // [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
 
-// Foster interest form — client-side only; see completion notes re: no backend endpoint yet.
+// WEBSITE-ISSUES TASK-23 (Claude, worker 23): sends through the Contact Us handler.
 (function () {
   var form = document.getElementById('pcFosterFormEl');
-  var success = document.getElementById('fFormSuccess');
-  var btn = document.getElementById('fSubmitBtn');
-  if (!form) return;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!form.checkValidity()) { form.reportValidity(); return; }
-    btn.disabled = true; success.classList.add('show'); form.reset();
-    setTimeout(function () { btn.disabled = false; }, 600);
+  if (!form || !window.PCForms) return;
+  var v = function (name) { return form.elements[name].value.trim(); };
+  var ticked = function (name) {
+    return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'),
+      function (el) { return el.parentNode.textContent.trim(); }).join(', ') || 'none chosen';
+  };
+  PCForms.wire({
+    form: form,
+    button: document.getElementById('fSubmitBtn'),
+    success: document.getElementById('fFormSuccess'),
+    sentText: "Thanks, your foster application has been sent. We will reply by email.",
+    collect: function () {
+      return { fullName: v('name'), email: v('email'), phone: v('phone'), department: 'adoption',
+        subject: 'Foster application',
+        message: 'Home type: ' + v('homeType') + '\nFostering interests: ' + ticked('interest')
+          + '\n\nCurrent or past pets:\n' + (v('experience') || 'not given') };
+    }
   });
 })();
 </script>

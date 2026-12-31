@@ -729,6 +729,7 @@
       <input type="email" id="notifyEmail" placeholder="Enter your email address" autocomplete="email">
       <button onclick="submitNotify()">Notify Me</button>
     </div>
+    <div class="pc-form-error" id="notifyError" role="alert"></div>
     <div class="notify-success" id="notifySuccess">
       &#10003; You're on the list! We'll email you when the pet listing portal is ready.
     </div>
@@ -853,16 +854,40 @@
 </footer>
 
 <script src="/assets/js/preload.js"></script>
+<script src="/assets/js/pc-forms.js?v=20261231w23"></script>
 <script>
+// WEBSITE-ISSUES TASK-23C (Claude, worker 23): the address now reaches the team.
+var notifyBusy = false;
 function submitNotify() {
-  var email = document.getElementById('notifyEmail').value.trim();
-  if (!email || !email.includes('@')) {
-    document.getElementById('notifyEmail').style.outline = '2px solid #c0392b';
+  var input = document.getElementById('notifyEmail');
+  var button = document.querySelector('#notifyForm button');
+  var error = document.getElementById('notifyError');
+  var email = input.value.trim();
+  if (notifyBusy) return;
+  if (!email || !input.checkValidity() || !email.includes('@')) {
+    input.style.outline = '2px solid #c0392b';
     return;
   }
-  document.getElementById('notifyEmail').style.outline = '';
-  document.getElementById('notifyForm').style.display = 'none';
-  document.getElementById('notifySuccess').style.display = 'block';
+  input.style.outline = '';
+  error.classList.remove('show');
+  notifyBusy = true;
+  button.disabled = true;
+  button.textContent = 'Sending...';
+  PCForms.send({
+    fullName: email.split('@')[0], email: email, department: 'other',
+    subject: 'Pet listing portal waitlist',
+    message: 'Please email me when the pet listing portal is ready.'
+  }).then(function () {
+    document.getElementById('notifyForm').style.display = 'none';
+    document.getElementById('notifySuccess').style.display = 'block';
+  }).catch(function (err) {
+    error.textContent = err.message;
+    error.classList.add('show');
+  }).then(function () {
+    notifyBusy = false;
+    button.disabled = false;
+    button.textContent = 'Notify Me';
+  });
 }
 document.getElementById('notifyEmail').addEventListener('keydown', function(e) {
   if (e.key === 'Enter') submitNotify();
