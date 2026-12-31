@@ -44,7 +44,10 @@ function chatGroqRequest($url, $body, array $headers) {
     if ($status !== 200 || !is_array($data)) {
         // The log gets the status and Groq's own message; neither contains the key.
         error_log('Groq request failed (' . $status . '): ' . ($curlError ?: substr((string)$response, 0, 300)));
-        return ['ok' => false, 'busy' => false, 'error' => 'The transcription service is not available right now.'];
+        // WEBSITE-ISSUES TASK-27 (Claude, worker 27): admins also see the status (401 = key refused,
+        // 403 = access blocked, 0 = no connection), so a fault can be diagnosed from a phone.
+        $code = function_exists('chatIsAdminAuthenticated') && chatIsAdminAuthenticated() ? " (Groq code $status)" : '';
+        return ['ok' => false, 'busy' => false, 'code' => $code, 'error' => 'The transcription service is not available right now.' . $code];
     }
     return ['ok' => true, 'data' => $data];
 }
@@ -171,7 +174,11 @@ function chatGroqTranslateBatch(array $texts, $target) {
 
     $unavailable = ['ok' => false, 'busy' => false, 'error' => 'Translation is not available right now.'];
     $result = chatGroqRequest(GROQ_CHAT_ENDPOINT, json_encode($body), ['Content-Type: application/json']);
-    if (!$result['ok']) return $result['busy'] ? $result : $unavailable; // the shared text mentions transcription
+    if (!$result['ok']) {
+        if ($result['busy']) return $result;
+        $unavailable['error'] .= $result['code'] ?? ''; // the shared text mentions transcription
+        return $unavailable;
+    }
 
     $choice = $result['data']['choices'][0] ?? [];
     $reply = json_decode((string)($choice['message']['content'] ?? ''), true);
