@@ -76,6 +76,8 @@ $result = chat_code_create('signin', $email, [
     'chatId'            => $chatId,
     'petContext'        => $petContext,
     'preferredLanguage' => $preferredLanguage,
+    // CHAT-ISSUES TASK-10B (Claude), issue 57: "Start new chat" on the closed card.
+    'newChat'           => ($input['newChat'] ?? false) === true,
 ], 'chatSendSignInCode');
 
 if (!$result['ok']) {
