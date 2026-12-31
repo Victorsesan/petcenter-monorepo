@@ -589,14 +589,14 @@ p { color: var(--muted); }
     <div class="pc-contact-section">
       <h2>Become a Partner</h2>
       <p>Veterinary clinic, rescue group, trainer, or local business — if you work with pets, we'd like to hear from you.</p>
-      <!-- SYNC-SWEEP NOTE (2026-12-15): no server endpoint yet — this form validates in the browser and directs the visitor to /contact-us/ (Task-2-Completion, Bugs Found Outside Task Scope #5). A real handler is needed before submissions can be stored/emailed; CEO decision pending. -->
+      <!-- WEBSITE-ISSUES TASK-23C (Claude, worker 23): sends through /contact-us/contact-handler.php. -->
 <form id="pcPartnerForm" novalidate>
         <div class="pc-form-grid">
           <div class="pc-field"><label for="pName">Contact Name</label><input type="text" id="pName" name="name" required></div>
           <div class="pc-field"><label for="pOrg">Organization</label><input type="text" id="pOrg" name="org" required></div>
           <div class="pc-field"><label for="pEmail">Email</label><input type="email" id="pEmail" name="email" required></div>
           <div class="pc-field"><label for="pType">Partnership Type</label>
-            <select id="pType" name="type" required>
+            <select data-pc-select id="pType" name="type" required>
               <option value="" disabled selected>Select one</option>
               <option>Veterinary Clinic</option><option>Rescue Group</option>
               <option>Trainer / Behaviorist</option><option>Transport</option>
@@ -611,7 +611,7 @@ p { color: var(--muted); }
         </div>
         <div class="pc-form-success" id="pFormSuccess">
           <i class="fa-solid fa-circle-check"></i>
-          <span>Thanks for reaching out — for the fastest response, you can also contact us directly at <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">docs.petcenterco.com/contact-us</a>.</span>
+          <span></span>
         </div>
       </form>
     </div>
@@ -902,6 +902,7 @@ function pcFreshNode(el) {
 </script>
 <!-- TASK-7a END -->
 
+<script src="/assets/js/pc-forms.js?v=20261231w23"></script>
 <script>
 'use strict';
 // [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
@@ -910,16 +911,26 @@ function pcFreshNode(el) {
 
 // [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
 
+// WEBSITE-ISSUES TASK-23 (Claude, worker 23): sends through the Contact Us handler.
 (function () {
   var form = document.getElementById('pcPartnerForm');
-  var success = document.getElementById('pFormSuccess');
-  var btn = document.getElementById('pSubmitBtn');
-  if (!form) return;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!form.checkValidity()) { form.reportValidity(); return; }
-    btn.disabled = true; success.classList.add('show'); form.reset();
-    setTimeout(function () { btn.disabled = false; }, 600);
+  if (!form || !window.PCForms) return;
+  var v = function (name) { return form.elements[name].value.trim(); };
+  var ticked = function (name) {
+    return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'),
+      function (el) { return el.parentNode.textContent.trim(); }).join(', ') || 'none chosen';
+  };
+  PCForms.wire({
+    form: form,
+    button: document.getElementById('pSubmitBtn'),
+    success: document.getElementById('pFormSuccess'),
+    sentText: "Thanks, your partnership inquiry has been sent. We will reply by email.",
+    collect: function () {
+      return { fullName: v('name'), email: v('email'), department: 'other',
+        subject: 'Partnership inquiry: ' + v('type'),
+        message: 'Organization: ' + v('org') + '\nPartnership type: ' + v('type')
+          + '\n\n' + (v('message') || 'No further details given.') };
+    }
   });
 })();
 </script>

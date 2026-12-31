@@ -693,7 +693,7 @@ p { color: var(--muted); }
     <div class="pc-contact-section" id="pcVolunteerForm">
       <h2>Sign Up to Volunteer</h2>
       <p>Tell us a little about yourself and which roles interest you — we'll follow up with orientation dates.</p>
-      <!-- SYNC-SWEEP NOTE (2026-12-15): no server endpoint yet — this form validates in the browser and directs the visitor to /contact-us/ (Task-2-Completion, Bugs Found Outside Task Scope #5). A real handler is needed before submissions can be stored/emailed; CEO decision pending. -->
+      <!-- WEBSITE-ISSUES TASK-23C (Claude, worker 23): sends through /contact-us/contact-handler.php. -->
 <form id="pcVolunteerFormEl" novalidate>
         <div class="pc-form-grid">
           <div class="pc-field"><label for="vName">Full Name</label><input type="text" id="vName" name="name" required></div>
@@ -719,7 +719,7 @@ p { color: var(--muted); }
         </div>
         <div class="pc-form-success" id="vFormSuccess">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Thanks for signing up! For the fastest response, you can also reach our volunteer coordinator directly at <a href="https://docs.petcenterco.com/contact-us" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">docs.petcenterco.com/contact-us</a>.</span>
+          <span></span>
         </div>
       </form>
     </div>
@@ -1015,6 +1015,7 @@ function pcFreshNode(el) {
 </script>
 <!-- TASK-7a END -->
 
+<script src="/assets/js/pc-forms.js?v=20261231w23"></script>
 <script>
 'use strict';
 // [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
@@ -1023,17 +1024,26 @@ function pcFreshNode(el) {
 
 // [INTEGRATOR FIX] Duplicate old-page shell controller removed: the Worker 22 canonical JS grafted above is now the sole binder (double-binding cancelled dropdown/hamburger toggles on pcFreshNode clones).
 
-// Volunteer sign-up form — client-side only; see completion notes re: no backend endpoint yet.
+// WEBSITE-ISSUES TASK-23 (Claude, worker 23): sends through the Contact Us handler.
 (function () {
   var form = document.getElementById('pcVolunteerFormEl');
-  var success = document.getElementById('vFormSuccess');
-  var btn = document.getElementById('vSubmitBtn');
-  if (!form) return;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!form.checkValidity()) { form.reportValidity(); return; }
-    btn.disabled = true; success.classList.add('show'); form.reset();
-    setTimeout(function () { btn.disabled = false; }, 600);
+  if (!form || !window.PCForms) return;
+  var v = function (name) { return form.elements[name].value.trim(); };
+  var ticked = function (name) {
+    return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'),
+      function (el) { return el.parentNode.textContent.trim(); }).join(', ') || 'none chosen';
+  };
+  PCForms.wire({
+    form: form,
+    button: document.getElementById('vSubmitBtn'),
+    success: document.getElementById('vFormSuccess'),
+    sentText: "Thanks, your volunteer application has been sent. We will reply by email.",
+    collect: function () {
+      return { fullName: v('name'), email: v('email'), phone: v('phone'), department: 'other',
+        subject: 'Volunteer application',
+        message: 'Age: ' + v('age') + '\nRoles: ' + ticked('roles')
+          + '\nAvailability: ' + (v('availability') || 'not given') };
+    }
   });
 })();
 </script>

@@ -143,7 +143,7 @@ $emailHTML = <<<HTML
         .field { margin-bottom: 16px; }
         .label { font-weight: 600; color: #10214b; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 4px; }
         .value { color: #2c2416; font-size: 14px; }
-        .message-box { background: #f9f7f4; padding: 12px; border-left: 3px solid #d7bd88; border-radius: 4px; margin-top: 12px; }
+        .message-box { background: #f9f7f4; padding: 12px; border-left: 3px solid #d7bd88; border-radius: 4px; margin-top: 12px; white-space: pre-wrap; } /* TASK-23 (Claude, worker 23): keep line breaks */
         .images-section { margin-top: 20px; }
         .image-count { color: #d7bd88; font-weight: 600; }
         .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #7a6d5f; }
