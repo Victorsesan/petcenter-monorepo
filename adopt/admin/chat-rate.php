@@ -100,6 +100,13 @@ if ($action === 'submit' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$closed) {
         chatRespond(['success' => false, 'error' => 'A conversation can be rated after it is closed.', 'code' => 'NOT_CLOSED'], 409);
     }
+    /* WEBSITE-ISSUES TASK-20 (Claude, worker 20), issue 6: a review belongs to the closing whose
+       prompt it was written in. A prompt left over from an earlier closing cannot rate a later one.
+       Widgets cached from before this change send no closureId and rate the latest closing. */
+    $closureId = (int)($input['closureId'] ?? 0);
+    if ($closureId > 0 && $closureId !== (int)$closed['id']) {
+        chatRespond(['success' => false, 'error' => 'This conversation was closed again since this review was opened.', 'code' => 'STALE_CLOSURE'], 409);
+    }
     $adminId   = (int)($closed['admin_id'] ?? 0);
     $adminName = (string)($closed['admin_name'] ?? '');
     $alreadyRated = ['success' => false, 'error' => 'You have already rated this conversation.', 'code' => 'ALREADY_RATED'];
@@ -126,6 +133,7 @@ if ($action === 'submit' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $entry = [
         'chatId'    => $chatId,
+        'closureId' => (int)$closed['id'], // WEBSITE-ISSUES TASK-20 (Claude, worker 20)
         'email'     => $email,
         'adminId'   => $adminId,
         'adminName' => $adminName,
