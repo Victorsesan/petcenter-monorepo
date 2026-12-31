@@ -317,6 +317,17 @@ try {
 }
 /* WEBSITE-ISSUES TASK-16A END */
 
+/* WEBSITE-ISSUES TASK-18A START (Claude, worker 18), issue 2: saved transcripts and translations. */
+try {
+    require_once __DIR__ . '/includes/chat-groq.php';
+    chatEnsureTranscriptSchema($pdo);
+    echo "[OK]   transcripts and translations\n";
+} catch (PDOException $e) {
+    $allOk = false;
+    echo "[FAIL] transcripts — " . $e->getMessage() . "\n";
+}
+/* WEBSITE-ISSUES TASK-18A END */
+
 echo "\n";
 
 if ($allOk) {

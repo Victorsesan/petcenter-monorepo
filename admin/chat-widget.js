@@ -666,6 +666,12 @@
     padding: 10px 12px; margin-top: 6px; font-size: 12px; line-height: 1.5;
     color: #2c2416; position: relative;
   }
+  /* WEBSITE-ISSUES TASK-18B (Claude, worker 18): messages under a voice bubble */
+  .pcw-transcript-panel { max-width: 220px; }
+  .pcw-transcript-panel__text { overflow-wrap: anywhere; }
+  .pcw-transcript-panel__actions { flex-wrap: wrap; }
+  .pcw-transcript-panel__btn[hidden], .pcw-transcript-error[hidden] { display: none; }
+  .pcw-transcript-error { margin-top: 6px; max-width: 220px; font-size: 12px; line-height: 1.4; color: #b91c1c; background: #fff; border-radius: 8px; padding: 6px 8px; }
   .pcw-transcript-panel__header {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 6px; font-size: 10px; color: #a89c8a;
@@ -3812,146 +3818,57 @@
     textarea.addEventListener('blur', () => finishEdit(true));
   }
 
-  async function handleTranscriptClick(btn, msg, chatId, sessionToken) {
-    const messageId = msg.id;
-    const mediaPath = btn.dataset.mediaPath;
-    const hasTranscript = btn.dataset.hasTranscript === '1';
-
-    if (hasTranscript && msg.transcript) {
-      showTranscriptPanel(btn, msg.transcript, msg.preferred_chat_language || 'en');
-      return;
-    }
-
+  // WEBSITE-ISSUES TASK-18B START (Claude, worker 18), issue 2: the server transcribes and translates
+  // into the customer's chat language. Results and errors sit under the voice bar, with no pop-ups.
+  async function handleTranscriptClick(btn, msg, chatId) {
+    const idle = '<i class="fas fa-file-alt"></i> View Transcript';
+    pcwClearTranscript(btn);
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transcribing...';
     try {
-      const r = await apiGet('chat-transcript.php', {
-        messageId: messageId,
-        chatId: chatId,
-        sessionToken: sessionToken
-      });
-      if (r.success && r.transcript) {
-        msg.transcript = r.transcript;
-        btn.dataset.hasTranscript = '1';
+      const r = await apiPost('chat-transcript.php', { chatId: chatId, messageId: msg.id });
+      if (!r.success) pcwTranscriptError(btn, r.error || 'Could not load the transcript.');
+      else {
         btn.classList.add('transcribed');
-        btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
-        btn.disabled = false;
-        showTranscriptPanel(btn, r.transcript, r.preferred_chat_language || 'en');
-      } else if (r.success && !r.transcript) {
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transcribing...';
-        await generateTranscriptClientSide(btn, msg, mediaPath, chatId, sessionToken);
-      } else {
-        throw new Error(r.error || 'Failed to load transcript');
+        showTranscriptPanel(btn, r, msg, chatId);
       }
     } catch (e) {
       dlog('Transcript load failed: ' + e.message, 'error');
-      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
-      btn.disabled = false;
-      alert('Could not load transcript: ' + e.message);
+      pcwTranscriptError(btn, 'Could not load the transcript. Check your connection and try again.');
     }
+    btn.innerHTML = idle;
+    btn.disabled = false;
   }
 
-  async function generateTranscriptClientSide(btn, msg, mediaPath, chatId, sessionToken) {
-    if (!window.TransformersLoaded) {
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading AI model...';
-      try {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
-        script.onload = () => { window.TransformersLoaded = true; };
-        script.onerror = () => { throw new Error('Failed to load Transformers.js'); };
-        document.head.appendChild(script);
-        await new Promise((resolve, reject) => {
-          script.onload = resolve;
-          script.onerror = reject;
-        });
-      } catch (e) {
-        btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
-        btn.disabled = false;
-        alert('Failed to load transcription engine. Please try again.');
-        return;
-      }
-    }
-
-    const pipeline = window.pipeline;
-    if (!pipeline) {
-      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
-      btn.disabled = false;
-      alert('Transcription engine not available.');
-      return;
-    }
-
-    btn.innerHTML = '<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Transcribing audio...</span>';
-
-    try {
-      // CHAT-ISSUES TASK-9A (Claude): never transcribe an "expired link" reply as if it were audio.
-      let audioResponse = await fetch(msg.media_url || mediaPath);
-      if (!audioResponse.ok) audioResponse = await fetch((await pcwFreshMediaUrl(msg)) || mediaPath);
-      if (!audioResponse.ok) throw new Error('Could not load the voice message');
-      const audioBlob = await audioResponse.blob();
-      const audioArrayBuffer = await audioBlob.arrayBuffer();
-
-      btn.innerHTML = '<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Loading Whisper model...</span>';
-      const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
-        progress_callback: (progress) => {
-          if (progress.status === 'downloading') {
-            btn.innerHTML = `<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Downloading model: ${Math.round(progress.progress * 100)}%</span>`;
-          }
-        }
-      });
-
-      btn.innerHTML = '<span class="pcw-transcript-loading"><span class="pcw-transcript-loading__spinner"></span> Transcribing...</span>';
-      const result = await transcriber(audioArrayBuffer, {
-        language: 'english',
-        task: 'transcribe'
-      });
-
-      const transcript = result.text?.trim() || '';
-
-      if (!transcript) {
-        throw new Error('No speech detected in audio');
-      }
-
-      const saveResponse = await apiPost('chat-transcript.php', {
-        messageId: msg.id,
-        chatId: chatId,
-        transcript: transcript,
-        sessionToken: sessionToken
-      });
-
-      if (!saveResponse.success) {
-        throw new Error(saveResponse.error || 'Failed to save transcript');
-      }
-
-      msg.transcript = transcript;
-      btn.dataset.hasTranscript = '1';
-      btn.classList.add('transcribed');
-      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
-      btn.disabled = false;
-
-      showTranscriptPanel(btn, transcript, 'en');
-
-    } catch (e) {
-      dlog('Transcription failed: ' + e.message, 'error');
-      btn.innerHTML = '<i class="fas fa-file-alt"></i> View Transcript';
-      btn.disabled = false;
-      alert('Transcription failed: ' + e.message);
-    }
+  // Panels and errors go after the audio bar, not inside its single row.
+  function pcwTranscriptHost(btn) {
+    const bar = btn.closest('.pcw-audio-bar');
+    return bar ? bar.parentNode : btn.parentNode;
   }
 
-  function showTranscriptPanel(btn, transcript, preferredLanguage) {
-    const existingPanel = btn.parentNode.querySelector('.pcw-transcript-panel');
-    if (existingPanel) existingPanel.remove();
+  function pcwClearTranscript(btn) {
+    pcwTranscriptHost(btn).querySelectorAll('.pcw-transcript-panel, .pcw-transcript-error').forEach(n => n.remove());
+  }
 
+  function pcwTranscriptError(btn, text) {
+    pcwTranscriptHost(btn).appendChild(el('div', { class: 'pcw-transcript-error', role: 'alert' }, text));
+  }
+
+  function showTranscriptPanel(btn, result, msg, chatId) {
+    const transcript = result.transcript;
     const panel = document.createElement('div');
     panel.className = 'pcw-transcript-panel';
     panel.innerHTML = `
       <div class="pcw-transcript-panel__header">
         <span>Transcript</span>
-        <span class="pcw-transcript-panel__lang">Language: ${preferredLanguage.toUpperCase()}</span>
+        <span class="pcw-transcript-panel__lang">Language: ${escapeHtml(String(result.language).toUpperCase())}</span>
       </div>
-      <div class="pcw-transcript-panel__text">${escapeHtml(transcript)}</div>
+      <div class="pcw-transcript-panel__text" dir="auto">${escapeHtml(transcript)}</div>
+      <div class="pcw-transcript-error" role="alert" hidden></div>
       <div class="pcw-transcript-panel__actions">
+        <button type="button" class="pcw-transcript-panel__btn" data-action="translate" hidden>
+          <i class="fas fa-language"></i> Translate
+        </button>
         <button type="button" class="pcw-transcript-panel__btn" data-action="copy">
           <i class="fas fa-copy"></i> Copy
         </button>
@@ -3960,6 +3877,16 @@
         </button>
       </div>
     `;
+
+    // A translation that hit the free limit: the original is shown, with a button to try again.
+    if (result.notice) {
+      const note = panel.querySelector('.pcw-transcript-error');
+      note.textContent = result.notice;
+      note.hidden = false;
+      const retry = panel.querySelector('[data-action="translate"]');
+      retry.hidden = false;
+      retry.addEventListener('click', () => handleTranscriptClick(btn, msg, chatId));
+    }
 
     panel.querySelector('[data-action="copy"]').addEventListener('click', () => {
       navigator.clipboard.writeText(transcript).then(() => {
@@ -3977,8 +3904,9 @@
       panel.remove();
     });
 
-    btn.parentNode.insertBefore(panel, btn.nextSibling);
+    pcwTranscriptHost(btn).appendChild(panel);
   }
+  // WEBSITE-ISSUES TASK-18B END
 
   async function deleteOwnMessage(msg, row) {
     if (!confirm('Delete this message?')) return;
@@ -4018,7 +3946,7 @@
       ]);
       transcriptBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        handleTranscriptClick(transcriptBtn, msg, state.chatId, state.sessionToken);
+        handleTranscriptClick(transcriptBtn, msg, state.chatId);
       });
       wrap.appendChild(transcriptBtn);
     }
