@@ -210,6 +210,7 @@
     'envelope': '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
     'comments': '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
     'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>', // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     'upload': '<path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/>',
     'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
@@ -505,6 +506,31 @@
   .pcw-wall-save { border: 0; background: #ED7624; color: #10214b; }
   .pcw-wall-reset { border: 1px solid #d9d9e0; background: #fff; color: #10214b; }
   .pcw-wall-save:disabled, .pcw-wall-reset:disabled { opacity: 0.45; cursor: default; }
+  /* WEBSITE-ISSUES TASK-26A / 26B (Claude, worker 26): notification bell and panel. */
+  .pcw-panel .pcw-bell-btn { position: relative; font-size: 18px; }
+  .pcw-panel .pcw-bell-btn[hidden] { display: none; }
+  .pcw-bell-count { position: absolute; top: 2px; inset-inline-end: 0; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #ED7624; color: #10214b; font: 700 12px/18px 'Sora', system-ui, sans-serif; text-align: center; }
+  .pcw-bell-count:empty { display: none; }
+  .pcw-panel .pcw-notes-body { background: #fff; gap: 8px; }
+  .pcw-panel .pcw-notes-body .pcw-notes-title { margin: 6px 0 2px; padding: 0; font: 700 13px/1.4 'Sora', system-ui, sans-serif; color: #10214b; text-transform: none; letter-spacing: normal; }
+  .pcw-note { display: flex; align-items: center; gap: 10px; border: 1px solid #e3e3ea; border-radius: 12px; padding: 11px 12px; background: #fff; color: #10214b; font: 400 13px/1.45 'Sora', system-ui, sans-serif; text-align: start; }
+  .pcw-note-text { flex: 1; min-width: 0; }
+  .pcw-panel button.pcw-note-rec { min-height: 56px; width: 100%; cursor: pointer; border-color: #d7bd88; background: #fff8f0; }
+  .pcw-panel button.pcw-note-rec:hover { border-color: #ED7624; }
+  .pcw-note-icon, .pcw-note-arrow { flex: 0 0 auto; font-size: 18px; }
+  [dir="rtl"] .pcw-note-arrow { transform: scaleX(-1); }
+  .pcw-note-empty { font: 400 13px/1.45 'Sora', system-ui, sans-serif; color: #5f5f6b; padding: 2px; }
+  .pcw-note-tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .pcw-panel .pcw-note-tips li { margin: 0; list-style: none; }
+  .pcw-panel .pcw-notes-body button:focus-visible { outline: 2px solid #ED7624; outline-offset: 2px; }
+  .pcw-panel .pcw-setting-flash { outline: 2px solid #ED7624 !important; outline-offset: 2px; border-radius: 10px; }
+  .pcw-panel.pcw-a11y-large-text .pcw-note-text, .pcw-panel.pcw-a11y-large-text .pcw-note-empty { font-size: 16px; line-height: 1.5; }
+  /* A fourth 44px button leaves too little room for the title on the narrowest phones. */
+  @media (max-width: 360px) {
+    .pcw-panel > .pcw-header { padding-inline: 10px 6px; gap: 2px; }
+    .pcw-panel > .pcw-header .pcw-header-btns { gap: 0; }
+    .pcw-panel > .pcw-header h3 { font-size: 17px; }
+  }
 
   .pcw-panel {
     position: fixed; bottom: 92px; inset-inline-end: 20px; z-index: 9999;
@@ -1426,10 +1452,18 @@
     const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options', 'aria-haspopup': 'dialog' }, pcwIcon('ellipsis-vertical'));
     optionsBtn.addEventListener('click', openOptionsSheet);
 
+    // WEBSITE-ISSUES TASK-26A (Claude, worker 26): the bell is shown only while a chat is open.
+    bellCountEl = el('span', { class: 'pcw-bell-count', 'aria-hidden': 'true' });
+    bellBtn = el('button', { class: 'pcw-icon-btn pcw-bell-btn', type: 'button', title: 'Notifications',
+      'aria-label': 'Notifications' }, [pcwIcon('bell'), bellCountEl]);
+    bellBtn.hidden = true;
+    bellBtn.addEventListener('click', pcwOpenNotes);
+
     panelEl = el('div', { class: 'pcw-panel' }, [
       el('div', { class: 'pcw-header' }, [
         el('div', {}, [headerTitleEl, headerSubEl]),
         el('div', { class: 'pcw-header-btns' }, [
+          bellBtn,
           optionsBtn,
           el('button', { class: 'pcw-icon-btn pcw-header-close', type: 'button', title: 'Close', 'aria-label': 'Close chat' }), // CHAT-ISSUES TASK-10D (Claude)
         ]),
@@ -1684,6 +1718,10 @@
     if (e.key === 'Escape' && wallViewEl && wallViewEl.classList.contains('open')) {
       e.preventDefault(); e.stopPropagation(); pcwCloseWallpaperView(); return;
     }
+    // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
+    if (e.key === 'Escape' && notesViewEl && notesViewEl.classList.contains('open')) {
+      e.preventDefault(); e.stopPropagation(); pcwCloseNotes(); return;
+    }
     const sheetOpen = optionsSheetEl && optionsSheetEl.classList.contains('open');
     if (e.key === 'Escape') {
       const list = panelEl.querySelector('.pcw-dropdown-list.open');
@@ -1708,6 +1746,7 @@
 
   let optionsSheetEl, optionsBackdropEl;
   let pcwResetPinSection = null; // CHAT-ISSUES TASK-5B (Claude): set by buildOptionsSheet()
+  let pcwShowLanguageSetting = null, pcwShowPinSetting = null; // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
   const SOUND_PREF_KEY = 'pc_chat_sound_enabled';
 
   let _pcwAudioCtx = null;
@@ -2031,6 +2070,7 @@
             pcwRenderLockSettings(off);
           }
           await loadPinStatus(successText);
+          pcwBellRefresh(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
           // CHAT-ISSUES TASK-7B (Claude): the redraw removed the focused button.
           if (optionsSheetEl.classList.contains('open') && !optionsSheetEl.contains(document.activeElement)) pinRow.focus({ preventScroll: true });
         } else {
@@ -2191,12 +2231,14 @@
         const chatId = state.chatId;
         const previous = (chatId && state.preferredLanguage) || optionsSelectedLanguage; // last saved value
         const seq = ++pcwLangSeq;
+        const hadPick = pcwLanguageChosen(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
         localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
         showOptionsLanguage(code);
         pcwSetDropdown(optLangDropdownWrap, false);
         langSavedMsg.style.display = 'none';
         langErrorMsg.style.display = 'none';
         if (!chatId) {
+          pcwBellRender(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
           langSavedMsg.style.display = 'block';
           return;
         }
@@ -2214,9 +2256,12 @@
         if (seq !== pcwLangSeq) return; // a newer pick owns the screen
         if (failure === null) {
           langSavedMsg.style.display = 'block';
+          pcwBellRender(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
           dlog('chat language updated to ' + code);
         } else {
-          localStorage.setItem(LANGUAGE_STORAGE_KEY, previous);
+          // WEBSITE-ISSUES TASK-26A (Claude, worker 26): no earlier pick means none is left behind.
+          if (hadPick) localStorage.setItem(LANGUAGE_STORAGE_KEY, previous);
+          else localStorage.removeItem(LANGUAGE_STORAGE_KEY);
           showOptionsLanguage(previous);
           langErrorMsg.style.display = 'block';
           dlog('chat language update failed: ' + failure, 'error');
@@ -2286,6 +2331,31 @@
     };
     // CHAT-ISSUES TASK-5B (Claude) END
 
+    // WEBSITE-ISSUES TASK-26A (Claude, worker 26) START: open the exact setting a recommendation names.
+    function pointAt(node) {
+      pcwRevealInScroller(node, node.closest('.pcw-sheet-body'));
+      node.focus({ preventScroll: true });
+      node.classList.add('pcw-setting-flash');
+      setTimeout(() => node.classList.remove('pcw-setting-flash'), 2000);
+    }
+    pcwShowLanguageSetting = () => {
+      if (!languagePanel.classList.contains('open')) languageRow.click();
+      setTimeout(() => { if (optionsSheetEl.classList.contains('open')) pointAt(optLangDropdownTrigger); }, 350);
+    };
+    // The PIN fields appear after the server answers, and the lock switch only with a PIN.
+    pcwShowPinSetting = (key) => {
+      pinRow.click();
+      let tries = 0;
+      const wait = () => {
+        if (!optionsSheetEl.classList.contains('open') || !pinRow.classList.contains('open')) return;
+        const ready = pinPanel.querySelector('.pcw-pin-new') && (key !== 'lock' || lockSection.style.display !== 'none');
+        if (ready) pointAt(key === 'lock' ? lockToggleEl : pinPanel.querySelector('.pcw-pin-new'));
+        else if (++tries < 50) setTimeout(wait, 200);
+      };
+      setTimeout(wait, 500); // after the section's own opening scroll
+    };
+    // WEBSITE-ISSUES TASK-26A (Claude, worker 26) END
+
     const wallpaperIcon = el('div', { class: 'pcw-option-icon' });
     wallpaperIcon.innerHTML = WALLPAPER_ICON;
     const wallpaperRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable pcw-wallpaper-row' }, [
@@ -2337,6 +2407,182 @@
     pcwUnlockBodyScroll();
     if (hadFocus && pcwSheetReturnFocus && pcwSheetReturnFocus.isConnected) pcwSheetReturnFocus.focus({ preventScroll: true });
   }
+
+  // WEBSITE-ISSUES TASK-26A (Claude, worker 26) START, issue 32: notification bell, badge and panel.
+  // Recommendations come from the real state: PIN and lock are read from the server, the language
+  // from the customer's own saved pick. A state that could not be read is not guessed.
+  let bellBtn = null, bellCountEl = null, notesViewEl = null;
+  const bell = { chatId: null, pin: null, lock: null, failed: false, seq: 0 };
+
+  // Only an explicit pick is stored under this key; a pre-selected default is not a choice.
+  function pcwLanguageChosen() {
+    try { return !!SUPPORTED_LANGUAGES[localStorage.getItem(LANGUAGE_STORAGE_KEY)]; } catch (e) { return false; }
+  }
+
+  function pcwRecommendations() {
+    const list = [];
+    if (bell.pin === false) {
+      list.push({ key: 'pin', icon: 'lock', text: 'Set up a PIN so nobody else using this browser can read your chat.' });
+    }
+    if (bell.pin === true && bell.lock === false) {
+      list.push({ key: 'lock', icon: 'hourglass', text: 'Turn on conversation lock to hide the chat after you close it.' });
+    }
+    if (!pcwLanguageChosen()) {
+      list.push({ key: 'language', icon: 'language', text: 'Choose your language for translated messages.' });
+    }
+    return list;
+  }
+
+  function pcwBellHide() {
+    bell.seq++;
+    Object.assign(bell, { chatId: null, pin: null, lock: null, failed: false });
+    if (bellBtn) bellBtn.hidden = true;
+    pcwCloseNotes();
+  }
+
+  // Draws the badge and, when it is open, the panel. Tips are never counted.
+  function pcwBellRender() {
+    if (!bellBtn || bellBtn.hidden) return;
+    const count = pcwRecommendations().length;
+    bellCountEl.textContent = count || '';
+    bellBtn.setAttribute('aria-label', 'Notifications' +
+      (count ? ', ' + count + (count === 1 ? ' recommendation' : ' recommendations') : ''));
+    if (notesViewEl && notesViewEl.classList.contains('open')) pcwRenderNotes();
+  }
+
+  // Reads the PIN and lock state again. Called when a chat opens and after either setting changes.
+  async function pcwBellRefresh() {
+    if (!bellBtn) return;
+    const chatId = state.chatId;
+    if (state.mode !== 'live' || !chatId) { pcwBellHide(); return; }
+    if (bell.chatId !== chatId) Object.assign(bell, { chatId, pin: null, lock: null, failed: false });
+    bellBtn.hidden = false;
+    pcwBellRender();
+    const seq = ++bell.seq;
+    try {
+      const [pin, lock] = await Promise.all([
+        apiPost('chat-pin-manage.php', { action: 'status', chatId }),
+        apiPost('chat-lock.php', { action: 'get_preference', principalId: chatId }),
+      ]);
+      if (seq !== bell.seq || state.chatId !== chatId) return; // a newer read owns the badge
+      bell.pin = pin && pin.success ? pin.authTier === 'pin' : null;
+      bell.lock = lock && lock.success && lock.prefs ? !!lock.prefs.enabled : null;
+      bell.failed = bell.pin === null || bell.lock === null;
+    } catch (err) {
+      if (seq !== bell.seq) return;
+      Object.assign(bell, { pin: null, lock: null, failed: true });
+      dlog('notification state load failed: ' + err.message, 'error');
+    }
+    pcwBellRender();
+  }
+
+  // Opens the options sheet at the setting a recommendation is about.
+  function pcwOpenSetting(key) {
+    pcwCloseNotes();
+    openOptionsSheet();
+    if (key === 'language') pcwShowLanguageSetting();
+    else pcwShowPinSetting(key);
+  }
+
+  function pcwBuildNotesView() {
+    const back = el('button', { class: 'pcw-icon-btn pcw-notes-back', type: 'button', title: 'Back', 'aria-label': 'Back to chat' }, pcwIcon('arrow-left'));
+    const close = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Close', 'aria-label': 'Close chat' }, pcwIcon('times'));
+    // Same full-panel view as "Chat background", so layout and high contrast are shared.
+    const view = el('div', { class: 'pcw-wall-view pcw-notes-view', role: 'region', 'aria-label': 'Notifications' }, [
+      el('div', { class: 'pcw-header' }, [
+        el('div', {}, [el('h3', {}, 'Notifications'), el('div', { class: 'pcw-sub' }, 'Recommendations and tips')]),
+        el('div', { class: 'pcw-header-btns' }, [back, close]),
+      ]),
+      el('div', { class: 'pcw-wall-body pcw-notes-body', tabindex: '-1' }),
+    ]);
+    back.addEventListener('click', pcwCloseNotes);
+    close.addEventListener('click', closePanel);
+    panelEl.appendChild(view);
+    return view;
+  }
+
+  function pcwRenderNotes() {
+    const body = notesViewEl.querySelector('.pcw-notes-body');
+    const focused = body.contains(document.activeElement) ? document.activeElement.getAttribute('data-rec') : null;
+    const scrolled = body.scrollTop;
+    const recs = pcwRecommendations();
+    const nodes = [el('h4', { class: 'pcw-notes-title' }, 'Recommendations')];
+    recs.forEach((rec) => {
+      const item = el('button', { type: 'button', class: 'pcw-note pcw-note-rec', 'data-rec': rec.key }, [
+        pcwIcon(rec.icon, 'pcw-note-icon'),
+        el('span', { class: 'pcw-note-text', dir: 'auto' }, rec.text),
+        pcwIcon('chevron-right', 'pcw-note-arrow'),
+      ]);
+      item.addEventListener('click', () => pcwOpenSetting(rec.key));
+      nodes.push(item);
+    });
+    if (bell.failed) {
+      nodes.push(el('div', { class: 'pcw-note-empty', dir: 'auto', role: 'status' }, 'Could not check your PIN and lock settings. Open this again to retry.'));
+    } else if (bell.pin === null) {
+      nodes.push(el('div', { class: 'pcw-note-empty', dir: 'auto', role: 'status' }, 'Checking your settings...'));
+    } else if (!recs.length) {
+      nodes.push(el('div', { class: 'pcw-note-empty', dir: 'auto' }, 'Nothing left to set up.'));
+    }
+    // WEBSITE-ISSUES TASK-26B (Claude, worker 26): tips are plain text and cannot be tapped.
+    nodes.push(el('h4', { class: 'pcw-notes-title' }, 'Tips'));
+    nodes.push(el('ul', { class: 'pcw-note-tips' }, pcwTips().map((text) =>
+      el('li', { class: 'pcw-note' }, el('span', { class: 'pcw-note-text', dir: 'auto' }, text)))));
+    body.replaceChildren(...nodes);
+    body.scrollTop = scrolled;
+    if (focused) {
+      const again = body.querySelector('[data-rec="' + focused + '"]');
+      (again || body).focus({ preventScroll: true });
+    }
+  }
+
+  function pcwOpenNotes() {
+    if (!notesViewEl) notesViewEl = pcwBuildNotesView();
+    pcwCloseDropdowns();
+    notesViewEl.classList.add('open');
+    Array.from(panelEl.children).forEach((c) => { if (c !== notesViewEl) c.inert = true; });
+    notesViewEl.querySelector('.pcw-notes-body').scrollTop = 0;
+    pcwRenderNotes();
+    notesViewEl.querySelector('.pcw-notes-back').focus({ preventScroll: true });
+    pcwBellRefresh(); // the settings may have changed in another tab
+  }
+
+  function pcwCloseNotes() {
+    if (!notesViewEl || !notesViewEl.classList.contains('open')) return;
+    notesViewEl.classList.remove('open');
+    Array.from(panelEl.children).forEach((c) => { c.inert = false; });
+    if (state.panelOpen && !bellBtn.hidden) bellBtn.focus({ preventScroll: true });
+  }
+  // WEBSITE-ISSUES TASK-26A (Claude, worker 26) END
+
+  // WEBSITE-ISSUES TASK-26B (Claude, worker 26) START, issue 32: one short line for each feature
+  // that was tested and works. A tip is left out where its feature is not available.
+  // When a feature is changed or removed, change its line here too.
+  function pcwTips() {
+    const tips = [];
+    // The pet detail page keeps the chat button docked: it cannot be hidden or moved there.
+    if (!PET_DETAIL) {
+      tips.push('Swipe the chat button towards the screen edge to hide it. Tap the tab to bring it back.');
+      tips.push('Drag the chat button to move it to another part of the screen.');
+    }
+    const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    tips.push(canRecord ? 'You can send voice messages, pictures and videos using the buttons by the message box.'
+      : 'You can send pictures and videos using the buttons by the message box.');
+    // Pictures, videos and voice messages have no Edit or Delete, so the tip says "typed".
+    tips.push('Tap one of your own typed messages to edit or delete it.');
+    tips.push('Tap View Transcript under a voice message to read it as text, then copy it if you need to.');
+    tips.push('Text you have typed but not sent is still there if you close the chat and come back.');
+    tips.push('Download your chat: open Options, then Download transcript.');
+    tips.push('In Options, Accessibility makes chat text larger, raises contrast or reduces motion.');
+    tips.push('In Options, Change background lets you use your own photo. It stays on this device.');
+    tips.push('Turn the chat sounds on or off in Options.');
+    tips.push('On a shared device, choose End chat session in Options when you are finished.');
+    // The site's own accessibility button (accessibility-widget.js) is not on every page.
+    if (document.getElementById('pcA11yTrigger')) {
+      tips.push('The accessibility button on this website changes text size, contrast and colours, and can help you focus while reading.');
+    }
+    return tips;
+  }
+  // WEBSITE-ISSUES TASK-26B (Claude, worker 26) END
 
   const LOCK_PREF_KEY = 'pc_chat_lock_prefs';
   const LOCK_DELAY_OPTIONS_SECONDS = [60, 300, 900];
@@ -2401,6 +2647,7 @@
         pcwLockShowNotice(error);
         await pcwLockSyncFromServer(); // show what the server really has
       }
+      if (!lockSavesPending) pcwBellRefresh(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     });
   }
 
@@ -2491,6 +2738,7 @@
 
   function pcwShowLockedOverlay() {
     if (lockedOverlayEl || !state.chatId) return;
+    pcwCloseNotes(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     stopPolling();
     pcwReleaseMicrophone(false);
     if (optionsSheetEl && optionsSheetEl.classList.contains('open')) closeOptionsSheet();
@@ -2517,6 +2765,7 @@
 
   // Removes the chat from view and leaves the header in its signed-out state.
   function pcwClearChatView() {
+    pcwBellHide(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     const back = panelEl.querySelector('.pcw-header-back');
     if (back) back.remove();
     bodyEl.classList.remove('pcw-chat-body');
@@ -2552,6 +2801,7 @@
       pcwRenderOutbox(); // CHAT-ISSUES TASK-8B (Claude)
       loadDraft(); // fills the box only if it is empty (reopening the panel rebuilds it)
       startPolling();
+      pcwBellRefresh(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     } else {
       pcwOpenUnlockedChat(token);
     }
@@ -2782,10 +3032,12 @@
     pcwResetCursors();
     pcwRenderOutbox(); // CHAT-ISSUES TASK-8B (Claude)
     startPolling();
+    pcwBellRefresh(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
   }
 
   function closePanel() {
     pcwCloseWallpaperView();
+    pcwCloseNotes(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     pcwReleaseMicrophone(false); // CHAT-ISSUES TASK-3 (Claude), issue 46
     closeOptionsSheet(); // CHAT-ISSUES TASK-7A (Claude): no sheet or scroll lock left behind
     const wasOpen = state.panelOpen;
@@ -2822,6 +3074,7 @@
   // CHAT-ISSUES TASK-10A (Claude), issue 13: every screen that is not a chat or the email
   // form starts here, so the zero padding and the back arrow of those views never carry over.
   function pcwLeaveChatLayout() {
+    pcwBellHide(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     if (typeof emailFormCleanup === 'function') {
       emailFormCleanup();
       emailFormCleanup = null;
@@ -3782,6 +4035,7 @@
 
     pcwRenderOutbox(); // CHAT-ISSUES TASK-8B (Claude)
     loadDraft();
+    pcwBellRefresh(); // WEBSITE-ISSUES TASK-26A (Claude, worker 26)
     // CHAT-ISSUES TASK-3 (Claude): the local lock setting is cleared on logout, so reload it here.
     pcwLockSyncFromServer(); // CHAT-ISSUES TASK-6B (Claude)
     startPolling();
