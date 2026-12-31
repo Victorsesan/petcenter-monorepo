@@ -151,7 +151,10 @@ if (!defined('TURNSTILE_SECRET_KEY')) {
 // Free-tier Whisper transcription via Groq's hosted endpoint.
 // https://console.groq.com/keys
 // ============================================
-define('GROQ_API_KEY', 'gsk_ldNXaDOZ9ZVorBZkuvPYWGdyb3FYfgQmcB6kNVdH7G6j RCRTO1h|');
+// WEBSITE-ISSUES TASK-27 (Claude, worker 27): the key is kept in chat-secrets.php, which exists only on
+// the server. This repository is public, so a key written here can be read by anyone and revoked.
+if (is_file(__DIR__ . '/chat-secrets.php')) require_once __DIR__ . '/chat-secrets.php';
+if (!defined('GROQ_API_KEY')) define('GROQ_API_KEY', 'REPLACE_WITH_YOUR_GROQ_API_KEY');
 define('GROQ_STT_MODEL', 'whisper-large-v3-turbo');
 define('GROQ_STT_ENDPOINT', 'https://api.groq.com/openai/v1/audio/transcriptions');
 define('GROQ_MULTILINGUAL_STT_MODEL', 'whisper-large-v3');
