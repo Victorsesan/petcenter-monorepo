@@ -1388,7 +1388,7 @@
     /* WEBSITE-ISSUES TASK-26A/26B (Claude, worker 26) START: notification bell and panel */
   .pcw-panel .pcw-bell-btn { position: relative; font-size: 17px; }
   .pcw-panel .pcw-bell-btn[hidden], .pcw-bell-count[hidden] { display: none; }
-  .pcw-bell-count { position: absolute; top: 2px; inset-inline-end: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; box-sizing: border-box; background: #ED7624; color: #10214b; font: 700 11px/17px 'Sora', system-ui, sans-serif; text-align: center; }
+  .pcw-bell-count { position: absolute; top: 2px; inset-inline-end: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; box-sizing: border-box; background: #ED7624; color: #10214b; font: 700 12px/18px 'Sora', system-ui, sans-serif; text-align: center; }
   .pcw-bell-view { position: absolute; inset: 0; z-index: 50; display: none; flex-direction: column; background: #fff; color: #10214b; font-family: 'Sora', system-ui, sans-serif; }
   .pcw-bell-view.open { display: flex; }
   .pcw-bell-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 18px; }
@@ -1536,6 +1536,11 @@
     { text: 'You can turn the chat sounds off under Options.' },
     { text: 'On a shared device, use End chat session under Options to sign out.' },
     { text: 'Swipe the chat button toward the edge of the screen to hide it. Tap the Chat tab to bring it back.', when: () => !PET_DETAIL },
+    // WEBSITE-ISSUES TASK-26B follow-up (Claude): three more features, each tested.
+    { text: 'Drag the chat button to move it to another part of the screen.', when: () => !PET_DETAIL },
+    { text: 'Text you have typed but not sent is kept if you close the chat.' },
+    { text: 'The accessibility button on this website changes text size, contrast and colours.',
+      when: () => !!document.getElementById('pcA11yTrigger') },
   ];
 
   function pcwLanguageChosen() {
@@ -1566,7 +1571,7 @@
     back.addEventListener('click', () => pcwCloseBellView(true));
     close.addEventListener('click', closePanel);
     bellRecsEl = el('ul', { class: 'pcw-bell-recs' });
-    bellStatusEl = el('div', { class: 'pcw-bell-status', role: 'status' });
+    bellStatusEl = el('div', { class: 'pcw-bell-status', role: 'status', dir: 'auto' });
     bellTipsEl = el('ul', { class: 'pcw-bell-tips' });
     bellViewEl = el('div', { class: 'pcw-bell-view', role: 'region', 'aria-label': 'Notifications' }, [
       el('div', { class: 'pcw-header' }, [
@@ -1648,7 +1653,7 @@
       due.forEach((rec) => {
         const row = el('button', { type: 'button', class: 'pcw-bell-rec', 'data-key': rec.key }, [
           el('span', { class: 'pcw-bell-rec-icon', 'aria-hidden': 'true' }, pcwIcon(rec.icon)),
-          el('span', { class: 'pcw-bell-rec-text' }, rec.text),
+          el('span', { class: 'pcw-bell-rec-text', dir: 'auto' }, rec.text), // dir: WEBSITE-ISSUES TASK-26A follow-up
           pcwIcon('chevron-down', 'pcw-bell-rec-go'),
         ]);
         row.addEventListener('click', () => pcwOpenRecommendation(rec.key));
@@ -1669,7 +1674,8 @@
     pcwReleaseMicrophone(false); // a recording is not left running behind the panel
     bellTipsEl.innerHTML = '';
     PCW_TIPS.filter((tip) => !tip.when || tip.when()).forEach((tip) => {
-      bellTipsEl.appendChild(el('li', {}, typeof tip.text === 'function' ? tip.text() : tip.text));
+      // dir=auto keeps the punctuation in place on right-to-left pages (TASK-26B follow-up).
+      bellTipsEl.appendChild(el('li', { dir: 'auto' }, typeof tip.text === 'function' ? tip.text() : tip.text));
     });
     pcwBellState.failed = false;
     bellViewEl.classList.add('open');
