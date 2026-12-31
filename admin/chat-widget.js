@@ -2938,6 +2938,7 @@
     if (endedByCustomer || !storedToken || storedToken === state.sessionToken) {
       const chatId = state.chatId || localStorage.getItem(CONFIG.storageKeyChatId);
       if (chatId) localStorage.removeItem('pc_ticket_closed_' + chatId);
+      if (chatId && endedByCustomer) localStorage.removeItem(pcwReviewHandledKey(chatId)); // TASK-20 (Claude, worker 20)
       [CONFIG.storageKeyChatId, CONFIG.storageKeyLastMsg, CONFIG.storageKeyToken,
         CONFIG.storageKeyDraftUuid, 'pc_chat_name', 'pc_chat_email'].forEach(k => localStorage.removeItem(k));
       if (endedByCustomer) localStorage.removeItem(LOCK_PREF_KEY);
@@ -4730,6 +4731,10 @@
       return 0;
     });
 
+    // WEBSITE-ISSUES TASK-20 (Claude, worker 20): read before the loop sets it.
+    const isHistoryReplay = !state.pollHasRunOnce;
+    let closedInThisReply = false;
+
     merged.forEach(item => {
       if (item._kind === 'event') {
         const evt = item;
@@ -4754,13 +4759,11 @@
           if (existingBanner) existingBanner.remove();
           activeDotEl.classList.remove('show');
         } else if (evt.event_type === 'ticket_closed') {
-          const existing = messagesEl.querySelector('.pcw-ticket-closed');
-          const card = buildTicketClosedCard(evt);
-          if (existing) {
-            existing.replaceWith(card);
-          } else {
-            messagesEl.appendChild(card);
-          }
+          // WEBSITE-ISSUES TASK-20 (Claude, worker 20), issue 6: the newest prompt goes at the
+          // bottom and replaces any older one.
+          messagesEl.querySelectorAll('.pcw-ticket-closed').forEach(node => node.remove());
+          messagesEl.appendChild(buildTicketClosedCard(evt));
+          closedInThisReply = true;
           activeDotEl.classList.remove('show');
         }
       } else {
@@ -4797,6 +4800,8 @@
       state.lastEventId = Math.max(state.lastEventId, evt.id);
       pcwApplyMessageEvent(evt, preferredLang);
     });
+    // WEBSITE-ISSUES TASK-20 (Claude, worker 20)
+    pcwSettleTicketClosedPrompt(json.status, isHistoryReplay, closedInThisReply);
     // CHAT-ISSUES TASK-8B (Claude): unsent messages stay below the conversation.
     if (messagesEl && merged.length) messagesEl.querySelectorAll('.pcw-outbox-row').forEach(row => messagesEl.appendChild(row));
 
@@ -4865,6 +4870,41 @@
     renderPreChatGate(known);
   }
 
+  // WEBSITE-ISSUES TASK-20 START (Claude, worker 20), issue 6.
+  // Once the chat is open again (a sent message, or a return from the start screen, TASK-19A) the
+  // prompt is out of date, including one replayed from history. A closure that arrives in a later
+  // reply is kept even if that reply's status was read just before the closing was saved. While the
+  // chat stays closed the prompt stays last: a message saved in the same second as the closing
+  // sorts after it, because times are stored to the second.
+  function pcwSettleTicketClosedPrompt(status, isHistoryReplay, closedInThisReply) {
+    const card = messagesEl ? messagesEl.querySelector('.pcw-ticket-closed') : null;
+    if (!card) return;
+    if (status !== 'done') {
+      if (isHistoryReplay || !closedInThisReply) card.remove();
+      return;
+    }
+    for (let node = card.nextElementSibling; node; node = node.nextElementSibling) {
+      if (node.matches('.pcw-msg-row:not(.pcw-outbox-row), .pcw-bot-processing')) {
+        messagesEl.appendChild(card);
+        return;
+      }
+    }
+  }
+
+  // The latest closure this browser has already dismissed or reviewed.
+  function pcwReviewHandledKey(chatId) {
+    return 'pc_review_handled_' + chatId;
+  }
+
+  function pcwMarkReviewHandled(closureId) {
+    if (!state.chatId) return;
+    const key = pcwReviewHandledKey(state.chatId);
+    const last = Number(localStorage.getItem(key)) || 0;
+    localStorage.setItem(key, String(Math.max(last, Number(closureId) || 0)));
+    localStorage.removeItem('pc_ticket_closed_' + state.chatId);
+  }
+  // WEBSITE-ISSUES TASK-20 END
+
   function dismissStaleTicketClosedPrompt() {
     if (messagesEl) {
       const stale = messagesEl.querySelector('.pcw-ticket-closed');
@@ -4874,7 +4914,10 @@
   }
 
   function buildTicketClosedCard(evt) {
-    if (state.chatId) {
+    // WEBSITE-ISSUES TASK-20 (Claude, worker 20): no second prompt for a closure already handled.
+    const handled = !!state.chatId
+      && Number(evt.id) <= (Number(localStorage.getItem(pcwReviewHandledKey(state.chatId))) || 0);
+    if (state.chatId && !handled) {
       localStorage.setItem('pc_ticket_closed_' + state.chatId, '1');
     }
 
@@ -4891,6 +4934,7 @@
     const newChatBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-new-chat-btn' }, 'Start new chat');
     newChatBtn.addEventListener('click', pcwStartNewChat);
     wrap.appendChild(newChatBtn);
+    if (handled) return wrap; // WEBSITE-ISSUES TASK-20 (Claude, worker 20)
 
     const adminName = evt.admin_name || 'our team';
     const ratingPrompt = el('div', { class: 'pcw-rating-prompt' });
@@ -4903,7 +4947,7 @@
 
     dismissBtn.addEventListener('click', () => {
       ratingPrompt.remove();
-      if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
+      pcwMarkReviewHandled(evt.id); // WEBSITE-ISSUES TASK-20 (Claude, worker 20)
     });
     rateBtn.addEventListener('click', () => { ratingPrompt.remove(); wrap.appendChild(buildRatingForm(evt)); });
 
@@ -4971,19 +5015,20 @@
             rating: selectedRating,
             comment: textarea.value.trim(),
             sessionToken: state.sessionToken,
+            closureId: evt.id, // WEBSITE-ISSUES TASK-20 (Claude, worker 20): which closing this rates
           }),
         });
         const json = await res.json();
         if (json.success) {
           form.innerHTML = `<div style="text-align:center;padding:16px;color:#047857;">${pcwIconHtml('circle-check', '', 'font-size:28px;display:block;margin-bottom:8px;')}<strong>Thank you for your feedback!</strong></div>`;
           setTimeout(() => form.remove(), 3000);
-          if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
-        } else if (json.code === 'ALREADY_RATED') {
+          pcwMarkReviewHandled(evt.id); // WEBSITE-ISSUES TASK-20 (Claude, worker 20)
+        } else if (json.code === 'ALREADY_RATED' || json.code === 'STALE_CLOSURE') {
           // CHAT-ISSUES TASK-9B (Claude), issue 55: no retry button for a second rating.
           form.innerHTML = '';
           form.appendChild(closeBtn);
           form.appendChild(el('div', { class: 'pcw-rating-form-title', style: 'margin:0;padding-inline-end:28px;' }, json.error));
-          if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
+          pcwMarkReviewHandled(evt.id); // WEBSITE-ISSUES TASK-20 (Claude, worker 20)
         } else {
           errMsg.textContent = json.error || 'Submission failed.';
           errMsg.style.display = 'block';
