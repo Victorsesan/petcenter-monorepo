@@ -75,6 +75,26 @@
 
 RewriteEngine On
 
+# WEBSITE-ISSUES TASK-25B (Claude, worker 25) START, issue 30: other sites
+# cannot embed our pictures and videos. Allowed: our own domains, the site's
+# current host, and requests with no Referer (direct page loads, link-preview
+# crawlers, email image proxies). Logos and icons stay open for emails and
+# partners. chat-media.php is not matched (its path ends in .php), so the
+# signed private chat links work as before.
+RewriteCond %{REQUEST_URI} !(logo|favicon|/fav\.|icon) [NC]
+RewriteCond %{HTTP_REFERER} !^$
+RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*petcenterco\.com(:[0-9]+)?(/|$) [NC]
+RewriteCond %{HTTP_HOST}@@%{HTTP_REFERER} !^([^@]+)@@https?://\1(/|$) [NC]
+RewriteRule \.(jpe?g|png|gif|webp|avif|bmp|svg|mp4|webm|mov|m4v|ogv|avi|mkv)$ - [NC,F]
+
+# Referer decides the answer, so caches must keep the two apart.
+<IfModule mod_headers.c>
+  <FilesMatch "(?i)\.(jpe?g|png|gif|webp|avif|bmp|svg|mp4|webm|mov|m4v|ogv|avi|mkv)$">
+    Header merge Vary Referer
+  </FilesMatch>
+</IfModule>
+# TASK-25B END
+
 # --- Spanish ---
 RewriteCond %{REQUEST_URI} ^/(index\.html)?$
 RewriteCond %{HTTP_COOKIE} !(^|;\s*)pc_lang_checked=1(;|$) [NC]
@@ -138,7 +158,7 @@ RewriteRule ^ - [CO=pc_lang_checked:1:adopt.petcenterco.com:525600:/]
 
 # Chat and accessibility widgets: always revalidate, so deployed updates show immediately.
 <IfModule mod_headers.c>
-  <FilesMatch "^(chat|accessibility)-widget\.js$">
+  <FilesMatch "^((chat|accessibility)-widget|media-protect)\.js$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

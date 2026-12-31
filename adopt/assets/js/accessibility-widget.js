@@ -44,6 +44,17 @@
 (function () {
   'use strict';
 
+  // WEBSITE-ISSUES TASK-25A (Claude, worker 25) START: load the shared image
+  // and video protection. Sits above the iframe and double-load guards so
+  // embedded pages and the homepage's inline copy are covered too.
+  if (!document.querySelector('script[data-pc-media-protect]')) {
+    var protect = document.createElement('script');
+    protect.src = '/assets/js/media-protect.js';
+    protect.setAttribute('data-pc-media-protect', '');
+    (document.head || document.documentElement).appendChild(protect);
+  }
+  // TASK-25A END
+
   // TASK-FIX (embedded-iframe self-skip) START -- every page includes this
   // script directly, including /contact-us/. The chat widget's "Chat by
   // Email" option loads /contact-us/ inside an iframe so its form can be
