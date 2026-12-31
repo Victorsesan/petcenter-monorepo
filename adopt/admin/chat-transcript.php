@@ -2,138 +2,126 @@
 /**
  * chat-transcript.php
  *
- * Handles voice message transcriptions:
- * - GET: retrieve existing transcript for a message
- * - POST: generate/save transcript for a message (runs client-side STT via Transformers.js,
- *         this endpoint just persists the result)
- *
- * Admin Project 2, Task 1a: Transcription Build (Admin -> Customer Direction)
- * Task 1b will use the same endpoint for Customer -> Admin direction.
+ * WEBSITE-ISSUES TASK-18A (Claude, worker 18), issue 2: the one voice transcription endpoint.
+ * POST {chatId, messageId} with either a customer session token for that chat, or the admin token
+ * (X-Admin-Token) plus an optional targetLanguage. The server transcribes with Groq, translates into
+ * the reader's language when the spoken one differs, and saves both, so Groq is asked only once per
+ * message and language. Customers read their chat language; admins default to English.
  */
 
 header('Content-Type: application/json');
+header('Cache-Control: no-store');
 error_reporting(0);
 @ini_set('display_errors', 0);
 
 require_once __DIR__ . '/chat-config.php';
-/* TASK-1 START — session-token base layer */
 require_once __DIR__ . '/includes/chat-auth.php';
-/* TASK-1 END */
+require_once __DIR__ . '/includes/chat-groq.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    // GET: retrieve transcript for a message
-    $messageId = (int)($_GET['messageId'] ?? 0);
-    $chatId = trim($_GET['chatId'] ?? '');
-    $sessionToken = trim($_GET['sessionToken'] ?? '');
-
-    if (!$messageId || $chatId === '') {
-        chatRespond(['success' => false, 'error' => 'messageId and chatId are required'], 400);
-    }
-
-    $db = chatDb();
-
-    // Verify thread exists and session token is valid
-    $stmt = $db->prepare("SELECT * FROM chat_threads WHERE chat_id = ? LIMIT 1");
-    $stmt->execute([$chatId]);
-    $thread = $stmt->fetch();
-
-    if (!$thread) {
-        chatRespond(['success' => false, 'error' => 'Chat not found'], 404);
-    }
-
-    /* TASK-1 START — enforce session token */
-    chatRequireSessionToken($chatId, $sessionToken);
-    /* TASK-1 END */
-
-    // Get the message and its transcript
-    $stmt = $db->prepare("SELECT id, transcript, msg_type, from_type, media_path FROM chat_messages WHERE id = ? AND thread_id = ? AND deleted_at IS NULL LIMIT 1");
-    $stmt->execute([$messageId, $thread['id']]);
-    $message = $stmt->fetch();
-
-    if (!$message) {
-        chatRespond(['success' => false, 'error' => 'Message not found'], 404);
-    }
-
-    if ($message['msg_type'] !== 'audio') {
-        chatRespond(['success' => false, 'error' => 'Message is not a voice message'], 400);
-    }
-
-    chatRespond([
-        'success' => true,
-        'transcript' => $message['transcript'],
-        'messageId' => $message['id'],
-        'preferred_chat_language' => $thread['preferred_chat_language'] ?? 'en',
-    ]);
-    exit;
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    chatRespond(['success' => false, 'error' => 'POST required'], 405);
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // POST: save transcript for a message (generated client-side via Transformers.js)
-    $input = chatJsonInput();
-    if (empty($input)) {
-        $input = $_POST;
-    }
+$input = chatJsonInput();
+if (empty($input)) $input = $_POST;
+chatRequireTextFields($input, ['chatId', 'sessionToken', 'targetLanguage']);
 
-    $messageId = (int)($input['messageId'] ?? 0);
-    $chatId = trim($input['chatId'] ?? '');
-    $transcript = trim($input['transcript'] ?? '');
-    $sessionToken = trim($input['sessionToken'] ?? '');
-    $adminId = (int)($input['adminId'] ?? 0);
-
-    if (!$messageId || $chatId === '' || $transcript === '') {
-        chatRespond(['success' => false, 'error' => 'messageId, chatId, and transcript are required'], 400);
-    }
-
-    $db = chatDb();
-
-    // Verify thread exists
-    $stmt = $db->prepare("SELECT * FROM chat_threads WHERE chat_id = ? LIMIT 1");
-    $stmt->execute([$chatId]);
-    $thread = $stmt->fetch();
-
-    if (!$thread) {
-        chatRespond(['success' => false, 'error' => 'Chat not found'], 404);
-    }
-
-    // For customer-side requests, enforce session token
-    if (!$adminId) {
-        /* TASK-1 START — enforce session token for customer requests */
-        chatRequireSessionToken($chatId, $sessionToken);
-        /* TASK-1 END */
-    } else {
-        // For admin requests, enforce admin auth
-        chatRequireAdmin();
-        if (!chatValidateAdminId($adminId)) {
-            chatRespond(['success' => false, 'error' => 'Invalid admin profile'], 400);
-        }
-        // Verify admin owns this message or is assigned to thread
-        if ((int)$thread['assigned_admin_id'] !== $adminId) {
-            chatRespond(['success' => false, 'error' => 'Not authorized for this chat'], 403);
-        }
-    }
-
-    // Verify message exists and is audio
-    $stmt = $db->prepare("SELECT id, msg_type FROM chat_messages WHERE id = ? AND thread_id = ? AND deleted_at IS NULL LIMIT 1");
-    $stmt->execute([$messageId, $thread['id']]);
-    $message = $stmt->fetch();
-
-    if (!$message) {
-        chatRespond(['success' => false, 'error' => 'Message not found'], 404);
-    }
-
-    if ($message['msg_type'] !== 'audio') {
-        chatRespond(['success' => false, 'error' => 'Message is not a voice message'], 400);
-    }
-
-    // Save transcript
-    $stmt = $db->prepare("UPDATE chat_messages SET transcript = ? WHERE id = ?");
-    $stmt->execute([$transcript, $messageId]);
-
-    chatRespond([
-        'success' => true,
-        'messageId' => $messageId,
-    ]);
-    exit;
+$chatId    = trim($input['chatId'] ?? '');
+$messageId = (int)($input['messageId'] ?? 0);
+if ($chatId === '' || $messageId <= 0) {
+    chatRespond(['success' => false, 'error' => 'chatId and messageId are required'], 400);
 }
 
-chatRespond(['success' => false, 'error' => 'Method not allowed'], 405);
+$isAdmin = chatIsAdminAuthenticated();
+if (!$isAdmin) {
+    // Also refuses a locked chat (423).
+    chatRequireSessionToken($chatId, trim($input['sessionToken'] ?? ''));
+}
+
+$db = chatDb();
+$stmt = $db->prepare("SELECT id, preferred_chat_language FROM chat_threads WHERE chat_id = ? LIMIT 1");
+$stmt->execute([$chatId]);
+$thread = $stmt->fetch();
+if (!$thread) chatRespond(['success' => false, 'error' => 'Chat not found'], 404);
+
+chatEnsureTranscriptSchema($db);
+
+$stmt = $db->prepare("SELECT id, msg_type, media_path, transcript, transcript_status, transcript_language
+    FROM chat_messages WHERE id = ? AND thread_id = ? AND deleted_at IS NULL LIMIT 1");
+$stmt->execute([$messageId, $thread['id']]);
+$message = $stmt->fetch();
+if (!$message) chatRespond(['success' => false, 'error' => 'Message not found'], 404);
+if ($message['msg_type'] !== 'audio') {
+    chatRespond(['success' => false, 'error' => 'Message is not a voice message'], 400);
+}
+
+$target = $isAdmin ? trim($input['targetLanguage'] ?? '') : (string)$thread['preferred_chat_language'];
+if (!chatValidLanguage($target)) $target = CHAT_DEFAULT_LANGUAGE;
+
+// Only requests that reach Groq count against the limit; saved results are free.
+function chatTranscriptAllowGroq() {
+    static $allowed = null;
+    if ($allowed === null) $allowed = chatCheckRateLimit('transcribe_ip:' . chatClientIp(), 40, 600);
+    return $allowed;
+}
+
+// 'done' marks a server transcript. Text left by the old in-browser engine has another status.
+$original = $message['transcript_status'] === 'done' ? trim((string)$message['transcript']) : '';
+$spoken = $message['transcript_language'];
+
+if ($original === '') {
+    $path = (string)$message['media_path'];
+    if (!preg_match(CHAT_MEDIA_PATH_PATTERN, $path) || !is_file(__DIR__ . '/' . $path)
+        || filesize(__DIR__ . '/' . $path) === 0 || filesize(__DIR__ . '/' . $path) > CHAT_VOICE_MAX_BYTES) {
+        chatRespond(['success' => false, 'error' => 'Recording unavailable'], 404);
+    }
+    if (!chatTranscriptAllowGroq()) chatRespond(['success' => false, 'error' => CHAT_BUSY_MESSAGE], 429);
+
+    // One request at a time per message; a claim older than 120s belongs to a request that died.
+    $claim = $db->prepare("UPDATE chat_messages SET transcript_status = 'pending', transcript_started_at = NOW()
+        WHERE id = ? AND (transcript_status != 'pending' AND transcript_status != 'done'
+            OR transcript_status = 'pending' AND (transcript_started_at IS NULL OR transcript_started_at < NOW() - INTERVAL 120 SECOND))");
+    $claim->execute([$messageId]);
+    if ($claim->rowCount() === 0) {
+        chatRespond(['success' => false, 'error' => 'Still transcribing, try again in a few seconds'], 409);
+    }
+
+    $result = chatGroqTranscribe(__DIR__ . '/' . $path);
+    if (!$result['ok']) {
+        $db->prepare("UPDATE chat_messages SET transcript_status = 'failed' WHERE id = ?")->execute([$messageId]);
+        chatRespond(['success' => false, 'error' => $result['error']], $result['busy'] ? 429 : 502);
+    }
+    $original = $result['text'];
+    $spoken = $result['language'];
+    $db->prepare("UPDATE chat_messages SET transcript = ?, transcript_status = 'done', transcript_language = ? WHERE id = ?")
+       ->execute([$original, $spoken, $messageId]);
+}
+
+$reply = ['success' => true, 'messageId' => $messageId, 'transcript' => $original,
+    'language' => $spoken ?: $target, 'targetLanguage' => $target, 'translated' => false];
+
+if ($spoken !== $target) {
+    $stmt = $db->prepare("SELECT body FROM chat_transcripts WHERE message_id = ? AND language = ?");
+    $stmt->execute([$messageId, $target]);
+    $translation = $stmt->fetchColumn();
+    if ($translation === false) {
+        $result = chatTranscriptAllowGroq()
+            ? chatGroqTranslate($original, $target)
+            : ['ok' => false, 'error' => CHAT_BUSY_MESSAGE];
+        if ($result['ok']) {
+            $translation = $result['text'];
+            $db->prepare("INSERT IGNORE INTO chat_transcripts (message_id, language, body) VALUES (?, ?, ?)")
+               ->execute([$messageId, $target, $translation]);
+        } else {
+            // The original is still shown, with a button to try the translation again.
+            $reply['notice'] = $result['error'];
+        }
+    }
+    if ($translation !== false) {
+        $reply['transcript'] = $translation;
+        $reply['language'] = $target;
+        $reply['translated'] = $translation !== $original;
+    }
+}
+
+chatRespond($reply);

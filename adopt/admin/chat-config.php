@@ -154,6 +154,10 @@ define('GROQ_API_KEY', 'gsk_ldNXaDOZ9ZVorBZkuvPYWGdyb3FYfgQmcB6kNVdH7G6j RCRTO1h
 define('GROQ_STT_MODEL', 'whisper-large-v3-turbo');
 define('GROQ_STT_ENDPOINT', 'https://api.groq.com/openai/v1/audio/transcriptions');
 define('GROQ_MULTILINGUAL_STT_MODEL', 'whisper-large-v3');
+// WEBSITE-ISSUES TASK-18A (Claude, worker 18): free text model that translates transcripts.
+// Groq retires models; if translation stops, change the name here (console.groq.com/docs/models).
+define('GROQ_TEXT_MODEL', 'openai/gpt-oss-120b');
+define('GROQ_CHAT_ENDPOINT', 'https://api.groq.com/openai/v1/chat/completions');
 
 define('CHAT_NO_ANSWER_MINUTES', 15);          // "we typically reply within a few hours" threshold
 define('CHAT_STALE_CLAIM_HOURS', 24);          // staleness resurfacing threshold
