@@ -3759,15 +3759,21 @@
       if (bubble._pcwHideActions) bubble._pcwHideActions();
     };
 
+    // WEBSITE-ISSUES TASK-16B follow-up (Claude, worker 16): closing the editor removes the focused textarea,
+    // which fires blur. Without this flag that blur saved text the user had cancelled with Escape.
+    let closed = false;
     const finishEdit = async (save) => {
+      if (closed) return;
       if (textarea.dataset.cancelled) return; // WEBSITE-ISSUES TASK-16B (Claude, worker 16): deleted while open
       if (!save) {
+        closed = true;
         restoreNormalView();
         return;
       }
       const newBody = textarea.value.trim();
       // WEBSITE-ISSUES TASK-16B (Claude, worker 16): untouched text is never saved over a newer edit.
       if (!newBody || newBody === msg.body || newBody === textAtOpen) {
+        closed = true;
         restoreNormalView();
         return;
       }
@@ -3777,6 +3783,7 @@
         return;
       }
       pcwShowNote('');
+      closed = true; // one request per editor, even if focus is lost while it is in flight
       try {
         const json = await apiPost('chat-message-edit.php', { chatId: state.chatId, messageId: msg.id, body: newBody });
         if (json.success) {
