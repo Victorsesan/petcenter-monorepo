@@ -706,17 +706,18 @@
 
   .pcw-msg-media img { max-width: 220px; border-radius: 10px; display: block; }
   .pcw-msg-media video { max-width: 220px; border-radius: 10px; display: block; }
-  .pcw-audio-bar {
-    display: flex; align-items: center; gap: 8px; min-width: 180px; flex-wrap: wrap;
-  }
-  .pcw-audio-bar button { width: 28px; height: 28px; border-radius: 50%; border: none; background: #ED7624; color: #10214b; cursor: pointer; flex-shrink: 0; }
-  .pcw-audio-bar .pcw-audio-track { flex: 1; height: 4px; background: rgba(0,0,0,0.12); border-radius: 2px; position: relative; }
-  .pcw-audio-bar .pcw-audio-fill { position: absolute; inset-inline-start: 0; top: 0; height: 100%; background: #ED7624; border-radius: 2px; width: 0%; }
+  /* WEBSITE-ISSUES TASK-17B (Claude, worker 17), issues 3 and 26: player, button and transcript are
+     stacked. The unused custom-player rules were removed: their "button" rule also restyled
+     "View Transcript" into a 28px circle. */
+  .pcw-audio-bar { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 220px; max-width: 100%; min-width: 0; }
+  .pcw-audio-bar audio { display: block; width: 100%; min-width: 0; height: 44px; }
+  .pcw-audio-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .pcw-media-missing { font-size: 12px; font-style: italic; opacity: 0.85; padding: 4px 2px; }
 
   .pcw-transcript-btn {
     border: none; background: none; cursor: pointer; font-size: 12px; color: #10214b;
     text-decoration: underline; text-underline-offset: 2px; padding: 2px 0;
-    display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   }
   .pcw-transcript-btn:hover { color: #a34a0c; }
   .pcw-transcript-btn.transcribed { color: #0b63a0; }
@@ -767,6 +768,24 @@
   .pcw-typing-dots span:nth-child(2) { animation-delay: 0.15s; }
   .pcw-typing-dots span:nth-child(3) { animation-delay: 0.3s; }
   @keyframes pcwTypingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
+  /* WEBSITE-ISSUES TASK-17A/17B START (Claude, worker 17) */
+  .pcw-messages { overflow-x: hidden; }
+  .pcw-msg-col { min-width: 0; max-width: 100%; }
+  .pcw-msg-bubble, .pcw-msg-sender, .pcw-joined-banner { overflow-wrap: anywhere; }
+  .pcw-msg-row.pcw-has-media { max-width: 96%; }
+  .pcw-has-media .pcw-msg-bubble:not(.pcw-msg-deleted-tombstone) { padding: 8px; max-width: 100%; }
+  /* The tap strip under (or, for audio, beside) media: the only place that shows Delete. */
+  .pcw-media-strip {
+    display: flex; flex: 1; align-items: center; justify-content: flex-end; width: 100%; min-width: 44px; min-height: 44px;
+    border: none; background: none; color: inherit; opacity: 0.7; cursor: pointer; padding: 0 6px; font-size: 16px;
+  }
+  .pcw-media-strip:hover, .pcw-media-strip:focus-visible { opacity: 1; }
+  .pcw-msg-row.user .pcw-transcript-btn { color: #fff; }
+  .pcw-msg-row.user .pcw-transcript-btn.transcribed { color: #8fd0ff; }
+  .pcw-transcript-panel { overflow-wrap: anywhere; min-width: 0; }
+  .pcw-transcript-panel__header, .pcw-transcript-panel__actions { flex-wrap: wrap; gap: 6px; }
+  /* WEBSITE-ISSUES TASK-17A/17B END */
+
   .pcw-typing-dots--recording { gap: 7px; padding: 8px 13px; }
   .pcw-typing-dots--recording .pcw-icon { color: #a34a0c; font-size: 12px; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
   .pcw-typing-dots--recording span { width: auto; height: auto; border-radius: 0; background: none; animation: none; font-size: 12px; color: #6b5f52; font-style: italic; }
@@ -4311,6 +4330,37 @@
     });
   }
 
+  // WEBSITE-ISSUES TASK-17B START (Claude, worker 17), issue 18: a recording that cannot be played says so
+  // instead of staying a grey 0:00 player. An expired link is renewed; a dropped connection changes nothing.
+  function pcwWatchRecording(audioEl, msg) {
+    let renewedAt = 0;
+    const unavailable = () => {
+      const bar = audioEl.closest('.pcw-audio-bar');
+      if (bar) bar.parentNode.querySelectorAll('.pcw-transcript-btn, .pcw-transcript-panel, .pcw-transcript-error').forEach(node => node.remove());
+      audioEl.replaceWith(el('div', { class: 'pcw-media-missing' }, 'Recording unavailable'));
+    };
+    const renew = async () => {
+      const at = audioEl.currentTime || 0;
+      const url = await pcwFreshMediaUrl(msg);
+      if (!url) return false;
+      audioEl.src = url;
+      if (at) audioEl.addEventListener('loadedmetadata', () => { audioEl.currentTime = at; }, { once: true });
+      return true;
+    };
+    audioEl.addEventListener('error', async () => {
+      const code = audioEl.error ? audioEl.error.code : 0;
+      const url = audioEl.getAttribute('src');
+      if (!url) { if (!(await renew())) unavailable(); return; }
+      let status;
+      try { status = (await fetch(url, { method: 'HEAD', cache: 'no-store' })).status; }
+      catch (e) { return; } // offline
+      if (status === 404) unavailable();
+      else if (status === 403 && Date.now() - renewedAt > 30000) { renewedAt = Date.now(); await renew(); }
+      else if ((status === 200 || status === 206) && (code === 3 || code === 4)) unavailable(); // damaged or unsupported file
+    });
+  }
+  // WEBSITE-ISSUES TASK-17B END
+
   async function pcwOpenMedia(msg) {
     const tab = window.open('', '_blank'); // opened during the tap, so it is not blocked as a popup
     const url = (await pcwFreshMediaUrl(msg)) || msg.media_url;
@@ -4358,16 +4408,28 @@
       bubble.appendChild(bodyTextEl);
     } else if (msg.msg_type === 'image') {
       // CHAT-ISSUES TASK-9A (Claude): signed link from the server, renewed when it has expired.
-      const img = el('img', { src: msg.media_url || '', style: 'max-width:220px;border-radius:8px;display:block;cursor:pointer;' });
+      const img = el('img', { src: msg.media_url || '', style: 'max-width:min(220px,100%);border-radius:8px;display:block;cursor:pointer;' });
       pcwRenewOnError(img, msg);
       img.addEventListener('click', () => pcwOpenMedia(msg));
       bubble.appendChild(img);
     } else if (msg.msg_type === 'video') {
-      const vid = el('video', { src: msg.media_url || '', controls: 'controls', preload: 'metadata', style: 'max-width:220px;border-radius:8px;display:block;' });
+      const vid = el('video', { src: msg.media_url || '', controls: 'controls', preload: 'metadata', style: 'max-width:min(220px,100%);border-radius:8px;display:block;' });
       pcwRenewOnError(vid, msg); // CHAT-ISSUES TASK-9A (Claude)
       bubble.appendChild(vid);
     } else if (msg.msg_type === 'audio') {
       bubble.appendChild(buildAudioBar(msg.media_url || '', msg)); // CHAT-ISSUES TASK-9A (Claude)
+    }
+
+    // WEBSITE-ISSUES TASK-17A (Claude, worker 17), issue 4: the customer's own media gets a tap strip.
+    // Tapping the media itself still plays or opens it.
+    let strip = null;
+    if (['image', 'video', 'audio'].includes(msg.msg_type)) {
+      row.classList.add('pcw-has-media');
+      if (isUser && !msg.deleted_at) {
+        strip = el('button', { type: 'button', class: 'pcw-media-strip', title: 'Message options', 'aria-label': 'Message options', 'aria-expanded': 'false' },
+          pcwIcon('ellipsis-vertical', '', 'transform:rotate(90deg);'));
+        (bubble.querySelector('.pcw-audio-row') || bubble).appendChild(strip);
+      }
     }
     col.appendChild(bubble);
 
@@ -4381,7 +4443,7 @@
     }
     col.appendChild(metaRow);
 
-    if (isUser && msg.msg_type === 'text' && !msg.deleted_at) {
+    if (isUser && (msg.msg_type === 'text' || strip) && !msg.deleted_at) { // WEBSITE-ISSUES TASK-17A (Claude, worker 17)
       const actions = el('div', { class: 'pcw-msg-actions' });
       const editBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [pcwIcon('pen'), ' Edit']);
       const deleteBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [pcwIcon('trash'), ' Delete']);
@@ -4391,13 +4453,14 @@
         startInlineEdit(msg, bubble, bodyTextEl, metaRow);
       });
       deleteBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteOwnMessage(msg, row); });
-      actions.appendChild(editBtn);
+      if (!strip) actions.appendChild(editBtn); // WEBSITE-ISSUES TASK-17A (Claude, worker 17): media has Delete only
       actions.appendChild(deleteBtn);
       col.appendChild(actions);
 
       // CHAT-ISSUES TASK-10B (Claude), issue 63: a visible button opens Edit and Delete, and
       // they stay open until it is used again, another place is tapped or Escape is pressed.
-      const moreBtn = el('button', { type: 'button', class: 'pcw-msg-more', title: 'Message options',
+      // WEBSITE-ISSUES TASK-17A (Claude, worker 17): on media the tap strip is the options button.
+      const moreBtn = strip || el('button', { type: 'button', class: 'pcw-msg-more', title: 'Message options',
         'aria-label': 'Message options', 'aria-expanded': 'false' }, pcwIcon('ellipsis-vertical'));
 
       function toggleActionsVisible(show) {
@@ -4421,10 +4484,12 @@
         document.addEventListener('click', close, true);
         document.addEventListener('keydown', close, true);
       };
-      bubble.style.cursor = 'pointer';
-      bubble.addEventListener('click', toggle);
       moreBtn.addEventListener('click', toggle);
-      row.appendChild(moreBtn);
+      if (!strip) { // text: the bubble opens them too, with the button beside it
+        bubble.style.cursor = 'pointer';
+        bubble.addEventListener('click', toggle);
+        row.appendChild(moreBtn);
+      }
 
       bubble._pcwHideActions = () => toggleActionsVisible(false);
     }
@@ -4628,9 +4693,10 @@
     const audioEl = document.createElement('audio');
     audioEl.src = src;
     audioEl.controls = true;
-    if (msg && msg.id) pcwRenewOnError(audioEl, msg); // CHAT-ISSUES TASK-9A (Claude)
-    audioEl.style.cssText = 'flex:1;min-width:0;height:44px;';
+    if (msg && msg.id) pcwWatchRecording(audioEl, msg); // CHAT-ISSUES TASK-9A (Claude), WEBSITE-ISSUES TASK-17B
     wrap.appendChild(audioEl);
+    const controls = el('div', { class: 'pcw-audio-row' }); // WEBSITE-ISSUES TASK-17B (Claude, worker 17)
+    wrap.appendChild(controls);
 
     if (msg && msg.id) {
       const transcriptBtn = el('button', {
@@ -4647,7 +4713,7 @@
         e.stopPropagation();
         handleTranscriptClick(transcriptBtn, msg, state.chatId);
       });
-      wrap.appendChild(transcriptBtn);
+      controls.appendChild(transcriptBtn);
     }
 
     return wrap;
