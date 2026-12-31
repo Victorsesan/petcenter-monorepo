@@ -476,19 +476,32 @@
   /* Chat background */
   .pcw-code-back[hidden] { display: none !important; }
   .pcw-panel.pcw-has-wallpaper .pcw-messages {
-    background: linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)), var(--pcw-wallpaper) center / cover no-repeat;
+    background: linear-gradient(var(--pcw-shade), var(--pcw-shade)), var(--pcw-wallpaper) center / cover no-repeat;
   }
   /* small labels keep names and times readable over any photo */
   .pcw-panel.pcw-has-wallpaper .pcw-msg-meta-row, .pcw-panel.pcw-has-wallpaper .pcw-msg-sender { width: fit-content; background: rgba(255,255,255,0.88); border-radius: 8px; padding: 0 6px; }
   .pcw-panel.pcw-has-wallpaper .pcw-msg-meta-row { color: #5b5348; }
   .pcw-panel.pcw-has-wallpaper .pcw-msg-meta-row.faded { padding: 0; }
   .pcw-panel.pcw-has-wallpaper .pcw-msg-row.user .pcw-msg-meta-row { margin-left: auto; }
+  /* controls under a bubble get the same backing as names and times */
+  .pcw-panel.pcw-has-wallpaper .pcw-msg-actions.show, .pcw-panel.pcw-has-wallpaper .pcw-tr:not(:empty) { width: fit-content; background: rgba(255,255,255,0.92); border-radius: 10px; padding: 0 6px; }
+  .pcw-panel.pcw-has-wallpaper .pcw-msg-row.user .pcw-msg-actions.show, .pcw-panel.pcw-has-wallpaper .pcw-msg-row.user .pcw-tr { margin-left: auto; }
+  .pcw-panel.pcw-has-wallpaper .pcw-msg-action-btn { color: #3f382f; }
+  .pcw-panel.pcw-has-wallpaper .pcw-msg-more, .pcw-panel.pcw-has-wallpaper .pcw-ticket-closed { background: rgba(255,255,255,0.92); }
+  .pcw-wall-shade { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #10214b; }
+  .pcw-wall-shade span { display: flex; justify-content: space-between; font-weight: 600; }
+  .pcw-wall-shade em { font-style: normal; font-weight: 400; color: #6b6b76; }
+  .pcw-wall-shade input { width: 100%; margin: 0; height: 28px; accent-color: #ED7624; }
+  .pcw-wall-shade input:disabled { opacity: 0.4; }
+  .pcw-wall-tag { align-self: flex-start; background: rgba(255,255,255,0.9); color: #3f382f; font-size: 10.5px; border-radius: 8px; padding: 1px 7px; margin-top: -4px; }
+  .pcw-wall-tag.mine { align-self: flex-end; }
+  .pcw-wall-tag.name { margin: 0 0 -4px; color: #10214b; font-weight: 700; }
   .pcw-panel.pcw-a11y-high-contrast .pcw-messages { background: #000 !important; }
   .pcw-wall-view { position: absolute; inset: 0; z-index: 50; display: none; flex-direction: column; background: #fff; font-family: 'Sora', system-ui, sans-serif; }
   .pcw-wall-view.open { display: flex; }
   .pcw-wall-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .pcw-wall-body > * { flex: none; }
-  .pcw-wall-preview { height: 150px; border-radius: 12px; border: 1px solid #e3e3ea; background: #f7f7f9 center / cover no-repeat; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px; }
+  .pcw-wall-preview { min-height: 190px; border-radius: 12px; border: 1px solid #e3e3ea; background: #f7f7f9 center / cover no-repeat; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px; }
   .pcw-wall-bubble { align-self: flex-start; background: #fff; color: #10214b; font-size: 12px; padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 4px rgba(16,33,75,0.18); }
   .pcw-wall-bubble.mine { align-self: flex-end; background: #10214b; color: #fff; }
   .pcw-wall-drop { border: 2px dashed #d7bd88; border-radius: 12px; padding: 14px; text-align: center; color: #10214b; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; }
@@ -2173,6 +2186,16 @@
 
   // ── Chat background: stays on this device, never uploaded ──────────────
   const WALLPAPER_KEY = 'pc_chat_wallpaper';
+  const SHADE_KEY = 'pc_chat_wallpaper_shade'; // -60 (darker) to 80 (lighter)
+  function pcwReadShade() {
+    try {
+      const v = localStorage.getItem(SHADE_KEY);
+      const n = v === null || v === '' ? 30 : Number(v);
+      return Number.isFinite(n) ? Math.max(-60, Math.min(80, n)) : 30;
+    } catch (e) { return 30; }
+  }
+  function pcwShadeColor(n) { return n >= 0 ? 'rgba(255,255,255,' + n / 100 + ')' : 'rgba(0,0,0,' + -n / 100 + ')'; }
+  function pcwShadeText(n) { return n === 0 ? 'Original' : (n > 0 ? 'Lighter ' : 'Darker ') + Math.abs(n) + '%'; }
   const WALLPAPER_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   const WALLPAPER_MAX_BYTES = 5 * 1024 * 1024;
   const WALLPAPER_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
@@ -2187,6 +2210,7 @@
   function pcwApplyWallpaper() {
     const data = pcwReadWallpaper();
     panelEl.classList.toggle('pcw-has-wallpaper', !!data);
+    panelEl.style.setProperty('--pcw-shade', pcwShadeColor(pcwReadShade()));
     if (data) panelEl.style.setProperty('--pcw-wallpaper', 'url("' + data + '")');
     else panelEl.style.removeProperty('--pcw-wallpaper');
   }
@@ -2218,9 +2242,15 @@
     const back = el('button', { class: 'pcw-icon-btn pcw-wall-back', type: 'button', title: 'Back', 'aria-label': 'Back to chat' }, icon('arrow-left'));
     const close = el('button', { class: 'pcw-icon-btn pcw-wall-close', type: 'button', title: 'Close', 'aria-label': 'Close chat' }, icon('times'));
     const preview = el('div', { class: 'pcw-wall-preview' }, [
+      el('span', { class: 'pcw-wall-tag name' }, 'Pet Center'),
       el('span', { class: 'pcw-wall-bubble' }, 'Hello, how can we help?'),
+      el('span', { class: 'pcw-wall-tag' }, '10:24 AM'),
       el('span', { class: 'pcw-wall-bubble mine' }, 'I would like to adopt'),
+      el('span', { class: 'pcw-wall-tag mine' }, 'Edit   Delete'),
     ]);
+    const slider = el('input', { type: 'range', min: '-60', max: '80', step: '5', 'aria-label': 'Background brightness' });
+    const shadeText = el('em', {});
+    const shade = el('label', { class: 'pcw-wall-shade' }, [el('span', {}, ['Brightness', shadeText]), slider]);
     const input = el('input', { type: 'file', accept: WALLPAPER_TYPES.join(','), class: 'pcw-wall-input', tabindex: '-1' });
     const drop = el('div', { class: 'pcw-wall-drop', role: 'button', tabindex: '0' });
     drop.innerHTML = WALLPAPER_ICON + '<strong>Choose a photo</strong><span>or drag it here. JPG, PNG or WEBP, up to 5MB</span>';
@@ -2233,12 +2263,17 @@
         el('div', {}, [el('h3', {}, 'Chat background'), el('div', { class: 'pcw-sub' }, 'Saved on this device only')]),
         el('div', { class: 'pcw-header-btns' }, [back, close]),
       ]),
-      el('div', { class: 'pcw-wall-body' }, [preview, drop, input, file, msg, save, reset]),
+      el('div', { class: 'pcw-wall-body' }, [preview, shade, drop, input, file, msg, save, reset]),
     ]);
     const show = () => {
       const data = wallPending ? wallPending.data : pcwReadWallpaper();
-      preview.style.backgroundImage = data ? 'url("' + data + '")' : 'none';
-      save.disabled = !wallPending;
+      const level = Number(slider.value), tint = pcwShadeColor(level);
+      preview.style.backgroundImage = data ? 'linear-gradient(' + tint + ',' + tint + '), url("' + data + '")' : 'none';
+      slider.disabled = !data;
+      shadeText.textContent = data ? pcwShadeText(level) : 'Choose a photo first';
+      slider.setAttribute('aria-valuetext', pcwShadeText(level));
+      save.disabled = !wallPending && !(data && level !== pcwReadShade());
+      save.textContent = wallPending || !data ? 'Set background' : 'Save brightness';
       reset.disabled = !pcwReadWallpaper();
       file.innerHTML = '';
       if (!wallPending) return;
@@ -2263,13 +2298,17 @@
     view.addEventListener('drop', (e) => take(e.dataTransfer && e.dataTransfer.files));
     input.addEventListener('change', () => { take(input.files).then(() => { input.value = ''; }); });
     save.addEventListener('click', () => {
-      try { localStorage.setItem(WALLPAPER_KEY, wallPending.data); }
+      try {
+        if (wallPending) localStorage.setItem(WALLPAPER_KEY, wallPending.data);
+        localStorage.setItem(SHADE_KEY, slider.value);
+      }
       catch (e) { msg.textContent = 'Your browser has no room to save this photo. Try a smaller one.'; return; }
       pcwApplyWallpaper();
       pcwCloseWallpaperView();
     });
     reset.addEventListener('click', () => {
-      try { localStorage.removeItem(WALLPAPER_KEY); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem(WALLPAPER_KEY); localStorage.removeItem(SHADE_KEY); } catch (e) { /* ignore */ }
+      slider.value = '30';
       wallPending = null;
       pcwApplyWallpaper();
       msg.textContent = 'Default background restored.';
@@ -2277,7 +2316,8 @@
     });
     back.addEventListener('click', pcwCloseWallpaperView);
     close.addEventListener('click', closePanel);
-    view.pcwShow = () => { msg.textContent = ''; show(); };
+    slider.addEventListener('input', show);
+    view.pcwShow = () => { msg.textContent = ''; slider.value = String(pcwReadShade()); show(); };
     panelEl.appendChild(view);
     return view;
   }
