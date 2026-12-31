@@ -126,13 +126,17 @@ function chat_gate_and_issue_token($thread) {
 
 // Find the chat. A chat ID counts only if it belongs to the verified email; otherwise
 // the latest chat for that email is used.
+// CHAT-ISSUES TASK-10B (Claude), issue 57: a requested new chat resumes nothing. It gets its own
+// chat ID and shares no history or PIN with earlier chats.
+$newChat = !empty($data['newChat']);
+if ($newChat) $chatId = '';
 $thread = null;
 if ($chatId !== '') {
     $stmt = $db->prepare('SELECT * FROM chat_threads WHERE chat_id = ? AND email = ? LIMIT 1');
     $stmt->execute([$chatId, $email]);
     $thread = $stmt->fetch();
 }
-if (!$thread) {
+if (!$thread && !$newChat) {
     $stmt = $db->prepare('SELECT * FROM chat_threads WHERE email = ? ORDER BY created_at DESC, id DESC LIMIT 1');
     $stmt->execute([$email]);
     $thread = $stmt->fetch();

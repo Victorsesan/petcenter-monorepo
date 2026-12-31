@@ -177,6 +177,63 @@
     });
   }
 
+  // CHAT-ISSUES TASK-10E (Claude) START, issue 17: inline SVG icons; no icon font is loaded.
+  // Later tasks: use pcwIcon(name) for an element or pcwIconHtml(name) inside an HTML string.
+  // Font Awesome classes will NOT render; add the drawing to PCW_ICONS instead.
+  // Drawings are from Lucide (ISC licence, lucide.dev).
+  const PCW_ICONS = {
+    'ellipsis-vertical': '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>',
+    'times': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    'bell': '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    'universal-access': '<circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'text-height': '<path d="M21 14h-5"/><path d="M16 16v-3.5a2.5 2.5 0 0 1 5 0V16"/><path d="M4.5 13h6"/><path d="m3 16 4.5-9 4.5 9"/>',
+    'adjust': '<circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/>',
+    'volume-up': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+    'hand-pointer': '<path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+    'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    'rotate-left': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    'rotate-right': '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+    'hourglass': '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+    'bolt': '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    'language': '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+    'envelope': '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    'comments': '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    'upload': '<path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/>',
+    'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    'verified': '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
+    'pen': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    'trash': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+    'spinner': '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+    'file': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    'check': '<path d="M20 6 9 17l-5-5"/>',
+    'image': '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    'video': '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+    'microphone': '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+    'send': '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+    'warning': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    'face-tired': '<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="M7.5 8 10 9"/><path d="m14 9 2.5-1"/><path d="M9 10h.01"/><path d="M15 10h.01"/>',
+    'face-frown': '<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+    'face-meh': '<circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+    'face-smile': '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+    'face-grin': '<circle cx="12" cy="12" r="10"/><path d="M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+  };
+  function pcwIconHtml(name, className, style) {
+    return '<svg class="pcw-icon' + (className ? ' ' + className : '') + '"' + (style ? ' style="' + style + '"' : '') +
+      ' viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2"' +
+      ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (PCW_ICONS[name] || '') + '</svg>';
+  }
+  function pcwIcon(name, className, style) {
+    const holder = document.createElement('span');
+    holder.innerHTML = pcwIconHtml(name, className, style);
+    return holder.firstChild;
+  }
+  // CHAT-ISSUES TASK-10E (Claude) END
+
   function el(tag, attrs, children) {
     const node = document.createElement(tag);
     if (attrs) {
@@ -271,7 +328,7 @@
   }
   .pcw-launcher-btn .pcw-badge {
     position: absolute; top: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px;
-    border-radius: 10px; background: #ED7624; color: #fff; font-size: 11px;
+    border-radius: 10px; background: #ED7624; color: #10214b; font-size: 12px;
     font-weight: 700; display: none; align-items: center; justify-content: center;
     padding: 0 5px; font-family: 'Sora', system-ui, sans-serif; border: 2px solid #fff;
   }
@@ -291,7 +348,7 @@
 
   .pcw-powered-by {
     flex-shrink: 0; text-align: center; padding: 6px 0 10px;
-    font-size: 10.5px; color: #b0a69a; font-family: 'Sora', system-ui, sans-serif;
+    font-size: 12px; color: #6b5f52; font-family: 'Sora', system-ui, sans-serif;
   }
 
   .pcw-sheet-backdrop {
@@ -340,7 +397,7 @@
     color: #ED7624; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
   }
   .pcw-option-label { flex: 1; color: #e5e5e5; font-family: 'Sora', system-ui, sans-serif; font-size: 13.5px; }
-  .pcw-option-chevron { color: rgba(255,255,255,0.4); font-size: 11px; transition: transform 0.2s ease; }
+  .pcw-option-chevron { color: rgba(255,255,255,0.4); font-size: 12px; transition: transform 0.2s ease; }
   .pcw-option-row.open .pcw-option-chevron { transform: rotate(180deg); }
 
   .pcw-toggle-switch {
@@ -367,7 +424,8 @@
     color: #e5e5e5; font-family: 'Sora', system-ui, sans-serif; font-size: 13.5px; letter-spacing: 2px;
   }
   .pcw-pin-panel input:focus { outline: none; border-color: #ED7624; }
-  .pcw-pin-panel .pcw-pin-msg { font-size: 11.5px; color: #7a6d5f; }
+  .pcw-pin-panel input::placeholder { color: #b8ada0; } /* CHAT-ISSUES TASK-10C (Claude) */
+  .pcw-pin-panel .pcw-pin-msg { font-size: 12px; color: #b8ada0; }
   .pcw-pin-panel .pcw-pin-msg.error { color: #ef4444; }
   .pcw-pin-panel .pcw-pin-msg.success { color: #4ade80; }
   .pcw-pin-panel .pcw-pin-actions { display: flex; gap: 8px; }
@@ -375,8 +433,8 @@
     flex: 1; padding: 8px 10px; border-radius: 8px; border: none; cursor: pointer;
     font-family: 'Sora', system-ui, sans-serif; font-size: 12.5px;
   }
-  .pcw-pin-panel .pcw-pin-save { background: #ED7624; color: #fff; }
-  .pcw-pin-panel .pcw-pin-remove { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .pcw-pin-panel .pcw-pin-save { background: #ED7624; color: #10214b; }
+  .pcw-pin-panel .pcw-pin-remove { background: rgba(239,68,68,0.15); color: #fca5a5; }
 
   .pcw-a11y-icon-btn {
     width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.15);
@@ -385,7 +443,7 @@
     transition: border-color 0.15s ease, background 0.15s ease;
   }
   .pcw-a11y-icon-btn:hover { border-color: #ED7624; background: rgba(237,118,36,0.1); }
-  .pcw-a11y-icon-btn.active { border-color: #ED7624; background: #ED7624; color: #fff; }
+  .pcw-a11y-icon-btn.active { border-color: #ED7624; background: #ED7624; color: #10214b; }
 
 
   .pcw-panel.pcw-a11y-large-text .pcw-msg-bubble,
@@ -396,26 +454,15 @@
   .pcw-panel.pcw-a11y-large-text .pcw-dropdown-item { font-size: 16px !important; line-height: 1.5 !important; }
   .pcw-panel.pcw-a11y-large-text h3 { font-size: 19px !important; }
 
-  .pcw-panel.pcw-a11y-high-contrast { background: #000 !important; color: #fff !important; }
-  .pcw-panel.pcw-a11y-high-contrast .pcw-msg-row.admin .pcw-msg-bubble,
-  .pcw-panel.pcw-a11y-high-contrast .pcw-msg-row.bot .pcw-msg-bubble,
-  .pcw-panel.pcw-a11y-high-contrast .pcw-msg-row.system .pcw-msg-bubble {
-    background: #000 !important; color: #fff !important; border: 2px solid #ffdd00 !important;
-  }
-  .pcw-panel.pcw-a11y-high-contrast .pcw-msg-row.user .pcw-msg-bubble {
-    background: #ffdd00 !important; color: #000 !important; border: 2px solid #ffdd00 !important;
-  }
-  .pcw-panel.pcw-a11y-high-contrast .pcw-header { background: #000 !important; border-bottom: 2px solid #ffdd00; }
-  .pcw-panel.pcw-a11y-high-contrast .pcw-composer,
-  .pcw-panel.pcw-a11y-high-contrast .pcw-body { background: #000 !important; }
-  .pcw-panel.pcw-a11y-high-contrast .pcw-composer-input { background: #000 !important; color: #fff !important; border: 2px solid #ffdd00 !important; }
-  .pcw-panel.pcw-a11y-high-contrast .pcw-send-btn { background: #ffdd00 !important; color: #000 !important; }
-  .pcw-panel.pcw-a11y-high-contrast .pcw-powered-by { color: #888 !important; }
-
   .pcw-panel.pcw-a11y-reduce-motion,
   .pcw-panel.pcw-a11y-reduce-motion * {
     animation: none !important; transition: none !important;
   }
+
+  /* CHAT-ISSUES TASK-10E (Claude) */
+  .pcw-icon { display: inline-block; vertical-align: -0.125em; flex-shrink: 0; }
+  .pcw-face-icon.pcw-icon { display: block; margin-inline: auto; }
+  .pcw-icon.pcw-spin { animation: pcwSpin 0.9s linear infinite; }
 
   /* Chat background */
   .pcw-code-back[hidden] { display: none !important; }
@@ -436,7 +483,7 @@
   .pcw-wall-bubble { align-self: flex-start; background: #fff; color: #10214b; font-size: 12px; padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 4px rgba(16,33,75,0.18); }
   .pcw-wall-bubble.mine { align-self: flex-end; background: #10214b; color: #fff; }
   .pcw-wall-drop { border: 2px dashed #d7bd88; border-radius: 12px; padding: 14px; text-align: center; color: #10214b; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; }
-  .pcw-wall-drop span { font-size: 11.5px; color: #6b6b76; }
+  .pcw-wall-drop span { font-size: 12px; color: #5f5f6b; }
   .pcw-wall-drop:hover, .pcw-wall-drop.dragover { border-color: #ED7624; background: #fff8f0; }
   .pcw-wall-input { display: none; }
   .pcw-wall-file { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #10214b; }
@@ -446,7 +493,7 @@
   .pcw-wall-file button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: #f1f1f4; color: #10214b; cursor: pointer; }
   .pcw-wall-msg { font-size: 12px; color: #9a3b00; }
   .pcw-wall-save, .pcw-wall-reset { border-radius: 10px; padding: 11px; font: 600 13px 'Sora', system-ui, sans-serif; cursor: pointer; }
-  .pcw-wall-save { border: 0; background: #ED7624; color: #fff; }
+  .pcw-wall-save { border: 0; background: #ED7624; color: #10214b; }
   .pcw-wall-reset { border: 1px solid #d9d9e0; background: #fff; color: #10214b; }
   .pcw-wall-save:disabled, .pcw-wall-reset:disabled { opacity: 0.45; cursor: default; }
 
@@ -539,14 +586,14 @@
     display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
   }
   .pcw-choice-title { font-weight: 600; font-size: 14px; color: #10214b; }
-  .pcw-choice-desc { font-size: 12px; color: #7a6d5f; margin-top: 2px; }
+  .pcw-choice-desc { font-size: 12px; color: #6b5f52; margin-top: 2px; }
 
   .pcw-back-link {
     display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px;
-    color: #7a6d5f; cursor: pointer; margin-bottom: 14px; background: none; border: none; padding: 0;
+    color: #6b5f52; cursor: pointer; margin-bottom: 14px; background: none; border: none; padding: 0;
     font-family: 'Sora', system-ui, sans-serif;
   }
-  .pcw-back-link:hover { color: #ED7624; }
+  .pcw-back-link:hover { color: #a34a0c; }
 
   .pcw-field { margin-bottom: 14px; }
   .pcw-field label { display: block; font-size: 12.5px; font-weight: 600; color: #10214b; margin-bottom: 5px; }
@@ -557,7 +604,7 @@
   .pcw-field input:focus, .pcw-field select:focus, .pcw-field textarea:focus {
     outline: none; border-color: #ED7624;
   }
-  .pcw-field-hint { font-size: 11px; color: #7a6d5f; margin-top: 4px; }
+  .pcw-field-hint { font-size: 12px; color: #6b5f52; margin-top: 4px; }
 
   /* CHAT-ISSUES TASK-2B (Claude): "Enter the code" and "Enter your PIN" screens. */
   .pcw-authgate { display: flex; flex-direction: column; gap: 10px; font-family: 'Sora', system-ui, sans-serif; }
@@ -570,26 +617,30 @@
   .pcw-authgate .pcw-authgate-input::placeholder { letter-spacing: normal; font-size: 13px; }
   /* The lock overlay is dark, so it keeps light text. */
   .pcw-panel .pcw-locked-overlay .pcw-authgate .pcw-authgate-title { color: #f5f1ea; }
+  /* CHAT-ISSUES TASK-10C (Claude): host heading styles cannot recolour the sign-in titles. */
+  .pcw-panel .pcw-authgate h3.pcw-authgate-title { color: #10214b !important; }
+  .pcw-panel .pcw-locked-overlay .pcw-authgate h3.pcw-authgate-title { color: #f5f1ea !important; }
+  .pcw-panel.pcw-a11y-high-contrast h3.pcw-authgate-title { color: #fff !important; }
   .pcw-authgate .pcw-back-link { align-self: center; }
   .pcw-authgate-msg { font-size: 12px; margin-top: 6px; }
-  .pcw-authgate-msg.error { color: #ef4444; }
+  .pcw-authgate-msg.error { color: #b91c1c; }
 
   .pcw-primary-btn {
     width: 100%; padding: 12px; border-radius: 9px; border: none; cursor: pointer;
-    background: #ED7624; color: #fff; font-weight: 600; font-size: 13.5px;
+    background: #ED7624; color: #10214b; font-weight: 600; font-size: 13.5px;
     font-family: 'Sora', system-ui, sans-serif; transition: background 0.15s ease;
   }
-  .pcw-primary-btn:hover { background: #d4651a; }
-  .pcw-primary-btn:disabled { background: #d7bd88; cursor: not-allowed; }
+  .pcw-primary-btn:hover { background: #f28c42; }
+  .pcw-primary-btn:disabled { background: #d7bd88; color: #10214b; cursor: not-allowed; }
 
-  .pcw-error-msg { font-size: 12px; color: #ef4444; margin-top: 8px; display: none; }
+  .pcw-error-msg { font-size: 12px; color: #b91c1c; margin-top: 8px; display: none; }
   .pcw-error-msg.show { display: block; }
 
   .pcw-chat-body { display: flex; flex-direction: column; height: 100%; padding: 0; }
   .pcw-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 
   .pcw-chat-id-pill {
-    align-self: center; font-size: 10.5px; color: #7a6d5f; background: #f4f1ea;
+    align-self: center; font-size: 12px; color: #6b5f52; background: #f4f1ea;
     padding: 4px 10px; border-radius: 20px; margin-bottom: 10px;
   }
 
@@ -602,35 +653,35 @@
   .pcw-jb-person { display: flex; align-items: center; gap: 6px; }
   .pcw-jb-avatar {
     width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
-    background: #10214b; color: #d7bd88; font-size: 9px; font-weight: 700;
+    background: #10214b; color: #d7bd88; font-size: 12px; font-weight: 700;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .pcw-jb-link-icon { color: #d7bd88; font-size: 11px; }
-  .pcw-jb-bluecheck { color: #1d9bf0; font-size: 11px; margin-inline-start: 2px; }
-  .pcw-jb-position { color: #7a6d5f; font-size: 11px; }
+  .pcw-jb-link-icon { color: #7a5c20; font-size: 12px; }
+  .pcw-jb-bluecheck { color: #1d9bf0; font-size: 12px; margin-inline-start: 2px; }
+  .pcw-jb-position { color: #6b5f52; font-size: 12px; }
 
   .pcw-msg-row { display: flex; gap: 8px; max-width: 88%; margin-bottom: 2px; }
   .pcw-msg-row.user { align-self: flex-end; flex-direction: row-reverse; }
   .pcw-msg-row.admin, .pcw-msg-row.bot, .pcw-msg-row.system { align-self: flex-start; }
   .pcw-msg-avatar {
     width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-    background: #10214b; color: #d7bd88; font-size: 10px; font-weight: 700;
+    background: #10214b; color: #d7bd88; font-size: 12px; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
   }
   .pcw-msg-bubble { border-radius: 14px; padding: 9px 13px; font-size: 13px; line-height: 1.5; }
   .pcw-msg-row.user .pcw-msg-bubble { background: #10214b; color: #fff; border-bottom-right-radius: 4px; }
   .pcw-msg-row.admin .pcw-msg-bubble, .pcw-msg-row.bot .pcw-msg-bubble { background: #f4f1ea; color: #2c2416; border-bottom-left-radius: 4px; }
-  .pcw-msg-row.system .pcw-msg-bubble { background: #fff8f2; color: #7a6d5f; font-style: italic; border: 1px dashed rgba(237,118,36,0.25); }
+  .pcw-msg-row.system .pcw-msg-bubble { background: #fff8f2; color: #6b5f52; font-style: italic; border: 1px dashed rgba(237,118,36,0.25); }
   .pcw-msg-meta-row {
     display: flex; align-items: center; gap: 6px; margin-top: 3px;
-    font-size: 10px; color: #a89c8a; position: relative;
+    font-size: 12px; color: #6b5f52; position: relative;
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
   .pcw-msg-row.user .pcw-msg-meta-row { justify-content: flex-end; }
   .pcw-msg-meta-row.faded { opacity: 0; transform: translateY(-2px); pointer-events: none; position: absolute; }
   .pcw-msg-time { white-space: nowrap; }
   /* CHAT-ISSUES TASK-8C (Claude): a plain label; the original wording is no longer sent to customers. */
-  .pcw-edited-tag { font-size: 10px; font-style: italic; color: #a89c8a; }
+  .pcw-edited-tag { font-size: 12px; font-style: italic; color: #6b5f52; }
   /* CHAT-ISSUES TASK-8B (Claude) */
   .pcw-outbox-row .pcw-msg-bubble > div:first-child { white-space: pre-wrap; overflow-wrap: anywhere; }
   .pcw-composer-note { display: none; margin: 0 0 6px; font-size: 12px; line-height: 1.4; color: #b91c1c; }
@@ -642,24 +693,24 @@
   }
   .pcw-msg-row.user .pcw-msg-actions { justify-content: flex-end; }
   .pcw-msg-actions.show { opacity: 1; max-height: 30px; }
-  .pcw-msg-sender { font-size: 10.5px; font-weight: 600; color: #10214b; margin-bottom: 2px; }
+  .pcw-msg-sender { font-size: 12px; font-weight: 600; color: #10214b; margin-bottom: 2px; }
 
   .pcw-msg-media img { max-width: 220px; border-radius: 10px; display: block; }
   .pcw-msg-media video { max-width: 220px; border-radius: 10px; display: block; }
   .pcw-audio-bar {
     display: flex; align-items: center; gap: 8px; min-width: 180px; flex-wrap: wrap;
   }
-  .pcw-audio-bar button { width: 28px; height: 28px; border-radius: 50%; border: none; background: #ED7624; color: #fff; cursor: pointer; flex-shrink: 0; }
+  .pcw-audio-bar button { width: 28px; height: 28px; border-radius: 50%; border: none; background: #ED7624; color: #10214b; cursor: pointer; flex-shrink: 0; }
   .pcw-audio-bar .pcw-audio-track { flex: 1; height: 4px; background: rgba(0,0,0,0.12); border-radius: 2px; position: relative; }
   .pcw-audio-bar .pcw-audio-fill { position: absolute; inset-inline-start: 0; top: 0; height: 100%; background: #ED7624; border-radius: 2px; width: 0%; }
 
   .pcw-transcript-btn {
-    border: none; background: none; cursor: pointer; font-size: 10px; color: #10214b;
+    border: none; background: none; cursor: pointer; font-size: 12px; color: #10214b;
     text-decoration: underline; text-underline-offset: 2px; padding: 2px 0;
     display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto;
   }
-  .pcw-transcript-btn:hover { color: #ED7624; }
-  .pcw-transcript-btn.transcribed { color: #1d9bf0; }
+  .pcw-transcript-btn:hover { color: #a34a0c; }
+  .pcw-transcript-btn.transcribed { color: #0b63a0; }
 
   .pcw-transcript-panel {
     background: #f8f6f2; border: 1px solid #e8e0d4; border-radius: 8px;
@@ -674,7 +725,7 @@
   .pcw-transcript-error { margin-top: 6px; max-width: 220px; font-size: 12px; line-height: 1.4; color: #b91c1c; background: #fff; border-radius: 8px; padding: 6px 8px; }
   .pcw-transcript-panel__header {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 6px; font-size: 10px; color: #a89c8a;
+    margin-bottom: 6px; font-size: 12px; color: #6b5f52;
   }
   .pcw-transcript-panel__lang { font-weight: 600; color: #10214b; }
   .pcw-transcript-panel__text {
@@ -684,15 +735,15 @@
   }
   .pcw-transcript-panel__actions { display: flex; gap: 6px; margin-top: 6px; }
   .pcw-transcript-panel__btn {
-    border: none; background: #10214b; color: #fff; font-size: 10px;
+    border: none; background: #10214b; color: #fff; font-size: 12px;
     border-radius: 4px; padding: 4px 8px; cursor: pointer;
     display: inline-flex; align-items: center; gap: 4px;
   }
-  .pcw-transcript-panel__btn:hover { background: #ED7624; }
-  .pcw-transcript-panel__btn.secondary { background: #a89c8a; }
+  .pcw-transcript-panel__btn:hover { background: #ED7624; color: #10214b; }
+  .pcw-transcript-panel__btn.secondary { background: #6b5f52; }
   .pcw-transcript-panel__btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .pcw-transcript-loading {
-    display: inline-flex; align-items: center; gap: 6px; color: #a89c8a; font-size: 11px;
+    display: inline-flex; align-items: center; gap: 6px; color: #6b5f52; font-size: 12px;
   }
   .pcw-transcript-loading__spinner {
     width: 14px; height: 14px; border: 2px solid #e8e0d4; border-top-color: #ED7624;
@@ -701,13 +752,13 @@
   @keyframes pcwSpin { to { transform: rotate(360deg); } }
 
   .pcw-typing-dots--recording { gap: 7px; padding: 8px 13px; }
-  .pcw-typing-dots--recording i { color: #ED7624; font-size: 12px; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
-  .pcw-typing-dots--recording span { width: auto; height: auto; border-radius: 0; background: none; animation: none; font-size: 11.5px; color: #a89c8a; font-style: italic; }
+  .pcw-typing-dots--recording .pcw-icon { color: #a34a0c; font-size: 12px; animation: pcwTypingBounce 1.2s infinite ease-in-out; }
+  .pcw-typing-dots--recording span { width: auto; height: auto; border-radius: 0; background: none; animation: none; font-size: 12px; color: #6b5f52; font-style: italic; }
   .pcw-bot-processing { margin: 2px 0; }
   /* TASK-8 END */
 
   .pcw-no-answer-notice {
-    text-align: center; font-size: 11.5px; color: #7a6d5f; background: #f9f7f4;
+    text-align: center; font-size: 12px; color: #6b5f52; background: #f9f7f4;
     padding: 8px 12px; border-radius: 8px; margin: 8px 0;
   }
 
@@ -715,20 +766,20 @@
     display: flex; align-items: center; gap: 10px; margin: 10px 0; cursor: pointer;
   }
   .pcw-history-divider hr { flex: 1; border: none; border-top: 1px solid rgba(16,33,75,0.12); }
-  .pcw-history-divider span { font-size: 11px; color: #7a6d5f; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
-  .pcw-history-divider:hover span { color: #ED7624; }
+  .pcw-history-divider span { font-size: 12px; color: #6b5f52; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .pcw-history-divider:hover span { color: #a34a0c; }
 
   .pcw-composer { flex-shrink: 0; border-top: 1px solid rgba(16,33,75,0.08); padding: 10px 12px; background: #fff; }
   .pcw-attach-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
   .pcw-attach-chip {
     display: flex; align-items: center; gap: 6px; background: #f4f1ea; border-radius: 8px;
-    padding: 5px 9px; font-size: 11px; color: #4a4030;
+    padding: 5px 9px; font-size: 12px; color: #4a4030;
   }
-  .pcw-attach-chip .pcw-chip-status { color: #7a6d5f; }
-  .pcw-attach-chip.uploading .pcw-chip-status { color: #ED7624; }
-  .pcw-attach-chip.ready .pcw-chip-status { color: #10b981; }
-  .pcw-attach-chip.failed .pcw-chip-status { color: #ef4444; }
-  .pcw-attach-chip button { border: none; background: none; cursor: pointer; color: #a89c8a; font-size: 11px; }
+  .pcw-attach-chip .pcw-chip-status { color: #6b5f52; }
+  .pcw-attach-chip.uploading .pcw-chip-status { color: #a34a0c; }
+  .pcw-attach-chip.ready .pcw-chip-status { color: #047857; }
+  .pcw-attach-chip.failed .pcw-chip-status { color: #b91c1c; }
+  .pcw-attach-chip button { border: none; background: none; cursor: pointer; color: #6b5f52; font-size: 12px; }
 
   .pcw-composer-row { display: flex; align-items: flex-end; gap: 8px; }
   .pcw-composer-tools { display: flex; gap: 4px; }
@@ -745,7 +796,7 @@
   }
   .pcw-composer-input:focus { outline: none; border-color: #ED7624; }
   .pcw-send-btn {
-    width: 36px; height: 36px; border-radius: 50%; border: none; background: #ED7624; color: #fff;
+    width: 36px; height: 36px; border-radius: 50%; border: none; background: #ED7624; color: #10214b;
     cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px;
   }
   .pcw-send-btn:disabled { background: #d7bd88; cursor: not-allowed; }
@@ -770,24 +821,24 @@
   .pcw-msg-failed .pcw-msg-fail-row { flex-wrap: wrap; font-size: 12px; color: #b91c1c; }
   .pcw-retry-btn:disabled { opacity: 0.6; cursor: default; }
   .pcw-retry-btn.pcw-discard-btn { background: none; color: #b91c1c; border: 1px solid #b91c1c; }
-  .pcw-msg-fail-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #ef4444; }
+  .pcw-msg-fail-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: #b91c1c; }
   .pcw-retry-btn {
-    border: none; background: #ef4444; color: #fff; border-radius: 6px; padding: 3px 8px;
-    font-size: 10.5px; cursor: pointer; display: flex; align-items: center; gap: 4px; margin-inline-start: auto;
+    border: none; background: #b91c1c; color: #fff; border-radius: 6px; padding: 3px 8px;
+    font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; margin-inline-start: auto;
   }
-  .pcw-retry-btn:hover { background: #dc2626; }
+  .pcw-retry-btn:hover { background: #991b1b; }
 
   .pcw-msg-action-btn {
-    border: none; background: none; color: #a89c8a; cursor: pointer; font-size: 10px;
+    border: none; background: none; color: #6b5f52; cursor: pointer; font-size: 12px;
     display: flex; align-items: center; gap: 3px; padding: 2px 4px;
   }
-  .pcw-msg-action-btn:hover { color: #ED7624; }
+  .pcw-msg-action-btn:hover { color: #a34a0c; }
   .pcw-edit-input {
     width: 100%; border: 1.5px solid #ED7624; border-radius: 8px; padding: 6px 9px;
     font-family: 'Sora', system-ui, sans-serif; font-size: 13px; resize: none;
   }
 
-  .pcw-msg-bubble.pcw-msg-deleted-tombstone { background: #f4f1ea; color: #a89c8a; font-style: italic; font-size: 12px; }
+  .pcw-msg-bubble.pcw-msg-deleted-tombstone { background: #f4f1ea; color: #6b5f52; font-style: italic; font-size: 12px; }
 
   .pcw-download-chip {
     display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
@@ -816,7 +867,7 @@
   .pcw-rating-btn-row { display: flex; gap: 8px; }
   .pcw-rating-dismiss-btn {
     flex: 1; padding: 8px; border: 1.5px solid rgba(16,33,75,0.14); border-radius: 9px;
-    background: none; cursor: pointer; font-family: 'Sora', system-ui, sans-serif; font-size: 13px; color: #7a6d5f;
+    background: none; cursor: pointer; font-family: 'Sora', system-ui, sans-serif; font-size: 13px; color: #6b5f52;
   }
   .pcw-rating-form {
     background: #fff; border: 1.5px solid rgba(16,33,75,0.1); border-radius: 12px;
@@ -824,7 +875,7 @@
   }
   .pcw-rating-form-close {
     position: absolute; top: 10px; inset-inline-end: 10px; width: 26px; height: 26px; border-radius: 50%;
-    border: none; background: #f4f1ea; cursor: pointer; color: #7a6d5f; font-size: 12px;
+    border: none; background: #f4f1ea; cursor: pointer; color: #6b5f52; font-size: 12px;
     display: flex; align-items: center; justify-content: center;
   }
   .pcw-rating-form-title { font-size: 13.5px; font-weight: 700; color: #10214b; margin-bottom: 14px; }
@@ -837,7 +888,7 @@
   .pcw-rating-face:hover, .pcw-rating-face.selected { border-color: #ED7624; background: #fff8f2; }
   .pcw-face-icon { display: block; font-size: 26px; margin-bottom: 4px; color: #10214b; }
   .pcw-rating-face.selected .pcw-face-icon { color: #ED7624; }
-  .pcw-face-label { display: block; font-size: 9.5px; color: #7a6d5f; }
+  .pcw-face-label { display: block; font-size: 12px; color: #6b5f52; }
   .pcw-rating-textarea {
     width: 100%; border: 1.5px solid rgba(16,33,75,0.14); border-radius: 8px; padding: 9px 12px;
     font-family: 'Sora', system-ui, sans-serif; font-size: 13px; resize: none; height: 80px; box-sizing: border-box;
@@ -849,13 +900,13 @@
     width: 100%; display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px; border: 1.5px solid rgba(16,33,75,0.18); border-radius: 10px;
     background: #fff; cursor: pointer; font-family: 'Sora', system-ui, sans-serif;
-    font-size: 13px; color: #a89c8a; text-align: start; transition: border-color 0.2s ease;
+    font-size: 13px; color: #6b5f52; text-align: start; transition: border-color 0.2s ease;
   }
   .pcw-dropdown-trigger.has-value { color: #10214b; }
   .pcw-dropdown-trigger:hover, .pcw-dropdown-trigger.open { border-color: #ED7624; }
   .pcw-dropdown-trigger.pcw-field-error { border-color: #ef4444; }
   .pcw-dropdown-chevron {
-    font-size: 11px; color: #a89c8a; transition: transform 0.2s ease; flex-shrink: 0;
+    font-size: 12px; color: #6b5f52; transition: transform 0.2s ease; flex-shrink: 0;
   }
   .pcw-dropdown-trigger.open .pcw-dropdown-chevron { transform: rotate(180deg); }
   /* CHAT-ISSUES TASK-7A (Claude), issue 2: the list sits in the page flow, so no surrounding
@@ -957,7 +1008,7 @@
   }
   .pcw-email-root .field textarea { resize: vertical; min-height: 110px; }
   .pcw-email-root .field input::placeholder,
-  .pcw-email-root .field textarea::placeholder { color: #7a6d5f; }
+  .pcw-email-root .field textarea::placeholder { color: #6b5f52; }
   .pcw-email-root .dept-select {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
     gap: 8px; grid-column: 1 / -1;
@@ -980,7 +1031,7 @@
   .pcw-email-root .file-drop {
     padding: 20px; border-radius: 9px; border: 2px dashed #d7bd88;
     background: rgba(215,189,136,0.08); cursor: pointer; text-align: center;
-    font-size: 12px; line-height: 1.55; color: #7a6d5f; transition: all 0.25s ease;
+    font-size: 12px; line-height: 1.55; color: #6b5f52; transition: all 0.25s ease;
   }
   .pcw-email-root .file-drop:hover,
   .pcw-email-root .file-drop.dragover {
@@ -1006,16 +1057,16 @@
     display: block; font-size: 12px; color: #2c2416; font-weight: 600;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .pcw-email-root .uploaded-item-meta .small { font-size: 11px; color: #7a6d5f; }
+  .pcw-email-root .uploaded-item-meta .small { font-size: 12px; color: #6b5f52; }
   .pcw-email-root .uploaded-item-btns { display: flex; flex-direction: column; gap: 4px; }
   .pcw-email-root .small-btn {
     background: #fff; border: 1px solid rgba(16,33,75,0.12); border-radius: 5px;
-    padding: 4px 8px; font-size: 11px; font-weight: 600; color: #10214b;
+    padding: 4px 8px; font-size: 12px; font-weight: 600; color: #10214b;
     cursor: pointer; font-family: inherit; transition: all 0.2s ease;
   }
   .pcw-email-root .small-btn:hover { border-color: #d7bd88; background: rgba(215,189,136,0.08); }
   .pcw-email-root .small-btn.danger:hover {
-    background: rgba(239,68,68,0.1); border-color: #ef4444; color: #ef4444;
+    background: rgba(239,68,68,0.1); border-color: #ef4444; color: #b91c1c;
   }
   .pcw-email-root .submit-btn {
     background: linear-gradient(135deg, #10214b 0%, #1a2f5c 100%); color: #fff;
@@ -1080,7 +1131,7 @@
   }
 
   .pcw-lock-desc {
-    font-family: 'Sora', system-ui, sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.45);
+    font-family: 'Sora', system-ui, sans-serif; font-size: 12px; color: rgba(255,255,255,0.62);
     margin-top: 2px;
   }
   /* CHAT-ISSUES TASK-6B (Claude), issue 18: the panel takes the height of its content. */
@@ -1093,7 +1144,7 @@
     transition: border-color 0.15s ease, background 0.15s ease;
   }
   .pcw-lock-delay-chip:hover { border-color: #ED7624; background: rgba(237,118,36,0.1); }
-  .pcw-lock-delay-chip.selected { border-color: #ED7624; background: #ED7624; color: #fff; }
+  .pcw-lock-delay-chip.selected { border-color: #ED7624; background: #ED7624; color: #10214b; }
   .pcw-locked-overlay {
     position: absolute; inset: 0; background: rgba(18,18,18,0.96); z-index: 10003;
     display: flex; flex-direction: column; align-items: center; gap: 14px;
@@ -1104,10 +1155,10 @@
   }
   .pcw-locked-overlay.show { opacity: 1; visibility: visible; pointer-events: auto; }
   .pcw-locked-overlay h4 { font-family: 'Sora', system-ui, sans-serif; font-size: 15px; color: #fff; margin: 0; font-weight: 700; }
-  .pcw-locked-overlay p { font-family: 'Sora', system-ui, sans-serif; font-size: 12.5px; color: rgba(255,255,255,0.55); margin: 0; text-align: center; padding: 0 24px; }
+  .pcw-locked-overlay p { font-family: 'Sora', system-ui, sans-serif; font-size: 12.5px; color: rgba(255,255,255,0.7); margin: 0; text-align: center; padding: 0 24px; }
   .pcw-locked-overlay .pcw-unlock-btn {
     font-family: 'Sora', system-ui, sans-serif; font-size: 13.5px; font-weight: 600;
-    background: #ED7624; color: #fff; border: none; border-radius: 999px; padding: 10px 24px; cursor: pointer;
+    background: #ED7624; color: #10214b; border: none; border-radius: 999px; padding: 10px 24px; cursor: pointer;
   }
   .pcw-locked-overlay .pcw-locked-gate { width: 100%; max-width: 260px; padding: 0 16px; box-sizing: border-box; }
   .pcw-locked-overlay .pcw-field label { color: #e5e5e5; }
@@ -1139,7 +1190,7 @@
       box-sizing: border-box; width: 20px; margin: 0; padding: 10px 0 8px;
       background: linear-gradient(135deg, #10214b, #1a2f5c);
       border: 2px solid #d7bd88; color: #fff; cursor: pointer;
-      font-family: 'Sora', system-ui, sans-serif; font-size: 11px; font-weight: 700;
+      font-family: 'Sora', system-ui, sans-serif; font-size: 12px; font-weight: 700;
       letter-spacing: 0.04em; line-height: 1;
       box-shadow: 0 6px 20px rgba(16,33,75,0.35);
       touch-action: none; -webkit-tap-highlight-color: transparent;
@@ -1190,6 +1241,134 @@
   html[data-a11y-large-targets] body button.pcw-edge-tab { min-width: 0 !important; padding: 10px 0 8px !important; }
   html[data-a11y-large-targets] .pcw-edge-tab::before { left: -24px; right: -24px; }
   /* TASK (Swipe-to-Hide) END */
+
+  /* CHAT-ISSUES TASK-10A (Claude), issues 12, 59: the host page's heading rules cannot recolour
+     the titles, and the email form stays inside its card. */
+  .pcw-panel .pcw-header h3, .pcw-panel .pcw-sheet-header h3 {
+    color: #fff !important; -webkit-text-fill-color: #fff; background: none; text-shadow: none;
+    text-transform: none; letter-spacing: normal; line-height: 1.25; padding: 0; margin: 0;
+  }
+  .pcw-header > div:first-child { min-width: 0; }
+  .pcw-header h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcw-header .pcw-sub { overflow-wrap: anywhere; }
+  .pcw-email-root .intro { margin: 0 0 12px; font-size: 13px; }
+  .pcw-email-root .contact-wrap { padding: 12px; }
+  .pcw-email-root .form-wrapper { padding: 14px; }
+  .pcw-email-root .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .pcw-email-root .field input, .pcw-email-root .field textarea, .pcw-email-root .field select { max-width: 100%; display: block; }
+  .pcw-email-root .response-times .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
+  .pcw-email-root { overflow-wrap: break-word; }
+  .pcw-email-root .field input[type="file"][hidden] { display: none; }
+  .pcw-email-root .dept-option { position: relative; min-width: 0; }
+  .pcw-email-root .dept-option input { width: 1px; height: 1px; min-height: 0; left: 0; top: 0; }
+
+  /* CHAT-ISSUES TASK-10B (Claude), issues 53, 58, 63: nothing runs past the panel. */
+  .pcw-messages { overflow-x: hidden; min-height: 0; }
+  .pcw-messages > * { flex-shrink: 0; max-width: 100%; box-sizing: border-box; }
+  .pcw-msg-row { min-width: 0; }
+  .pcw-msg-row.user { max-width: 100%; padding-inline-start: 4%; box-sizing: border-box; }
+  .pcw-msg-col { min-width: 0; }
+  .pcw-msg-bubble, .pcw-msg-sender, .pcw-original-reveal-text, .pcw-joined-banner, .pcw-ticket-closed,
+  .pcw-chat-id-pill, .pcw-no-answer-notice, .pcw-authgate, .pcw-attach-chip { overflow-wrap: anywhere; word-break: break-word; }
+  .pcw-msg-bubble > span { white-space: pre-wrap; }
+  .pcw-msg-bubble img, .pcw-msg-bubble video { max-width: min(220px, 100%) !important; }
+  .pcw-audio-bar { min-width: 0; width: 220px; max-width: 100%; }
+  .pcw-ticket-closed-notice { flex-wrap: wrap; row-gap: 4px; }
+  .pcw-new-chat-btn { margin-bottom: 10px; }
+  .pcw-composer-input { min-width: 0; line-height: 20px; box-sizing: border-box; overflow-y: hidden; max-height: none; }
+  .pcw-msg-more {
+    flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none;
+    color: #6b5f52; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; align-self: flex-start;
+  }
+  .pcw-msg-more:hover, .pcw-msg-more[aria-expanded="true"] { background: #f4f1ea; color: #10214b; }
+  .pcw-msg-actions { visibility: hidden; }
+  .pcw-msg-actions.show { visibility: visible; max-height: 48px; }
+
+  /* CHAT-ISSUES TASK-10D (Claude), issue 60: touch targets of at least 44px. */
+  .pcw-panel .pcw-icon-btn, .pcw-panel .pcw-tool-btn, .pcw-panel .pcw-send-btn, .pcw-panel .pcw-a11y-icon-btn,
+  .pcw-panel .pcw-rating-form-close, .pcw-panel .pcw-locked-close { width: 44px; height: 44px; flex-shrink: 0; }
+  .pcw-panel .pcw-sheet-close { min-width: 44px; min-height: 44px; }
+  .pcw-header { padding: 12px 14px; gap: 6px; }
+  .pcw-header-btns { gap: 4px; flex-shrink: 0; }
+  .pcw-sheet-header { padding: 4px 8px 4px 18px; }
+  .pcw-panel .pcw-toggle-switch, .pcw-panel .pcw-toggle-switch.on { width: 44px; height: 44px; background: transparent; border-radius: 10px; }
+  .pcw-panel .pcw-toggle-switch::before {
+    content: ''; position: absolute; top: 10px; left: 1px; width: 42px; height: 24px; border-radius: 999px;
+    background: rgba(255,255,255,0.15); transition: background 0.2s ease;
+  }
+  .pcw-panel .pcw-toggle-switch.on::before { background: #ED7624; }
+  .pcw-panel .pcw-toggle-switch::after { top: 12px; left: 3px; right: auto; }
+  .pcw-panel .pcw-back-link, .pcw-panel .pcw-msg-action-btn, .pcw-panel .pcw-edited-tag-btn, .pcw-panel .pcw-transcript-btn,
+  .pcw-panel .pcw-transcript-panel__btn, .pcw-panel .pcw-retry-btn, .pcw-panel .pcw-lock-delay-chip,
+  .pcw-panel .pcw-pin-actions button, .pcw-panel .pcw-rating-dismiss-btn, .pcw-panel .pcw-primary-btn,
+  .pcw-panel .pcw-unlock-btn, .pcw-panel .pcw-dropdown-trigger, .pcw-panel .pcw-dropdown-item,
+  .pcw-panel .pcw-download-chip, .pcw-panel .pcw-history-divider,
+  .pcw-panel .pcw-email-root .small-btn, .pcw-panel .pcw-email-root .dept-option label,
+  .pcw-panel .pcw-email-root .submit-btn, .pcw-panel .pcw-email-modal-close,
+  .pcw-panel .pcw-field input, .pcw-panel .pcw-field select, .pcw-panel .pcw-pin-panel input,
+  .pcw-panel .pcw-authgate-input, .pcw-panel .pcw-composer-input, .pcw-panel .pcw-email-root .field input { min-height: 44px; box-sizing: border-box; }
+  .pcw-panel .pcw-msg-action-btn, .pcw-panel .pcw-edited-tag-btn, .pcw-panel .pcw-back-link { min-width: 44px; justify-content: center; }
+  .pcw-panel .pcw-email-root .dept-option label { display: flex; align-items: center; justify-content: center; }
+  .pcw-attach-chip { padding-block: 0; min-height: 44px; }
+  .pcw-panel .pcw-wall-file button { width: 44px; height: 44px; flex-shrink: 0; }
+  .pcw-panel .pcw-wall-save, .pcw-panel .pcw-wall-reset, .pcw-panel .pcw-wall-drop { min-height: 44px; }
+  .pcw-attach-chip button { min-width: 44px; min-height: 44px; }
+  .pcw-rating-faces { flex-wrap: wrap; }
+  .pcw-rating-face { flex: 1 1 52px; min-width: 52px; min-height: 56px; }
+  .pcw-rating-form-title { padding-inline-end: 44px; min-height: 28px; }
+  .pcw-edge-tab[data-side="right"]::before { left: -24px; right: 0; }
+  .pcw-edge-tab[data-side="left"]::before { right: -24px; left: 0; }
+  /* The floating panel is narrow at every screen size, so the message box gets its own line.
+     Only a wide full-screen panel (landscape) keeps one row. */
+  .pcw-panel:not(.pcw-fullscreen) .pcw-composer-row { flex-wrap: wrap; row-gap: 4px; }
+  .pcw-panel:not(.pcw-fullscreen) .pcw-composer-input { order: -1; flex: 1 0 100%; }
+  .pcw-panel:not(.pcw-fullscreen) .pcw-composer-row > .pcw-send-btn { margin-inline-start: auto; }
+  @media (max-width: 420px) {
+    .pcw-composer-row { flex-wrap: wrap; row-gap: 4px; }
+    .pcw-panel .pcw-composer-input { order: -1; flex: 1 0 100%; }
+    .pcw-composer-row > .pcw-send-btn { margin-inline-start: auto; }
+  }
+
+  /* CHAT-ISSUES TASK-10D (Claude), issue 56: set by pcwFitPanel() below 500px of visible height. */
+  .pcw-panel.pcw-fullscreen {
+    top: var(--pcw-vv-top, 0px) !important; bottom: auto !important; left: 0 !important; right: 0 !important;
+    width: auto !important; max-width: none !important; height: var(--pcw-vv-height, 100%) !important; max-height: none !important;
+    border-radius: 0; transform: none !important;
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .pcw-fullscreen .pcw-header { padding: 4px 10px; }
+  .pcw-fullscreen .pcw-header h3 { font-size: 17px; }
+  .pcw-fullscreen .pcw-header .pcw-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0; }
+  .pcw-fullscreen .pcw-powered-by { display: none; }
+  .pcw-fullscreen .pcw-messages { padding: 8px 12px; }
+  .pcw-fullscreen .pcw-composer { padding: 6px 10px; }
+  .pcw-fullscreen .pcw-attach-row, .pcw-fullscreen .pcw-voice-preview { margin-bottom: 4px; max-height: 52px; overflow-y: auto; }
+  .pcw-fullscreen .pcw-options-sheet { max-height: 100%; border-radius: 0; }
+
+  /* CHAT-ISSUES TASK-10C (Claude), issue 52: high contrast covers everything in the panel:
+     black surfaces, white text, yellow edges; filled controls are yellow with black text. */
+  .pcw-panel.pcw-a11y-high-contrast { background: #000 !important; color: #fff !important; opacity: 1; }
+  .pcw-panel.pcw-a11y-high-contrast .pcw-header { background: #000 !important; border-bottom: 2px solid #ffdd00; }
+  .pcw-panel.pcw-a11y-high-contrast .pcw-header *,
+  .pcw-panel.pcw-a11y-high-contrast .pcw-powered-by,
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-body,
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-body *,
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-wall-view,
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-wall-view * {
+    background-color: #000 !important; background-image: none !important; color: #fff !important;
+    -webkit-text-fill-color: #fff !important; border-color: #ffdd00 !important;
+  }
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-body .pcw-msg-bubble { border: 2px solid #ffdd00; }
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-body :is(.pcw-msg-row.user .pcw-msg-bubble, .pcw-msg-row.user .pcw-msg-bubble *,
+    .pcw-primary-btn, .pcw-send-btn, .pcw-retry-btn, .submit-btn, .pcw-rating-face.selected, .pcw-rating-face.selected *,
+    .pcw-tool-btn.recording, .pcw-tool-btn.recording *, .pcw-audio-bar > button, .pcw-dropdown-item.selected, .pcw-dropdown-item.selected *,
+    input:checked + label) {
+    background-color: #ffdd00 !important; color: #000 !important; -webkit-text-fill-color: #000 !important;
+  }
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-body :is(.pcw-recording-dot, .pcw-audio-fill, .pcw-typing-dots span:empty) { background-color: #ffdd00 !important; }
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-body ::placeholder { color: #ddd !important; -webkit-text-fill-color: #ddd !important; opacity: 1; }
+  .pcw-panel.pcw-a11y-high-contrast > .pcw-body :is(button, input, textarea, .file-drop) { border: 1px solid #ffdd00; }
+
   `;
 
   function injectStyle() {
@@ -1198,12 +1377,6 @@
     styleEl.id = 'pcw-style';
     styleEl.textContent = STYLE;
     document.head.appendChild(styleEl);
-    if (!document.querySelector('link[href*="font-awesome"]')) {
-      const fa = document.createElement('link');
-      fa.rel = 'stylesheet';
-      fa.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css';
-      document.head.appendChild(fa);
-    }
     if (!document.querySelector('link[href*="Cormorant"]')) {
       const fonts = document.createElement('link');
       fonts.rel = 'stylesheet';
@@ -1241,7 +1414,7 @@
     backdropEl = el('div', { class: 'pcw-backdrop' });
     backdropEl.addEventListener('click', (e) => { if (e.target === backdropEl) closePanel(); });
 
-    const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options', 'aria-haspopup': 'dialog' }, el('i', { class: 'fas fa-ellipsis-vertical', 'aria-hidden': 'true' }));
+    const optionsBtn = el('button', { class: 'pcw-icon-btn', type: 'button', title: 'Options', 'aria-haspopup': 'dialog' }, pcwIcon('ellipsis-vertical'));
     optionsBtn.addEventListener('click', openOptionsSheet);
 
     panelEl = el('div', { class: 'pcw-panel' }, [
@@ -1249,7 +1422,7 @@
         el('div', {}, [headerTitleEl, headerSubEl]),
         el('div', { class: 'pcw-header-btns' }, [
           optionsBtn,
-          el('button', { class: 'pcw-icon-btn pcw-header-close', type: 'button', title: 'Close', 'aria-label': 'Close chat' }),
+          el('button', { class: 'pcw-icon-btn pcw-header-close', type: 'button', title: 'Close', 'aria-label': 'Close chat' }), // CHAT-ISSUES TASK-10D (Claude)
         ]),
       ]),
       (bodyEl = el('div', { class: 'pcw-body' })),
@@ -1257,7 +1430,7 @@
     ]);
 
     const closeBtn = panelEl.querySelector('.pcw-header-close');
-    closeBtn.innerHTML = '<i class="fas fa-times"></i>';
+    closeBtn.innerHTML = `${pcwIconHtml('times')}`;
     closeBtn.addEventListener('click', closePanel);
 
     launcherBtn.addEventListener('click', togglePanel);
@@ -1271,6 +1444,32 @@
     // CHAT-ISSUES TASK-7A/7B (Claude): one listener each for all dropdowns and keys.
     document.addEventListener('click', (e) => pcwCloseDropdowns(e.target), true);
     document.addEventListener('keydown', pcwOnKeydown, true);
+  }
+
+  // CHAT-ISSUES TASK-10D (Claude), issue 56: full screen when less than 500px of height is
+  // visible. visualViewport is used because an on-screen keyboard does not change CSS media
+  // queries in most phone browsers. Multiplying by scale ignores pinch zoom.
+  function pcwFitPanel() {
+    const vv = window.visualViewport;
+    const height = vv ? vv.height * vv.scale : window.innerHeight;
+    const small = height < 500;
+    const changed = panelEl.classList.contains('pcw-fullscreen') !== small;
+    panelEl.classList.toggle('pcw-fullscreen', small);
+    panelEl.style.setProperty('--pcw-vv-top', (small && vv && vv.scale === 1 ? vv.offsetTop : 0) + 'px');
+    panelEl.style.setProperty('--pcw-vv-height', small && vv && vv.scale === 1 ? vv.height + 'px' : '100%');
+    if (changed || small) {
+      if (messagesEl && messagesEl.isConnected && isScrolledToBottom()) messagesEl.scrollTop = messagesEl.scrollHeight;
+      const active = document.activeElement;
+      if (small && active && panelEl.contains(active) && active.matches('input, textarea')) active.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function pcwWireFitPanel() {
+    window.addEventListener('resize', pcwFitPanel);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', pcwFitPanel);
+      window.visualViewport.addEventListener('scroll', pcwFitPanel);
+    }
+    pcwFitPanel();
   }
 
   function buildPoweredByFooter() {
@@ -1434,7 +1633,7 @@
     list.setAttribute('role', 'group');
     trigger.setAttribute('aria-controls', list.id);
     trigger.setAttribute('aria-expanded', 'false');
-    trigger.querySelector('i').setAttribute('aria-hidden', 'true');
+    trigger.querySelector('.pcw-icon').setAttribute('aria-hidden', 'true');
     if (labelEl) {
       labelEl.id = pcwId('label');
       pcwLinkLabel(labelEl, trigger);
@@ -1592,9 +1791,9 @@
     });
   }
   function pcwBuildWallpaperView() {
-    const icon = (name) => el('i', { class: 'fas ' + name, 'aria-hidden': 'true' });
-    const back = el('button', { class: 'pcw-icon-btn pcw-wall-back', type: 'button', title: 'Back', 'aria-label': 'Back to chat' }, icon('fa-arrow-left'));
-    const close = el('button', { class: 'pcw-icon-btn pcw-wall-close', type: 'button', title: 'Close', 'aria-label': 'Close chat' }, icon('fa-times'));
+    const icon = (name) => pcwIcon(name); // CHAT-ISSUES TASK-10E (Claude)
+    const back = el('button', { class: 'pcw-icon-btn pcw-wall-back', type: 'button', title: 'Back', 'aria-label': 'Back to chat' }, icon('arrow-left'));
+    const close = el('button', { class: 'pcw-icon-btn pcw-wall-close', type: 'button', title: 'Close', 'aria-label': 'Close chat' }, icon('times'));
     const preview = el('div', { class: 'pcw-wall-preview' }, [
       el('span', { class: 'pcw-wall-bubble' }, 'Hello, how can we help?'),
       el('span', { class: 'pcw-wall-bubble mine' }, 'I would like to adopt'),
@@ -1620,7 +1819,7 @@
       reset.disabled = !pcwReadWallpaper();
       file.innerHTML = '';
       if (!wallPending) return;
-      const remove = el('button', { type: 'button', 'aria-label': 'Remove chosen photo' }, icon('fa-times'));
+      const remove = el('button', { type: 'button', 'aria-label': 'Remove chosen photo' }, icon('times'));
       remove.addEventListener('click', () => { wallPending = null; msg.textContent = ''; show(); });
       file.append(el('img', { src: wallPending.data, alt: '' }), el('span', {}, wallPending.name), remove);
     };
@@ -1693,29 +1892,29 @@
     });
 
     const soundRow = el('div', { class: 'pcw-option-row' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-bell' })),
+      el('div', { class: 'pcw-option-icon' }, pcwIcon('bell')),
       el('div', { class: 'pcw-option-label' }, 'Play the sounds'),
       soundToggle,
     ]);
 
     const transcriptRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable' }, [
-      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-download' })),
+      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, pcwIcon('download')),
       el('span', { class: 'pcw-option-label' }, 'Download transcript'),
     ]);
     transcriptRow.addEventListener('click', downloadTranscript);
 
     const accessibilityRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable', 'aria-expanded': 'false' }, [
-      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-universal-access' })),
+      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, pcwIcon('universal-access')),
       el('span', { class: 'pcw-option-label' }, 'Accessibility'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron', 'aria-hidden': 'true' }),
+      pcwIcon('chevron-down', 'pcw-option-chevron'),
     ]);
     const accessibilityPanel = el('div', { class: 'pcw-accessibility-panel' });
 
     const A11Y_OPTIONS = [
-      { key: 'largeText',  icon: 'fa-text-height',  title: 'Larger text',         panelClass: 'pcw-a11y-large-text' },
-      { key: 'contrast',   icon: 'fa-adjust',        title: 'High contrast',       panelClass: 'pcw-a11y-high-contrast' },
-      { key: 'srHints',    icon: 'fa-volume-up',     title: 'Screen reader hints', panelClass: null },
-      { key: 'reduceMotion', icon: 'fa-hand-pointer', title: 'Reduce motion',      panelClass: 'pcw-a11y-reduce-motion' },
+      { key: 'largeText',  icon: 'text-height',  title: 'Larger text',         panelClass: 'pcw-a11y-large-text' },
+      { key: 'contrast',   icon: 'adjust',        title: 'High contrast',       panelClass: 'pcw-a11y-high-contrast' },
+      { key: 'srHints',    icon: 'volume-up',     title: 'Screen reader hints', panelClass: null },
+      { key: 'reduceMotion', icon: 'hand-pointer', title: 'Reduce motion',      panelClass: 'pcw-a11y-reduce-motion' },
     ];
     const A11Y_PREF_KEY = 'pc_chat_a11y_prefs';
 
@@ -1740,7 +1939,7 @@
     A11Y_OPTIONS.forEach(opt => {
       const isOn = !!a11yPrefs[opt.key];
       applyA11yPref(opt, isOn);
-      const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-label': opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, el('i', { class: 'fas ' + opt.icon, 'aria-hidden': 'true' }));
+      const btn = el('button', { type: 'button', class: 'pcw-a11y-icon-btn' + (isOn ? ' active' : ''), title: opt.title, 'aria-label': opt.title, 'aria-pressed': isOn ? 'true' : 'false' }, pcwIcon(opt.icon));
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const nowOn = !btn.classList.contains('active');
@@ -1763,9 +1962,9 @@
     });
 
     const pinRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable', 'aria-expanded': 'false' }, [
-      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-lock' })),
+      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, pcwIcon('lock')),
       el('span', { class: 'pcw-option-label' }, 'PIN Protection'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron', 'aria-hidden': 'true' }),
+      pcwIcon('chevron-down', 'pcw-option-chevron'),
     ]);
     const pinPanel = el('div', { class: 'pcw-pin-panel' });
 
@@ -1904,7 +2103,7 @@
     });
 
     const endSessionRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable' }, [
-      el('span', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-rotate-left' })),
+      el('span', { class: 'pcw-option-icon', style: 'background:rgba(239,68,68,0.15);color:#ef4444;', 'aria-hidden': 'true' }, pcwIcon('rotate-left')),
       el('span', { class: 'pcw-option-label' }, 'End chat session'),
     ]);
     endSessionRow.addEventListener('click', endChatSession);
@@ -1917,7 +2116,7 @@
     lockToggleEl.addEventListener('click', () => pcwChangeLockPrefs({ enabled: !loadLocalLockPrefs().enabled }));
 
     const lockRow = el('div', { class: 'pcw-option-row' }, [
-      el('div', { class: 'pcw-option-icon' }, el('i', { class: 'fas fa-hourglass-half' })),
+      el('div', { class: 'pcw-option-icon' }, pcwIcon('hourglass')),
       el('div', {}, [
         el('div', { class: 'pcw-option-label' }, 'Lock this conversation'),
         lockDescEl,
@@ -1928,7 +2127,7 @@
     lockDelayPanel = el('div', { class: 'pcw-lock-delay-panel' });
     lockImmediateToggleEl = el('button', { type: 'button', class: 'pcw-toggle-switch', role: 'switch', 'aria-label': 'Lock immediately' });
     const immediateRow = el('div', { class: 'pcw-option-row', style: 'border-bottom:none;padding:6px 0 4px;' }, [
-      el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, el('i', { class: 'fas fa-bolt' })),
+      el('div', { class: 'pcw-option-icon', style: 'width:28px;height:28px;font-size:12px;' }, pcwIcon('bolt')),
       el('div', {}, [
         el('div', { class: 'pcw-option-label', style: 'font-size:12.5px;' }, 'Lock immediately'),
         el('div', { class: 'pcw-lock-desc' }, 'No delay — locks the instant the chat is closed.'),
@@ -1950,9 +2149,9 @@
     // CHAT-ISSUES TASK-6B (Claude) END
 
     const languageRow = el('button', { type: 'button', class: 'pcw-option-row pcw-option-clickable', 'aria-expanded': 'false' }, [
-      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, el('i', { class: 'fas fa-language' })),
+      el('span', { class: 'pcw-option-icon', 'aria-hidden': 'true' }, pcwIcon('language')),
       el('span', { class: 'pcw-option-label' }, 'Chat language'),
-      el('i', { class: 'fas fa-chevron-down pcw-option-chevron', 'aria-hidden': 'true' }),
+      pcwIcon('chevron-down', 'pcw-option-chevron'),
     ]);
     const languagePanel = el('div', { class: 'pcw-accessibility-panel ap4-lang-panel', style: 'flex-direction:column;align-items:stretch;gap:10px;' });
 
@@ -1960,7 +2159,7 @@
     const optLangDropdownWrap = el('div', { class: 'pcw-dropdown' });
     const optLangDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
       el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[optionsSelectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
-      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+      pcwIcon('chevron-down', 'pcw-dropdown-chevron'),
     ]);
     const optLangDropdownList = el('div', { class: 'pcw-dropdown-list' });
     const langSavedMsg = el('div', { class: 'pcw-field-hint', role: 'status', style: 'display:none;color:#10b981;' }, 'Language updated.');
@@ -2303,8 +2502,6 @@
 
   function pcwOpenUnlockedChat(token) {
     openLiveThread(state.chatId, state.fullName, state.email, state.status, false, false, token);
-    headerTitleEl.textContent = state.fullName || 'Live Chat';
-    headerSubEl.textContent = state.chatId;
   }
 
   // After a correct PIN. An existing chat view is kept, so typed text and attachments survive.
@@ -2335,8 +2532,8 @@
     state.fullName = localStorage.getItem('pc_chat_name') || '';
     state.email = localStorage.getItem('pc_chat_email') || '';
     pcwClearChatView();
-    headerTitleEl.textContent = state.fullName || 'Live Chat';
-    headerSubEl.textContent = chatId;
+    state.adminName = null;
+    pcwSetLiveHeader(); // CHAT-ISSUES TASK-10B (Claude)
     pcwShowLockedOverlay();
   }
 
@@ -2466,6 +2663,7 @@
     state.mode = 'session-ended';
     headerTitleEl.textContent = 'Chat Live';
     headerSubEl.textContent = 'Signed out';
+    pcwLeaveChatLayout(); // CHAT-ISSUES TASK-10A (Claude)
     const signIn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-signin-again' }, 'Sign in again');
     signIn.addEventListener('click', () => renderPreChatGate(known));
     bodyEl.appendChild(el('div', { class: 'pcw-authgate pcw-session-ended', role: 'alert' }, [
@@ -2520,7 +2718,8 @@
     const storedChatId = localStorage.getItem(CONFIG.storageKeyChatId);
     // CHAT-ISSUES TASK-6B (Claude): closing the panel to read the emailed code keeps the reset screen.
     const resettingPin = !!bodyEl.querySelector('.pcw-reset-screen');
-    if (storedChatId && state.mode !== 'live' && !resettingPin) {
+    // CHAT-ISSUES TASK-10B (Claude): same for a new chat that is waiting for its emailed code.
+    if (storedChatId && state.mode !== 'live' && !resettingPin && !state.newChatPending) {
       resumeStoredChat(storedChatId);
     } else if (!state.mode) {
       renderLauncher();
@@ -2528,10 +2727,16 @@
     pcwLockCheckOnPanelOpen();
   }
 
+  // CHAT-ISSUES TASK-10B (Claude), issue 62: the admin's name once one has joined.
+  function pcwSetLiveHeader() {
+    headerTitleEl.textContent = state.adminName || 'Pet Center';
+    headerSubEl.textContent = state.chatId;
+  }
+
   function rebuildLiveView() {
     pcwSetLiveBack(); // also restores Back after unlocking
-    headerTitleEl.textContent = state.fullName || 'Live Chat';
-    headerSubEl.textContent = state.chatId;
+    state.adminName = null; // the events replayed below set it again
+    pcwSetLiveHeader();
     bodyEl.innerHTML = '';
     bodyEl.classList.add('pcw-chat-body');
     messagesEl = el('div', { class: 'pcw-messages' });
@@ -2579,12 +2784,9 @@
     launcherBtn.setAttribute('aria-label', 'Chat with us' + note);
   }
 
-  function renderLauncher() {
-    pcwSetHeaderBack(null);
-    pcwReleaseMicrophone(true); // CHAT-ISSUES TASK-3 (Claude), issue 46
-    state.mode = 'launcher';
-    headerTitleEl.textContent = 'Pet Center';
-    headerSubEl.textContent = 'How can we help?';
+  // CHAT-ISSUES TASK-10A (Claude), issue 13: every screen that is not a chat or the email
+  // form starts here, so the zero padding and the back arrow of those views never carry over.
+  function pcwLeaveChatLayout() {
     if (typeof emailFormCleanup === 'function') {
       emailFormCleanup();
       emailFormCleanup = null;
@@ -2592,6 +2794,17 @@
     bodyEl.classList.remove('pcw-chat-body', 'pcw-email-body');
     bodyEl.style.padding = '';
     bodyEl.style.overflow = '';
+    const back = panelEl.querySelector('.pcw-header-back');
+    if (back) back.remove();
+  }
+
+  function renderLauncher() {
+    pcwReleaseMicrophone(true); // CHAT-ISSUES TASK-3 (Claude), issue 46
+    state.mode = 'launcher';
+    state.newChatPending = false; // CHAT-ISSUES TASK-10B (Claude)
+    headerTitleEl.textContent = 'Pet Center';
+    headerSubEl.textContent = 'How can we help?';
+    pcwLeaveChatLayout();
     bodyEl.innerHTML = '';
     bodyEl.appendChild(el('div', { class: 'pcw-launcher-intro' },
       'Choose how you\'d like to reach us. ' +
@@ -2602,7 +2815,7 @@
     const choices = el('div', { class: 'pcw-launcher-choices' });
 
     const emailChoice = el('button', { class: 'pcw-choice-btn', type: 'button' }, [
-      el('div', { class: 'pcw-choice-icon' }, el('i', { class: 'fas fa-envelope' })),
+      el('div', { class: 'pcw-choice-icon' }, pcwIcon('envelope')),
       el('div', {}, [
         el('div', { class: 'pcw-choice-title' }, 'Chat by Email'),
         el('div', { class: 'pcw-choice-desc' }, 'Send a message, get a reply by email'),
@@ -2611,7 +2824,7 @@
     emailChoice.addEventListener('click', renderEmailForm);
 
     const liveChoice = el('button', { class: 'pcw-choice-btn', type: 'button' }, [
-      el('div', { class: 'pcw-choice-icon' }, el('i', { class: 'fas fa-comments' })),
+      el('div', { class: 'pcw-choice-icon' }, pcwIcon('comments')),
       el('div', {}, [
         el('div', { class: 'pcw-choice-title' }, 'Chat Live'),
         el('div', { class: 'pcw-choice-desc' }, 'Real-time conversation, saved to your chat ID'),
@@ -2631,7 +2844,7 @@
     if (old) old.remove();
     if (!onBack) return;
     const back = el('button', { class: 'pcw-icon-btn pcw-header-back', type: 'button', title: title || 'Back', 'aria-label': title || 'Back' },
-      el('i', { class: 'fas fa-arrow-left', 'aria-hidden': 'true' }));
+      pcwIcon('arrow-left'));
     back.addEventListener('click', onBack);
     const btns = panelEl.querySelector('.pcw-header-btns');
     if (btns) btns.insertBefore(back, btns.firstChild);
@@ -2667,12 +2880,8 @@
     scroll.innerHTML = `
       <div class="pcw-email-root">
         <div class="contact-wrap">
-          <div class="hero">
-            <h1>Contact &amp; Support</h1>
-            <p>We're here to help. Send us a message along with photos or documents, and we'll respond within 24 hours during business days.</p>
-          </div>
+          <p class="intro">Send us a message with photos if they help. We respond within 24 hours on business days.</p>
           <div class="form-wrapper">
-            <h2>Send us a Message</h2>
             <div class="status-msg" data-email-status role="status" aria-live="polite"></div>
             <form class="pcw-email-form" method="POST" enctype="multipart/form-data">
               <div class="form-grid">
@@ -2687,7 +2896,7 @@
               </div>
               <div class="form-grid">
                 <div class="field">
-                  <label for="pcwEmailPhone">Phone Number <span style="font-size:11px;color:#7a6d5f;">(optional)</span></label>
+                  <label for="pcwEmailPhone">Phone Number <span style="font-size:12px;color:#6b5f52;">(optional)</span></label>
                   <input type="tel" id="pcwEmailPhone" name="phone" placeholder="+1 (555) 000-0000" autocomplete="tel">
                 </div>
                 <div class="field">
@@ -2711,9 +2920,9 @@
                 <textarea id="pcwEmailMessage" name="message" required placeholder="Please describe your issue or question..."></textarea>
               </div>
               <div class="field full" style="margin-bottom:20px;">
-                <label for="pcwEmailDropZone">Attach Images <span style="font-size:11px;color:#7a6d5f;">(optional, max 10 images)</span></label>
+                <label for="pcwEmailDropZone">Attach Images <span style="font-size:12px;color:#6b5f52;">(optional, max 10 images)</span></label>
                 <div class="file-drop" id="pcwEmailDropZone" data-email-drop tabindex="0" role="button" aria-label="Choose or drop up to 10 JPG or PNG images, maximum 5MB each">
-                  <i class="fas fa-cloud-upload-alt" style="font-size:20px;margin-bottom:8px;display:block;color:#d7bd88;"></i>
+                  ${pcwIconHtml('upload', '', 'font-size:20px;margin-bottom:8px;display:block;color:#7a5c20;')}
                   Click or drag up to 10 images here (JPG, PNG only, max 5MB each)
                 </div>
                 <input type="file" data-email-file-input accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
@@ -2788,7 +2997,7 @@
               : '';
         const statusLine = el('div', { class: 'small' }, [
           ((item.size / 1024).toFixed(0) + ' KB'),
-          el('span', { style: item.uploaded ? 'color:#16a34a;font-size:11px;' : item.uploadError ? 'color:#dc2626;font-size:11px;' : 'color:#6b7280;font-size:11px;' }, stateText),
+          el('span', { style: item.uploaded ? 'color:#15803d;font-size:12px;' : item.uploadError ? 'color:#b91c1c;font-size:12px;' : 'color:#4b5563;font-size:12px;' }, stateText),
         ]);
         meta.appendChild(name);
         meta.appendChild(statusLine);
@@ -2981,6 +3190,7 @@
     state.mode = 'pre-chat';
     headerTitleEl.textContent = 'Chat Live';
     headerSubEl.textContent = 'A few details to get started';
+    pcwLeaveChatLayout(); // CHAT-ISSUES TASK-10A (Claude)
     bodyEl.innerHTML = '';
     pcwSetHeaderBack(renderLauncher);
 
@@ -3003,7 +3213,7 @@
     const dropdownWrap = el('div', { class: 'pcw-dropdown' });
     const dropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger' }, [
       el('span', { class: 'pcw-dropdown-label' }, 'Select a reason...'),
-      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+      pcwIcon('chevron-down', 'pcw-dropdown-chevron'),
     ]);
     const dropdownList = el('div', { class: 'pcw-dropdown-list' });
 
@@ -3043,7 +3253,7 @@
     const langDropdownWrap = el('div', { class: 'pcw-dropdown' });
     const langDropdownTrigger = el('button', { type: 'button', class: 'pcw-dropdown-trigger has-value' }, [
       el('span', { class: 'pcw-dropdown-label' }, SUPPORTED_LANGUAGES[selectedLanguage] || SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE]),
-      el('i', { class: 'fas fa-chevron-down pcw-dropdown-chevron' }),
+      pcwIcon('chevron-down', 'pcw-dropdown-chevron'),
     ]);
     const langDropdownList = el('div', { class: 'pcw-dropdown-list' });
 
@@ -3093,6 +3303,7 @@
     form.appendChild(phoneField);
     form.appendChild(reasonField);
     form.appendChild(chatIdField);
+    if (prefill && prefill.newChat) chatIdField.hidden = true; // CHAT-ISSUES TASK-10B (Claude)
 
     form.appendChild(languageField);
     form.appendChild(errorMsg);
@@ -3120,6 +3331,7 @@
         reason: selectedReason,
         chatId: fd.get('chatId').trim(),
         preferredLanguage: selectedLanguage,
+        newChat: !!(prefill && prefill.newChat), // CHAT-ISSUES TASK-10B (Claude)
       };
 
       dlog('submitting pre-chat gate: ' + payload.email);
@@ -3179,6 +3391,7 @@
     state.mode = 'pre-chat';
     headerTitleEl.textContent = 'Chat Live';
     headerSubEl.textContent = title;
+    pcwLeaveChatLayout(); // CHAT-ISSUES TASK-10A (Claude)
     bodyEl.innerHTML = '';
     bodyEl.appendChild(node);
     // These screens build their own Back link; show it as the header arrow instead.
@@ -3191,9 +3404,6 @@
     state.preferredLanguage = json.preferredLanguage || payload.preferredLanguage;
     state.sessionToken = null; // never carry an older chat's token into this one
     openLiveThread(json.chatId, json.fullName, json.email, json.status, undefined, true, json.sessionToken);
-    // Replace the sign-in header, as rebuildLiveView() does on reopen.
-    headerTitleEl.textContent = json.fullName || 'Live Chat';
-    headerSubEl.textContent = json.chatId;
   }
 
   // CHAT-ISSUES TASK-5B (Claude): reset (optional) reuses this screen for the Forgot PIN code.
@@ -3511,6 +3721,9 @@
     state.lastEventId = 0;
     state.draftKey = chatId;
     state.pollHasRunOnce = false;
+    state.adminName = null; // CHAT-ISSUES TASK-10B (Claude)
+    state.newChatPending = false;
+    pcwSetLiveHeader();
 
     localStorage.setItem(CONFIG.storageKeyChatId, chatId);
     if (fullName) localStorage.setItem('pc_chat_name', fullName);
@@ -3557,12 +3770,12 @@
       avatarNode(state.fullName, null, true),
       el('span', {}, state.fullName || 'You'),
     ]);
-    const linkIcon = el('i', { class: 'fas fa-link pcw-jb-link-icon' });
+    const linkIcon = pcwIcon('link', 'pcw-jb-link-icon');
     const adminPerson = el('div', { class: 'pcw-jb-person' }, [
       avatarNode(adminName, adminPhoto, false),
       el('span', {}, [
         adminName,
-        blueCheck ? el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck' }) : null,
+        blueCheck ? pcwIcon('verified', 'pcw-jb-bluecheck') : null,
       ]),
       el('span', { class: 'pcw-jb-position' }, `· ${adminPosition}`),
     ]);
@@ -3662,12 +3875,12 @@
       : avatarNode(msg.admin_name, msg.admin_photo, false);
     row.appendChild(avatar);
 
-    const col = el('div', {});
+    const col = el('div', { class: 'pcw-msg-col' }); // CHAT-ISSUES TASK-10B (Claude)
     if (!isUser && msg.admin_name) {
       const senderRow = el('div', { class: 'pcw-msg-sender' });
       senderRow.appendChild(document.createTextNode(msg.admin_name));
       if (msg.admin_blue_check) {
-        senderRow.appendChild(el('i', { class: 'fas fa-circle-check pcw-jb-bluecheck', style: 'margin-inline-start:4px;font-size:11px;' }));
+        senderRow.appendChild(pcwIcon('verified', 'pcw-jb-bluecheck', 'margin-inline-start:4px;font-size:12px;'));
       }
       col.appendChild(senderRow);
     }
@@ -3704,8 +3917,8 @@
 
     if (isUser && msg.msg_type === 'text' && !msg.deleted_at) {
       const actions = el('div', { class: 'pcw-msg-actions' });
-      const editBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('i', { class: 'fas fa-pen' }), ' Edit']);
-      const deleteBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [el('i', { class: 'fas fa-trash' }), ' Delete']);
+      const editBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [pcwIcon('pen'), ' Edit']);
+      const deleteBtn = el('button', { type: 'button', class: 'pcw-msg-action-btn' }, [pcwIcon('trash'), ' Delete']);
       editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleActionsVisible(false);
@@ -3716,22 +3929,36 @@
       actions.appendChild(deleteBtn);
       col.appendChild(actions);
 
+      // CHAT-ISSUES TASK-10B (Claude), issue 63: a visible button opens Edit and Delete, and
+      // they stay open until it is used again, another place is tapped or Escape is pressed.
+      const moreBtn = el('button', { type: 'button', class: 'pcw-msg-more', title: 'Message options',
+        'aria-label': 'Message options', 'aria-expanded': 'false' }, pcwIcon('ellipsis-vertical'));
+
       function toggleActionsVisible(show) {
+        moreBtn.setAttribute('aria-expanded', String(show));
         actions.classList.toggle('show', show);
         metaRow.classList.toggle('faded', show);
       }
 
-      let autoHideTimer;
-      bubble.style.cursor = 'pointer';
-      bubble.addEventListener('click', (e) => {
+      const toggle = (e) => {
         e.stopPropagation();
+        if (bubble.querySelector('.pcw-edit-input')) return; // editing now
         const willShow = !actions.classList.contains('show');
         toggleActionsVisible(willShow);
-        clearTimeout(autoHideTimer);
-        if (willShow) {
-          autoHideTimer = setTimeout(() => toggleActionsVisible(false), 4000);
-        }
-      });
+        if (!willShow) return;
+        const close = (ev) => {
+          if (ev.type === 'keydown' ? ev.key !== 'Escape' : row.contains(ev.target)) return;
+          document.removeEventListener('click', close, true);
+          document.removeEventListener('keydown', close, true);
+          toggleActionsVisible(false);
+        };
+        document.addEventListener('click', close, true);
+        document.addEventListener('keydown', close, true);
+      };
+      bubble.style.cursor = 'pointer';
+      bubble.addEventListener('click', toggle);
+      moreBtn.addEventListener('click', toggle);
+      row.appendChild(moreBtn);
 
       bubble._pcwHideActions = () => toggleActionsVisible(false);
     }
@@ -3821,10 +4048,10 @@
   // WEBSITE-ISSUES TASK-18B START (Claude, worker 18), issue 2: the server transcribes and translates
   // into the customer's chat language. Results and errors sit under the voice bar, with no pop-ups.
   async function handleTranscriptClick(btn, msg, chatId) {
-    const idle = '<i class="fas fa-file-alt"></i> View Transcript';
+    const idle = `${pcwIconHtml('file')} View Transcript`;
     pcwClearTranscript(btn);
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transcribing...';
+    btn.innerHTML = `${pcwIconHtml('spinner', 'pcw-spin')} Transcribing...`;
     try {
       const r = await apiPost('chat-transcript.php', { chatId: chatId, messageId: msg.id });
       if (!r.success) pcwTranscriptError(btn, r.error || 'Could not load the transcript.');
@@ -3867,13 +4094,13 @@
       <div class="pcw-transcript-error" role="alert" hidden></div>
       <div class="pcw-transcript-panel__actions">
         <button type="button" class="pcw-transcript-panel__btn" data-action="translate" hidden>
-          <i class="fas fa-language"></i> Translate
+          ${pcwIconHtml('language')} Translate
         </button>
         <button type="button" class="pcw-transcript-panel__btn" data-action="copy">
-          <i class="fas fa-copy"></i> Copy
+          ${pcwIconHtml('copy')} Copy
         </button>
         <button type="button" class="pcw-transcript-panel__btn secondary" data-action="close">
-          <i class="fas fa-times"></i> Close
+          ${pcwIconHtml('times')} Close
         </button>
       </div>
     `;
@@ -3892,7 +4119,7 @@
       navigator.clipboard.writeText(transcript).then(() => {
         const copyBtn = panel.querySelector('[data-action="copy"]');
         const originalText = copyBtn.innerHTML;
-        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        copyBtn.innerHTML = `${pcwIconHtml('check')} Copied!`;
         copyBtn.disabled = true;
         setTimeout(() => {
           copyBtn.innerHTML = originalText;
@@ -3930,7 +4157,7 @@
     audioEl.src = src;
     audioEl.controls = true;
     if (msg && msg.id) pcwRenewOnError(audioEl, msg); // CHAT-ISSUES TASK-9A (Claude)
-    audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
+    audioEl.style.cssText = 'flex:1;min-width:0;height:44px;';
     wrap.appendChild(audioEl);
 
     if (msg && msg.id) {
@@ -3941,7 +4168,7 @@
         'data-media-path': src,
         'data-has-transcript': msg.transcript ? '1' : '0'
       }, [
-        el('i', { class: 'fas fa-file-alt' }),
+        pcwIcon('file'),
         ' View Transcript'
       ]);
       transcriptBtn.addEventListener('click', (e) => {
@@ -3963,9 +4190,9 @@
       class: 'pcw-download-chip',
       target: '_blank',
     }, [
-      el('i', { class: 'fas ' + iconClass }),
+      pcwIcon(iconClass),
       el('span', { class: 'pcw-download-name' }, filename),
-      el('i', { class: 'fas fa-download pcw-download-arrow' }),
+      pcwIcon('download', 'pcw-download-arrow'),
     ]);
     return chip;
   }
@@ -4157,7 +4384,7 @@
     if (editor) editor.dataset.cancelled = '1';
     const bubble = row.querySelector('.pcw-msg-bubble');
     if (bubble) bubble.outerHTML = '<div class="pcw-msg-bubble pcw-msg-deleted-tombstone">This message was deleted</div>';
-    row.querySelectorAll('.pcw-msg-actions, .pcw-msg-meta-row').forEach(node => node.remove());
+    row.querySelectorAll('.pcw-msg-actions, .pcw-msg-meta-row, .pcw-msg-more').forEach(node => node.remove());
   }
 
   function handlePollResult(json) {
@@ -4195,6 +4422,11 @@
       if (item._kind === 'event') {
         const evt = item;
         state.lastEventId = Math.max(state.lastEventId, evt.id);
+        // CHAT-ISSUES TASK-10B (Claude), issue 62
+        if (state.mode === 'live' && (evt.event_type === 'admin_joined' || evt.event_type === 'admin_left_done')) {
+          state.adminName = evt.event_type === 'admin_joined' ? evt.admin_name : null;
+          pcwSetLiveHeader();
+        }
         if (!messagesEl) return;
         const existingBanner = messagesEl.querySelector('.pcw-joined-banner');
         if (evt.event_type === 'admin_joined') {
@@ -4276,7 +4508,7 @@
       if (!typingEl || isRecordingUI !== wantsRecordingUI) {
         const replacement = wantsRecordingUI
           ? el('div', { class: 'pcw-typing-dots pcw-typing-dots--recording' }, [
-              el('i', { class: 'fas fa-microphone' }),
+              pcwIcon('microphone'),
               el('span', {}, 'Recording a voice message...'),
             ])
           : el('div', { class: 'pcw-typing-dots' }, [el('span'), el('span'), el('span')]);
@@ -4291,6 +4523,34 @@
     if (scrolledToBottom && messagesEl) {
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
+  }
+
+  // CHAT-ISSUES TASK-10B (Claude), issue 57: a new chat goes through the normal sign-in (form,
+  // emailed code); newChat tells the server not to resume the latest chat for this email.
+  // The stored session is kept, so leaving the form returns to the closed chat.
+  function pcwStartNewChat() {
+    const known = {
+      fullName: state.fullName || localStorage.getItem('pc_chat_name') || '',
+      email: state.email || localStorage.getItem('pc_chat_email') || '',
+      preferredLanguage: state.preferredLanguage || undefined,
+      newChat: true,
+    };
+    pcwNotifyPanelClosed(); // starts the lock delay of the chat being left
+    pcwReleaseMicrophone(true);
+    stopPolling();
+    if (state.draftTimer) { clearTimeout(state.draftTimer); state.draftTimer = null; }
+    pcwDropUnsent();
+    Object.assign(state, {
+      sessionToken: null, chatId: null, status: null, adminName: null,
+      draftKey: null, sending: false,
+    });
+    pcwResetCursors(); // TASK-8A's helper
+    Object.assign(state.composer, { text: '', imageTokens: [], audioToken: null, videoTokens: [], uploadingCount: 0 });
+    state.activeUploadCount = 0;
+    activeDotEl.classList.remove('show');
+    pcwClearChatView();
+    state.newChatPending = true;
+    renderPreChatGate(known);
   }
 
   function dismissStaleTicketClosedPrompt() {
@@ -4309,12 +4569,16 @@
     const wrap = el('div', { class: 'pcw-ticket-closed' });
 
     const closedNotice = el('div', { class: 'pcw-ticket-closed-notice' }, [
-      el('i', { class: 'fas fa-circle-check', style: 'color:#10b981;margin-inline-end:7px;' }),
+      pcwIcon('circle-check', '', 'color:#10b981;margin-inline-end:7px;'),
       el('strong', {}, 'Ticket Closed'),
-      el('span', { style: 'color:#7a6d5f;font-size:12px;margin-inline-start:6px;' },
-        'This conversation has been marked resolved, you can start a new chat below'),
+      el('span', { style: 'color:#6b5f52;font-size:12px;margin-inline-start:6px;' },
+        'This conversation has been marked resolved. Send a message to reopen it, or start a new one.'),
     ]);
     wrap.appendChild(closedNotice);
+    // CHAT-ISSUES TASK-10B (Claude), issue 57
+    const newChatBtn = el('button', { type: 'button', class: 'pcw-primary-btn pcw-new-chat-btn' }, 'Start new chat');
+    newChatBtn.addEventListener('click', pcwStartNewChat);
+    wrap.appendChild(newChatBtn);
 
     const adminName = evt.admin_name || 'our team';
     const ratingPrompt = el('div', { class: 'pcw-rating-prompt' });
@@ -4342,24 +4606,24 @@
     const form = el('div', { class: 'pcw-rating-form' });
 
     const closeBtn = el('button', { type: 'button', class: 'pcw-rating-form-close', title: 'Close' },
-      el('i', { class: 'fas fa-times' }));
+      pcwIcon('times'));
     closeBtn.addEventListener('click', () => form.remove());
     form.appendChild(closeBtn);
     form.appendChild(el('div', { class: 'pcw-rating-form-title' }, 'Share your experience'));
 
     const faces = [
-      { score: 1, icon: 'far fa-face-tired',    label: 'Bad' },
-      { score: 2, icon: 'far fa-face-frown',     label: 'Poor' },
-      { score: 3, icon: 'far fa-face-meh',       label: 'Okay' },
-      { score: 4, icon: 'far fa-face-smile',     label: 'Good' },
-      { score: 5, icon: 'far fa-face-grin-beam', label: 'Perfect' },
+      { score: 1, icon: 'face-tired',    label: 'Bad' },
+      { score: 2, icon: 'face-frown',     label: 'Poor' },
+      { score: 3, icon: 'face-meh',       label: 'Okay' },
+      { score: 4, icon: 'face-smile',     label: 'Good' },
+      { score: 5, icon: 'face-grin', label: 'Perfect' },
     ];
 
     let selectedRating = 0;
     const faceRow = el('div', { class: 'pcw-rating-faces' });
     const faceBtns = faces.map(f => {
       const btn = el('button', { type: 'button', class: 'pcw-rating-face', 'data-score': f.score });
-      btn.appendChild(el('i', { class: f.icon + ' pcw-face-icon' }));
+      btn.appendChild(pcwIcon(f.icon, 'pcw-face-icon'));
       btn.appendChild(el('span', { class: 'pcw-face-label' }, f.label));
       btn.addEventListener('click', () => {
         selectedRating = f.score;
@@ -4373,7 +4637,7 @@
     const textarea = el('textarea', { class: 'pcw-rating-textarea', maxlength: '500', placeholder: 'Share your experience...' });
     form.appendChild(textarea);
 
-    const errMsg = el('div', { style: 'color:#ef4444;font-size:12px;margin-top:6px;display:none;' });
+    const errMsg = el('div', { style: 'color:#b91c1c;font-size:12px;margin-top:6px;display:none;' });
     const submitBtn = el('button', { type: 'button', class: 'pcw-primary-btn', style: 'margin-top:10px;' }, 'Submit Review');
 
     submitBtn.addEventListener('click', async () => {
@@ -4399,7 +4663,7 @@
         });
         const json = await res.json();
         if (json.success) {
-          form.innerHTML = '<div style="text-align:center;padding:16px;color:#10b981;"><i class="fas fa-circle-check" style="font-size:28px;display:block;margin-bottom:8px;"></i><strong>Thank you for your feedback!</strong></div>';
+          form.innerHTML = `<div style="text-align:center;padding:16px;color:#047857;">${pcwIconHtml('circle-check', '', 'font-size:28px;display:block;margin-bottom:8px;')}<strong>Thank you for your feedback!</strong></div>`;
           setTimeout(() => form.remove(), 3000);
           if (state.chatId) localStorage.removeItem('pc_ticket_closed_' + state.chatId);
         } else if (json.code === 'ALREADY_RATED') {
@@ -4447,7 +4711,7 @@
     composerInputEl.addEventListener('input', onComposerInput);
     composerInputEl.value = pcwUnsentText() || ''; // CHAT-ISSUES TASK-6B (Claude)
 
-    const imageBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach images (max 10)' }, el('i', { class: 'fas fa-image' }));
+    const imageBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach images (max 10)' }, pcwIcon('image'));
     const imageInput = el('input', { type: 'file', accept: 'image/jpeg,image/png', multiple: 'multiple', style: 'display:none' });
     imageInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
@@ -4458,7 +4722,7 @@
     });
     imageBtn.addEventListener('click', () => imageInput.click());
 
-    const videoBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach videos (max 5)' }, el('i', { class: 'fas fa-video' }));
+    const videoBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Attach videos (max 5)' }, pcwIcon('video'));
     const videoInput = el('input', { type: 'file', accept: 'video/*', multiple: 'multiple', style: 'display:none' });
     videoInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
@@ -4469,10 +4733,10 @@
     });
     videoBtn.addEventListener('click', () => videoInput.click());
 
-    micBtnEl = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Record voice message' }, el('i', { class: 'fas fa-microphone' }));
+    micBtnEl = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Record voice message' }, pcwIcon('microphone'));
     micBtnEl.addEventListener('click', toggleRecording);
 
-    sendBtnEl = el('button', { type: 'button', class: 'pcw-send-btn', title: 'Send' }, el('i', { class: 'fas fa-paper-plane' }));
+    sendBtnEl = el('button', { type: 'button', class: 'pcw-send-btn', title: 'Send' }, pcwIcon('send'));
     sendBtnEl.addEventListener('click', sendComposedMessage);
 
     const row = el('div', { class: 'pcw-composer-row' }, [
@@ -4489,6 +4753,7 @@
     composer.appendChild(imageInput);
     composer.appendChild(videoInput);
 
+    requestAnimationFrame(pcwGrowComposer); // CHAT-ISSUES TASK-10B (Claude): restored text
     if (recordedBlob) showVoicePreview(); // CHAT-ISSUES TASK-3 (Claude): recording stopped by Close
     updateSendButtonState();
     return composer;
@@ -4502,7 +4767,7 @@
 
   async function handleAttach(kind, file) {
     const chip = el('div', { class: 'pcw-attach-chip uploading' }, [
-      el('i', { class: kind === 'image' ? 'fas fa-image' : 'fas fa-video' }),
+      pcwIcon(kind === 'image' ? 'image' : 'video'),
       el('span', {}, file.name.length > 18 ? file.name.slice(0, 15) + '...' : file.name),
       el('span', { class: 'pcw-chip-status' }, 'Uploading...'),
     ]);
@@ -4516,7 +4781,7 @@
       chip.insertBefore(thumb, chip.firstChild);
     }
 
-    const removeBtn = el('button', { type: 'button' }, el('i', { class: 'fas fa-times' }));
+    const removeBtn = el('button', { type: 'button' }, pcwIcon('times'));
     chip.appendChild(removeBtn);
     attachRowEl.appendChild(chip);
 
@@ -4762,9 +5027,9 @@
     const audioEl = document.createElement('audio');
     audioEl.src = url;
     audioEl.controls = true;
-    audioEl.style.cssText = 'flex:1;min-width:0;height:36px;';
+    audioEl.style.cssText = 'flex:1;min-width:0;height:44px;';
 
-    const reRecordBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Re-record' }, el('i', { class: 'fas fa-rotate-left' }));
+    const reRecordBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Re-record' }, pcwIcon('rotate-left'));
     reRecordBtn.addEventListener('click', () => {
       URL.revokeObjectURL(url);
       voicePreviewEl.classList.remove('active');
@@ -4772,7 +5037,7 @@
       recordedBlob = null;
       toggleRecording();
     });
-    const discardBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Discard' }, el('i', { class: 'fas fa-trash' }));
+    const discardBtn = el('button', { type: 'button', class: 'pcw-tool-btn', title: 'Discard' }, pcwIcon('trash'));
     discardBtn.addEventListener('click', () => {
       URL.revokeObjectURL(url);
       voicePreviewEl.classList.remove('active');
@@ -4875,6 +5140,7 @@
     if (composerInputEl) {
       const now = composerInputEl.value.trim();
       if (payload.text && now.startsWith(payload.text)) composerInputEl.value = now.slice(payload.text.length).trim();
+      pcwGrowComposer(); // CHAT-ISSUES TASK-10B (Claude)
       pcwKeepUnsent(); // an empty value also stops an older server draft from refilling the box
       if (state.draftTimer) { clearTimeout(state.draftTimer); state.draftTimer = null; }
       if (!composerInputEl.value && delivered) clearDraft();
@@ -4953,9 +5219,9 @@
     const bubble = el('div', { class: 'pcw-msg-bubble pcw-msg-failed' });
     bubble.appendChild(el('div', {}, payload.text || '(attachment)'));
     const failRow = el('div', { class: 'pcw-msg-fail-row', role: 'status' });
-    failRow.appendChild(el('i', { class: 'fas fa-triangle-exclamation' }));
+    failRow.appendChild(pcwIcon('warning')); // CHAT-ISSUES TASK-10E (Claude)
     failRow.appendChild(el('span', {}, entry.sending ? 'Sending...' : 'Not sent \u2014 ' + entry.error));
-    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [el('i', { class: 'fas fa-rotate-right' }), ' Retry']);
+    const retryBtn = el('button', { type: 'button', class: 'pcw-retry-btn' }, [pcwIcon('rotate-right'), ' Retry']);
     const removeBtn = el('button', { type: 'button', class: 'pcw-retry-btn pcw-discard-btn' }, 'Remove');
     retryBtn.disabled = removeBtn.disabled = !!entry.sending;
     retryBtn.addEventListener('click', async () => {
@@ -5004,7 +5270,23 @@
     try { sessionStorage.removeItem(PCW_UNSENT_KEY); } catch (e) { /* ignore */ }
   }
 
+  // CHAT-ISSUES TASK-10B (Claude), issue 58: the box grows with its text, up to 5 lines.
+  function pcwGrowComposer() {
+    const box = composerInputEl;
+    if (!box || !box.isConnected) return;
+    box.style.height = 'auto';
+    const css = getComputedStyle(box);
+    const line = parseFloat(css.lineHeight) || 20;
+    const padding = parseFloat(css.paddingTop) + parseFloat(css.paddingBottom);
+    const border = parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+    const max = line * 5 + padding + border;
+    const wanted = box.scrollHeight + border;
+    box.style.height = Math.min(wanted, max) + 'px';
+    box.style.overflowY = wanted > max + 1 ? 'auto' : 'hidden';
+  }
+
   function onComposerInput() {
+    pcwGrowComposer();
     pcwKeepUnsent();
     // CHAT-ISSUES TASK-8B (Claude), issue 42: warn while typing, before Send is tapped.
     const value = composerInputEl.value.trim();
@@ -5083,6 +5365,7 @@
       // CHAT-ISSUES TASK-6B (Claude): text kept in this tab is newer than the saved draft.
       if (json.success && json.draft && composerInputEl && !composerInputEl.value && pcwUnsentText() === null) {
         composerInputEl.value = json.draft;
+        pcwGrowComposer(); // CHAT-ISSUES TASK-10B (Claude)
       }
     } catch (err) {
       dlog('draft load failed: ' + err.message, 'error');
@@ -5316,6 +5599,7 @@
     updateLauncherButtonState();
     wireChatPositionSync();
     wireChatCollapse(); // TASK (Swipe-to-Hide): after position sync, which it reads
+    pcwWireFitPanel(); // CHAT-ISSUES TASK-10D (Claude)
     pcwPeek(); // CHAT-ISSUES TASK-8A (Claude), issue 30: replies are checked after every page load
     dlog('widget initialized');
   }
