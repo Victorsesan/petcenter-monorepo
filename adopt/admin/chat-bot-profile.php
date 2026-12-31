@@ -48,15 +48,10 @@ if ($action === 'save') {
     // by reason (adoption/shipping/health/general) when sent from the admin
     // dashboard's form via fetch() with JSON body. Also accept them already
     // decoded if this endpoint is ever called with a native array.
-    $welcomeMessages = $input['welcomeMessages'] ?? [];
-    if (is_string($welcomeMessages)) $welcomeMessages = json_decode($welcomeMessages, true) ?: [];
-    $reopenMessages = $input['reopenMessages'] ?? [];
-    if (is_string($reopenMessages)) $reopenMessages = json_decode($reopenMessages, true) ?: [];
-
-    // Only keep known reason keys — prevents arbitrary keys from bloating the file
-    $validReasons = array_keys(CHAT_REASONS);
-    $welcomeMessages = array_intersect_key($welcomeMessages, array_flip($validReasons));
-    $reopenMessages  = array_intersect_key($reopenMessages, array_flip($validReasons));
+    // WEBSITE-ISSUES TASK-19C (Claude, worker 19), issue 5: stored as lists keyed by reason, never as
+    // JSON text. chatBotReasonMap also keeps only the known reason keys.
+    $welcomeMessages = chatBotReasonMap($input['welcomeMessages'] ?? []);
+    $reopenMessages  = chatBotReasonMap($input['reopenMessages'] ?? []);
 
     $existing = chatGetBotProfile();
     $profile = [

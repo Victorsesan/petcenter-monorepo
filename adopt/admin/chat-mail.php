@@ -209,7 +209,8 @@ HTML;
  *
  * @param array $thread ['chat_id', 'email', 'full_name', 'reason']
  */
-function chatNotifyReopenedThread($thread) {
+// WEBSITE-ISSUES TASK-19A (Claude, worker 19): $how says what reopened the chat.
+function chatNotifyReopenedThread($thread, $how = 'reopened by a new customer message') {
     if (!function_exists('sendContactEmail') || !defined('CONTACT_ADMIN_EMAILS')) {
         error_log('chat-mail.php: sendContactEmail()/CONTACT_ADMIN_EMAILS unavailable, skipping reopen notification for ' . ($thread['chat_id'] ?? '?'));
         return;
@@ -235,7 +236,7 @@ function chatNotifyReopenedThread($thread) {
         </div>
         <div class="field">
             <span class="label">Status</span>
-            <span class="value">Previously closed (Done) — reopened by a new customer message</span>
+            <span class="value">Previously closed (Done) — {$how}</span>
         </div>
         <div class="reference">{$chatId}</div>
 HTML;

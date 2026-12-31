@@ -229,24 +229,43 @@ define('CHAT_CODE_IP_WINDOW_SECONDS', 600);
 // ============================================
 define('CHAT_BOT_PROFILE_FILE', __DIR__ . '/chat-bot-profile.json');
 
+// WEBSITE-ISSUES TASK-19C (Claude, worker 19), issue 5: the per-reason messages must be lists keyed by
+// reason. A file that stored them as JSON text is read correctly (and repaired by chatGetBotProfile).
+function chatBotReasonMap($value) {
+    for ($i = 0; $i < 2 && is_string($value); $i++) $value = json_decode($value, true);
+    if (!is_array($value)) return [];
+    return array_filter(array_intersect_key($value, CHAT_REASONS), 'is_string');
+}
+
 function chatGetBotProfile() {
-    if (!file_exists(CHAT_BOT_PROFILE_FILE)) {
-        return [
-            'name' => 'Pet Center Bot',
-            'photoUrl' => null,
-            'active' => true,
-            'welcomeMessages' => [], // keyed by reason: adoption/shipping/health/general
-            'welcomeFallback' => '',
-            'firstMessageAck' => '', // sent once, right after the customer's first-ever message in a thread
-            'reopenMessages' => [],  // keyed by reason
-            'reopenFallback' => '',
-            'reopenFirstMessageAck' => '', // Scenario B's own separate first-message-ack, fired when a done thread is reopened by a message
-        ];
-    }
+    $defaults = [
+        'name' => 'Pet Center Bot',
+        'photoUrl' => null,
+        'active' => true,
+        'welcomeMessages' => [], // keyed by reason: adoption/shipping/health/general
+        'welcomeFallback' => '',
+        'firstMessageAck' => '', // sent once, right after the customer's first-ever message in a thread
+        'reopenMessages' => [],  // keyed by reason
+        'reopenFallback' => '',
+        'reopenFirstMessageAck' => '', // Scenario B's own separate first-message-ack, fired when a done thread is reopened by a message
+    ];
+    if (!file_exists(CHAT_BOT_PROFILE_FILE)) return $defaults;
     // Concurrent-read safe: file_get_contents on a small JSON file is atomic
     // enough in practice for this use case (reads never partially-write).
-    $data = json_decode(file_get_contents(CHAT_BOT_PROFILE_FILE), true);
-    return $data ?: chatGetBotProfile(); // fall back to defaults if corrupt
+    $data = json_decode((string)file_get_contents(CHAT_BOT_PROFILE_FILE), true);
+    // WEBSITE-ISSUES TASK-19C (Claude, worker 19): a corrupt file gives the defaults (it used to recurse forever).
+    if (!is_array($data) || !$data) return $defaults;
+
+    $profile = array_merge($defaults, $data);
+    $repair = false;
+    foreach (['welcomeMessages', 'reopenMessages'] as $key) {
+        $map = chatBotReasonMap($profile[$key]);
+        // Only rewrite when the text really decoded, so nothing the admin typed is lost.
+        if (is_string($profile[$key]) && $map) $repair = true;
+        $profile[$key] = $map;
+    }
+    if ($repair) chatSaveBotProfile($profile);
+    return $profile;
 }
 
 function chatSaveBotProfile($profile) {
@@ -254,6 +273,7 @@ function chatSaveBotProfile($profile) {
     // moment don't interleave and corrupt the file — one write fully
     // completes before the other's lock is granted.
     $json = json_encode($profile, JSON_PRETTY_PRINT);
+    if ($json === false) return false; // WEBSITE-ISSUES TASK-19C (Claude, worker 19): never empty the file
     return file_put_contents(CHAT_BOT_PROFILE_FILE, $json, LOCK_EX) !== false;
 }
 
@@ -270,6 +290,47 @@ function chatBotSubstitute($template, $fullName) {
     if ($firstName === '') $firstName = 'there';
     return str_replace('{name}', $firstName, $template);
 }
+
+// ============================================
+// WEBSITE-ISSUES TASK-19A START (Claude, worker 19), issues 5 and 23: reopening a closed chat.
+// ============================================
+// bot_reopen_ack_pending marks a reopened chat whose first message has not had its bot reply yet.
+// Added here if an existing database does not have it. Call before a transaction (ALTER commits).
+function chatEnsureBotReopenColumn(PDO $db) {
+    static $ready = null;
+    if ($ready !== null) return $ready;
+    try {
+        $db->query('SELECT bot_reopen_ack_pending FROM chat_threads LIMIT 0');
+        return $ready = true;
+    } catch (PDOException $e) {
+        try {
+            if ($e->getCode() !== '42S22') throw $e; // 42S22: unknown column
+            $db->exec('ALTER TABLE chat_threads ADD COLUMN bot_reopen_ack_pending TINYINT(1) NOT NULL DEFAULT 0');
+            return $ready = true;
+        } catch (PDOException $failed) {
+            if ($failed->getCode() === '42S21') return $ready = true; // added by a parallel request
+            error_log('chat: bot_reopen_ack_pending column unavailable: ' . $failed->getMessage());
+            return $ready = false;
+        }
+    }
+}
+
+// Moves a closed chat back to Waiting. True only for the one request that made the change, so the
+// team is told once and the bot speaks once. $reason replaces the chat's reason when given.
+function chatReopenThread(PDO $db, $threadId, $reason = null) {
+    $set = "status = 'waiting', assigned_admin_id = NULL, unread_for_admin = 1";
+    $args = [];
+    if (chatEnsureBotReopenColumn($db)) $set .= ', bot_reopen_ack_pending = 1';
+    if ($reason !== null) {
+        $set .= ', reason = ?';
+        $args[] = $reason;
+    }
+    $args[] = $threadId;
+    $stmt = $db->prepare("UPDATE chat_threads SET $set WHERE id = ? AND status = 'done'");
+    $stmt->execute($args);
+    return $stmt->rowCount() === 1;
+}
+// WEBSITE-ISSUES TASK-19A END
 
 // ============================================
 // AUTH — mirrors the existing admin dashboard's isAuthenticated() pattern

@@ -145,21 +145,42 @@ if ($thread) {
     }
     chatSavePhone($db, $thread['chat_id'], $phone); // CHAT-ISSUES TASK-12B (Claude)
 
-    // Reason-change welcome-back message for a closed chat. Posted only after the
-    // code and the PIN have passed (issue 34).
-    if ($thread['status'] === 'done' && $reason !== '' && $reason !== $thread['reason']) {
-        $botProfile = chatGetBotProfile();
-        $reopenBody = null;
-        if (!empty($botProfile['active']) && !empty($botProfile['reopenMessages'][$reason])) {
-            $reopenBody = chatBotSubstitute($botProfile['reopenMessages'][$reason], $thread['full_name']);
-        } elseif (!empty($botProfile['active']) && !empty($botProfile['reopenFallback'])) {
-            $reopenBody = chatBotSubstitute($botProfile['reopenFallback'], $thread['full_name']);
+    // WEBSITE-ISSUES TASK-19A START (Claude, worker 19), issues 5 and 23: a return from the start screen
+    // to a closed chat, with any reason, reopens it: one bot message (reopen message for the reason,
+    // else the reopen fallback), status Waiting, reason updated, team told. Only after the code and
+    // PIN have passed. (Before, only a different reason posted a message and the chat stayed closed.)
+    if ($thread['status'] === 'done') {
+        chatEnsureBotReopenColumn($db);
+        $reopened = false;
+        try {
+            $db->beginTransaction(); // status and message appear together
+            $reopened = chatReopenThread($db, $thread['id'], $reason);
+            if ($reopened) {
+                $botProfile = chatGetBotProfile();
+                $template = ($botProfile['reopenMessages'][$reason] ?? '') ?: $botProfile['reopenFallback'];
+                if (!empty($botProfile['active']) && !empty($template)) {
+                    $db->prepare("INSERT INTO chat_messages (thread_id, from_type, msg_type, body, status) VALUES (?, 'bot', 'text', ?, 'sent')")
+                       ->execute([$thread['id'], chatBotSubstitute($template, $thread['full_name'])]);
+                }
+            }
+            $db->commit();
+        } catch (PDOException $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            $reopened = false;
+            error_log('chat-verify-code: closed chat not reopened: ' . $e->getMessage()); // sign-in still succeeds
         }
-        if ($reopenBody !== null) {
-            $db->prepare("INSERT INTO chat_messages (thread_id, from_type, msg_type, body, status) VALUES (?, 'bot', 'text', ?, 'sent')")
-               ->execute([$thread['id'], $reopenBody]);
+        if ($reopened) {
+            $thread['status'] = 'waiting';
+            $thread['reason'] = $reason;
+            chatNotifyReopenedThread([
+                'chat_id'   => $thread['chat_id'],
+                'email'     => $thread['email'],
+                'full_name' => $thread['full_name'],
+                'reason'    => $reason,
+            ], 'reopened by the customer from the start screen');
         }
     }
+    // WEBSITE-ISSUES TASK-19A END
     if ($preferredLanguage !== ($thread['preferred_chat_language'] ?? null)) {
         $db->prepare('UPDATE chat_threads SET preferred_chat_language = ? WHERE id = ?')
            ->execute([$preferredLanguage, $thread['id']]);
