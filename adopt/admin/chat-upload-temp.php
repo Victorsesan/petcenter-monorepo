@@ -84,7 +84,9 @@ if ($kind === 'image') {
     $allowedExt  = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'mpeg', 'mpg'];
     $maxBytes    = CHAT_VIDEO_MAX_BYTES;
 } else { // audio
-    $allowedMime = ['audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/wav', 'audio/x-wav', 'video/webm'];
+    // WEBSITE-ISSUES TASK-17B (Claude, worker 17): an audio-only MP4 recording (iPhone, older Safari) is
+    // reported as video/mp4 by finfo, the same way audio-only WebM is reported as video/webm.
+    $allowedMime = ['audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/wav', 'audio/x-wav', 'video/webm', 'video/mp4'];
     $allowedExt  = ['webm', 'ogg', 'mp3', 'm4a', 'mp4', 'wav'];
     $maxBytes    = CHAT_VOICE_MAX_BYTES;
 }
@@ -102,6 +104,8 @@ if (!in_array($mimeType, $allowedMime, true)) {
 }
 
 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+// WEBSITE-ISSUES TASK-17B (Claude, worker 17): an MP4 recording is stored and served as MP4.
+if ($kind === 'audio' && $mimeType === 'video/mp4' && $ext !== 'm4a') $ext = 'mp4';
 if (!in_array($ext, $allowedExt, true)) {
     // Fall back to a safe default extension rather than reject outright,
     // since MIME already passed — browsers sometimes send odd extensions.
