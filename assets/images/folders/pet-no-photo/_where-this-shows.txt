@@ -1,0 +1,2 @@
+Stand-in shown wherever a pet has no photo of its own (pet cards, status, application pages).
+Put ONE image in this folder. Any file name works.

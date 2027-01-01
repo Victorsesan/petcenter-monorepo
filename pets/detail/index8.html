@@ -1772,7 +1772,7 @@ body { padding-bottom: 84px; }
 
 /* ─── Category Page Banner ──────────────────────────────────────────────────── */
 .pc-cat-banner {
-  background: #10214b url('/assets/images/pet-detail.png') center/cover no-repeat;
+  background: #10214b url('/assets/images/folders/pet-details-top-banner/') center/cover no-repeat;
   padding: 140px 0 90px;
   position: relative;
   overflow: hidden;
@@ -2613,7 +2613,7 @@ body { padding-bottom: 84px; }
             <div class="pc-tips-banner__dots" id="tipDots"></div>
           </div>
           <div class="pc-gallery-main">
-            <img id="galleryMain" src="/assets/images/pet-placeholder.jpg" alt="Pet photo" onerror="this.src='/assets/images/pet-placeholder.jpg'">
+            <img id="galleryMain" src="/assets/images/folders/pet-no-photo/" alt="Pet photo" onerror="this.src='/assets/images/folders/pet-no-photo/'">
           </div>
           <div class="pc-gallery-thumbs" id="galleryThumbs"></div>
         </div>
@@ -3248,11 +3248,11 @@ body { padding-bottom: 84px; }
           results.forEach(function(url) {
             if (url && url !== pet.single_image_url) allImages.push(url);
           });
-          if (allImages.length === 0) allImages.push('/assets/images/pet-placeholder.jpg');
+          if (allImages.length === 0) allImages.push('/assets/images/folders/pet-no-photo/');
           renderPet();
         });
       } else {
-        if (allImages.length === 0) allImages.push('/assets/images/pet-placeholder.jpg');
+        if (allImages.length === 0) allImages.push('/assets/images/folders/pet-no-photo/');
         renderPet();
       }
     })
@@ -3735,7 +3735,7 @@ body { padding-bottom: 84px; }
           grid.innerHTML = pets.map(function(p) {
             if (!p) return '';
             var url   = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id) + '&category=' + encodeURIComponent(category);
-            var img   = p.single_image_url || '/assets/images/pet-placeholder.jpg';
+            var img   = p.single_image_url || '/assets/images/folders/pet-no-photo/';
             var name  = p.name || 'Unknown';
             var fee   = (p.adoption_fee || 0).toLocaleString('en-US');
             var age   = p.age_years ? p.age_years + (p.age_years === 1 ? ' yr' : ' yrs') : '—';
@@ -4287,7 +4287,7 @@ function showShareToast(message) {
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js?v=20270101a" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270101g" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -6216,7 +6216,7 @@ function init() {
   // Added as the last element of <body> because dark-mode.css wins over page styles by order.
   // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
   // resolve, so the parent folders are tried instead.
-  var DARK_CSS_VERSION = '20261231b';
+  var DARK_CSS_VERSION = '20270101g';
   function loadDarkStylesheet() {
     var html = document.documentElement;
     // The admin dashboard has its own class names, so it gets its own stylesheet.

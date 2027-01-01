@@ -800,7 +800,7 @@ p { color: var(--muted); }
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/assets/images/livestocks-banner.jpg') center/cover no-repeat;
+  background: url('/assets/images/folders/livestocks-page-top-banner/') center/cover no-repeat;
   opacity: 0.15;
 }
 .pc-cat-banner__inner { 
@@ -2624,7 +2624,7 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
     // TASK-2 END
     
     var html = pets.map(function(p) {
-      var img = p.single_image_url || '/assets/images/pet-placeholder.jpg';
+      var img = p.single_image_url || '/assets/images/folders/pet-no-photo/';
       var fee = (p.adoption_fee || 0).toLocaleString('en-US');
       var url = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id) + '&category=' + encodeURIComponent(p.category || category);
       var petName = p.name || 'Unknown';
@@ -2895,7 +2895,7 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
 </div>
 <!-- ═══ Filter Bottom Sheet — end ═══ -->
 <script src="/admin/chat-widget.js?v=20270101a"></script>
-<script src="/assets/js/accessibility-widget.js?v=20270101a" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270101g" defer></script>
 
 </body>
 </html>

@@ -1,0 +1,2 @@
+Blog article page: faint top banner, seen only before/without the article's own picture.
+Put ONE image in this folder. Any file name works.

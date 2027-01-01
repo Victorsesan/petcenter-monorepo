@@ -75,6 +75,14 @@
 
 RewriteEngine On
 
+# Internal notes for the team, not for visitors.
+<Files "IMAGE-FOLDERS.md">
+  Require all denied
+</Files>
+
+# Image folders: a folder address shows whatever picture is inside (see assets/images/folders/show.php).
+RewriteRule ^assets/images/folders/([a-z0-9-]+)/?$ /assets/images/folders/show.php?slot=$1 [L]
+
 # WEBSITE-ISSUES TASK-25B (Claude, worker 25) START, issue 30: other sites
 # cannot embed our pictures and videos. Allowed: our own domains, the site's
 # current host, and requests with no Referer (direct page loads, link-preview

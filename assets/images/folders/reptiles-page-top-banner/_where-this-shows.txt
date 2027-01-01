@@ -1,0 +1,2 @@
+Reptiles listing page (/pets/reptiles/): photo behind the top heading.
+Put ONE image in this folder. Any file name works.

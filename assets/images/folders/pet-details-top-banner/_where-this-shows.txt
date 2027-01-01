@@ -1,0 +1,2 @@
+Single pet details page (/pets/detail/): top banner.
+Put ONE image in this folder. Any file name works.

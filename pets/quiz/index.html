@@ -652,7 +652,7 @@ p { color: var(--muted); }
 </head>
 <body>
 <script src="/admin/chat-widget.js?v=20270101a"></script>
-<script src="/assets/js/accessibility-widget.js?v=20270101a" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270101g" defer></script>
 
 <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
 <header class="pc-header pc-header--solid" id="pcHeader">
@@ -1746,7 +1746,7 @@ p { color: var(--muted); }
 
     resultsGrid.innerHTML = results.map(function (r) {
       var p = r.pet;
-      var img = p.single_image_url || '/assets/images/pet-placeholder.jpg';
+      var img = p.single_image_url || '/assets/images/folders/pet-no-photo/';
       var fee = (parseFloat(p.adoption_fee) || 0).toLocaleString('en-US');
       var url = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id) + '&category=' + encodeURIComponent(p.category);
       var age = p.age_years ? p.age_years + (parseFloat(p.age_years) === 1 ? ' year' : ' years') : '\u2014';

@@ -1579,7 +1579,7 @@
         <div class="pet-carousel-slide" id="petSlide0">
           <div class="pet-prefill-content">
             <div class="pet-prefill-image">
-              <img id="petPrefillImage" src="" alt="Pet photo" onerror="this.src='/assets/images/pet-placeholder.jpg'">
+              <img id="petPrefillImage" src="" alt="Pet photo" onerror="this.src='/assets/images/folders/pet-no-photo/'">
             </div>
             <div class="pet-prefill-details">
               <div class="pet-prefill-item">
@@ -2464,7 +2464,7 @@ Optional: If you've also worked at a shelter before we will also love to hear yo
     slide.innerHTML = removeBtn +
       '<div class="pet-prefill-content">' +
         '<div class="pet-prefill-image">' +
-          '<img src="' + (imageUrl || '/assets/images/pet-placeholder.jpg') + '" alt="' + (pet.name || 'Pet') + '" onerror="this.src=\'/assets/images/pet-placeholder.jpg\'">' +
+          '<img src="' + (imageUrl || '/assets/images/folders/pet-no-photo/') + '" alt="' + (pet.name || 'Pet') + '" onerror="this.src=\'/assets/images/folders/pet-no-photo/\'">' +
         '</div>' +
         '<div class="pet-prefill-details">' +
           '<div class="pet-prefill-item"><div class="pet-prefill-label">Pet Name</div><div class="pet-prefill-value">' + (pet.name || '—') + '</div></div>' +
@@ -2629,7 +2629,7 @@ Optional: If you've also worked at a shelter before we will also love to hear yo
         .then(function(pet) {
           pet.category = cat;
           var ageText = pet.age_years ? (pet.age_years + (pet.age_years == 1 ? ' year' : ' years')) : '—';
-          var imageUrl = pet.single_image_url || '/assets/images/pet-placeholder.jpg';
+          var imageUrl = pet.single_image_url || '/assets/images/folders/pet-no-photo/';
 
           var idx = carouselPets.length;
           carouselPets.push({ petId: rawId, category: cat, pet: pet, ageText: ageText, imageUrl: imageUrl });
@@ -3322,7 +3322,7 @@ Optional: If you've also worked at a shelter before we will also love to hear yo
           categoryField.value = category;
           document.getElementById('adoptionForm').appendChild(categoryField);
 
-          const imageUrl = pet.single_image_url || '/assets/images/pet-placeholder.jpg';
+          const imageUrl = pet.single_image_url || '/assets/images/folders/pet-no-photo/';
           const ageText = pet.age_years ? (pet.age_years + (pet.age_years === 1 ? ' year' : ' years')) : '';
 
           const hiddenPetFields = {
@@ -3576,7 +3576,7 @@ Optional: If you've also worked at a shelter before we will also love to hear yo
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js?v=20270101a" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270101g" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -5505,7 +5505,7 @@ function init() {
   // Added as the last element of <body> because dark-mode.css wins over page styles by order.
   // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
   // resolve, so the parent folders are tried instead.
-  var DARK_CSS_VERSION = '20261231b';
+  var DARK_CSS_VERSION = '20270101g';
   function loadDarkStylesheet() {
     var html = document.documentElement;
     // The admin dashboard has its own class names, so it gets its own stylesheet.

@@ -1,0 +1,2 @@
+Home page (all languages): the large photo behind the main heading at the very top.
+Put ONE image in this folder. Any file name works.

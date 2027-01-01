@@ -1,0 +1,2 @@
+Aquariums listing page (/pets/aquariums/): photo behind the top heading.
+Put ONE image in this folder. Any file name works.
