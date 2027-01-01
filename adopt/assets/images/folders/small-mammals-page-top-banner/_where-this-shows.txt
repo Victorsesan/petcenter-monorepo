@@ -1,0 +1,2 @@
+Small Mammals listing page (/pets/small-mammals/): photo behind the top heading.
+Put ONE image in this folder. Any file name works.

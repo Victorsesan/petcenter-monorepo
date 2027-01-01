@@ -89,7 +89,7 @@ function sharePet() {
       applyBtn.href = `/adoption-application.html?pet_id=${encodeURIComponent(p.pet_id)}&category=${encodeURIComponent(p.category)}`;
     }
 
-    const mainImg = p.single_image_url || '/assets/images/pet-placeholder.svg';
+    const mainImg = p.single_image_url || '/assets/images/folders/pet-no-photo/';
     const galleryMain = document.getElementById('galleryMain');
     galleryMain.src = mainImg;
     galleryMain.alt = p.name;

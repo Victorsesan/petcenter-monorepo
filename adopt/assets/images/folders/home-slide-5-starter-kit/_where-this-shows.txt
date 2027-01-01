@@ -1,0 +1,2 @@
+Home page (all languages): sliding "new service" banner, slide 5 (starter kit).
+Put ONE image in this folder. Any file name works.

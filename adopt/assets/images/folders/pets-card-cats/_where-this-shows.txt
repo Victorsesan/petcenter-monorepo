@@ -1,0 +1,2 @@
+Browse All Pets page (/pets/): picture on the cats card.
+Put ONE image in this folder. Any file name works.
