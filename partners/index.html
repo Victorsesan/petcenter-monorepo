@@ -934,7 +934,7 @@ function pcFreshNode(el) {
   });
 })();
 </script>
-<script src="/admin/chat-widget.js?v=20261231k"></script>
+<script src="/admin/chat-widget.js?v=20270101a"></script>
 
 <!-- TASK-1 START — i18n-core.js: applies the language chosen via
      preferences.lang (localStorage) or the URL's own language folder to
@@ -945,7 +945,7 @@ function pcFreshNode(el) {
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js?v=20270101w22" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270101a" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -2351,22 +2351,42 @@ function pcFreshNode(el) {
     tab.appendChild(dot);
     document.body.appendChild(tab);
 
+    // Dragging the tab up or down moves the widget while it stays hidden.
+    var dragging = false, moved = false, startX = 0, startY = 0;
+    function dropTab() { dragging = false; tab.style.top = tab.style.bottom = tab.style.marginTop = ''; }
     tab.addEventListener('click', function (e) {
+      if (moved && e.detail !== 0) { moved = false; return; } // end of a mouse drag
       expandA11yWidget();
       if (e.detail === 0) document.getElementById('pcA11yTrigger').focus(); // keyboard: keep focus on the widget
     });
-    var dragging = false, startX = 0;
     tab.addEventListener('pointerdown', function (e) {
-      dragging = true; startX = e.clientX;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; moved = false; startX = e.clientX; startY = e.clientY;
       try { tab.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    tab.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dy = e.clientY - startY;
+      if (!moved && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(e.clientX - startX)) moved = true;
+      if (!moved) return;
+      var h = tab.offsetHeight;
+      tab.style.top = Math.max(0, Math.min(window.innerHeight - h, e.clientY - h / 2)) + 'px';
+      tab.style.bottom = 'auto'; tab.style.marginTop = '0';
     });
     tab.addEventListener('pointerup', function (e) {
       if (!dragging) return;
-      dragging = false;
+      dropTab();
+      if (moved) {
+        var vh = window.innerHeight;
+        var vzone = e.clientY < vh / 3 ? 'top' : (e.clientY > (vh * 2) / 3 ? 'bottom' : 'middle');
+        moveWidgetTo(vzone + '-' + document.getElementById('pcA11yWidget').getAttribute('data-hside'));
+        return;
+      }
       var dx = e.clientX - startX;
       if (tab.getAttribute('data-side') === 'right' ? dx < -20 : dx > 20) expandA11yWidget();
+      else if (e.pointerType === 'touch' && Math.abs(dx) < 10 && Math.abs(e.clientY - startY) < 10) expandA11yWidget(); // tap after a drag may send no click
     });
-    tab.addEventListener('pointercancel', function () { dragging = false; });
+    tab.addEventListener('pointercancel', dropTab);
     window.addEventListener('storage', function (e) {
       if (e.key === A11Y_COLLAPSE_KEY || e.key === WIDGETS_HIDDEN_KEY) renderCollapsed();
     });

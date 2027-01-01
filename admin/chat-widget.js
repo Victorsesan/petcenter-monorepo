@@ -6322,24 +6322,45 @@
   }
   function wireChatCollapse() {
     if (PET_DETAIL) return;
+    // Dragging the tab up or down moves the widget while it stays hidden.
+    let tabDragging = false, tabMoved = false, tabStartX = 0, tabStartY = 0;
+    const dropTab = () => { tabDragging = false; edgeTabEl.style.top = edgeTabEl.style.bottom = edgeTabEl.style.marginTop = ''; };
     // Tap (or Enter/Space) always expands.
     edgeTabEl.addEventListener('click', (e) => {
+      if (tabMoved && e.detail !== 0) { tabMoved = false; return; } // end of a mouse drag
       expandChatWidget();
       if (e.detail === 0) launcherBtn.focus(); // keyboard: keep focus on the widget
     });
-    // Swiping the tab toward the screen centre also expands.
-    let tabDragging = false, tabStartX = 0;
     edgeTabEl.addEventListener('pointerdown', (e) => {
-      tabDragging = true; tabStartX = e.clientX;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      tabDragging = true; tabMoved = false; tabStartX = e.clientX; tabStartY = e.clientY;
       try { edgeTabEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    edgeTabEl.addEventListener('pointermove', (e) => {
+      if (!tabDragging) return;
+      const dy = e.clientY - tabStartY;
+      if (!tabMoved && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(e.clientX - tabStartX)) tabMoved = true;
+      if (!tabMoved) return;
+      const h = edgeTabEl.offsetHeight;
+      edgeTabEl.style.top = Math.max(0, Math.min(window.innerHeight - h, e.clientY - h / 2)) + 'px';
+      edgeTabEl.style.bottom = 'auto'; edgeTabEl.style.marginTop = '0';
     });
     edgeTabEl.addEventListener('pointerup', (e) => {
       if (!tabDragging) return;
-      tabDragging = false;
+      dropTab();
+      if (tabMoved) {
+        const vh = window.innerHeight;
+        const vzone = e.clientY < vh / 3 ? 'top' : (e.clientY > (vh * 2) / 3 ? 'bottom' : 'middle');
+        writeChatPosition(vzone + '-' + chatEdgeSide());
+        return;
+      }
+      // A sideways swipe toward the screen centre expands.
       const dx = e.clientX - tabStartX;
       if (edgeTabEl.getAttribute('data-side') === 'right' ? dx < -20 : dx > 20) expandChatWidget();
+      // A finger tap right after a drag can arrive without a click event.
+      else if (e.pointerType === 'touch' && Math.abs(dx) < 10 && Math.abs(e.clientY - tabStartY) < 10) expandChatWidget();
     });
-    edgeTabEl.addEventListener('pointercancel', () => { tabDragging = false; });
+    edgeTabEl.addEventListener('pointercancel', dropTab);
 
     window.addEventListener('pc:hide-widgets-change', applyChatCollapsedState);
     // The widget may move (other widget's swap) while collapsed.
