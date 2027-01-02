@@ -7,7 +7,7 @@ Any page or design change that shows a site picture **must give that picture its
 1. **Create the folder** in `adopt/assets/images/folders/` on `main` (`assets/images/folders/` on `adopt-deploy`). Name it `page-spot` in lowercase with hyphens, for example `services-page-top-banner`.
 2. **One folder per spot.** Two pages or two spots never share a folder, even if they start with the same picture. (The same item shown on several pages, such as a blog article's card, keeps one folder.)
 3. **Add `_where-this-shows.txt`** inside it: one line saying which page and which spot. Git does not keep empty folders without it.
-4. **Reference the short address:** `/media/services-page-top-banner`. Never put `assets/images/folders/` or a file name in a page; that path is blocked to visitors. This works in `<img src>`, CSS `url()` and JavaScript.
+4. **Reference the folder, with the trailing slash:** `/assets/images/folders/services-page-top-banner/`. This works in `<img src>`, CSS `url()` and JavaScript.
 5. **Plan for an empty folder.** It returns "not found", so the spot needs a background colour, gradient or fallback.
 6. **Add a row to this file** under the section for the page the picture is on (Home, pet pages, Blog, and so on). Add a new section for a new page. Update the copy on both `main` and `adopt-deploy`.
 7. **Change the `?v=` number** of any CSS or JS file you edit. Dark mode CSS that matches a picture by `[style*="..."]` must match the folder name.
@@ -33,6 +33,25 @@ Keep one picture per folder. If there are several, the most recently changed fil
 | home-slide-4-health-guarantee | Sliding banner 4: health guarantee | Yes |
 | home-slide-5-starter-kit | Sliding banner 5: starter kit | Yes |
 | home-slide-6-support | Sliding banner 6: support | Yes |
+| home-path-adopt | Adopt | Yes |
+| home-path-shop | Shop | Yes |
+| home-path-rehome | Rehome | Yes |
+| home-why-adopt | We don’t just hand over a pet. | Yes |
+| home-species-dogs | Dogs | Yes |
+| home-species-cats | Cats | Yes |
+| home-species-birds | Birds | Yes |
+| home-species-reptiles | Reptiles | Yes |
+| home-species-small-mammals | Small Mammals | Yes |
+| home-team | Animal people, | Yes |
+| home-gallery-1 | Store interior | Yes |
+| home-gallery-2 | Store counter | Yes |
+| home-gallery-3 | Pet beds and toys | Yes |
+| home-gallery-4 | Pet Center stall | Yes |
+| home-gallery-5 | Store aisle | Yes |
+| home-involved-foster | Foster | Yes |
+| home-involved-volunteer | Volunteer &amp; events | Yes |
+| home-involved-sponsor | Sponsor a pet | Yes |
+| home-closing-banner | Pet Center delivery van | Yes |
 
 ## Pet pages
 
@@ -64,9 +83,9 @@ Each article folder fills the article's card on the Blog page and the banner on 
 | blog-page-top-banner | Blog page: behind the heading | Yes |
 | blog-article-default-banner | Article page: fallback banner, rarely seen | Empty |
 | blog-01-first-time-adopters-bringing | First-Time Adopter's Guide | Yes |
-| blog-02-pet-proofing-home-room | Pet-Proofing Your Home | Empty |
-| blog-03-first-30-days-building | The First 30 Days | Empty |
-| blog-04-should-really-feed-pet | What Should You Really Feed Your Pet? | Empty |
+| blog-02-pet-proofing-home-room | Pet-Proofing Your Home | Yes |
+| blog-03-first-30-days-building | The First 30 Days | Yes |
+| blog-04-should-really-feed-pet | What Should You Really Feed Your Pet? | Yes |
 | blog-05-pets-first-vet-visit | Your New Pet's First Vet Visit | Empty |
 | blog-06-adopting-exotic-pet-should | Adopting an Exotic Pet | Empty |
 | blog-07-positive-reinforcement-101-training | Positive Reinforcement 101 | Empty |
@@ -84,8 +103,4 @@ Each article folder fills the article's card on the Blog page and the banner on 
 
 ## How it works
 
-`media.php` and one rule in `.htaccess` send the picture in the folder when a page asks for `/media/<folder>` (`server.js` does the same for local Node previews). Visitors never see the folder path or file name. Any picture a page shows can still be saved by a visitor, as on every website, so never put a private picture in these folders. Opening a page straight from your computer's disk does not show folder pictures.
-
-## Private files
-
-The root `.htaccess` refuses visitors access to logs, notes (`.md`), hidden files such as `.env`, form uploads and temporary data. Keep new private files in one of those places, and never commit passwords or API keys: the repository can be read by whoever has access to it.
+The web server hands back whatever picture is inside the folder (`assets/images/folders/show.php` and one rule in `.htaccess`; `server.js` does the same for local Node previews). Opening a page straight from your computer's disk does not show folder pictures, because a browser cannot look inside a folder without a server.
