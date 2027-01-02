@@ -93,13 +93,13 @@
 
   var DEFAULTS = {
     lang: 'en',
-    opacity: 90,
+    opacity: 100,
     widgetOpacity: 100,
     colorVision: 'normal',
     theme: 'light',
     fontSize: 100,
     contrast: 'normal',
-    saturation: 'normal',
+    saturation: 'high',
     textSpacing: 'normal',
     hideImages: false,
     highlightLinks: false,
@@ -265,6 +265,19 @@
       var saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
       if (saved && saved.widgetOpacity === 30) { saved.widgetOpacity = 100; localStorage.setItem(PREFS_KEY, JSON.stringify(saved)); }
       localStorage.setItem('pc_widget_defaults_v3', '1');
+    }
+  } catch (e) { /* ignore */ }
+
+  // One time only: move saved copies of the old defaults to the new ones.
+  try {
+    if (!localStorage.getItem('pc_widget_defaults_v4')) {
+      var old = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (old) {
+        if (old.opacity === 90) old.opacity = 100;
+        if (old.saturation === 'normal') old.saturation = 'high';
+        localStorage.setItem(PREFS_KEY, JSON.stringify(old));
+      }
+      localStorage.setItem('pc_widget_defaults_v4', '1');
     }
   } catch (e) { /* ignore */ }
 
@@ -1157,14 +1170,12 @@
     // now actually filter the page, via the SVG defs injected by
     // injectColorFilterDefs() -- previously these three did nothing to
     // the page's rendered colors at all, only grayscale did.
-    else if (VISION_FILTER_URL[prefs.colorVision]) filters.push(VISION_FILTER_URL[prefs.colorVision]);
     // TASK (Widget Positioning) END
     if (prefs.invertColors) filters.push('invert(1)');
     if (prefs.contrast === 'dark') filters.push('invert(1) hue-rotate(180deg)');
     else if (prefs.contrast === 'light') filters.push('contrast(0.92) brightness(1.08)');
-    if (prefs.saturation === 'low') filters.push('saturate(0.5)');
-    else if (prefs.saturation === 'high') filters.push('saturate(2)');
-    else if (prefs.saturation === 'desaturate') filters.push('saturate(0)');
+    html.style.filter = prefs.saturation === 'low' ? 'saturate(0.5)' : prefs.saturation === 'high' ? 'saturate(2)'
+      : prefs.saturation === 'desaturate' ? 'saturate(0)' : '';
     pageWrap.style.filter = filters.join(' ');
     // TASK (Color Filter Coverage) START: the header (and the mobile menu
     // nested inside it) is deliberately excluded from wrapPageContent()'s
@@ -1907,6 +1918,11 @@ function init() {
   applyAll(getPreferences());
   loadDarkStylesheet(); // WEBSITE-ISSUES TASK-22B (Claude, worker 22): after wrapPageContent, so it stays last
   buildEdgeTab(); // TASK (Swipe-to-Hide): after applyAll has set the position
+  ['vision-theme.js', 'a11y-tips.js'].forEach(function (file) {
+    var tag = document.createElement('script');
+    tag.src = '/assets/js/' + file + '?v=20270102a';
+    document.body.appendChild(tag);
+  });
   renderCollapsed();
 }
 

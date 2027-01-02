@@ -355,6 +355,7 @@
   }
   .pcw-backdrop.show { opacity: 1; visibility: visible; }
 
+  .pcw-powered-by img { display: inline-block !important; height: 14px; width: auto; vertical-align: -3px; margin: 0 0 0 5px; }
   .pcw-powered-by {
     flex-shrink: 0; text-align: center; padding: 6px 0 10px;
     font-size: 12px; color: #6b5f52; font-family: 'Sora', system-ui, sans-serif;
@@ -1832,7 +1833,7 @@
   }
 
   function buildPoweredByFooter() {
-    return el('div', { class: 'pcw-powered-by' }, 'Powered by Petcenterco LLC');
+    return el('div', { class: 'pcw-powered-by' }, ['Powered by ', el('img', { src: '/assets/images/logo-petcenter-icon.png', alt: 'Pet Center' })]);
   }
 
   function togglePanel() {
