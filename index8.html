@@ -399,7 +399,7 @@ p { color: var(--muted); }
 .pc-hero {
   min-height: 100vh;
   background: linear-gradient(120deg, rgba(16,33,75,0.82) 0%, rgba(30,50,100,0.65) 60%, rgba(0,0,0,0.45) 100%),
-              url('/assets/images/folders/home-top-background/') center/cover no-repeat;
+              url('/media/home-top-background') center/cover no-repeat;
   display: flex; align-items: center; justify-content: center;
   text-align: center; padding: 100px 24px 60px; position: relative;
 }
@@ -1651,7 +1651,7 @@ p { color: var(--muted); }
         <div class="pc-blog-slide">
           <a href="/blog/post/?id=blog1" class="pc-blog-card">
             <div class="pc-blog-card__img">
-              <img src="/assets/images/folders/blog-01-first-time-adopters-bringing/" alt="The Complete First-Time Adopter's Guide to Bringing Any New Pet Home" onerror="this.style.display='none'">
+              <img src="/media/blog-01-first-time-adopters-bringing" alt="The Complete First-Time Adopter's Guide to Bringing Any New Pet Home" onerror="this.style.display='none'">
             </div>
             <div class="pc-blog-card__body">
               <div class="pc-blog-card__tag">Adoption Guides</div>
@@ -1662,7 +1662,7 @@ p { color: var(--muted); }
           </a>
           <a href="/blog/post/?id=blog2" class="pc-blog-card">
             <div class="pc-blog-card__img">
-              <img src="/assets/images/folders/blog-02-pet-proofing-home-room/" alt="Pet-Proofing Your Home: A Room-by-Room Checklist" onerror="this.style.display='none'">
+              <img src="/media/blog-02-pet-proofing-home-room" alt="Pet-Proofing Your Home: A Room-by-Room Checklist" onerror="this.style.display='none'">
             </div>
             <div class="pc-blog-card__body">
               <div class="pc-blog-card__tag">Pet Care</div>
@@ -1673,7 +1673,7 @@ p { color: var(--muted); }
           </a>
           <a href="/blog/post/?id=blog3" class="pc-blog-card">
             <div class="pc-blog-card__img">
-              <img src="/assets/images/folders/blog-03-first-30-days-building/" alt="The First 30 Days: Building Trust with Your New Pet" onerror="this.style.display='none'">
+              <img src="/media/blog-03-first-30-days-building" alt="The First 30 Days: Building Trust with Your New Pet" onerror="this.style.display='none'">
             </div>
             <div class="pc-blog-card__body">
               <div class="pc-blog-card__tag">Adoption Guides</div>
@@ -1684,7 +1684,7 @@ p { color: var(--muted); }
           </a>
           <a href="/blog/post/?id=blog4" class="pc-blog-card">
             <div class="pc-blog-card__img">
-              <img src="/assets/images/folders/blog-04-should-really-feed-pet/" alt="What Should You Really Feed Your Pet? A Nutrition Guide" onerror="this.style.display='none'">
+              <img src="/media/blog-04-should-really-feed-pet" alt="What Should You Really Feed Your Pet? A Nutrition Guide" onerror="this.style.display='none'">
             </div>
             <div class="pc-blog-card__body">
               <div class="pc-blog-card__tag">Pet Care</div>
@@ -1913,7 +1913,7 @@ function checkAdoptionStatus() {
 
 function renderStatusPopup(d, code) {
   var status = (d.status || 'PENDING').toUpperCase();
-  var petImg = d.pet_image_url || '/assets/images/folders/pet-no-photo/';
+  var petImg = d.pet_image_url || '/media/pet-no-photo';
   var html = '';
 
   html += '<div class="status-mini-pet">' +
@@ -2049,7 +2049,7 @@ function closeStatusPopup() {
       return;
     }
     container.innerHTML = pets.map(function (p) {
-      var img = p.single_image_url || '/assets/images/folders/pet-no-photo/';
+      var img = p.single_image_url || '/media/pet-no-photo';
       var fee = Number(p.adoption_fee || 0).toLocaleString('en-US');
       var url = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id || '') + '&category=' + encodeURIComponent(p.category || '');
       // Adopted badge — "ADOPTED" strip style (TASK-5: matches the badge
@@ -2377,7 +2377,7 @@ function closeStatusPopup() {
 })();
 // TASK-3 END
 </script>
-<script src="/admin/chat-widget.js?v=20270102a"></script>
+<script src="/admin/chat-widget.js?v=20270102b"></script>
 
 <!-- TASK-1 START — i18n-core.js: applies the language chosen via
      preferences.lang (localStorage) or the URL's own language folder to
@@ -2388,7 +2388,7 @@ function closeStatusPopup() {
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js?v=20270102a" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270102b" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -4323,7 +4323,7 @@ function init() {
   buildEdgeTab(); // TASK (Swipe-to-Hide): after applyAll has set the position
   ['vision-theme.js', 'a11y-tips.js'].forEach(function (file) {
     var tag = document.createElement('script');
-    tag.src = '/assets/js/' + file + '?v=20270102a';
+    tag.src = '/assets/js/' + file + '?v=20270102b';
     document.body.appendChild(tag);
   });
   renderCollapsed();
@@ -4333,7 +4333,7 @@ function init() {
   // Added as the last element of <body> because dark-mode.css wins over page styles by order.
   // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
   // resolve, so the parent folders are tried instead.
-  var DARK_CSS_VERSION = '20270101g';
+  var DARK_CSS_VERSION = '20270102b';
   function loadDarkStylesheet() {
     var html = document.documentElement;
     // The admin dashboard has its own class names, so it gets its own stylesheet.

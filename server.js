@@ -16,8 +16,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Image folders: same behaviour as assets/images/folders/show.php, for local Node previews.
-app.get(/^\/assets\/images\/folders\/([a-z0-9-]+)\/?$/, (req, res) => {
+// Site pictures: same behaviour as media.php, for local Node previews.
+app.get(/^\/media\/([a-z0-9-]+)\/?$/, (req, res) => {
   const slot = req.params[0];
   const dir = path.join(__dirname, 'assets', 'images', 'folders', slot);
   let best = null;
@@ -32,7 +32,7 @@ app.get(/^\/assets\/images\/folders\/([a-z0-9-]+)\/?$/, (req, res) => {
   }
   res.setHeader('Cache-Control', 'no-cache');
   if (!best) return res.sendStatus(404);
-  res.redirect(302, `/assets/images/folders/${slot}/${encodeURIComponent(best.name)}?v=${Math.floor(best.time / 1000)}`);
+  res.sendFile(path.join(dir, best.name));
 });
 
 // Serve static files
@@ -216,7 +216,7 @@ app.post('/api/pets/publish-pet', adminAuth, (req, res) => {
       fs.mkdirSync(bulkDir, { recursive: true });
 
       // Save single image
-      let singleImageUrl = '/assets/images/folders/pet-no-photo/';
+      let singleImageUrl = '//media/pet-no-photo';
       if (req.files?.single_image?.[0]) {
         const f = req.files.single_image[0];
         const ext = path.extname(f.originalname).toLowerCase() || '.jpg';

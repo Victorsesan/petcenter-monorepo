@@ -850,7 +850,7 @@ function fetchAndRender(code) {
 
 function renderDashboard(d, code) {
   var status = (d.status || 'PENDING').toUpperCase();
-  var petImg = d.pet_image_url || '/assets/images/folders/pet-no-photo/';
+  var petImg = d.pet_image_url || '/media/pet-no-photo';
   var body = document.getElementById('dashBody');
 
   var html = '<div class="dash-card"><div class="dash-card__top">';
@@ -869,7 +869,7 @@ function renderDashboard(d, code) {
             '<div class="dash-pets-track" id="dashPetsTrack">' +
               '<div class="dash-pets-slide">' +
                 '<div class="dash-pet-row">' +
-                  '<img src="' + escapeHtml(petImg) + '" alt="' + escapeHtml(d.pet_name || 'Pet') + '" onerror="this.src=\'/assets/images/folders/pet-no-photo/\'">' +
+                  '<img src="' + escapeHtml(petImg) + '" alt="' + escapeHtml(d.pet_name || 'Pet') + '" onerror="this.src=\'/media/pet-no-photo\'">' +
                   '<div class="info"><h2>' + escapeHtml(d.pet_name || 'Pet') + '</h2>' +
                   '<p>' + escapeHtml(d.pet_breed || '') + (d.pet_breed && d.pet_age ? ' \u00b7 ' : '') + escapeHtml(d.pet_age || '') + '</p></div>' +
                 '</div>' +
@@ -999,7 +999,7 @@ function renderDashboard(d, code) {
       slide.className = 'dash-pets-slide';
       var sub = (breed || '') + (breed && age ? ' \u00b7 ' : '') + (age || '');
       slide.innerHTML = '<div class="dash-pet-row">' +
-        '<img src="' + escapeHtml(imgUrl || '/assets/images/folders/pet-no-photo/') + '" alt="' + escapeHtml(name || 'Pet') + '" onerror="this.src=\'/assets/images/folders/pet-no-photo/\'">' +
+        '<img src="' + escapeHtml(imgUrl || '/media/pet-no-photo') + '" alt="' + escapeHtml(name || 'Pet') + '" onerror="this.src=\'/media/pet-no-photo\'">' +
         '<div class="info"><h2>' + escapeHtml(name || 'Pet') + '</h2>' +
         '<p>' + escapeHtml(sub) + '</p></div>' +
         '</div>';
@@ -1082,7 +1082,7 @@ function detailItem(label, value) {
 </script>
 
 
-<script src="/admin/chat-widget.js?v=20270102a"></script>
+<script src="/admin/chat-widget.js?v=20270102b"></script>
 
 <!-- TASK-1 START — i18n-core.js: applies the language chosen via
      preferences.lang (localStorage) or the URL's own language folder to
@@ -1093,7 +1093,7 @@ function detailItem(label, value) {
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
 
-<script src="/assets/js/accessibility-widget.js?v=20270102a" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270102b" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -3028,7 +3028,7 @@ function init() {
   buildEdgeTab(); // TASK (Swipe-to-Hide): after applyAll has set the position
   ['vision-theme.js', 'a11y-tips.js'].forEach(function (file) {
     var tag = document.createElement('script');
-    tag.src = '/assets/js/' + file + '?v=20270102a';
+    tag.src = '/assets/js/' + file + '?v=20270102b';
     document.body.appendChild(tag);
   });
   renderCollapsed();
@@ -3038,7 +3038,7 @@ function init() {
   // Added as the last element of <body> because dark-mode.css wins over page styles by order.
   // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
   // resolve, so the parent folders are tried instead.
-  var DARK_CSS_VERSION = '20270101g';
+  var DARK_CSS_VERSION = '20270102b';
   function loadDarkStylesheet() {
     var html = document.documentElement;
     // The admin dashboard has its own class names, so it gets its own stylesheet.

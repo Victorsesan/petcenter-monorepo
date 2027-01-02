@@ -336,7 +336,7 @@ async function loadEditCategoryPets(category) {
     tableBody.innerHTML = pets.map(p => `
       <tr>
         <td style="display:flex;align-items:center;gap:12px;">
-          <img src="${PC.esc(p.single_image_url || '/assets/images/folders/pet-no-photo/')}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;" onerror="this.src='/assets/images/folders/pet-no-photo/'">
+          <img src="${PC.esc(p.single_image_url || '/media/pet-no-photo')}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;" onerror="this.src='/media/pet-no-photo'">
           <strong style="color:#10214b;">${PC.esc(p.name)}</strong>
         </td>
         <td>${PC.esc(p.breed)}</td>

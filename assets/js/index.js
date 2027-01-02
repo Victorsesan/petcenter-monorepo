@@ -119,14 +119,14 @@ function checkAdoptionStatus() {
     var cat = pet.category || 'dogs';
     var btnClass = CAT_COLORS[cat] || '';
     var adopted = pet.status === 'Adopted';
-    var imgUrl = pet.single_image_url || 'assets/images/folders/pet-no-photo/';
+    var imgUrl = pet.single_image_url || '/media/pet-no-photo';
     var tags = (pet.temperament || []).slice(0,3).map(function(t){
       return '<span class="pc-pet-card__tag">' + esc(t) + '</span>';
     }).join('');
 
     return '<a href="pet-detail.html?pet_id=' + esc(pet.pet_id) + '&category=' + esc(cat) + '" class="pc-pet-card">' +
       '<div class="pc-pet-card__img-wrap">' +
-      '<img src="' + esc(imgUrl) + '" alt="' + esc(pet.name) + '" loading="lazy" onerror="this.src=\'assets/images/folders/pet-no-photo/\'">' +
+      '<img src="' + esc(imgUrl) + '" alt="' + esc(pet.name) + '" loading="lazy" onerror="this.src=\'/media/pet-no-photo\'">' +
       (adopted ? '<span class="pc-pet-card__adopted-badge">Adopted</span>' : '') +
       '</div>' +
       '<div class="pc-pet-card__body">' +

@@ -125,12 +125,12 @@
   // ── Build single pet card HTML ───────────────────────────────────────────────
   function petCard(p, i) {
     const adopted = p.status === 'Adopted';
-    const img = p.single_image_url || '/assets/images/folders/pet-no-photo/';
+    const img = p.single_image_url || '/media/pet-no-photo';
     return `
       <div class="pc-pet-card slide-up stagger-${(i % 4) + 1}" data-pet-id="${PC.esc(p.pet_id)}" data-category="${PC.esc(p.category)}">
         <div class="pc-pet-card__img-wrap">
           <img class="pc-pet-card__img" src="${PC.esc(img)}" alt="${PC.esc(p.name)}" loading="lazy"
-            onerror="this.src='/assets/images/folders/pet-no-photo/'">
+            onerror="this.src='/media/pet-no-photo'">
           ${adopted ? '<span class="pc-pet-card__adopted-badge">Adopted</span>' : ''}
         </div>
         <div class="pc-pet-card__body">

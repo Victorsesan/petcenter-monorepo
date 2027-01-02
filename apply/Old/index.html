@@ -1579,7 +1579,7 @@
         <div class="pet-carousel-slide" id="petSlide0">
           <div class="pet-prefill-content">
             <div class="pet-prefill-image">
-              <img id="petPrefillImage" src="" alt="Pet photo" onerror="this.src='/assets/images/folders/pet-no-photo/'">
+              <img id="petPrefillImage" src="" alt="Pet photo" onerror="this.src='/media/pet-no-photo'">
             </div>
             <div class="pet-prefill-details">
               <div class="pet-prefill-item">
@@ -2459,7 +2459,7 @@ Optional: If you've also worked at a shelter before we will also love to hear yo
     slide.innerHTML = removeBtn +
       '<div class="pet-prefill-content">' +
         '<div class="pet-prefill-image">' +
-          '<img src="' + (imageUrl || '/assets/images/folders/pet-no-photo/') + '" alt="' + (pet.name || 'Pet') + '" onerror="this.src=\'/assets/images/folders/pet-no-photo/\'">' +
+          '<img src="' + (imageUrl || '/media/pet-no-photo') + '" alt="' + (pet.name || 'Pet') + '" onerror="this.src=\'/media/pet-no-photo\'">' +
         '</div>' +
         '<div class="pet-prefill-details">' +
           '<div class="pet-prefill-item"><div class="pet-prefill-label">Pet Name</div><div class="pet-prefill-value">' + (pet.name || '—') + '</div></div>' +
@@ -2624,7 +2624,7 @@ Optional: If you've also worked at a shelter before we will also love to hear yo
         .then(function(pet) {
           pet.category = cat;
           var ageText = pet.age_years ? (pet.age_years + (pet.age_years == 1 ? ' year' : ' years')) : '—';
-          var imageUrl = pet.single_image_url || '/assets/images/folders/pet-no-photo/';
+          var imageUrl = pet.single_image_url || '/media/pet-no-photo';
 
           var idx = carouselPets.length;
           carouselPets.push({ petId: rawId, category: cat, pet: pet, ageText: ageText, imageUrl: imageUrl });
@@ -3317,7 +3317,7 @@ Optional: If you've also worked at a shelter before we will also love to hear yo
           categoryField.value = category;
           document.getElementById('adoptionForm').appendChild(categoryField);
 
-          const imageUrl = pet.single_image_url || '/assets/images/folders/pet-no-photo/';
+          const imageUrl = pet.single_image_url || '/media/pet-no-photo';
           const ageText = pet.age_years ? (pet.age_years + (pet.age_years === 1 ? ' year' : ' years')) : '';
 
           const hiddenPetFields = {

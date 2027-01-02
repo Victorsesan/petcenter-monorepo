@@ -1920,7 +1920,7 @@ function init() {
   buildEdgeTab(); // TASK (Swipe-to-Hide): after applyAll has set the position
   ['vision-theme.js', 'a11y-tips.js'].forEach(function (file) {
     var tag = document.createElement('script');
-    tag.src = '/assets/js/' + file + '?v=20270102a';
+    tag.src = '/assets/js/' + file + '?v=20270102b';
     document.body.appendChild(tag);
   });
   renderCollapsed();
@@ -1930,7 +1930,7 @@ function init() {
   // Added as the last element of <body> because dark-mode.css wins over page styles by order.
   // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
   // resolve, so the parent folders are tried instead.
-  var DARK_CSS_VERSION = '20270101g';
+  var DARK_CSS_VERSION = '20270102b';
   function loadDarkStylesheet() {
     var html = document.documentElement;
     // The admin dashboard has its own class names, so it gets its own stylesheet.
