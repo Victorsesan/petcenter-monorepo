@@ -38,7 +38,7 @@
       const name = document.getElementById('prefillName');
       const meta = document.getElementById('prefillMeta');
       const fee = document.getElementById('prefillFee');
-      if (img) { img.src = pet.single_image_url || '/assets/images/folders/pet-no-photo/'; img.alt = pet.name; }
+      if (img) { img.src = pet.single_image_url || '/media/pet-no-photo'; img.alt = pet.name; }
       if (name) name.textContent = pet.name;
       if (meta) meta.textContent = `${pet.species || ''} · ${pet.breed || ''} · ${pet.size || ''} · ${PC.age(pet.age_years)}`;
       if (fee) fee.textContent = PC.fmt(pet.adoption_fee) + ' adoption fee';

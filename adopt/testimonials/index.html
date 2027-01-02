@@ -715,7 +715,7 @@
 </style>
 </head>
 <body>
-<script src="/admin/chat-widget.js?v=20270102a"></script>
+<script src="/admin/chat-widget.js?v=20270102b"></script>
 
 <!-- Header -->
 <!-- SYNC-SWEEP NOTE (2026-12-15): Sign Up href below is Worker 22 canonical verbatim — do NOT change unilaterally. Reconcile jointly first: Worker 06 (main-report UNIVERSALLY ACCEPTED note + Worker 06 section 4 Item B) reports a separate /signup/ page exists in Reports New but it is not deployed in adopt/ yet; joint Worker22/Worker06/CEO decision required. -->
@@ -2148,7 +2148,7 @@ function pcFreshNode(el) {
      <head>) is the one that has to be render-blocking, not this. -->
 <script src="/assets/js/i18n-core.js" defer></script>
 <!-- TASK-1 END -->
-<script src="/assets/js/accessibility-widget.js?v=20270102a" defer></script>
+<script src="/assets/js/accessibility-widget.js?v=20270102b" defer></script>
 <!-- TASK (Widget Positioning / file:// local testing): inline, byte-for-byte
      duplicate of assets/js/accessibility-widget.js, per the CEO's explicit
      request so this page can be opened directly from disk (file://) without
@@ -4083,7 +4083,7 @@ function init() {
   buildEdgeTab(); // TASK (Swipe-to-Hide): after applyAll has set the position
   ['vision-theme.js', 'a11y-tips.js'].forEach(function (file) {
     var tag = document.createElement('script');
-    tag.src = '/assets/js/' + file + '?v=20270102a';
+    tag.src = '/assets/js/' + file + '?v=20270102b';
     document.body.appendChild(tag);
   });
   renderCollapsed();
@@ -4093,7 +4093,7 @@ function init() {
   // Added as the last element of <body> because dark-mode.css wins over page styles by order.
   // data-dm-page lets that file limit a rule to one page. Under file:// a root path cannot
   // resolve, so the parent folders are tried instead.
-  var DARK_CSS_VERSION = '20270101g';
+  var DARK_CSS_VERSION = '20270102b';
   function loadDarkStylesheet() {
     var html = document.documentElement;
     // The admin dashboard has its own class names, so it gets its own stylesheet.

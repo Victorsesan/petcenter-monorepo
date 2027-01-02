@@ -799,7 +799,7 @@ p { color: var(--muted); }
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/assets/images/folders/reptiles-page-top-banner/') center/cover no-repeat;
+  background: url('/media/reptiles-page-top-banner') center/cover no-repeat;
   opacity: 0.15;
 }
 .pc-cat-banner__inner { 
@@ -2631,7 +2631,7 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
     var iconFee    = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
     
     var html = pets.map(function(p) {
-      var img = p.single_image_url || '/assets/images/folders/pet-no-photo/';
+      var img = p.single_image_url || '/media/pet-no-photo';
       var fee = (p.adoption_fee || 0).toLocaleString('en-US');
       var url = '/pets/detail/?pet_id=' + encodeURIComponent(p.pet_id) + '&category=' + encodeURIComponent(p.category || category);
       var petName = p.name || 'Unknown';
@@ -2901,8 +2901,8 @@ window.pcClearServerRadiusSearch = pcClearServerRadiusSearch;
   </div>
 </div>
 <!-- ═══ Filter Bottom Sheet — end ═══ -->
-<script src="/admin/chat-widget.js?v=20270102a"></script>
-<script src="/assets/js/accessibility-widget.js?v=20270102a" defer></script>
+<script src="/admin/chat-widget.js?v=20270102b"></script>
+<script src="/assets/js/accessibility-widget.js?v=20270102b" defer></script>
 
 </body>
 </html>

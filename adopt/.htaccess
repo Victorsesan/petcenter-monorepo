@@ -75,13 +75,19 @@
 
 RewriteEngine On
 
-# Internal notes for the team, not for visitors.
-<Files "IMAGE-FOLDERS.md">
-  Require all denied
-</Files>
+# Private files: never handed out to visitors. PHP still reads and writes them.
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+RewriteRule \.(log|md|env|sql|bak|old|patch|sh|py|yml|toml|lock)$ - [NC,F]
+RewriteRule ^(server\.js|package(-lock)?\.json)$ - [NC,F]
+RewriteRule ^(apply|contact-us)/(uploads|logs|vendor)(/|$) - [NC,F]
+RewriteRule ^adoptions/(temp_admin|pets-old-backup)(/|$) - [NC,F]
+# Pet-match requests: customer details are private; the admin still shows the reference photo.
+RewriteRule ^adoptions/pet-match-requests/.*\.json$ - [NC,F]
 
-# Image folders: a folder address shows whatever picture is inside (see assets/images/folders/show.php).
-RewriteRule ^assets/images/folders/([a-z0-9-]+)/?$ /assets/images/folders/show.php?slot=$1 [L]
+# Site pictures: /media/<folder> shows the picture inside that folder (see media.php).
+# The folders themselves cannot be opened by address.
+RewriteRule ^media/([a-z0-9-]+)/?$ media.php?slot=$1 [L]
+RewriteRule ^assets/images/folders(/|$) - [F]
 
 # WEBSITE-ISSUES TASK-25B (Claude, worker 25) START, issue 30: other sites
 # cannot embed our pictures and videos. Allowed: our own domains, the site's

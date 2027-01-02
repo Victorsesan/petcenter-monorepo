@@ -474,7 +474,7 @@ html:where([data-theme="dark"]),
 :where(html[data-theme="dark"]) .pc-header--solid,
 :where(html[data-theme="dark"]) .pc-header.scrolled { background-color: var(--bg); background-image: none; }
 :where(html[data-theme="dark"]) .pc-mobile-menu .mobile-donate:hover { background-color: #d4621a; background-image: none; color: #fff; }
-:where(html[data-theme="dark"]:where([data-dm-page="pets"])) .pets-hero { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('../images/folders/pets-page-top-banner/'); }
+:where(html[data-theme="dark"]:where([data-dm-page="pets"])) .pets-hero { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('/media/pets-page-top-banner'); }
 :where(html[data-theme="dark"]) .pets-hero__eyebrow { color: var(--gold); }
 :where(html[data-theme="dark"]) .pets-hero h1:not(:where([class^="pcw-"], [class*=" pcw-"], [class^="pcw-"] *, [class*=" pcw-"] *, .pc-a11y-widget *, .pc-a11y-panel, .pc-a11y-panel *, .pc-a11y-statement, .pc-a11y-statement *, #pcA11yEdgeTab, #pcA11yEdgeTab *)) { color: #fff; }
 :where(html[data-theme="dark"]) .pets-hero p:not(:where([class^="pcw-"], [class*=" pcw-"], [class^="pcw-"] *, [class*=" pcw-"] *, .pc-a11y-widget *, .pc-a11y-panel, .pc-a11y-panel *, .pc-a11y-statement, .pc-a11y-statement *, #pcA11yEdgeTab, #pcA11yEdgeTab *)) { color: rgba(255,255,255,0.72); }
@@ -630,7 +630,7 @@ html:where([data-theme="dark"]),
 :where(html[data-theme="dark"]) .dash-contact-cta { color: var(--muted); }
 :where(html[data-theme="dark"]) .dash-meta-row .item .label { color: var(--muted); }
 :where(html[data-theme="dark"]) .dash-meta-row .item .value { color: var(--navy-ink); }
-:where(html[data-theme="dark"]:where([data-dm-page="ar"], [data-dm-page="en"], [data-dm-page="es"], [data-dm-page="fr"], [data-dm-page="home"], [data-dm-page="index8.html"], [data-dm-page="pt"], [data-dm-page="zh"])) .pc-hero { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('../images/folders/home-top-background/'); }
+:where(html[data-theme="dark"]:where([data-dm-page="ar"], [data-dm-page="en"], [data-dm-page="es"], [data-dm-page="fr"], [data-dm-page="home"], [data-dm-page="index8.html"], [data-dm-page="pt"], [data-dm-page="zh"])) .pc-hero { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('/media/home-top-background'); }
 :where(html[data-theme="dark"]) .pc-hero__eyebrow { color: #d7bd88; }
 :where(html[data-theme="dark"]:where([data-dm-page="home"])) .pc-hero__eyebrow { color: var(--gold); }
 :where(html[data-theme="dark"]) .pc-hero__eyebrow { background-color: rgba(215,189,136,0.12); background-image: none; border-color: var(--navy-border); }
@@ -1795,12 +1795,12 @@ html:where([data-theme="dark"]),
 :where(html[data-theme="dark"]) [style*="; border-top:1px solid #eee"] { border-top-color: var(--navy-border) !important; }
 
 /* ---- 3. Photos set in style="" attributes: keep the photo, flat navy overlay ---- */
-html[data-theme="dark"] [style*="folders/home-slide-1-payments"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('../images/folders/home-slide-1-payments/') !important; }
-html[data-theme="dark"] [style*="folders/home-slide-3-foster"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('../images/folders/home-slide-3-foster/') !important; }
-html[data-theme="dark"] [style*="folders/home-slide-4-health-guarantee"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('../images/folders/home-slide-4-health-guarantee/') !important; }
-html[data-theme="dark"] [style*="folders/home-slide-2-shipping"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('../images/folders/home-slide-2-shipping/') !important; }
-html[data-theme="dark"] [style*="folders/home-slide-5-starter-kit"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('../images/folders/home-slide-5-starter-kit/') !important; }
-html[data-theme="dark"] [style*="folders/home-slide-6-support"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('../images/folders/home-slide-6-support/') !important; }
+html[data-theme="dark"] [style*="media/home-slide-1-payments"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('/media/home-slide-1-payments') !important; }
+html[data-theme="dark"] [style*="media/home-slide-3-foster"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('/media/home-slide-3-foster') !important; }
+html[data-theme="dark"] [style*="media/home-slide-4-health-guarantee"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('/media/home-slide-4-health-guarantee') !important; }
+html[data-theme="dark"] [style*="media/home-slide-2-shipping"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('/media/home-slide-2-shipping') !important; }
+html[data-theme="dark"] [style*="media/home-slide-5-starter-kit"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('/media/home-slide-5-starter-kit') !important; }
+html[data-theme="dark"] [style*="media/home-slide-6-support"] { background-image: linear-gradient(rgba(12,24,48,.68), rgba(12,24,48,.68)), url('/media/home-slide-6-support') !important; }
 
 /* ---- 4. Hand fixes found by screenshot and contrast testing ---- */
 /* The accessibility widget gives its page wrapper an inline light background. */
