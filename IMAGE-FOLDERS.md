@@ -33,6 +33,25 @@ Keep one picture per folder. If there are several, the most recently changed fil
 | home-slide-4-health-guarantee | Sliding banner 4: health guarantee | Yes |
 | home-slide-5-starter-kit | Sliding banner 5: starter kit | Yes |
 | home-slide-6-support | Sliding banner 6: support | Yes |
+| home-path-adopt | Adopt | Yes |
+| home-path-shop | Shop | Yes |
+| home-path-rehome | Rehome | Yes |
+| home-why-adopt | We don’t just hand over a pet. | Yes |
+| home-species-dogs | Dogs | Yes |
+| home-species-cats | Cats | Yes |
+| home-species-birds | Birds | Yes |
+| home-species-reptiles | Reptiles | Yes |
+| home-species-small-mammals | Small Mammals | Yes |
+| home-team | Animal people, | Yes |
+| home-gallery-1 | Store interior | Yes |
+| home-gallery-2 | Store counter | Yes |
+| home-gallery-3 | Pet beds and toys | Yes |
+| home-gallery-4 | Pet Center stall | Yes |
+| home-gallery-5 | Store aisle | Yes |
+| home-involved-foster | Foster | Yes |
+| home-involved-volunteer | Volunteer &amp; events | Yes |
+| home-involved-sponsor | Sponsor a pet | Yes |
+| home-closing-banner | Pet Center delivery van | Yes |
 
 ## Pet pages
 
@@ -64,9 +83,9 @@ Each article folder fills the article's card on the Blog page and the banner on 
 | blog-page-top-banner | Blog page: behind the heading | Yes |
 | blog-article-default-banner | Article page: fallback banner, rarely seen | Empty |
 | blog-01-first-time-adopters-bringing | First-Time Adopter's Guide | Yes |
-| blog-02-pet-proofing-home-room | Pet-Proofing Your Home | Empty |
-| blog-03-first-30-days-building | The First 30 Days | Empty |
-| blog-04-should-really-feed-pet | What Should You Really Feed Your Pet? | Empty |
+| blog-02-pet-proofing-home-room | Pet-Proofing Your Home | Yes |
+| blog-03-first-30-days-building | The First 30 Days | Yes |
+| blog-04-should-really-feed-pet | What Should You Really Feed Your Pet? | Yes |
 | blog-05-pets-first-vet-visit | Your New Pet's First Vet Visit | Empty |
 | blog-06-adopting-exotic-pet-should | Adopting an Exotic Pet | Empty |
 | blog-07-positive-reinforcement-101-training | Positive Reinforcement 101 | Empty |
